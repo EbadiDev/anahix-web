@@ -887,7 +887,7 @@ export const AdminAnnouncementsView: React.FC = () => {
                 )}
               </div>
               <span className="text-[10px] text-muted-foreground block">
-                هشدار سشن و پروتکل Zeroize
+                اعلان‌های امنیتی و سیستمی
               </span>
             </div>
           </div>

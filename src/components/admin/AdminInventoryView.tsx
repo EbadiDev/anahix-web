@@ -167,6 +167,8 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({
       case 'supreme':
       case 'supremeleader':
         return 'SupremeLeader'
+      case 'aisubs':
+        return 'AISUBS Reseller'
       default:
         return provider || 'InsightX'
     }
@@ -1216,7 +1218,7 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({
               description:
                 'پلن مورد نظر را انتخاب و ایمیل و پسورد اکانت خود را در کادرهای امن ثبت سفارش وارد کنید.',
               icon: 'credit-card',
-              tip: 'اطلاعات شما با الگوریتم AES-256 رمزنگاری شده و غیرقابل نفوذ است.',
+              tip: 'اطلاعات حساب فقط برای انجام سفارش استفاده می‌شود.',
             },
             {
               step_number: 2,
@@ -1236,9 +1238,8 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({
             },
             {
               step_number: 4,
-              title: 'اتمام کار و پاکسازی کامل رمزها (Zeroize)',
-              description:
-                'اشتراک شما ارتقا یافته و رمز عبور وارد شده بلافاصله برای همیشه از سیستم امحا می‌شود.',
+              title: 'اتمام کار و تکمیل سفارش',
+              description: 'اشتراک شما ارتقا یافته و فرآیند سفارش تکمیل می‌شود.',
               icon: 'sparkles',
               tip: 'اکانت شخصی شما اکنون آماده استفاده با دسترسی‌های حرفه‌ای است.',
             },
@@ -2000,7 +2001,7 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({
                                     ) : p.delivery_type === 'instant' ? (
                                       <span className="text-[10px] text-muted-foreground flex items-center gap-1 font-bold">
                                         <ShieldCheck className="w-3 h-3 text-emerald-500" />
-                                        <span>مخزن محلی (Vault)</span>
+                                        <span>انبار محلی</span>
                                       </span>
                                     ) : (
                                       <span className="text-[10px] text-muted-foreground flex items-center gap-1 font-bold">
@@ -3798,7 +3799,7 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({
                               ⚡ تحویل آنی و خودکار از ربات (Instant via Bot)
                             </option>
                             <option value="local_inventory">
-                              🔑 تحویل آنی از انبار لایسنس محلی (Local Vault)
+                              🔑 تحویل آنی از انبار لایسنس محلی
                             </option>
                             <option value="manual_operator">
                               🔷 تحویل دستی در صف اپراتور (میز کار اپراتور)
@@ -3899,8 +3900,7 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({
                               بدون نیاز به ورودی (خرید مستقیم لایسنس/لینک)
                             </option>
                             <option value="account_creds">
-                              ایمیل و رمز عبور کاربر (ارتقای دستی اپراتور با
-                              AES-256)
+                              ایمیل و رمز عبور کاربر (ارتقای دستی اپراتور)
                             </option>
                             <option value="telegram_username">
                               آیدی تلگرام (@username جهت استارز و پرمیوم)
@@ -4999,7 +4999,7 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({
                           </h4>
                           <p className="text-[11px] text-muted-foreground">
                             پاسخ به ابهامات متداول مشتریان در خصوص گارانتی،
-                            قطعی، حفظ چت‌ها و پروتکل Zeroize
+                            قطعی، حفظ چت‌ها و پشتیبانی
                           </p>
                         </div>
                         <div className="flex items-center gap-2">
@@ -5045,7 +5045,7 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({
                           </h4>
                           <p className="text-[11px] text-muted-foreground mt-0.5">
                             تنظیم و تغییر ۴ کادر ضمانت انتهای صفحه محصول (تحویل
-                            آنی، عدم قطعی، Zeroize، پشتیبانی ۲۴ ساعته)
+                            آنی، عدم قطعی، پشتیبانی ۲۴ ساعته)
                           </p>
                         </div>
 

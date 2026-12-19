@@ -12,7 +12,6 @@ import {
   RefreshCw,
   Search,
   Send,
-  ShieldCheck,
   ShoppingBag,
 } from 'lucide-react'
 import type React from 'react'
@@ -53,6 +52,149 @@ function resolveDefaultOrderNo(
     return sorted[0]?.order_no || orders[0].order_no
   }
   return ''
+}
+
+function CopyValue({
+  label,
+  value,
+  link,
+}: {
+  label: string
+  value: string
+  link?: boolean
+}) {
+  if (!value) return null
+  return (
+    <div className="flex items-center gap-1.5 flex-wrap text-[11px]">
+      <span className="text-muted-foreground font-bold">{label}:</span>
+      {link ? (
+        <a
+          href={value}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center gap-1 text-brand hover:underline font-mono"
+          dir="ltr"
+        >
+          <span className="truncate max-w-[220px]">{value}</span>
+          <ExternalLink className="w-3 h-3 shrink-0" />
+        </a>
+      ) : (
+        <span
+          className="font-mono bg-muted/60 px-2 py-0.5 rounded-control border border-border/40"
+          dir="ltr"
+        >
+          {value}
+        </span>
+      )}
+      <button
+        type="button"
+        onClick={() => navigator.clipboard.writeText(value)}
+        className="text-muted-foreground hover:text-foreground cursor-pointer"
+        title="کپی"
+      >
+        <Copy className="w-3 h-3" />
+      </button>
+    </div>
+  )
+}
+
+function OrderPayloadValue({ payload }: { payload: string }) {
+  if (payload.startsWith('http')) {
+    return (
+      <a
+        href={payload}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="inline-flex items-center gap-1 text-xs font-bold text-brand hover:underline font-mono"
+      >
+        <span>لینک فعال‌سازی</span>
+        <ExternalLink className="w-3 h-3" />
+      </a>
+    )
+  }
+
+  let parsed: any = null
+  if (payload.trim().startsWith('{')) {
+    try {
+      parsed = JSON.parse(payload)
+    } catch {}
+  }
+  if (parsed && typeof parsed === 'object') {
+    if (parsed.type === 'account') {
+      const allText = [
+        parsed.email ? `Email: ${parsed.email}` : '',
+        parsed.password ? `Password: ${parsed.password}` : '',
+        parsed.two_factor ? `2FA: ${parsed.two_factor}` : '',
+        parsed.mail_url ? `MailURL: ${parsed.mail_url}` : '',
+      ]
+        .filter(Boolean)
+        .join(' | ')
+      return (
+        <div className="space-y-1">
+          <button
+            type="button"
+            onClick={() => navigator.clipboard.writeText(allText)}
+            className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-1 rounded-control bg-brand/10 text-brand border border-brand/20 cursor-pointer"
+          >
+            <Copy className="w-3 h-3" />
+            <span>کپی همه مشخصات</span>
+          </button>
+          <CopyValue label="ایمیل" value={String(parsed.email || '')} />
+          <CopyValue label="رمز عبور" value={String(parsed.password || '')} />
+          {parsed.two_factor ? (
+            <CopyValue label="کد 2FA" value={String(parsed.two_factor)} />
+          ) : null}
+          {parsed.mail_url ? (
+            <CopyValue
+              label="لینک کد ایمیل"
+              value={String(parsed.mail_url)}
+              link
+            />
+          ) : null}
+          {parsed.mail_email ? (
+            <CopyValue
+              label="ایمیل بازیابی"
+              value={String(parsed.mail_email)}
+            />
+          ) : null}
+        </div>
+      )
+    }
+    if (parsed.type === 'mailbox') {
+      return (
+        <div className="space-y-1">
+          <CopyValue label="ایمیل" value={String(parsed.email || '')} />
+          {parsed.url ? (
+            <CopyValue label="دریافت کد" value={String(parsed.url)} link />
+          ) : null}
+          {parsed.otp_page ? (
+            <CopyValue
+              label="صفحه سفارش"
+              value={String(parsed.otp_page)}
+              link
+            />
+          ) : null}
+        </div>
+      )
+    }
+  }
+
+  return (
+    <div
+      className="inline-flex items-center gap-1.5 font-mono text-xs bg-muted/60 px-2.5 py-1 rounded-control border border-border/40"
+      dir="ltr"
+    >
+      <span className="truncate max-w-[200px]">{payload}</span>
+      <button
+        type="button"
+        onClick={() => navigator.clipboard.writeText(payload)}
+        className="text-muted-foreground hover:text-foreground cursor-pointer"
+        title="کپی مشخصات"
+      >
+        <Copy className="w-3 h-3" />
+      </button>
+    </div>
+  )
 }
 
 export const OrderTrackingView: React.FC<OrderTrackingViewProps> = ({
@@ -626,7 +768,11 @@ export const OrderTrackingView: React.FC<OrderTrackingViewProps> = ({
                 ) : activeOrder.status === 'PROCESSING' || is2FASubmitted ? (
                   <span className="inline-flex items-center gap-1.5 py-1 px-3 rounded-control bg-brand/10 text-brand border border-brand/30 text-xs font-black">
                     <Clock className="h-3.5 w-3.5 animate-spin" />
-                    <span>در حال تایید و فعال‌سازی اپراتور</span>
+                    <span>
+                      {activeOrder.status === 'PROCESSING'
+                        ? 'در حال پردازش خودکار توسط تامین‌کننده'
+                        : 'در حال تایید و فعال‌سازی اپراتور'}
+                    </span>
                   </span>
                 ) : (
                   <span className="inline-flex items-center gap-1.5 py-1 px-3 rounded-control bg-muted text-foreground border border-border/60 text-xs font-bold">
@@ -792,38 +938,7 @@ export const OrderTrackingView: React.FC<OrderTrackingViewProps> = ({
                                   <div
                                     key={`payload-${payloadStr.slice(0, 32)}`}
                                   >
-                                    {payloadStr.startsWith('http') ? (
-                                      <a
-                                        href={payloadStr}
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        className="inline-flex items-center gap-1 text-xs font-bold text-brand hover:underline font-mono"
-                                      >
-                                        <span>لینک فعال‌سازی</span>
-                                        <ExternalLink className="w-3 h-3" />
-                                      </a>
-                                    ) : (
-                                      <div
-                                        className="inline-flex items-center gap-1.5 font-mono text-xs bg-muted/60 px-2.5 py-1 rounded-control border border-border/40"
-                                        dir="ltr"
-                                      >
-                                        <span className="truncate max-w-[200px]">
-                                          {payloadStr}
-                                        </span>
-                                        <button
-                                          type="button"
-                                          onClick={() => {
-                                            navigator.clipboard.writeText(
-                                              payloadStr,
-                                            )
-                                          }}
-                                          className="text-muted-foreground hover:text-foreground cursor-pointer"
-                                          title="کپی مشخصات"
-                                        >
-                                          <Copy className="w-3 h-3" />
-                                        </button>
-                                      </div>
-                                    )}
+                                    <OrderPayloadValue payload={payloadStr} />
                                   </div>
                                 ))}
                               </div>
@@ -1025,44 +1140,6 @@ export const OrderTrackingView: React.FC<OrderTrackingViewProps> = ({
                   )}
                 </div>
               )}
-
-              {/* Zeroize Security Guardrail Badge - Clean Graphite Minimal */}
-              <div
-                className={`flex items-start gap-3 rounded-surface border p-4 text-xs leading-relaxed transition-colors ${
-                  isCompleted
-                    ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-800 dark:text-emerald-200'
-                    : 'border-border/60 bg-muted/20 text-muted-foreground'
-                }`}
-              >
-                <div
-                  className={`p-2 rounded-control shrink-0 mt-0.5 ${
-                    isCompleted
-                      ? 'bg-emerald-500/20 text-emerald-400'
-                      : 'bg-brand/10 text-brand'
-                  }`}
-                >
-                  <ShieldCheck className="h-5 w-5" />
-                </div>
-                <div className="space-y-1">
-                  <div className="font-black text-foreground flex items-center gap-2 flex-wrap">
-                    <span>سیاست پاکسازی امن و نابودسازی خودکار (Zeroize)</span>
-                    {isCompleted ? (
-                      <span className="text-[10px] bg-emerald-500/20 text-emerald-400 font-bold px-2 py-0.5 rounded-control">
-                        رمزهای عبور پاکسازی شد
-                      </span>
-                    ) : (
-                      <span className="text-[10px] bg-brand/10 text-brand font-bold px-2 py-0.5 rounded-control">
-                        محافظت با AES-256-GCM
-                      </span>
-                    )}
-                  </div>
-                  <p className="text-[11px] leading-relaxed">
-                    {isCompleted
-                      ? 'سفارش فعال‌سازی شما با موفقیت به اتمام رسید. جهت رعایت کامل حریم خصوصی و امنیت حساب، تمامی رمزهای عبور ارسال‌شده به طور دائمی و برگشت‌ناپذیر از پایگاه داده آناهیکس پاکسازی (Zeroize) شدند.'
-                      : 'کلیه اطلاعات حساس و رمزهای عبور اکانت با کلید سخت‌افزاری AES-256-GCM رمزنگاری شده‌اند. پس از تایید اپراتور و تکمیل اشتراک، رمزها به طور خودکار از سرور پاکسازی خواهند شد.'}
-                  </p>
-                </div>
-              </div>
             </div>
           )}
         </div>

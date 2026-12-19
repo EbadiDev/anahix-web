@@ -121,7 +121,7 @@ export const AdminBannersView: React.FC = () => {
     'ChatGPT Plus, Claude 3.7 Sonnet, Gemini Advanced, Cursor AI Pro, Google One 2TB',
   )
   const [heroDescription, setHeroDescription] = useState(
-    'دسترسی مستقیم و پایدار به قدرتمندترین ابزارهای هوش مصنوعی روز جهان با پرداخت ریالی عضو شتاب، تضمین بدون مسدودی و پروتکل امنیتی Zeroize.',
+    'دسترسی مستقیم و پایدار به قدرتمندترین ابزارهای هوش مصنوعی روز جهان با پرداخت ریالی عضو شتاب و تضمین بدون مسدودی.',
   )
   const [heroBtn1Text, setHeroBtn1Text] = useState('مشاهده کاتالوگ اشتراک‌ها')
   const [heroBtn1Link, setHeroBtn1Link] = useState('#products-catalog')
@@ -653,7 +653,7 @@ export const AdminBannersView: React.FC = () => {
                           🎧 هدفون (پشتیبانی ۲۴ ساعته)
                         </option>
                         <option value="lock">
-                          🔒 قفل (پروتکل امنیتی Zeroize)
+                          🔒 قفل (امنیت و حریم خصوصی)
                         </option>
                         <option value="star">
                           ⭐ ستاره (رضایت بالای خریداران)

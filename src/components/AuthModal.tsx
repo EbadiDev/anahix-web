@@ -7,9 +7,9 @@ import {
   Smartphone,
 } from 'lucide-react'
 import type React from 'react'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { api } from '../services/api'
+import { api, setTurnstileToken } from '../services/api'
 import type { CustomerProfile, ThemeSettings } from '../types'
 import { toEnDigits } from '../utils/formatters'
 import { validateIranianMobile } from '../utils/validators'
@@ -19,6 +19,17 @@ import { ModalCloseButton } from './vibefarsi/ModalCloseButton'
 import { useNotification } from './vibefarsi/NotificationContext'
 import { OtpField } from './vibefarsi/OtpField'
 import { PasswordInput } from './vibefarsi/PasswordInput'
+
+const googleOAuthClientId = (
+  import.meta.env.VITE_GOOGLE_CLIENT_ID as string | undefined
+)?.trim()
+const githubOAuthClientId = (
+  import.meta.env.VITE_GITHUB_CLIENT_ID as string | undefined
+)?.trim()
+const socialSimulateEnabled = import.meta.env.VITE_SOCIAL_SIMULATE === 'true'
+const turnstileSiteKey = (
+  import.meta.env.VITE_TURNSTILE_SITE_KEY as string | undefined
+)?.trim()
 
 interface AuthModalProps {
   isOpen: boolean
@@ -34,6 +45,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   initialMode = 'login',
 }) => {
   const { success, error, info } = useNotification()
+  const turnstileContainerRef = useRef<HTMLDivElement>(null)
+  const turnstileWidgetId = useRef<string | null>(null)
 
   // Mode: login or register
   const [authMode, setAuthMode] = useState<'login' | 'register'>(initialMode)
@@ -100,6 +113,48 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         .catch(() => {})
     }
   }, [isOpen, initialMode])
+
+  useEffect(() => {
+    if (!isOpen || !turnstileSiteKey) return
+    let cancelled = false
+    const renderWidget = () => {
+      if (cancelled) return
+      const turnstile = (window as any).turnstile
+      if (!turnstile || !turnstileContainerRef.current) return
+      if (turnstileWidgetId.current !== null) return
+      turnstileWidgetId.current = turnstile.render(
+        turnstileContainerRef.current,
+        {
+          sitekey: turnstileSiteKey,
+          callback: (token: string) => setTurnstileToken(token),
+          'expired-callback': () => setTurnstileToken(''),
+          'error-callback': () => setTurnstileToken(''),
+        },
+      )
+    }
+    if ((window as any).turnstile) {
+      renderWidget()
+    } else {
+      const existing = document.querySelector(
+        'script[data-anahix-turnstile="true"]',
+      ) as HTMLScriptElement | null
+      if (existing) {
+        existing.addEventListener('load', renderWidget, { once: true })
+      } else {
+        const script = document.createElement('script')
+        script.src =
+          'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'
+        script.async = true
+        script.defer = true
+        script.dataset.anahixTurnstile = 'true'
+        script.onload = renderWidget
+        document.head.appendChild(script)
+      }
+    }
+    return () => {
+      cancelled = true
+    }
+  }, [isOpen])
 
   useEffect(() => {
     const handleThemeSync = (e: any) => {
@@ -386,6 +441,101 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     }
   }
 
+  // 5b. Real Google OAuth (Google Identity Services ID token)
+  const handleGoogleOAuth = () => {
+    if (!googleOAuthClientId) {
+      setErrorMsg('ورود با گوگل پیکربندی نشده است')
+      return
+    }
+    setLoading(true)
+    setErrorMsg('')
+
+    const runGooglePrompt = () => {
+      const google = (window as any).google
+      if (!google?.accounts?.id) {
+        setLoading(false)
+        setErrorMsg('سرویس ورود گوگل در دسترس نیست')
+        return
+      }
+      google.accounts.id.initialize({
+        client_id: googleOAuthClientId,
+        callback: async (response: { credential?: string }) => {
+          if (!response?.credential) {
+            setLoading(false)
+            setErrorMsg('دریافت توکن گوگل ناموفق بود')
+            return
+          }
+          try {
+            const resp = await api.loginWithGoogleIDToken(response.credential)
+            success('ورود موفق با گوگل', 'حساب گوگل شما با موفقیت تایید شد.')
+            onSuccess(resp.customer)
+            onClose()
+          } catch (err: any) {
+            const msg = err.message || 'ورود با حساب گوگل ناموفق بود'
+            setErrorMsg(msg)
+            error('خطا در ورود با گوگل', msg)
+          } finally {
+            setLoading(false)
+          }
+        },
+      })
+      google.accounts.id.prompt()
+    }
+
+    if ((window as any).google?.accounts?.id) {
+      runGooglePrompt()
+      return
+    }
+    const existing = document.querySelector(
+      'script[data-anahix-google-oauth="true"]',
+    ) as HTMLScriptElement | null
+    if (existing) {
+      existing.addEventListener('load', runGooglePrompt, { once: true })
+      existing.addEventListener(
+        'error',
+        () => {
+          setLoading(false)
+          setErrorMsg('خطا در بارگذاری سرویس گوگل')
+        },
+        { once: true },
+      )
+      return
+    }
+    const script = document.createElement('script')
+    script.src = 'https://accounts.google.com/gsi/client'
+    script.async = true
+    script.defer = true
+    script.dataset.anahixGoogleOauth = 'true'
+    script.onload = runGooglePrompt
+    script.onerror = () => {
+      setLoading(false)
+      setErrorMsg('خطا در بارگذاری سرویس گوگل')
+    }
+    document.head.appendChild(script)
+  }
+
+  // 5c. Real GitHub OAuth (redirect to GitHub authorization)
+  const handleGitHubOAuth = () => {
+    if (!githubOAuthClientId) {
+      setErrorMsg('ورود با گیت‌هاب پیکربندی نشده است')
+      return
+    }
+    const state =
+      Math.random().toString(36).slice(2) +
+      Date.now().toString(36) +
+      Math.random().toString(36).slice(2)
+    try {
+      sessionStorage.setItem('anahix_gh_oauth_state', state)
+    } catch {}
+    const redirectUri = `${window.location.origin}/`
+    const url =
+      `https://github.com/login/oauth/authorize?client_id=${encodeURIComponent(githubOAuthClientId)}` +
+      `&redirect_uri=${encodeURIComponent(redirectUri)}` +
+      `&scope=${encodeURIComponent('read:user user:email')}` +
+      `&state=${encodeURIComponent(state)}`
+    window.location.href = url
+  }
+
   // 6. Complete profile setup
   const handleProfileSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -422,6 +572,14 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     const secs = seconds % 60
     return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`
   }
+
+  const showGoogleSocial =
+    Boolean(themeSettings.auth_google_enabled) &&
+    Boolean(googleOAuthClientId || socialSimulateEnabled)
+  const showGitHubSocial =
+    Boolean(themeSettings.auth_github_enabled) &&
+    Boolean(githubOAuthClientId || socialSimulateEnabled)
+  const showSocialSection = showGoogleSocial || showGitHubSocial
 
   return createPortal(
     <div
@@ -510,17 +668,27 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           </div>
         )}
 
+        {turnstileSiteKey && (
+          <div
+            className="mb-3 flex justify-center"
+            ref={turnstileContainerRef}
+          />
+        )}
+
         {/* STEP 1: MAIN FORM (Direct Social + Mobile Phone) */}
         {step === 'main_form' && (
           <div className="space-y-4">
-            {/* ONE-CLICK SOCIAL LOGIN BUTTONS */}
-            {(themeSettings.auth_google_enabled ||
-              themeSettings.auth_github_enabled) && (
+            {/* ONE-CLICK SOCIAL LOGIN BUTTONS (only enabled for local simulation builds) */}
+            {showSocialSection && (
               <div className="space-y-2.5">
-                {themeSettings.auth_google_enabled && (
+                {showGoogleSocial && (
                   <button
                     type="button"
-                    onClick={() => handleSocialLogin('google')}
+                    onClick={() =>
+                      googleOAuthClientId
+                        ? handleGoogleOAuth()
+                        : handleSocialLogin('google')
+                    }
                     disabled={loading}
                     className="w-full flex items-center justify-center gap-3 rounded-control border border-border/60 bg-muted/30 hover:bg-muted text-foreground p-3 font-bold text-xs duration-motion ease-motion active:scale-[0.98] shadow-control cursor-pointer"
                   >
@@ -535,10 +703,14 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   </button>
                 )}
 
-                {themeSettings.auth_github_enabled && (
+                {showGitHubSocial && (
                   <button
                     type="button"
-                    onClick={() => handleSocialLogin('github')}
+                    onClick={() =>
+                      githubOAuthClientId
+                        ? handleGitHubOAuth()
+                        : handleSocialLogin('github')
+                    }
                     disabled={loading}
                     className="w-full flex items-center justify-center gap-3 rounded-control border border-border/60 bg-muted/30 hover:bg-muted text-foreground p-3 font-bold text-xs duration-motion ease-motion active:scale-[0.98] shadow-control cursor-pointer"
                   >
@@ -556,8 +728,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             )}
 
             {/* Divider */}
-            {(themeSettings.auth_google_enabled ||
-              themeSettings.auth_github_enabled) && (
+            {showSocialSection && (
               <div className="relative my-4 flex items-center justify-center">
                 <div className="absolute inset-0 flex items-center">
                   <div className="w-full border-t border-border/60" />

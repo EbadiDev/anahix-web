@@ -186,7 +186,7 @@ export const OperatorDeskView: React.FC<OperatorDeskViewProps> = ({
                         className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs h-9 shadow-sm"
                       >
                         <Trash2 className="h-3.5 w-3.5 ml-1.5" />
-                        <span>تکمیل موفق و پاکسازی امن رمزها (Zeroize)</span>
+                        <span>تکمیل موفق سفارش</span>
                       </Button>
                     </>
                   )}

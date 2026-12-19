@@ -287,13 +287,6 @@ export const AdminCoreSettingsView: React.FC<AdminCoreSettingsViewProps> = ({
       link_url: 'https://ecunion.ir',
       is_active: true,
     },
-    {
-      id: 'security_vault',
-      title: 'ضمانت امنیت داده‌ها و پروتکل Zeroize',
-      image_url: '/images/security-seal.svg',
-      link_url: '#',
-      is_active: true,
-    },
   ])
   const [uploadingBadgeIdx, setUploadingBadgeIdx] = useState<number | null>(
     null,

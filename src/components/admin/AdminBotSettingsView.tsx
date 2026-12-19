@@ -9,6 +9,7 @@ import {
   Loader2,
   Plus,
   RefreshCw,
+  Trash2,
 } from 'lucide-react'
 import type React from 'react'
 import { useEffect, useState } from 'react'
@@ -61,6 +62,14 @@ const BOT_DOCS_GUIDE: Record<
     helpText:
       'از بات تلگرام @JeroAccountsBot درخواست دسترسی Reseller فرمایید. مجهز به نصب خودکار المنتور/رنک‌مث و دانلود UI8.',
     docsUrl: 'https://api.jeroaccounts.com/api/reseller',
+  },
+  aisubs: {
+    botHandle: 'aisubs.id/akun',
+    keyPrefix: 'با پیشوند aisk_ شروع می‌شود',
+    defaultUrl: 'https://aisubs.id/api/v1',
+    helpText:
+      'از صفحه اکانت در aisubs.id/akun کلید API بسازید. کیف پول IDR/USD را شارژ کنید؛ هر خرید مستقیم از موجودی کسر می‌شود و تحویل فوری است.',
+    docsUrl: 'https://aisubs.id',
   },
   supreme: {
     botHandle: '@SupremeLeaderShopBot',
@@ -126,6 +135,19 @@ const DEFAULT_FALLBACK_BOTS: BotProviderSetting[] = [
     is_connected: false,
   },
   {
+    key: 'aisubs',
+    name_fa: 'AISUBS Reseller',
+    enabled: true,
+    has_api_key: false,
+    api_key_masked: '',
+    base_url: 'https://aisubs.id/api/v1',
+    margin_percent: 25,
+    balance_usd: 0,
+    balance_toman: 0,
+    status_message: 'نیاز به کلید',
+    is_connected: false,
+  },
+  {
     key: 'supreme',
     name_fa: 'Supreme Leader Shop',
     enabled: false,
@@ -151,6 +173,37 @@ export const AdminBotSettingsView: React.FC = () => {
 
   // Add Custom Bot Modal State
   const [isAddModalOpen, setIsAddModalOpen] = useState(false)
+  const [supplierAlerts, setSupplierAlerts] = useState<any[]>([])
+  const [supplierProducts, setSupplierProducts] = useState<any[]>([])
+  const [pricingRules, setPricingRules] = useState<any[]>([])
+  const [selectedSourceProducts, setSelectedSourceProducts] = useState('aisubs')
+  const [syncingAll, setSyncingAll] = useState(false)
+  const [newRule, setNewRule] = useState({
+    name: '',
+    scope_type: 'global',
+    scope_key: '*',
+    margin_percent: '',
+    fixed_markup_toman: '',
+    min_price_toman: '',
+    max_price_toman: '',
+    rounding_step: '500',
+    priority: '0',
+  })
+  const [profitReport, setProfitReport] = useState<any>(null)
+  const [profitGroupBy, setProfitGroupBy] = useState('source')
+  const [topupForm, setTopupForm] = useState({
+    currency: 'USD',
+    amount: '',
+    note: '',
+  })
+  const [topups, setTopups] = useState<any[]>([])
+  const [bindingForm, setBindingForm] = useState({
+    product_id: '',
+    source_key: 'aisubs',
+    external_id: '',
+    priority: '200',
+  })
+
   const [newBotKey, setNewBotKey] = useState('')
   const [newBotName, setNewBotName] = useState('')
   const [newBotBaseURL, setNewBotBaseURL] = useState('')
@@ -164,6 +217,10 @@ export const AdminBotSettingsView: React.FC = () => {
       {
         api_key: string
         base_url: string
+        proxy_url: string
+        currency: string
+        priority: number
+        margin_percent: number
         enabled: boolean
         show_key: boolean
         saving: boolean
@@ -181,6 +238,26 @@ export const AdminBotSettingsView: React.FC = () => {
       const activeBots = botList.length > 0 ? botList : DEFAULT_FALLBACK_BOTS
       setBotProviders(activeBots)
       setDeliverySettings(dSettings)
+      apiService
+        .getSupplierAlerts()
+        .then(setSupplierAlerts)
+        .catch(() => {})
+      apiService
+        .getPricingRules()
+        .then(setPricingRules)
+        .catch(() => {})
+      apiService
+        .getSupplierProducts(selectedSourceProducts)
+        .then(setSupplierProducts)
+        .catch(() => {})
+      apiService
+        .getProfitReport({ group_by: profitGroupBy })
+        .then(setProfitReport)
+        .catch(() => {})
+      apiService
+        .getSupplierTopups(selectedSourceProducts)
+        .then(setTopups)
+        .catch(() => {})
 
       // Initialize form state
       const initialForm: Record<string, any> = {}
@@ -188,6 +265,10 @@ export const AdminBotSettingsView: React.FC = () => {
         initialForm[bot.key] = {
           api_key: '',
           base_url: bot.base_url || '',
+          proxy_url: bot.proxy_url || '',
+          currency: bot.currency || 'USD',
+          priority: bot.priority ?? 100,
+          margin_percent: bot.margin_percent ?? 25,
           enabled: bot.enabled,
           show_key: false,
           saving: false,
@@ -224,6 +305,10 @@ export const AdminBotSettingsView: React.FC = () => {
         key: botKey,
         enabled: data.enabled,
         base_url: data.base_url.trim(),
+        proxy_url: (data.proxy_url || '').trim(),
+        currency: data.currency || 'USD',
+        priority: Number(data.priority) || 100,
+        margin_percent: Number(data.margin_percent),
       }
       if (data.api_key.trim()) {
         payload.api_key = data.api_key.trim()
@@ -299,6 +384,143 @@ export const AdminBotSettingsView: React.FC = () => {
     }
   }
 
+  const loadPersistedProducts = (src: string) => {
+    setSelectedSourceProducts(src)
+    apiService
+      .getSupplierProducts(src)
+      .then(setSupplierProducts)
+      .catch(() => {})
+  }
+
+  const handleSyncAll = async () => {
+    setSyncingAll(true)
+    try {
+      const res = await apiService.syncAllSupplierCatalogs()
+      notifySuccess(
+        'همگام‌سازی انجام شد',
+        `${res?.synced || 0} منبع به‌روزرسانی شد`,
+      )
+      loadData()
+    } catch (err: any) {
+      notifyError('خطا در همگام‌سازی', err.message)
+    } finally {
+      setSyncingAll(false)
+    }
+  }
+
+  const handleCreatePricingRule = async () => {
+    try {
+      await apiService.createPricingRule({
+        name: newRule.name || 'قانون جدید',
+        scope_type: newRule.scope_type,
+        scope_key: newRule.scope_key || '*',
+        margin_percent:
+          newRule.margin_percent !== ''
+            ? Number(newRule.margin_percent)
+            : undefined,
+        fixed_markup_toman:
+          newRule.fixed_markup_toman !== ''
+            ? Number(newRule.fixed_markup_toman)
+            : undefined,
+        min_price_toman:
+          newRule.min_price_toman !== ''
+            ? Number(newRule.min_price_toman)
+            : undefined,
+        max_price_toman:
+          newRule.max_price_toman !== ''
+            ? Number(newRule.max_price_toman)
+            : undefined,
+        rounding_step:
+          newRule.rounding_step !== ''
+            ? Number(newRule.rounding_step)
+            : undefined,
+        priority: Number(newRule.priority) || 0,
+        enabled: true,
+      })
+      notifySuccess('قانون قیمت‌گذاری ذخیره شد', 'قانون جدید با موفقیت ایجاد شد')
+      setNewRule({
+        name: '',
+        scope_type: 'global',
+        scope_key: '*',
+        margin_percent: '',
+        fixed_markup_toman: '',
+        min_price_toman: '',
+        max_price_toman: '',
+        rounding_step: '500',
+        priority: '0',
+      })
+      apiService
+        .getPricingRules()
+        .then(setPricingRules)
+        .catch(() => {})
+    } catch (err: any) {
+      notifyError('خطا در ذخیره قانون', err.message)
+    }
+  }
+
+  const handleDeletePricingRule = async (id: string) => {
+    try {
+      await apiService.deletePricingRule(id)
+      apiService
+        .getPricingRules()
+        .then(setPricingRules)
+        .catch(() => {})
+    } catch (err: any) {
+      notifyError('خطا در حذف قانون', err.message)
+    }
+  }
+
+  const loadProfit = (groupBy: string) => {
+    setProfitGroupBy(groupBy)
+    apiService
+      .getProfitReport({ group_by: groupBy })
+      .then(setProfitReport)
+      .catch(() => {})
+  }
+
+  const handleTopup = async () => {
+    try {
+      await apiService.createSupplierTopup(selectedSourceProducts, {
+        currency: topupForm.currency,
+        amount: Number(topupForm.amount),
+        note: topupForm.note,
+      })
+      notifySuccess('شارژ ثبت شد', 'مبلغ شارژ تامین‌کننده در دفتر ثبت گردید')
+      setTopupForm({ currency: topupForm.currency, amount: '', note: '' })
+      apiService
+        .getSupplierTopups(selectedSourceProducts)
+        .then(setTopups)
+        .catch(() => {})
+    } catch (err: any) {
+      notifyError('خطا در ثبت شارژ', err.message)
+    }
+  }
+
+  const handleBindingSave = async () => {
+    if (!bindingForm.product_id.trim() || !bindingForm.external_id.trim()) {
+      notifyError('اطلاعات ناقص', 'شناسه محصول و شناسه خارجی الزامی است')
+      return
+    }
+    try {
+      await apiService.upsertProductSourceBinding(
+        bindingForm.product_id.trim(),
+        {
+          source_key: bindingForm.source_key,
+          external_id: bindingForm.external_id.trim(),
+          priority: Number(bindingForm.priority) || 200,
+          enabled: true,
+        },
+      )
+      notifySuccess(
+        'منبع محصول ذخیره شد',
+        'منبع جایگزین/اصلی برای محصول ثبت شد',
+      )
+      setBindingForm({ ...bindingForm, product_id: '', external_id: '' })
+    } catch (err: any) {
+      notifyError('خطا در ذخیره منبع', err.message)
+    }
+  }
+
   return (
     <div className="space-y-6 text-foreground text-right" dir="rtl">
       {/* Top Banner */}
@@ -343,6 +565,10 @@ export const AdminBotSettingsView: React.FC = () => {
           const form = formData[bot.key] || {
             api_key: '',
             base_url: bot.base_url || '',
+            proxy_url: bot.proxy_url || '',
+            currency: bot.currency || 'USD',
+            priority: bot.priority ?? 100,
+            margin_percent: bot.margin_percent ?? 25,
             enabled: bot.enabled,
             show_key: false,
             saving: false,
@@ -392,6 +618,11 @@ export const AdminBotSettingsView: React.FC = () => {
                     <span className="font-mono font-latin font-bold text-sm text-foreground">
                       ${bot.balance_usd?.toFixed(2) || '0.00'} USD
                     </span>
+                    {(bot.balance_idr || 0) > 0 && (
+                      <span className="font-mono font-latin text-[10px] text-muted-foreground block">
+                        {formatToman(bot.balance_idr || 0)} IDR
+                      </span>
+                    )}
                   </div>
                   <div className="text-left font-sans text-xs text-muted-foreground">
                     معادل: {formatToman(bot.balance_toman || 0)} تومان
@@ -476,6 +707,76 @@ export const AdminBotSettingsView: React.FC = () => {
                   />
                 </div>
 
+                {/* Source pricing & routing fields */}
+                <div className="grid grid-cols-2 gap-2">
+                  <div className="space-y-1">
+                    <label className="text-[11px] font-bold text-foreground block">
+                      ارز تسویه
+                    </label>
+                    <select
+                      value={form.currency || 'USD'}
+                      onChange={(e) =>
+                        handleFieldChange(bot.key, 'currency', e.target.value)
+                      }
+                      className="w-full h-9 px-2 text-xs rounded-field border border-border/60 bg-muted/20 text-foreground outline-none focus:border-brand"
+                    >
+                      <option value="USD">USD</option>
+                      <option value="IDR">IDR</option>
+                    </select>
+                  </div>
+                  <div className="space-y-1">
+                    <label className="text-[11px] font-bold text-foreground block">
+                      اولویت منبع
+                    </label>
+                    <input
+                      type="number"
+                      value={form.priority ?? 100}
+                      onChange={(e) =>
+                        handleFieldChange(
+                          bot.key,
+                          'priority',
+                          Number(e.target.value),
+                        )
+                      }
+                      className="w-full h-9 px-2 text-xs rounded-field border border-border/60 bg-muted/20 text-foreground font-latin outline-none focus:border-brand"
+                    />
+                  </div>
+                </div>
+                <div className="grid grid-cols-2 gap-2">
+                  <div className="space-y-1">
+                    <label className="text-[11px] font-bold text-foreground block">
+                      مارجین پیش‌فرض (%)
+                    </label>
+                    <input
+                      type="number"
+                      step="0.1"
+                      value={form.margin_percent ?? 25}
+                      onChange={(e) =>
+                        handleFieldChange(
+                          bot.key,
+                          'margin_percent',
+                          Number(e.target.value),
+                        )
+                      }
+                      className="w-full h-9 px-2 text-xs rounded-field border border-border/60 bg-muted/20 text-foreground font-latin outline-none focus:border-brand"
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <label className="text-[11px] font-bold text-foreground block">
+                      پروکسی (اختیاری)
+                    </label>
+                    <input
+                      type="text"
+                      value={form.proxy_url || ''}
+                      onChange={(e) =>
+                        handleFieldChange(bot.key, 'proxy_url', e.target.value)
+                      }
+                      placeholder="socks5://host:port"
+                      className="w-full h-9 px-2 text-xs rounded-field border border-border/60 bg-muted/20 text-foreground font-latin outline-none focus:border-brand"
+                    />
+                  </div>
+                </div>
+
                 {/* Enabled Toggle Switch */}
                 <div className="flex items-center justify-between p-2.5 rounded-control bg-muted/20 border border-border/40">
                   <span className="text-xs font-bold text-foreground">
@@ -530,6 +831,475 @@ export const AdminBotSettingsView: React.FC = () => {
             </div>
           )
         })}
+      </div>
+
+      {/* Catalog Sync, Alerts, Persisted Products */}
+      <div className="bg-card rounded-surface border border-border/80 shadow-surface p-5 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h4 className="text-sm font-black text-foreground">
+            همگام‌سازی کاتالوگ، هشدارها و محصولات ذخیره‌شده
+          </h4>
+          <button
+            type="button"
+            onClick={handleSyncAll}
+            disabled={syncingAll}
+            className="h-9 px-3 rounded-control bg-primary hover:bg-primary-hover text-primary-foreground text-xs font-black flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+          >
+            <RefreshCw
+              className={`w-3.5 h-3.5 ${syncingAll ? 'animate-spin' : ''}`}
+            />
+            <span>همگام‌سازی همه منابع</span>
+          </button>
+        </div>
+
+        {supplierAlerts.length > 0 && (
+          <div className="space-y-2">
+            <div className="text-xs font-bold text-rose-500">
+              هشدارهای فعال ({supplierAlerts.length})
+            </div>
+            {supplierAlerts.map((a) => (
+              <div
+                key={a.id}
+                className="flex items-center justify-between gap-2 p-2.5 rounded-control border border-rose-500/30 bg-rose-500/5 text-xs"
+              >
+                <div>
+                  <span className="font-mono font-latin text-[10px] text-muted-foreground">
+                    {a.source_key} · {a.alert_type}
+                  </span>
+                  <p className="text-foreground">{a.message}</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={async () => {
+                    await apiService.resolveSupplierAlert(a.id)
+                    setSupplierAlerts((prev) =>
+                      prev.filter((x) => x.id !== a.id),
+                    )
+                  }}
+                  className="h-8 px-2 rounded-control border border-border/60 text-[11px] font-bold hover:bg-muted cursor-pointer shrink-0"
+                >
+                  حل شد
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
+
+        <div className="flex flex-wrap items-center gap-2">
+          <label className="text-xs font-bold text-muted-foreground">
+            منبع محصولات ذخیره‌شده:
+          </label>
+          <select
+            value={selectedSourceProducts}
+            onChange={(e) => loadPersistedProducts(e.target.value)}
+            className="h-9 px-2 text-xs rounded-field border border-border/60 bg-muted/20 text-foreground outline-none focus:border-brand"
+          >
+            {botProviders.map((b) => (
+              <option key={b.key} value={b.key}>
+                {b.name_fa || b.key}
+              </option>
+            ))}
+          </select>
+          <button
+            type="button"
+            onClick={() => loadPersistedProducts(selectedSourceProducts)}
+            className="h-9 px-3 rounded-control border border-border/60 bg-secondary text-xs font-bold cursor-pointer"
+          >
+            بارگذاری مجدد
+          </button>
+          <button
+            type="button"
+            onClick={async () => {
+              try {
+                const res = await apiService.bulkImportSupplierProducts({
+                  source_key: selectedSourceProducts,
+                })
+                notifySuccess(
+                  'ورود گروهی انجام شد',
+                  `${res?.imported || 0} محصول وارد شد، ${res?.skipped || 0} رد شد`,
+                )
+                loadPersistedProducts(selectedSourceProducts)
+              } catch (err: any) {
+                notifyError('خطا در ورود گروهی', err.message)
+              }
+            }}
+            className="h-9 px-3 rounded-control border border-brand/40 bg-brand/10 text-brand text-xs font-bold cursor-pointer"
+          >
+            ورود گروهی محصولات فعال
+          </button>
+        </div>
+
+        {supplierProducts.length > 0 && (
+          <div className="overflow-x-auto max-h-72 overflow-y-auto border border-border/60 rounded-control">
+            <table className="w-full text-[11px] text-right">
+              <thead className="bg-muted/30 text-muted-foreground sticky top-0">
+                <tr>
+                  <th className="p-2">نام</th>
+                  <th className="p-2">ID</th>
+                  <th className="p-2">نوع تحویل</th>
+                  <th className="p-2">گارانتی</th>
+                  <th className="p-2">قابل خرید</th>
+                  <th className="p-2">انبار تامین‌کننده</th>
+                  <th className="p-2">هزینه USD</th>
+                  <th className="p-2">قیمت پیشنهادی</th>
+                  <th className="p-2">وضعیت</th>
+                </tr>
+              </thead>
+              <tbody>
+                {supplierProducts.slice(0, 200).map((sp) => (
+                  <tr key={sp.id} className="border-t border-border/40">
+                    <td className="p-2 font-bold">{sp.name}</td>
+                    <td className="p-2 font-mono font-latin" dir="ltr">
+                      {sp.external_id}
+                    </td>
+                    <td className="p-2">{sp.delivery_kind || '-'}</td>
+                    <td className="p-2">{sp.warranty || '-'}</td>
+                    <td className="p-2 font-mono font-latin">{sp.stock}</td>
+                    <td className="p-2 font-mono font-latin">
+                      {sp.shop_stock}
+                    </td>
+                    <td className="p-2 font-mono font-latin">
+                      ${(sp.cost_usd || 0).toFixed(2)}
+                    </td>
+                    <td className="p-2 font-mono font-latin">
+                      {formatToman(sp.price_toman || 0)}
+                    </td>
+                    <td className="p-2">
+                      {sp.is_active ? '🟢 فعال' : '⚪ غیرفعال'}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+
+      {/* Pricing Rules Panel */}
+      <div className="bg-card rounded-surface border border-border/80 shadow-surface p-5 space-y-4">
+        <div className="flex items-center justify-between">
+          <h4 className="text-sm font-black text-foreground">
+            قوانین قیمت‌گذاری (مارجین، مارک‌آپ، رند)
+          </h4>
+        </div>
+        <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-9 gap-2 text-xs">
+          <input
+            placeholder="نام قانون"
+            value={newRule.name}
+            onChange={(e) => setNewRule({ ...newRule, name: e.target.value })}
+            className="h-9 px-2 rounded-field border border-border/60 bg-muted/20"
+          />
+          <select
+            value={newRule.scope_type}
+            onChange={(e) =>
+              setNewRule({
+                ...newRule,
+                scope_type: e.target.value,
+                scope_key:
+                  e.target.value === 'global' ? '*' : newRule.scope_key,
+              })
+            }
+            className="h-9 px-2 rounded-field border border-border/60 bg-muted/20"
+          >
+            <option value="global">global</option>
+            <option value="source">source</option>
+            <option value="group">group</option>
+            <option value="product">product</option>
+          </select>
+          <input
+            placeholder="scope_key (aisubs / group / product id)"
+            value={newRule.scope_key}
+            onChange={(e) =>
+              setNewRule({ ...newRule, scope_key: e.target.value })
+            }
+            className="h-9 px-2 rounded-field border border-border/60 bg-muted/20 font-latin"
+          />
+          <input
+            type="number"
+            step="0.1"
+            placeholder="margin %"
+            value={newRule.margin_percent}
+            onChange={(e) =>
+              setNewRule({ ...newRule, margin_percent: e.target.value })
+            }
+            className="h-9 px-2 rounded-field border border-border/60 bg-muted/20 font-latin"
+          />
+          <input
+            type="number"
+            placeholder="fixed markup"
+            value={newRule.fixed_markup_toman}
+            onChange={(e) =>
+              setNewRule({ ...newRule, fixed_markup_toman: e.target.value })
+            }
+            className="h-9 px-2 rounded-field border border-border/60 bg-muted/20 font-latin"
+          />
+          <input
+            type="number"
+            placeholder="min price"
+            value={newRule.min_price_toman}
+            onChange={(e) =>
+              setNewRule({ ...newRule, min_price_toman: e.target.value })
+            }
+            className="h-9 px-2 rounded-field border border-border/60 bg-muted/20 font-latin"
+          />
+          <input
+            type="number"
+            placeholder="max price"
+            value={newRule.max_price_toman}
+            onChange={(e) =>
+              setNewRule({ ...newRule, max_price_toman: e.target.value })
+            }
+            className="h-9 px-2 rounded-field border border-border/60 bg-muted/20 font-latin"
+          />
+          <input
+            type="number"
+            placeholder="rounding"
+            value={newRule.rounding_step}
+            onChange={(e) =>
+              setNewRule({ ...newRule, rounding_step: e.target.value })
+            }
+            className="h-9 px-2 rounded-field border border-border/60 bg-muted/20 font-latin"
+          />
+          <input
+            type="number"
+            placeholder="priority"
+            value={newRule.priority}
+            onChange={(e) =>
+              setNewRule({ ...newRule, priority: e.target.value })
+            }
+            className="h-9 px-2 rounded-field border border-border/60 bg-muted/20 font-latin"
+          />
+        </div>
+        <button
+          type="button"
+          onClick={handleCreatePricingRule}
+          className="h-9 px-4 rounded-control bg-primary hover:bg-primary-hover text-primary-foreground text-xs font-black flex items-center gap-1.5 cursor-pointer"
+        >
+          <Plus className="w-3.5 h-3.5" />
+          <span>افزودن قانون قیمت‌گذاری</span>
+        </button>
+        {pricingRules.length > 0 && (
+          <div className="space-y-2">
+            {pricingRules.map((r) => (
+              <div
+                key={r.id}
+                className="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-control border border-border/60 bg-muted/10 text-xs"
+              >
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="font-bold">{r.name}</span>
+                  <span className="font-mono font-latin text-[10px] bg-muted px-1.5 py-0.5 rounded">
+                    {r.scope_type}:{r.scope_key}
+                  </span>
+                  {r.margin_percent != null && (
+                    <span className="font-latin">
+                      margin {r.margin_percent}%
+                    </span>
+                  )}
+                  {r.fixed_markup_toman != null && r.fixed_markup_toman > 0 && (
+                    <span className="font-latin">
+                      +{formatToman(r.fixed_markup_toman)}
+                    </span>
+                  )}
+                  {r.min_price_toman != null && r.min_price_toman > 0 && (
+                    <span className="font-latin">
+                      min {formatToman(r.min_price_toman)}
+                    </span>
+                  )}
+                  {r.max_price_toman != null && r.max_price_toman > 0 && (
+                    <span className="font-latin">
+                      max {formatToman(r.max_price_toman)}
+                    </span>
+                  )}
+                  {r.rounding_step && (
+                    <span className="font-latin">round {r.rounding_step}</span>
+                  )}
+                  <span className="font-latin text-muted-foreground">
+                    P{r.priority}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => handleDeletePricingRule(r.id)}
+                  className="text-rose-500 hover:text-rose-400 cursor-pointer"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* Profit / Topup / Source bindings */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div className="bg-card rounded-surface border border-border/80 shadow-surface p-4 space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <h4 className="text-xs font-black">گزارش سود و هزینه</h4>
+            <select
+              value={profitGroupBy}
+              onChange={(e) => loadProfit(e.target.value)}
+              className="h-8 px-2 text-[11px] rounded-field border border-border/60 bg-muted/20"
+            >
+              <option value="source">بر اساس منبع</option>
+              <option value="product">بر اساس محصول</option>
+              <option value="day">بر اساس روز</option>
+            </select>
+          </div>
+          {profitReport && (
+            <>
+              <div className="grid grid-cols-3 gap-2 text-center text-[11px]">
+                <div className="p-2 rounded-control bg-muted/20">
+                  <div className="text-muted-foreground">فروش</div>
+                  <div className="font-bold font-latin">
+                    {formatToman(profitReport.total_revenue_toman || 0)}
+                  </div>
+                </div>
+                <div className="p-2 rounded-control bg-muted/20">
+                  <div className="text-muted-foreground">هزینه</div>
+                  <div className="font-bold font-latin">
+                    {formatToman(profitReport.total_cost_toman || 0)}
+                  </div>
+                </div>
+                <div className="p-2 rounded-control bg-emerald-500/10">
+                  <div className="text-muted-foreground">سود</div>
+                  <div className="font-bold font-latin text-emerald-500">
+                    {formatToman(profitReport.total_profit_toman || 0)}
+                  </div>
+                </div>
+              </div>
+              <div className="max-h-40 overflow-y-auto space-y-1 text-[11px]">
+                {(profitReport.items || [])
+                  .slice(0, 20)
+                  .map((it: any, idx: number) => (
+                    <div
+                      key={idx}
+                      className="flex items-center justify-between p-1.5 border-b border-border/40"
+                    >
+                      <span className="font-mono font-latin">
+                        {it.group_key || '-'}
+                      </span>
+                      <span className="font-latin">
+                        {formatToman(it.profit_toman)} (
+                        {Number(it.margin_percent || 0).toFixed(1)}%)
+                      </span>
+                    </div>
+                  ))}
+              </div>
+            </>
+          )}
+        </div>
+
+        <div className="bg-card rounded-surface border border-border/80 shadow-surface p-4 space-y-3">
+          <h4 className="text-xs font-black">
+            دفتر شارژ تامین‌کننده ({selectedSourceProducts})
+          </h4>
+          <div className="grid grid-cols-3 gap-2">
+            <select
+              value={topupForm.currency}
+              onChange={(e) =>
+                setTopupForm({ ...topupForm, currency: e.target.value })
+              }
+              className="h-9 px-2 text-xs rounded-field border border-border/60 bg-muted/20"
+            >
+              <option value="USD">USD</option>
+              <option value="IDR">IDR</option>
+            </select>
+            <input
+              type="number"
+              placeholder="مبلغ"
+              value={topupForm.amount}
+              onChange={(e) =>
+                setTopupForm({ ...topupForm, amount: e.target.value })
+              }
+              className="h-9 px-2 text-xs rounded-field border border-border/60 bg-muted/20 font-latin"
+            />
+            <input
+              placeholder="توضیح"
+              value={topupForm.note}
+              onChange={(e) =>
+                setTopupForm({ ...topupForm, note: e.target.value })
+              }
+              className="h-9 px-2 text-xs rounded-field border border-border/60 bg-muted/20"
+            />
+          </div>
+          <button
+            type="button"
+            onClick={handleTopup}
+            className="h-8 px-3 rounded-control bg-primary text-primary-foreground text-[11px] font-black cursor-pointer"
+          >
+            ثبت شارژ
+          </button>
+          <div className="max-h-32 overflow-y-auto space-y-1 text-[11px]">
+            {topups.slice(0, 20).map((t: any) => (
+              <div
+                key={t.id}
+                className="flex justify-between p-1.5 border-b border-border/40"
+              >
+                <span className="font-latin">
+                  {t.currency} {t.amount}
+                </span>
+                <span className="text-muted-foreground">
+                  {t.created_by || '-'}
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="bg-card rounded-surface border border-border/80 shadow-surface p-4 space-y-3">
+          <h4 className="text-xs font-black">
+            منبع جایگزین برای محصول (Multi-source)
+          </h4>
+          <div className="space-y-2">
+            <input
+              placeholder="Product UUID"
+              value={bindingForm.product_id}
+              onChange={(e) =>
+                setBindingForm({ ...bindingForm, product_id: e.target.value })
+              }
+              className="w-full h-9 px-2 text-xs rounded-field border border-border/60 bg-muted/20 font-latin"
+            />
+            <div className="grid grid-cols-2 gap-2">
+              <select
+                value={bindingForm.source_key}
+                onChange={(e) =>
+                  setBindingForm({ ...bindingForm, source_key: e.target.value })
+                }
+                className="h-9 px-2 text-xs rounded-field border border-border/60 bg-muted/20"
+              >
+                {botProviders.map((b) => (
+                  <option key={b.key} value={b.key}>
+                    {b.key}
+                  </option>
+                ))}
+              </select>
+              <input
+                type="number"
+                placeholder="priority"
+                value={bindingForm.priority}
+                onChange={(e) =>
+                  setBindingForm({ ...bindingForm, priority: e.target.value })
+                }
+                className="h-9 px-2 text-xs rounded-field border border-border/60 bg-muted/20 font-latin"
+              />
+            </div>
+            <input
+              placeholder="External product ID (e.g. gemini-pro-18m)"
+              value={bindingForm.external_id}
+              onChange={(e) =>
+                setBindingForm({ ...bindingForm, external_id: e.target.value })
+              }
+              className="w-full h-9 px-2 text-xs rounded-field border border-border/60 bg-muted/20 font-latin"
+            />
+            <button
+              type="button"
+              onClick={handleBindingSave}
+              className="h-8 px-3 rounded-control bg-primary text-primary-foreground text-[11px] font-black cursor-pointer"
+            >
+              ذخیره منبع محصول
+            </button>
+          </div>
+        </div>
       </div>
 
       {/* Add Custom Bot Modal */}

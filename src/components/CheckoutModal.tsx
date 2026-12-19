@@ -324,9 +324,8 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
               <div className="flex items-start gap-2 text-[11px] leading-relaxed text-muted-foreground pt-1">
                 <Lock className="h-3.5 w-3.5 shrink-0 text-blue-600 dark:text-blue-400 mt-0.5" />
                 <span>
-                  <b>ضمانت امنیت {getSiteBrandName('پلی شاپ')}:</b> رمز عبور با
-                  AES-256-GCM رمزنگاری شده و بلافاصله پس از تکمیل سفارش، برای
-                  همیشه از سرور پاکسازی (Zeroize) خواهد شد.
+                  <b>حریم خصوصی {getSiteBrandName('پلی شاپ')}:</b> اطلاعات حساب
+                  شما فقط برای انجام این سفارش استفاده می‌شود.
                 </span>
               </div>
             </div>

@@ -1,7 +1,9 @@
-import { Lock, LogIn } from 'lucide-react'
+import { Loader2, Lock, LogIn } from 'lucide-react'
 import type React from 'react'
-import { Link, useLocation } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
 import { apiService } from '../../services/api'
+import { AuthModal } from '../AuthModal'
 
 interface AdminProtectedRouteProps {
   children: React.ReactNode
@@ -10,10 +12,53 @@ interface AdminProtectedRouteProps {
 export const AdminProtectedRoute: React.FC<AdminProtectedRouteProps> = ({
   children,
 }) => {
-  const location = useLocation()
-  const token = apiService.getAdminToken()
+  const navigate = useNavigate()
+  const [checking, setChecking] = useState(true)
+  const [loggedIn, setLoggedIn] = useState(false)
+  const [isAdmin, setIsAdmin] = useState(false)
+  const [isAuthOpen, setIsAuthOpen] = useState(false)
 
-  if (!token) {
+  const checkAccess = async () => {
+    if (!apiService.isCustomerLoggedIn()) {
+      setLoggedIn(false)
+      setIsAdmin(false)
+      setChecking(false)
+      return
+    }
+    setLoggedIn(true)
+    const cached = apiService.getCustomerUser()
+    if (cached) {
+      setIsAdmin(Boolean(cached.is_admin))
+      setChecking(false)
+      return
+    }
+    const profile = await apiService.getCustomerProfile()
+    if (profile) {
+      apiService.setCustomerUser(profile)
+      setIsAdmin(Boolean(profile.is_admin))
+    } else {
+      setLoggedIn(false)
+      setIsAdmin(false)
+    }
+    setChecking(false)
+  }
+
+  useEffect(() => {
+    checkAccess()
+  }, [])
+
+  if (checking) {
+    return (
+      <div
+        dir="rtl"
+        className="min-h-screen bg-background text-foreground flex items-center justify-center"
+      >
+        <Loader2 className="w-7 h-7 animate-spin text-brand" />
+      </div>
+    )
+  }
+
+  if (!loggedIn || !isAdmin) {
     return (
       <div
         dir="rtl"
@@ -26,23 +71,29 @@ export const AdminProtectedRoute: React.FC<AdminProtectedRouteProps> = ({
 
           <div className="space-y-1.5">
             <h2 className="text-xl font-black text-foreground">
-              دسترسی غیرمجاز به پنل مدیریت
+              {loggedIn ? 'عدم دسترسی به پنل مدیریت' : 'ورود به حساب کاربری'}
             </h2>
             <p className="text-xs text-muted-foreground leading-relaxed">
-              برای دسترسی به پنل مدیریت و عملیات سازمانی آناهیکس، ابتدا باید با
-              حساب مدیریتی احراز هویت شوید.
+              {loggedIn
+                ? 'حساب کاربری فعلی شما دسترسی مدیریت ندارد. لطفاً با حساب مدیریتی (ایمیل مدیر) وارد شوید.'
+                : 'برای ورود به فروشگاه و پنل مدیریت از یک حساب واحد با ایمیل و رمز عبور استفاده کنید.'}
             </p>
           </div>
 
           <div className="pt-2 flex flex-col sm:flex-row gap-2.5">
-            <Link
-              to="/admin/login"
-              state={{ from: location }}
+            <button
+              type="button"
+              onClick={() => {
+                if (loggedIn && !isAdmin) {
+                  apiService.removeCustomerToken()
+                }
+                setIsAuthOpen(true)
+              }}
               className="flex-1 h-10 px-4 rounded-control bg-primary hover:bg-primary-hover text-primary-foreground font-black text-xs duration-motion active:scale-[0.98] shadow-control flex items-center justify-center gap-2 cursor-pointer"
             >
               <LogIn className="w-4 h-4" />
-              <span>ورود به پنل ادمین</span>
-            </Link>
+              <span>ورود با حساب کاربری</span>
+            </button>
 
             <Link
               to="/"
@@ -52,6 +103,24 @@ export const AdminProtectedRoute: React.FC<AdminProtectedRouteProps> = ({
             </Link>
           </div>
         </div>
+
+        <AuthModal
+          isOpen={isAuthOpen}
+          initialMode="login"
+          onClose={() => setIsAuthOpen(false)}
+          onSuccess={(profile) => {
+            setIsAuthOpen(false)
+            if (profile?.is_admin) {
+              apiService.setCustomerUser(profile)
+              setLoggedIn(true)
+              setIsAdmin(true)
+            } else {
+              setLoggedIn(true)
+              setIsAdmin(false)
+              navigate('/', { replace: true })
+            }
+          }}
+        />
       </div>
     )
   }

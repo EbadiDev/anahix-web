@@ -135,13 +135,6 @@ export const StorefrontPage: React.FC<StorefrontPageProps> = ({
         link_url: 'https://ecunion.ir',
         is_active: true,
       },
-      {
-        id: 'security_vault',
-        title: 'ضمانت امنیت داده‌ها و Zeroize',
-        image_url: '/images/security-seal.svg',
-        link_url: '#',
-        is_active: true,
-      },
     ]
   }, [themeSettings?.footer_badges_json])
   const [loading, setLoading] = useState(true)
@@ -492,11 +485,6 @@ export const StorefrontPage: React.FC<StorefrontPageProps> = ({
       content: `در حالت «لینک فوری»، بلافاصله پس از پرداخت لینک دعوت فمیلی اختصاصی برای شما صادر شده و درجا روی جیمیل شما فعال می‌شود. در حالت «ارتقای اکانت شخصی»، اپراتور متخصص ${brandName} با ورود امن و تبادل لایو کد ۲FA اشتراک را مستقیم روی اکانت خودتان تمدید می‌کند.`,
     },
     {
-      id: 'faq-3',
-      title: 'سیاست امنیتی Zeroize رمزهای عبور چگونه کار می‌کند؟',
-      content: `در سیستم ${brandName}، اطلاعات حساس و کلمه عبور وارد شده توسط الگوریتم رمزنگاری نامتقارن محافظت شده و بلافاصله پس از تکمیل فرآیند فعال‌سازی توسط اپراتور، رمز عبور به طور برگشت‌ناپذیر از پایگاه داده سرور پاکسازی (Zeroize) می‌شود.`,
-    },
-    {
       id: 'faq-4',
       title: 'در صورت بروز مشکل در فرآیند فعال‌سازی چه باید کرد؟',
       content: `پشتیبانی ۲۴ ساعته تلگرام ${brandName} (${supportTelegram}) آماده پاسخگویی سریع است. همچنین می‌توانید با شماره سفارش خود وضعیت را در تب «پیگیری سفارش» لحظه‌ای رصد نمایید.`,
@@ -785,7 +773,7 @@ export const StorefrontPage: React.FC<StorefrontPageProps> = ({
 
                 <p className="text-xs sm:text-base text-muted-foreground leading-relaxed max-w-xl">
                   {themeSettings?.hero_description ||
-                    'دسترسی مستقیم و پایدار به قدرتمندترین ابزارهای هوش مصنوعی روز جهان با پرداخت ریالی عضو شتاب، تضمین بدون مسدودی و پروتکل امنیتی Zeroize.'}
+                    'دسترسی مستقیم و پایدار به قدرتمندترین ابزارهای هوش مصنوعی روز جهان با پرداخت ریالی عضو شتاب و تضمین بدون مسدودی.'}
                 </p>
 
                 <div className="pt-2 flex flex-wrap items-center gap-3 sm:gap-4 text-xs text-muted-foreground">
@@ -795,7 +783,7 @@ export const StorefrontPage: React.FC<StorefrontPageProps> = ({
                   </div>
                   <div className="flex items-center gap-1.5">
                     <Lock className="h-4 w-4 text-brand" />
-                    <span>پروتکل امنیت کلمه عبور (Zeroize)</span>
+                    <span>پشتیبانی از پرداخت تا تحویل</span>
                   </div>
                   <div className="flex items-center gap-1.5">
                     <CreditCard className="h-4 w-4 text-brand" />
@@ -1501,11 +1489,10 @@ export const StorefrontPage: React.FC<StorefrontPageProps> = ({
                   <Lock className="h-4 w-4" />
                 </div>
                 <h4 className="font-bold text-xs sm:text-sm text-foreground">
-                  سیاست نابودسازی رمز (Zeroize)
+                  حریم خصوصی اطلاعات
                 </h4>
                 <p className="text-[11px] text-muted-foreground leading-relaxed">
-                  کلمه عبور ارائه شده در ارتقای شخصی پس از اتمام سفارش فوراً از
-                  دیتابیس امحا می‌شود.
+                  اطلاعات حساب شما فقط برای انجام سفارش استفاده می‌شود.
                 </p>
               </div>
 

@@ -46,6 +46,7 @@ import type {
   OrderStatus,
   PaginatedLogsResponse,
   PaymentGateway,
+  PricingRule,
   Product,
   ProductDetail,
   ProductGroup,
@@ -61,6 +62,7 @@ import type {
   StoreCategory,
   SubmitReviewRequest,
   SubmitReviewResponse,
+  SupplierProductRecord,
   SystemAnnouncement,
   ThemeSettings,
   TicketAttachment,
@@ -254,19 +256,20 @@ async function safeJsonParse(res: Response): Promise<any> {
   return await res.json()
 }
 
-function isJwtExpired(token: string | null): boolean {
-  if (!token) return true
-  try {
-    const parts = token.split('.')
-    if (parts.length !== 3) return true
-    const payload = JSON.parse(atob(parts[1]))
-    if (payload.exp && payload.exp * 1000 <= Date.now()) {
-      return true
-    }
-    return false
-  } catch {
-    return true
-  }
+let currentTurnstileToken = ''
+
+export function setTurnstileToken(token: string) {
+  currentTurnstileToken = token || ''
+}
+
+export function getTurnstileToken(): string {
+  return currentTurnstileToken
+}
+
+function takeTurnstileToken(): string | undefined {
+  const token = currentTurnstileToken
+  currentTurnstileToken = ''
+  return token || undefined
 }
 
 export const apiService = {
@@ -782,43 +785,8 @@ export const apiService = {
 
   // Admin Token Storage
   getAdminToken(): string | null {
-    const adm = localStorage.getItem('anahix_admin_token')
-    if (adm && adm !== 'null' && adm !== 'undefined' && !isJwtExpired(adm)) {
-      return adm
-    }
-    if (adm && isJwtExpired(adm)) {
-      localStorage.removeItem('anahix_admin_token')
-    }
-    const cust = localStorage.getItem('anahix_customer_token')
-    if (
-      cust &&
-      cust !== 'null' &&
-      cust !== 'undefined' &&
-      !isJwtExpired(cust)
-    ) {
-      return cust
-    }
-    return null
-  },
-  async exchangeAdminToken(): Promise<string | null> {
-    const custToken = this.getCustomerToken()
-    if (!custToken || isJwtExpired(custToken)) return null
-    try {
-      const res = await fetch('/api/v1/admin/auth/exchange', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${custToken}`,
-        },
-      })
-      const json = await res.json()
-      if (res.ok && json.code === 200 && json.data?.token) {
-        this.setAdminToken(json.data.token)
-        this.setAdminUser(json.data)
-        return json.data.token
-      }
-    } catch {}
-    return null
+    // Unified login: admin APIs accept the authenticated customer token for is_admin accounts.
+    return this.getCustomerToken()
   },
   setAdminToken(token: string) {
     localStorage.setItem('anahix_admin_token', token)
@@ -836,7 +804,7 @@ export const apiService = {
         return null
       }
     }
-    const custRaw = localStorage.getItem('anahix_customer')
+    const custRaw = localStorage.getItem('anahix_customer_user')
     if (custRaw) {
       try {
         const cust = JSON.parse(custRaw)
@@ -856,51 +824,6 @@ export const apiService = {
   },
 
   // Admin Auth
-  async checkAdminLoginIP(): Promise<{
-    is_banned: boolean
-    reason?: string
-    is_site_user?: boolean
-    kick_out?: boolean
-    ip?: string
-  }> {
-    try {
-      const res = await fetch('/api/v1/admin/auth/check-ip')
-      if (res.ok) {
-        const json = await res.json()
-        if (json.data) return json.data
-      }
-    } catch {}
-    return { is_banned: false }
-  },
-
-  async adminLogin(
-    username: string,
-    password: string,
-  ): Promise<{
-    token: string
-    username: string
-    full_name: string
-    role: string
-  }> {
-    const res = await fetch('/api/v1/admin/auth/login', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ username, password }),
-    })
-    const json = await res.json()
-    if (!res.ok || json.code !== 200) {
-      const err: any = new Error(
-        json.msg || 'نام کاربری یا رمز عبور اشتباه است',
-      )
-      err.data = json.data
-      err.code = json.code
-      throw err
-    }
-    this.setAdminToken(json.data.token)
-    this.setAdminUser(json.data)
-    return json.data
-  },
-
   // Admin Queue Orders
   async getAdminQueueOrders(): Promise<any[]> {
     const token = this.getAdminToken()
@@ -1056,9 +979,13 @@ export const apiService = {
     customer_phone: string
     payment_method?: string
   }): Promise<any> {
+    const token = this.getCustomerToken()
     const res = await fetch('/api/v1/virtual-numbers/orders', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
       body: JSON.stringify(payload),
     })
     const json = await res.json()
@@ -1069,7 +996,10 @@ export const apiService = {
   },
 
   async getVirtualOrderDetail(orderId: string): Promise<any> {
-    const res = await fetch(`/api/v1/virtual-numbers/orders/${orderId}`)
+    const token = this.getCustomerToken()
+    const res = await fetch(`/api/v1/virtual-numbers/orders/${orderId}`, {
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+    })
     const json = await res.json()
     if (!res.ok || json.code !== 200) {
       throw new Error(json.msg || 'سفارش یافت نشد')
@@ -1078,23 +1008,35 @@ export const apiService = {
   },
 
   async cancelVirtualOrder(orderId: string): Promise<boolean> {
+    const token = this.getCustomerToken()
     const res = await fetch(
       `/api/v1/virtual-numbers/orders/${orderId}/cancel`,
       {
         method: 'POST',
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
       },
     )
-    return res.ok
+    const json = await res.json()
+    if (!res.ok || json.code !== 200) {
+      throw new Error(json.msg || 'خطا در لغو سفارش شماره مجازی')
+    }
+    return true
   },
 
   async finishVirtualOrder(orderId: string): Promise<boolean> {
+    const token = this.getCustomerToken()
     const res = await fetch(
       `/api/v1/virtual-numbers/orders/${orderId}/finish`,
       {
         method: 'POST',
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
       },
     )
-    return res.ok
+    const json = await res.json()
+    if (!res.ok || json.code !== 200) {
+      throw new Error(json.msg || 'خطا در نهایی‌سازی سفارش شماره مجازی')
+    }
+    return true
   },
 
   // Delivery Engine & Instant Fulfillment Infrastructure API Methods
@@ -1271,7 +1213,10 @@ export const apiService = {
     enabled?: boolean
     api_key?: string
     base_url?: string
+    proxy_url?: string
     margin_percent?: number
+    currency?: string
+    priority?: number
   }): Promise<any> {
     const token = this.getAdminToken()
     const res = await fetch('/api/v1/admin/providers/settings', {
@@ -1287,6 +1232,234 @@ export const apiService = {
       throw new Error(json.msg || 'خطا در ذخیره تنظیمات ربات')
     }
     return json.data
+  },
+
+  async getSupplierAlerts(includeResolved = false): Promise<any[]> {
+    const token = this.getAdminToken()
+    const res = await fetch(
+      `/api/v1/admin/providers/alerts?include_resolved=${includeResolved}`,
+      { headers: { Authorization: `Bearer ${token}` } },
+    )
+    const json = await res.json()
+    if (!res.ok || json.code !== 200) return []
+    return json.data || []
+  },
+
+  async resolveSupplierAlert(id: string): Promise<void> {
+    const token = this.getAdminToken()
+    await fetch(`/api/v1/admin/providers/alerts/${id}/resolve`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}` },
+    })
+  },
+
+  async syncAllSupplierCatalogs(): Promise<any> {
+    const token = this.getAdminToken()
+    const res = await fetch('/api/v1/admin/providers/sync-all', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}` },
+    })
+    const json = await res.json()
+    if (!res.ok || json.code !== 200) {
+      throw new Error(json.msg || 'خطا در همگام‌سازی کاتالوگ تامین‌کنندگان')
+    }
+    return json.data
+  },
+
+  async bulkImportSupplierProducts(payload: {
+    source_key: string
+    category?: string
+    group_tag?: string
+    delivery_strategy?: string
+  }): Promise<any> {
+    const token = this.getAdminToken()
+    const res = await fetch('/api/v1/admin/providers/products/bulk-import', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify(payload),
+    })
+    const json = await res.json()
+    if (!res.ok || json.code !== 200) {
+      throw new Error(json.msg || 'خطا در وارد کردن گروهی محصولات')
+    }
+    return json.data
+  },
+
+  async getSupplierTopups(sourceKey: string): Promise<any[]> {
+    const token = this.getAdminToken()
+    const res = await fetch(
+      `/api/v1/admin/providers/${encodeURIComponent(sourceKey)}/topups`,
+      { headers: { Authorization: `Bearer ${token}` } },
+    )
+    const json = await res.json()
+    if (!res.ok || json.code !== 200) return []
+    return json.data || []
+  },
+
+  async createSupplierTopup(
+    sourceKey: string,
+    payload: {
+      currency: string
+      amount: number
+      reference?: string
+      note?: string
+    },
+  ): Promise<any> {
+    const token = this.getAdminToken()
+    const res = await fetch(
+      `/api/v1/admin/providers/${encodeURIComponent(sourceKey)}/topups`,
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify(payload),
+      },
+    )
+    const json = await res.json()
+    if (!res.ok || json.code !== 200) {
+      throw new Error(json.msg || 'خطا در ثبت شارژ تامین‌کننده')
+    }
+    return json.data
+  },
+
+  async getProductSourceBindings(productId: string): Promise<any[]> {
+    const token = this.getAdminToken()
+    const res = await fetch(
+      `/api/v1/admin/products/${encodeURIComponent(productId)}/supplier-bindings`,
+      { headers: { Authorization: `Bearer ${token}` } },
+    )
+    const json = await res.json()
+    if (!res.ok || json.code !== 200) return []
+    return json.data || []
+  },
+
+  async upsertProductSourceBinding(
+    productId: string,
+    payload: {
+      source_key: string
+      external_id: string
+      priority?: number
+      enabled?: boolean
+    },
+  ): Promise<any> {
+    const token = this.getAdminToken()
+    const res = await fetch(
+      `/api/v1/admin/products/${encodeURIComponent(productId)}/supplier-bindings`,
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify(payload),
+      },
+    )
+    const json = await res.json()
+    if (!res.ok || json.code !== 200) {
+      throw new Error(json.msg || 'خطا در ذخیره منبع جایگزین')
+    }
+    return json.data
+  },
+
+  async getProfitReport(params?: {
+    group_by?: string
+    from?: string
+    to?: string
+  }): Promise<any> {
+    const token = this.getAdminToken()
+    const qs = new URLSearchParams()
+    if (params?.group_by) qs.set('group_by', params.group_by)
+    if (params?.from) qs.set('from', params.from)
+    if (params?.to) qs.set('to', params.to)
+    const res = await fetch(
+      `/api/v1/admin/reports/profit${qs.toString() ? `?${qs.toString()}` : ''}`,
+      { headers: { Authorization: `Bearer ${token}` } },
+    )
+    const json = await res.json()
+    if (!res.ok || json.code !== 200) {
+      throw new Error(json.msg || 'خطا در گزارش سود و هزینه')
+    }
+    return json.data
+  },
+
+  async getPricingRules(): Promise<PricingRule[]> {
+    const token = this.getAdminToken()
+    const res = await fetch('/api/v1/admin/pricing-rules', {
+      headers: { Authorization: `Bearer ${token}` },
+    })
+    const json = await res.json()
+    if (!res.ok || json.code !== 200) {
+      throw new Error(json.msg || 'خطا در دریافت قوانین قیمت‌گذاری')
+    }
+    return json.data || []
+  },
+
+  async createPricingRule(payload: any): Promise<PricingRule> {
+    const token = this.getAdminToken()
+    const res = await fetch('/api/v1/admin/pricing-rules', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify(payload),
+    })
+    const json = await res.json()
+    if (!res.ok || json.code !== 200) {
+      throw new Error(json.msg || 'خطا در ایجاد قانون قیمت‌گذاری')
+    }
+    return json.data
+  },
+
+  async updatePricingRule(id: string, payload: any): Promise<PricingRule> {
+    const token = this.getAdminToken()
+    const res = await fetch(`/api/v1/admin/pricing-rules/${id}`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify(payload),
+    })
+    const json = await res.json()
+    if (!res.ok || json.code !== 200) {
+      throw new Error(json.msg || 'خطا در به‌روزرسانی قانون قیمت‌گذاری')
+    }
+    return json.data
+  },
+
+  async deletePricingRule(id: string): Promise<void> {
+    const token = this.getAdminToken()
+    const res = await fetch(`/api/v1/admin/pricing-rules/${id}`, {
+      method: 'DELETE',
+      headers: { Authorization: `Bearer ${token}` },
+    })
+    const json = await res.json()
+    if (!res.ok || json.code !== 200) {
+      throw new Error(json.msg || 'خطا در حذف قانون قیمت‌گذاری')
+    }
+  },
+
+  async getSupplierProducts(
+    provider?: string,
+  ): Promise<SupplierProductRecord[]> {
+    const token = this.getAdminToken()
+    const url = provider
+      ? `/api/v1/admin/providers/products?provider=${encodeURIComponent(provider)}`
+      : '/api/v1/admin/providers/products'
+    const res = await fetch(url, {
+      headers: { Authorization: `Bearer ${token}` },
+    })
+    const json = await res.json()
+    if (!res.ok || json.code !== 200) {
+      throw new Error(json.msg || 'خطا در دریافت کاتالوگ ذخیره‌شده تامین‌کنندگان')
+    }
+    return json.data || []
   },
 
   async testBotProviderConnection(payload: {
@@ -1509,6 +1682,8 @@ export const apiService = {
 
   setCustomerToken(token: string) {
     localStorage.setItem('anahix_customer_token', token)
+    localStorage.removeItem('anahix_admin_token')
+    localStorage.removeItem('anahix_admin_user')
   },
 
   removeCustomerToken() {
@@ -1533,7 +1708,7 @@ export const apiService = {
     const res = await fetch('/api/v1/auth/otp/send', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ mobile }),
+      body: JSON.stringify({ mobile, turnstile_token: takeTurnstileToken() }),
     })
     const json = await res.json()
     if (!res.ok || json.code !== 200) {
@@ -1554,6 +1729,9 @@ export const apiService = {
     }
     if (json.data?.token) {
       this.setCustomerToken(json.data.token)
+    }
+    if (json.data?.customer) {
+      this.setCustomerUser(json.data.customer)
     }
     return json.data
   },
@@ -3556,19 +3734,9 @@ export const apiService = {
     if (params?.end_date) searchParams.set('end_date', params.end_date)
 
     const query = searchParams.toString() ? `?${searchParams.toString()}` : ''
-    let res = await fetch(`/api/v1/admin/bi/overview${query}`, {
+    const res = await fetch(`/api/v1/admin/bi/overview${query}`, {
       headers: { Authorization: `Bearer ${token}` },
     })
-
-    // If 401, auto-exchange customer token for admin session and retry once
-    if (res.status === 401 && this.isCustomerLoggedIn()) {
-      const refreshedToken = await this.exchangeAdminToken()
-      if (refreshedToken) {
-        res = await fetch(`/api/v1/admin/bi/overview${query}`, {
-          headers: { Authorization: `Bearer ${refreshedToken}` },
-        })
-      }
-    }
 
     const json = await res.json()
     if (!res.ok || json.code !== 200) {
@@ -3855,7 +4023,11 @@ export const apiService = {
     const res = await fetch('/api/v1/auth/password/login', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ identifier, password }),
+      body: JSON.stringify({
+        identifier,
+        password,
+        turnstile_token: takeTurnstileToken(),
+      }),
     })
     const json = await safeJsonParse(res)
     if (!res.ok || json.code !== 200) {
@@ -3863,6 +4035,9 @@ export const apiService = {
     }
     if (json.data?.token) {
       this.setCustomerToken(json.data.token)
+    }
+    if (json.data?.customer) {
+      this.setCustomerUser(json.data.customer)
     }
     return json.data
   },
@@ -3876,7 +4051,7 @@ export const apiService = {
     const res = await fetch('/api/v1/auth/register', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(data),
+      body: JSON.stringify({ ...data, turnstile_token: takeTurnstileToken() }),
     })
     const json = await safeJsonParse(res)
     if (!res.ok || json.code !== 200) {
@@ -3884,6 +4059,47 @@ export const apiService = {
     }
     if (json.data?.token) {
       this.setCustomerToken(json.data.token)
+    }
+    if (json.data?.customer) {
+      this.setCustomerUser(json.data.customer)
+    }
+    return json.data
+  },
+
+  async loginWithGoogleIDToken(idToken: string): Promise<VerifyOTPResponse> {
+    const res = await fetch('/api/v1/auth/social/google', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id_token: idToken }),
+    })
+    const json = await safeJsonParse(res)
+    if (!res.ok || json.code !== 200) {
+      throw new Error(json.msg || 'ورود با حساب گوگل ناموفق بود')
+    }
+    if (json.data?.token) {
+      this.setCustomerToken(json.data.token)
+    }
+    if (json.data?.customer) {
+      this.setCustomerUser(json.data.customer)
+    }
+    return json.data
+  },
+
+  async loginWithGitHubCode(code: string): Promise<VerifyOTPResponse> {
+    const res = await fetch('/api/v1/auth/social/github', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ code }),
+    })
+    const json = await safeJsonParse(res)
+    if (!res.ok || json.code !== 200) {
+      throw new Error(json.msg || 'ورود با حساب گیت‌هاب ناموفق بود')
+    }
+    if (json.data?.token) {
+      this.setCustomerToken(json.data.token)
+    }
+    if (json.data?.customer) {
+      this.setCustomerUser(json.data.customer)
     }
     return json.data
   },

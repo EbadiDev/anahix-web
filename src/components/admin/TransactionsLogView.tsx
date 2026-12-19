@@ -68,6 +68,8 @@ export const TransactionsLogView: React.FC<TransactionsLogViewProps> = ({
       case 'supreme':
       case 'supremeleader':
         return 'SupremeLeader'
+      case 'aisubs':
+        return 'AISUBS Reseller'
       default:
         return provider || ''
     }

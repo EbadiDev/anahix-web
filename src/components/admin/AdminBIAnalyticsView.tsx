@@ -13,7 +13,6 @@ import {
   Medal,
   Package,
   RefreshCw,
-  ShieldCheck,
   ShoppingBag,
   Sparkles,
   TrendingUp,
@@ -192,10 +191,7 @@ export const AdminBIAnalyticsView: React.FC = () => {
         <p className="text-xs text-muted-foreground leading-relaxed">{error}</p>
         <button
           type="button"
-          onClick={async () => {
-            if (apiService.isCustomerLoggedIn()) {
-              await apiService.exchangeAdminToken()
-            }
+          onClick={() => {
             loadData()
           }}
           className="h-10 px-6 rounded-control bg-primary hover:bg-primary-hover text-primary-foreground text-xs font-black shadow-control cursor-pointer duration-motion active:scale-[0.98]"
@@ -1179,21 +1175,6 @@ export const AdminBIAnalyticsView: React.FC = () => {
             </div>
             <p className="text-[11px] text-muted-foreground leading-relaxed">
               نرخ مؤثر دلاری روز با قابلیت فال‌بک خودکار به نرخ دستی پنل.
-            </p>
-          </div>
-
-          <div className="p-4 rounded-surface border border-purple-500/30 bg-purple-500/5 space-y-2">
-            <div className="flex items-center justify-between text-xs">
-              <span className="font-bold text-foreground">
-                امنیت Vault Zeroize
-              </span>
-              <ShieldCheck className="w-4 h-4 text-purple-400" />
-            </div>
-            <div className="text-sm font-black text-purple-400">
-              AES-256-GCM فعال
-            </div>
-            <p className="text-[11px] text-muted-foreground leading-relaxed">
-              رمزنگاری نامتقارن کلمات عبور و امحای کامل پس از فعال‌سازی.
             </p>
           </div>
         </div>

@@ -139,7 +139,7 @@ export const AdminOperationsCenterView: React.FC<
     }
   }
 
-  // Complete order & execute zeroize
+  // Complete order & clear temporary customer credentials
   const confirmCompleteOrder = async () => {
     if (!completeConfirm.orderId) return
     setCompleteConfirm((prev) => ({ ...prev, loading: true }))
@@ -149,10 +149,7 @@ export const AdminOperationsCenterView: React.FC<
         'اکانت با موفقیت فعال و لایسنس تحویل داده شد',
       )
       setCompleteConfirm({ isOpen: false, orderId: null, loading: false })
-      notifySuccess(
-        'سفارش تکمیل و Zeroize شد',
-        'سفارش با موفقیت به پایان رسید و کلمه عبور خریدار به صورت قطعی سوزانده شد.',
-      )
+      notifySuccess('سفارش تکمیل شد', 'سفارش با موفقیت به پایان رسید.')
       loadQueueOrders()
     } catch (err: any) {
       setCompleteConfirm((prev) => ({ ...prev, loading: false }))
@@ -365,8 +362,8 @@ export const AdminOperationsCenterView: React.FC<
                 صف سفارشات دستی اپراتور (هندشیک تعاملی ۲FA)
               </h4>
               <p className="text-xs text-muted-foreground mt-0.5">
-                پردازش دستی، درخواست کد ۲FA، اجرای Zeroize و تلاش مجدد صدور آنی
-                پس از شارژ موجودی ربات
+                پردازش دستی، درخواست کد ۲FA، تکمیل سفارش و تلاش مجدد صدور آنی پس
+                از شارژ موجودی ربات
               </p>
             </div>
 
@@ -698,7 +695,7 @@ export const AdminOperationsCenterView: React.FC<
                           className="flex-1 h-8 px-2 rounded-control bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black transition-all flex items-center justify-center gap-1 shadow-control cursor-pointer"
                         >
                           <Check className="w-3.5 h-3.5" />
-                          <span>تکمیل و Zeroize</span>
+                          <span>تکمیل سفارش</span>
                         </button>
                       </div>
                     </div>
@@ -796,9 +793,9 @@ export const AdminOperationsCenterView: React.FC<
       {/* Complete Order Confirmation Modal */}
       <ConfirmModal
         isOpen={completeConfirm.isOpen}
-        title="تکمیل سفارش و پاکسازی کلمه عبور (Zeroize)"
-        message="آیا از اتمام و تحویل این سفارش و سوزاندن قطعی و غیرقابل بازگشت رمز عبور کاربر از دیتابیس اطمینان دارید؟"
-        confirmText="بله، سفارش تکمیل و پسورد Zeroize شود"
+        title="تکمیل سفارش"
+        message="آیا از اتمام و تحویل این سفارش اطمینان دارید؟"
+        confirmText="بله، سفارش تکمیل شود"
         cancelText="انصراف"
         loading={completeConfirm.loading}
         onConfirm={confirmCompleteOrder}

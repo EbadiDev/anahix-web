@@ -13,14 +13,14 @@ import type { Order, ThemeSettings } from './types'
 import { cleanMediaUrl } from './utils/brand'
 
 // Lazy-loaded route components for optimized bundle size & code-splitting
+const SetupPage = lazy(() =>
+  import('./pages/SetupPage').then((m) => ({
+    default: m.SetupPage,
+  })),
+)
 const AdminDashboardPage = lazy(() =>
   import('./pages/admin/AdminDashboardPage').then((m) => ({
     default: m.AdminDashboardPage,
-  })),
-)
-const AdminLoginPage = lazy(() =>
-  import('./pages/admin/AdminLoginPage').then((m) => ({
-    default: m.AdminLoginPage,
   })),
 )
 const UserProfilePage = lazy(() =>
@@ -84,6 +84,46 @@ export function App() {
   const [orders, setOrders] = useState<Order[]>(() =>
     apiService.getCustomerOrders(),
   )
+
+  // GitHub OAuth redirect callback (?code=...&state=...)
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search)
+    const code = params.get('code')
+    const state = params.get('state')
+    if (!code || !state) return
+    let expected: string | null = null
+    try {
+      expected = sessionStorage.getItem('anahix_gh_oauth_state')
+    } catch {}
+    if (!expected || expected !== state) return
+    try {
+      sessionStorage.removeItem('anahix_gh_oauth_state')
+    } catch {}
+    params.delete('code')
+    params.delete('state')
+    const rest = params.toString()
+    apiService
+      .loginWithGitHubCode(code)
+      .then((resp) => {
+        if (resp?.customer) {
+          apiService.setCustomerUser(resp.customer)
+        }
+        window.history.replaceState(
+          {},
+          '',
+          window.location.pathname + (rest ? `?${rest}` : ''),
+        )
+        window.location.reload()
+      })
+      .catch((err: any) => {
+        window.history.replaceState(
+          {},
+          '',
+          window.location.pathname + (rest ? `?${rest}` : ''),
+        )
+        window.alert(err?.message || 'ورود با حساب گیت‌هاب ناموفق بود')
+      })
+  }, [])
 
   // Dynamic Site Branding, Favicon & SEO Sync from Database
   useEffect(() => {
@@ -239,8 +279,12 @@ export function App() {
               <Route path="/help" element={<HelpListPage />} />
               <Route path="/help/:slug" element={<HelpDetailPage />} />
 
-              {/* Admin Authentication */}
-              <Route path="/admin/login" element={<AdminLoginPage />} />
+              <Route path="/setup" element={<SetupPage />} />
+              {/* Legacy admin login URL redirects to the unified admin gate */}
+              <Route
+                path="/admin/login"
+                element={<Navigate to="/admin/dashboard" replace />}
+              />
 
               {/* Admin Dashboard (Protected by Admin Auth Gate) */}
               <Route

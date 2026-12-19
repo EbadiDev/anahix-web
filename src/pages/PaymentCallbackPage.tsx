@@ -17,19 +17,35 @@ export const PaymentCallbackPage: React.FC<PaymentCallbackPageProps> = ({
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
-    const code = searchParams.get('code') || ''
-    const refid = searchParams.get('refid') || ''
+    const code =
+      searchParams.get('paymentCode') || searchParams.get('code') || ''
+    const refid =
+      searchParams.get('paymentRefId') || searchParams.get('refid') || ''
     const clientrefid =
-      searchParams.get('clientrefid') || searchParams.get('order_no') || ''
+      searchParams.get('clientRefId') ||
+      searchParams.get('clientrefid') ||
+      searchParams.get('order_no') ||
+      ''
     const status = searchParams.get('status') || ''
+    const amount = searchParams.get('amount') || ''
 
     const verify = async () => {
       try {
         const query = new URLSearchParams()
-        if (code) query.set('code', code)
-        if (refid) query.set('refid', refid)
-        if (clientrefid) query.set('clientrefid', clientrefid)
+        if (code) {
+          query.set('code', code)
+          query.set('paymentCode', code)
+        }
+        if (refid) {
+          query.set('refid', refid)
+          query.set('paymentRefId', refid)
+        }
+        if (clientrefid) {
+          query.set('clientrefid', clientrefid)
+          query.set('clientRefId', clientrefid)
+        }
         if (status) query.set('status', status)
+        if (amount) query.set('amount', amount)
 
         const res = await fetch(
           `/api/v1/payments/verify/payping?${query.toString()}&format=json`,

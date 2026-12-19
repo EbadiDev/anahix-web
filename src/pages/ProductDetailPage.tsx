@@ -626,11 +626,20 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                   </span>
                   <span className="font-bold text-emerald-600 dark:text-emerald-400 block">
                     {product.delivery_method_text ||
-                      (product.required_customer_input === 'telegram_username'
-                        ? 'آیدی تلگرام'
-                        : product.required_customer_input === 'none'
-                          ? 'صدور مستقیم و آنی'
-                          : 'پروتکل امنیتی Zeroize')}
+                      (product.supplier_delivery_kind === 'link'
+                        ? 'لینک فعال‌سازی آنی'
+                        : product.supplier_delivery_kind === 'account'
+                          ? 'اکانت آماده (ایمیل/رمز/2FA)'
+                          : product.supplier_delivery_kind === 'code'
+                            ? 'کد لایسنس / گیفت کد'
+                            : product.supplier_delivery_kind === 'mailbox'
+                              ? 'ایمیل آماده + لینک دریافت کد'
+                              : product.required_customer_input ===
+                                  'telegram_username'
+                                ? 'آیدی تلگرام'
+                                : product.required_customer_input === 'none'
+                                  ? 'صدور مستقیم و آنی'
+                                  : 'صدور امن و مطمئن')}
                   </span>
                 </div>
 
@@ -641,6 +650,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                   </span>
                   <span className="font-bold text-foreground block">
                     {product.warranty_text ||
+                      product.supplier_warranty ||
                       (selectedPlan?.duration_text
                         ? `گارانتی ${selectedPlan.duration_text}`
                         : selectedPlan?.duration_days
@@ -650,6 +660,34 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                             : 'ضمانت اصالت فعال‌سازی')}
                   </span>
                 </div>
+
+                {/* Supplier quantity tiers */}
+                {(() => {
+                  if (!product.supplier_tiers_json) return null
+                  try {
+                    const tiers = JSON.parse(product.supplier_tiers_json)
+                    if (!Array.isArray(tiers) || tiers.length === 0) return null
+                    return (
+                      <div className="p-3 rounded-xl border border-border bg-card/60 space-y-1 col-span-2">
+                        <span className="text-muted-foreground">
+                          خرید عمده و تخفیف پله‌ای:
+                        </span>
+                        <div className="flex flex-wrap gap-2">
+                          {tiers.map((t: any, idx: number) => (
+                            <span
+                              key={idx}
+                              className="text-[11px] font-bold px-2 py-1 rounded-control bg-brand/10 text-brand border border-brand/20"
+                            >
+                              از {toPersianDigits(t.min)} عدد
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    )
+                  } catch {
+                    return null
+                  }
+                })()}
 
                 {/* Stock Display Badge */}
                 {product?.stock_display_mode === 'show_exact' &&
@@ -1282,11 +1320,10 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                       <Lock className="h-5 w-5" />
                     </div>
                     <h4 className="font-bold text-xs sm:text-sm text-foreground">
-                      پروتکل Zeroize پسورد
+                      حریم خصوصی اطلاعات
                     </h4>
                     <p className="text-[11px] text-muted-foreground leading-relaxed">
-                      امحای کامل و برگشت‌ناپذیر اطلاعات پسورد پس از تکمیل
-                      فعال‌سازی.
+                      اطلاعات حساب شما فقط برای انجام سفارش استفاده می‌شود.
                     </p>
                   </div>
 

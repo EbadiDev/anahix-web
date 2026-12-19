@@ -56,7 +56,6 @@ interface AdminSidebarProps {
 interface NavItem {
   id: AdminTabType
   title: string
-  subtitle: string
   icon: React.ElementType
   badge?: number | string
   pulse?: boolean
@@ -85,53 +84,46 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
 }) => {
   const groups: NavGroup[] = [
     {
-      label: 'میز کار و گزارشات مدیریتی',
+      label: 'میز کار',
       items: [
         {
           id: 'bi-analytics',
           title: 'داشبورد مدیریتی',
-          subtitle: 'آمار ۷ روزه، سفارشات اخیر، فروش و وضعیت سامانه',
           icon: LayoutDashboard,
         },
         {
           id: 'calendar',
-          title: 'تقویم شمسی رویدادها و جشنواره‌ها',
-          subtitle: 'مناسبت‌های رسمی و زمان‌بندی تخفیف‌ها',
+          title: 'تقویم رویدادها',
           icon: CalendarIcon,
         },
         {
           id: 'banners',
-          title: 'مدیریت بنرها و اسلایدرها',
-          subtitle: 'اسلایدر هیرو، بنرهای جشنواره و تخفیف',
+          title: 'بنرها و اسلایدر',
           icon: ImageIcon,
         },
         {
           id: 'announcements',
-          title: 'اعلان‌ها و پیام‌های سراسری',
-          subtitle: 'پاپ‌آپ‌های بازشو، زنگوله هدر و پیام‌های سراسری',
+          title: 'اعلان‌ها و پیام‌ها',
           icon: BellRing,
         },
         {
           id: 'coupons',
-          title: 'مدیریت کدهای تخفیف',
-          subtitle: 'میزان مصرف، سقف، انقضا و کدهای فعال',
+          title: 'کدهای تخفیف',
           icon: Ticket,
         },
         {
           id: 'loyalty-tiers',
-          title: 'باشگاه مشتریان و همکاری در فروش',
-          subtitle: 'سطوح VIP، پورسانت معرف و اولویت صف',
+          title: 'باشگاه مشتریان و همکاری',
           icon: Crown,
         },
       ],
     },
     {
-      label: 'عملیات، کاتالوگ و تحویل سفارشات',
+      label: 'عملیات و فروش',
       items: [
         {
           id: 'products',
-          title: 'مرکز جامع عملیات و محصولات',
-          subtitle: 'کاتالوگ، ۵ ربات، لایسنس، صف و شماره‌ها',
+          title: 'عملیات و محصولات',
           icon: Boxes,
           badge: queueCount > 0 ? queueCount : undefined,
           pulse: deliveryEnabled,
@@ -139,25 +131,22 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
         },
         {
           id: 'all-orders',
-          title: 'سفارش‌ها و تراکنش‌های مالی',
-          subtitle: 'تایید سفارشات، پیگیری مرجوعی و لاگ پرداخت‌ها',
+          title: 'سفارش‌ها و تراکنش‌ها',
           icon: ReceiptText,
         },
       ],
     },
     {
-      label: 'کاربران و پشتیبانی مشتریان',
+      label: 'کاربران و پشتیبانی',
       items: [
         {
           id: 'users',
           title: 'مدیریت کاربران',
-          subtitle: 'پرونده کاربران، کیف پول و دسترسی‌ها',
           icon: Users,
         },
         {
           id: 'support',
-          title: 'مرکز پشتیبانی و ارتباط با مشتریان',
-          subtitle: 'تیکت‌های فعال، پاسخگویی و تایید نظرات خریداران',
+          title: 'پشتیبانی و نظرات',
           icon: Headphones,
           badge:
             (ticketsPendingCount || 0) + (reviewsPendingCount || 0) > 0
@@ -170,23 +159,21 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
       ],
     },
     {
-      label: 'محتوا، سئو و مقالات',
+      label: 'محتوا',
       items: [
         {
           id: 'content',
-          title: 'مقالات وبلاگ و اخبار',
-          subtitle: 'تولید محتوا، اخبار تکنولوژی، مقالات سئو و پایگاه دانش',
+          title: 'محتوای وبلاگ',
           icon: FileText,
         },
       ],
     },
     {
-      label: 'پیکربندی هسته و سیستم',
+      label: 'سیستم',
       items: [
         {
           id: 'settings',
-          title: 'تنظیمات و پیکربندی سیستم',
-          subtitle: 'فاکتور، پیامک، روش‌های ورود، درگاه‌ها و لاگ‌ها',
+          title: 'تنظیمات سیستم',
           icon: Settings,
         },
       ],
@@ -216,13 +203,13 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
       </div>
 
       {/* Navigation Groups - Clean, Readable and Free of Truncate Cuts */}
-      <div className="flex-1 overflow-y-auto px-3 py-4 space-y-5 scrollbar-thin">
+      <div className="flex-1 overflow-y-auto px-2.5 py-3 space-y-3.5 scrollbar-thin">
         {groups.map((group) => (
-          <div key={group.label} className="space-y-1">
-            <div className="px-2.5 pb-1 text-[11px] font-black text-muted-foreground tracking-wider">
+          <div key={group.label} className="space-y-0.5">
+            <div className="px-2.5 pb-0.5 text-[10px] font-black text-muted-foreground/80 tracking-wider uppercase">
               {group.label}
             </div>
-            <div className="space-y-1">
+            <div className="space-y-0.5">
               {group.items.map((item) => {
                 const Icon = item.icon
                 const isActive = activeTab === item.id
@@ -232,15 +219,16 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
                     key={item.id}
                     type="button"
                     onClick={() => handleNavClick(item.id)}
-                    className={`w-full flex items-center justify-between px-3 py-2 rounded-control text-right duration-motion ease-motion transition-all group relative cursor-pointer active:scale-[0.98] ${
+                    title={item.title}
+                    className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-control text-right duration-motion ease-motion transition-all group relative cursor-pointer active:scale-[0.98] ${
                       isActive
                         ? 'bg-primary text-primary-foreground font-black shadow-control'
                         : 'text-muted-foreground hover:bg-muted hover:text-foreground'
                     }`}
                   >
-                    <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                    <div className="flex items-center gap-2 min-w-0 flex-1">
                       <div
-                        className={`w-7 h-7 rounded-control flex items-center justify-center shrink-0 transition-colors ${
+                        className={`w-6 h-6 rounded-control flex items-center justify-center shrink-0 transition-colors ${
                           isActive
                             ? 'bg-primary-foreground/15 text-primary-foreground'
                             : 'bg-secondary text-secondary-foreground border border-border/40 group-hover:text-foreground'
@@ -249,17 +237,8 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
                         <Icon className="w-3.5 h-3.5" />
                       </div>
                       <div className="min-w-0 flex-1 text-right">
-                        <div className="text-xs font-bold leading-tight truncate">
+                        <div className="text-[11.5px] font-bold leading-tight truncate">
                           {item.title}
-                        </div>
-                        <div
-                          className={`text-[10px] leading-tight mt-0.5 truncate ${
-                            isActive
-                              ? 'text-primary-foreground/75'
-                              : 'text-muted-foreground'
-                          }`}
-                        >
-                          {item.subtitle}
                         </div>
                       </div>
                     </div>
@@ -297,8 +276,8 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
       </div>
 
       {/* Admin Profile & Server Status */}
-      <div className="p-3 border-t border-border/60 bg-muted/20 space-y-2.5">
-        <div className="flex items-center justify-between p-2 rounded-control bg-card border border-border/60 shadow-surface">
+      <div className="p-2.5 border-t border-border/60 bg-muted/20 space-y-2">
+        <div className="flex items-center justify-between p-1.5 rounded-control bg-card border border-border/60 shadow-surface">
           <div className="flex items-center gap-2.5 min-w-0">
             <div className="w-8 h-8 rounded-control bg-secondary text-brand flex items-center justify-center font-bold text-xs shrink-0 border border-border/60 shadow-control">
               <UserCheck className="w-4 h-4" />
@@ -343,7 +322,7 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
   return (
     <>
       {/* Desktop Persistent Sidebar */}
-      <aside className="hidden lg:block w-72 sm:w-80 h-screen sticky top-0 shrink-0 z-30">
+      <aside className="hidden lg:block w-60 h-screen sticky top-0 shrink-0 z-30">
         {sidebarContent}
       </aside>
 

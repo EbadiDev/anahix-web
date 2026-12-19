@@ -29,63 +29,33 @@ export const AdminDashboardPage: React.FC = () => {
   const [ticketsPendingCount, setTicketsPendingCount] = useState<number>(0)
   const [queueCount, setQueueCount] = useState<number>(0)
 
-  // Auth Guard & Automatic Admin Session Handshake
+  // Unified Auth Guard: admin APIs accept the authenticated customer token for is_admin accounts.
   useEffect(() => {
     const initAdminSession = async () => {
-      // 1. If user is logged in as an admin customer on storefront, exchange token for fresh Admin JWT
-      if (apiService.isCustomerLoggedIn()) {
-        const exchanged = await apiService.exchangeAdminToken()
-        if (exchanged) {
-          const admUser = apiService.getAdminUser()
-          setAdminUser(
-            admUser || {
-              username: 'admin',
-              full_name: 'مدیر کل سیستم',
-              role: 'super_admin',
-            },
-          )
-          return
-        }
-      }
-
-      // 2. Check existing admin token
-      const token = apiService.getAdminToken()
-      if (!token) {
-        navigate('/admin/login')
+      if (!apiService.isCustomerLoggedIn()) {
+        navigate('/', { replace: true })
         return
       }
-
-      const user = apiService.getAdminUser()
-      if (user) {
-        setAdminUser(user)
-      } else {
-        apiService
-          .getCustomerProfile()
-          .then((cust) => {
-            if (cust?.is_admin) {
-              const adm = {
-                username: cust.email || cust.phone,
-                full_name: cust.full_name || 'مدیر سیستم',
-                role: 'super_admin',
-              }
-              apiService.setAdminUser(adm)
-              setAdminUser(adm)
-            } else {
-              navigate('/admin/login')
-            }
-          })
-          .catch(() => {
-            navigate('/admin/login')
-          })
+      const profile = await apiService.getCustomerProfile()
+      if (!profile?.is_admin) {
+        navigate('/', { replace: true })
+        return
       }
+      apiService.setCustomerUser(profile)
+      setAdminUser({
+        username: profile.email || profile.phone || 'admin',
+        full_name: profile.full_name || 'مدیر سیستم',
+        role: 'super_admin',
+      })
     }
 
     initAdminSession()
   }, [navigate])
 
   const handleLogout = () => {
+    apiService.removeCustomerToken()
     apiService.clearAdminToken()
-    navigate('/admin/login')
+    navigate('/')
   }
 
   return (

@@ -968,7 +968,7 @@ export const Header: React.FC<HeaderProps> = ({
                       </div>
 
                       {/* Admin Portal Link - STRICTLY ONLY for Admin from DB (Never shown to normal users) */}
-                      {(customer.is_admin || api.getAdminUser()) && (
+                      {customer.is_admin && (
                         <div className="pt-1 mt-1 border-t border-border/40">
                           {isAdminPage ? (
                             <Link

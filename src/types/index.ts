@@ -82,6 +82,10 @@ export interface Product {
   operating_hours?: string
   warranty_text?: string
   delivery_method_text?: string
+  supplier_delivery_kind?: string
+  supplier_warranty?: string
+  supplier_tiers_json?: string
+  supplier_stock?: number
   description_fa: string
   features?: string[]
   in_stock: boolean
@@ -447,20 +451,73 @@ export interface ProviderCatalogItem {
   unlimited: boolean
   is_linked: boolean
   linked_products?: string[]
+  delivery_kind?: string
+  warranty?: string
+  shop_stock?: number
+  shop_price_usd?: number
+  currency?: string
+  can_buy_idr?: number
+  can_buy_usd?: number
+  tiers?: { min: number; price_usd: number; price_idr?: number }[]
 }
 
 export interface BotProviderSetting {
+  id?: string
   key: string
   name_fa: string
   enabled: boolean
   has_api_key: boolean
   api_key_masked: string
   base_url: string
+  proxy_url?: string
   margin_percent: number
+  priority?: number
   balance_usd: number
+  balance_idr?: number
   balance_toman: number
   status_message: string
   is_connected: boolean
+  currency?: string
+  docs_url?: string
+  help_text?: string
+  key_prefix?: string
+  last_sync_at?: string
+}
+
+export interface PricingRule {
+  id: string
+  name: string
+  scope_type: 'global' | 'source' | 'group' | 'product'
+  scope_key: string
+  margin_percent?: number
+  fixed_markup_toman?: number
+  min_price_toman?: number
+  max_price_toman?: number
+  rounding_step?: number
+  priority: number
+  enabled: boolean
+  created_at: string
+  updated_at: string
+}
+
+export interface SupplierProductRecord {
+  id: string
+  source_key: string
+  external_id: string
+  name: string
+  description?: string
+  delivery_kind?: string
+  warranty?: string
+  stock: number
+  shop_stock: number
+  can_buy_idr?: number
+  can_buy_usd?: number
+  cost_currency?: string
+  cost_usd: number
+  price_toman: number
+  shop_price_usd?: number
+  is_active: boolean
+  last_seen_at?: string
 }
 
 export interface BotCatalogProduct {
@@ -471,6 +528,7 @@ export interface BotCatalogProduct {
   price_usd: number
   price_toman: number
   stock: number
+  shop_stock?: number
   in_stock: boolean
   unlimited: boolean
   emoji?: string
@@ -478,6 +536,13 @@ export interface BotCatalogProduct {
   provider_name_fa: string
   required_input: string
   delivered_payload_type: string
+  delivery_kind?: string
+  warranty?: string
+  currency?: string
+  can_buy_idr?: number
+  can_buy_usd?: number
+  shop_price_usd?: number
+  tiers?: { min: number; price_usd: number; price_idr?: number }[]
   is_linked: boolean
   linked_products?: string[]
 }

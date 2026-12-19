@@ -131,6 +131,8 @@ export const AdminBotExplorerView: React.FC<AdminBotExplorerViewProps> = ({
         return 'Jero Accounts'
       case 'supreme':
         return 'Supreme Leader Shop'
+      case 'aisubs':
+        return 'AISUBS Reseller'
       default:
         return key
     }
@@ -148,6 +150,8 @@ export const AdminBotExplorerView: React.FC<AdminBotExplorerViewProps> = ({
         return 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20'
       case 'supreme':
         return 'bg-rose-500/10 text-rose-500 border-rose-500/20'
+      case 'aisubs':
+        return 'bg-cyan-500/10 text-cyan-500 border-cyan-500/20'
       default:
         return 'bg-muted text-muted-foreground'
     }
@@ -180,7 +184,12 @@ export const AdminBotExplorerView: React.FC<AdminBotExplorerViewProps> = ({
       ) {
         return false
       }
-      if (inStockOnly && !item.in_stock && item.stock <= 0) {
+      if (
+        inStockOnly &&
+        !item.in_stock &&
+        item.stock <= 0 &&
+        (item.shop_stock || 0) <= 0
+      ) {
         return false
       }
       if (!search.trim()) return true
@@ -605,8 +614,10 @@ export const AdminBotExplorerView: React.FC<AdminBotExplorerViewProps> = ({
                                 {bestItem.unlimited
                                   ? 'نامحدود (∞)'
                                   : isAvailable
-                                    ? `${formatNumber(bestItem.stock)} عدد موجود`
-                                    : 'ناموجود'}
+                                    ? `${formatNumber(bestItem.stock)} قابل خرید`
+                                    : (bestItem.shop_stock || 0) > 0
+                                      ? `انبار تامین‌کننده: ${formatNumber(bestItem.shop_stock || 0)}`
+                                      : 'ناموجود'}
                               </span>
                             </span>
                           </div>
@@ -712,7 +723,11 @@ export const AdminBotExplorerView: React.FC<AdminBotExplorerViewProps> = ({
                                               <span className="font-sans">
                                                 {pSub.unlimited
                                                   ? 'نامحدود (∞)'
-                                                  : `${formatNumber(pSub.stock)} عدد موجود`}
+                                                  : pSub.stock > 0
+                                                    ? `${formatNumber(pSub.stock)} قابل خرید${(pSub.shop_stock || 0) > 0 ? ` · انبار ${formatNumber(pSub.shop_stock || 0)}` : ''}`
+                                                    : (pSub.shop_stock || 0) > 0
+                                                      ? `انبار تامین‌کننده: ${formatNumber(pSub.shop_stock || 0)}`
+                                                      : 'ناموجود'}
                                               </span>
                                             </span>
                                           </div>

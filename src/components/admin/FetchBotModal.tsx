@@ -88,6 +88,14 @@ const BOT_DOCS_GUIDE: Record<
       'از بات تلگرام @JeroAccountsBot درخواست دسترسی Reseller فرمایید. مجهز به المنتور و رنک‌مث.',
     docsUrl: 'https://api.jeroaccounts.com/api/reseller',
   },
+  aisubs: {
+    botHandle: 'aisubs.id/akun',
+    keyPrefix: 'با پیشوند aisk_ شروع می‌شود',
+    defaultUrl: 'https://aisubs.id/api/v1',
+    helpText:
+      'از aisubs.id/akun کلید API بگیرید. خرید از موجودی کیف پول IDR/USD انجام می‌شود و پاسخ شامل لینک/اکانت/کد است.',
+    docsUrl: 'https://aisubs.id',
+  },
   supreme: {
     botHandle: '@SupremeLeaderShopBot',
     keyPrefix: 'با پیشوند hash: شروع می‌شود (مثال: hash:d2c480e8...)',
@@ -145,6 +153,19 @@ const DEFAULT_FALLBACK_BOTS: BotProviderSetting[] = [
     has_api_key: false,
     api_key_masked: '',
     base_url: 'https://api.jeroaccounts.com/api/reseller',
+    margin_percent: 25,
+    balance_usd: 0,
+    balance_toman: 0,
+    status_message: 'نیاز به کلید',
+    is_connected: false,
+  },
+  {
+    key: 'aisubs',
+    name_fa: 'آی‌سابس (AISUBS)',
+    enabled: true,
+    has_api_key: false,
+    api_key_masked: '',
+    base_url: 'https://aisubs.id/api/v1',
     margin_percent: 25,
     balance_usd: 0,
     balance_toman: 0,
@@ -522,7 +543,13 @@ export const FetchBotModal: React.FC<FetchBotModalProps> = ({
 
   // Filter catalog items
   const filteredCatalog = catalogItems.filter((item) => {
-    if (inStockOnly && !item.in_stock && item.stock <= 0) return false
+    if (
+      inStockOnly &&
+      !item.in_stock &&
+      item.stock <= 0 &&
+      (item.shop_stock || 0) <= 0
+    )
+      return false
     if (!catalogSearch.trim()) return true
     const q = catalogSearch.toLowerCase()
     return (
@@ -822,8 +849,10 @@ export const FetchBotModal: React.FC<FetchBotModalProps> = ({
                                   {prod.unlimited
                                     ? 'نامحدود (∞)'
                                     : isAvailable
-                                      ? `${formatNumber(prod.stock)} عدد موجود`
-                                      : 'ناموجود'}
+                                      ? `${formatNumber(prod.stock)} قابل خرید${(prod.shop_stock || 0) > 0 ? ` · انبار ${formatNumber(prod.shop_stock || 0)}` : ''}`
+                                      : (prod.shop_stock || 0) > 0
+                                        ? `انبار تامین‌کننده: ${formatNumber(prod.shop_stock || 0)}`
+                                        : 'ناموجود'}
                                 </span>
                               </div>
                             </td>
