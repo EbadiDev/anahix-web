@@ -72,6 +72,20 @@ export const Header: React.FC<HeaderProps> = ({
   const location = useLocation()
   const pathname = location.pathname
   const isAdminPage = hideNavLinks || pathname.startsWith('/admin')
+  useEffect(() => {
+    if (isAdminPage) return
+    const shortcut = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault()
+        const input = document.getElementById('catalog-search')
+        if (input) input.focus()
+        else window.location.assign('/#catalog-search')
+      }
+      if (event.key === 'Escape') setMobileMenuOpen(false)
+    }
+    window.addEventListener('keydown', shortcut)
+    return () => window.removeEventListener('keydown', shortcut)
+  }, [isAdminPage])
 
   const { itemCount } = useCart()
   const [wishlistCount, setWishlistCount] = useState<number>(
@@ -447,16 +461,17 @@ export const Header: React.FC<HeaderProps> = ({
 
       {/* Main Navbar */}
       <header className="sticky top-0 z-50 border-b border-border bg-popover/98 backdrop-blur-md transition-colors select-none">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-1 sm:gap-4 px-2 py-3 sm:px-6">
           {/* Logo & Navigation */}
-          <div className="flex items-center gap-3 sm:gap-6">
+          <div className="flex items-center gap-1 sm:gap-6">
             {/* Mobile & Tablet menu trigger (Responsive: visible below xl to prevent text breaking) */}
             {!isAdminPage && (
               <button
                 type="button"
                 onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
                 className="xl:hidden p-2 rounded-control text-muted-foreground hover:text-foreground hover:bg-muted duration-motion ease-motion transition-colors"
-                aria-label="باز کردن منو"
+                aria-expanded={mobileMenuOpen}
+                aria-label={mobileMenuOpen ? 'بستن منو' : 'باز کردن منو'}
               >
                 {mobileMenuOpen ? (
                   <X className="h-5 w-5" />
@@ -478,7 +493,11 @@ export const Header: React.FC<HeaderProps> = ({
             )}
 
             {/* Logo & Brand Display */}
-            <Link to="/" className="flex items-center gap-2.5 group">
+            <Link
+              to="/"
+              aria-label="صفحه اصلی"
+              className="flex items-center gap-2.5 group"
+            >
               {themeSettings?.site_logo_url ? (
                 <img
                   src={cleanMediaUrl(themeSettings.site_logo_url)}
@@ -489,22 +508,22 @@ export const Header: React.FC<HeaderProps> = ({
                   }
                   className="h-9 w-auto max-w-[120px] object-contain group-hover:scale-105 transition-transform"
                 />
-              ) : themeSettings?.site_name_en || themeSettings?.site_name_fa ? (
-                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-zinc-600 text-white font-black text-lg shadow-sm shadow-primary/30 group-hover:scale-105 transition-transform font-latin">
+              ) : (
+                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-primary-foreground font-black text-lg group-hover:scale-105 transition-transform font-latin">
                   {(
                     themeSettings?.site_name_en ||
                     themeSettings?.site_name_fa ||
-                    ''
+                    'آ'
                   )
                     .charAt(0)
                     .toUpperCase()}
                 </div>
-              ) : null}
+              )}
               {(themeSettings?.site_name_fa ||
                 themeSettings?.site_name_en ||
                 themeSettings?.site_subtitle ||
                 isAdminPage) && (
-                <div>
+                <div className="hidden sm:block">
                   <div className="flex items-baseline gap-1.5">
                     {themeSettings?.site_name_fa ? (
                       <span className="text-base font-black tracking-tight text-foreground">
@@ -1274,7 +1293,7 @@ export const Header: React.FC<HeaderProps> = ({
                     <span className="font-black text-popover-foreground text-sm">
                       منوی فروشگاه{' '}
                       {themeSettings?.site_name_fa ||
-                        getSiteBrandName('پلی شاپ')}
+                        getSiteBrandName('آناهیکس')}
                     </span>
                   </div>
                   <button

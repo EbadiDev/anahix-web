@@ -39,6 +39,7 @@ import { LikeButton } from '../components/vibefarsi/LikeButton'
 import { LoadingState } from '../components/vibefarsi/LoadingState'
 import { ScrollingAnnouncement } from '../components/vibefarsi/ScrollingAnnouncement'
 import { ScrollReveal } from '../components/vibefarsi/ScrollReveal'
+import { SearchInput } from '../components/vibefarsi/SearchInput'
 import { TypewriterText } from '../components/vibefarsi/TypewriterText'
 import { useCart } from '../lib/cartStore'
 import { api, apiService } from '../services/api'
@@ -73,12 +74,13 @@ export const StorefrontPage: React.FC<StorefrontPageProps> = ({
   const [activeSearchQuery, setActiveSearchQuery] = useState('')
   const [searchResults, setSearchResults] = useState<Product[] | null>(null)
 
+  const [searchError, setSearchError] = useState(false)
+  const pendingSearch = useRef<AbortController | null>(null)
   useEffect(() => {
-    if (!heroInputText.trim() && searchResults !== null) {
-      setSearchResults(null)
-      setActiveSearchQuery('')
-    }
-  }, [heroInputText, searchResults])
+    if (location.hash === '#catalog-search')
+      document.getElementById('catalog-search')?.focus()
+    return () => pendingSearch.current?.abort()
+  }, [])
   const [successOrderModal, setSuccessOrderModal] = useState<Order | null>(null)
   const [customer, setCustomer] = useState<CustomerProfile | null>(null)
   const [themeSettings, setThemeSettings] = useState<ThemeSettings | null>(null)
@@ -341,27 +343,32 @@ export const StorefrontPage: React.FC<StorefrontPageProps> = ({
 
   const filteredProducts = products
 
-  const handleExecuteSearch = async (customQuery?: string) => {
-    const q = (customQuery !== undefined ? customQuery : heroInputText).trim()
+  const handleExecuteSearch = async (value: string) => {
+    pendingSearch.current?.abort()
+    const q = value.trim().replaceAll('ي', 'ی').replaceAll('ك', 'ک')
     if (!q) {
       handleClearSearch()
       return
     }
+    const request = new AbortController()
+    pendingSearch.current = request
     setIsSearching(true)
+    setSearchError(false)
+    setSearchResults(null)
+    setActiveSearchQuery(q)
     try {
-      const res = await apiService.getProducts(q)
-      setSearchResults(res)
-      setActiveSearchQuery(q)
-      // Display results in-place without scrolling down to catalog
-    } catch (err) {
-      console.error('Search error:', err)
-      setSearchResults([])
+      const data = await api.getProducts(q, request.signal)
+      if (!request.signal.aborted) setSearchResults(data)
+    } catch {
+      if (!request.signal.aborted) setSearchError(true)
     } finally {
-      setIsSearching(false)
+      if (!request.signal.aborted) setIsSearching(false)
     }
   }
-
   const handleClearSearch = () => {
+    pendingSearch.current?.abort()
+    setIsSearching(false)
+    setSearchError(false)
     setHeroInputText('')
     setActiveSearchQuery('')
     setSearchResults(null)
@@ -474,48 +481,32 @@ export const StorefrontPage: React.FC<StorefrontPageProps> = ({
         {/* ========================================================================= */}
         <ScrollReveal>
           <div className="rounded-surface border border-border/80 bg-card p-4 sm:p-5 shadow-surface space-y-3 duration-motion ease-motion">
-            {/* Search Input Bar with Dedicated Search Button */}
-            <div className="relative flex items-center">
-              <input
-                type="text"
-                value={heroInputText}
-                onChange={(e) => setHeroInputText(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter') handleExecuteSearch()
-                }}
-                placeholder="جستجو در بیش از ۱۰۰ اکانت هوش مصنوعی، اشتراک‌های قانونی و شماره‌های مجازی..."
-                className="w-full h-11 pr-4 pl-32 rounded-control bg-muted/20 border border-border/80 text-foreground text-xs sm:text-sm font-sans outline-none focus:border-brand focus:ring-1 focus:ring-brand/30 transition-all placeholder:text-muted-foreground"
-              />
-
-              {heroInputText && (
+            <SearchInput
+              id="catalog-search"
+              value={heroInputText}
+              onChange={setHeroInputText}
+              onSearch={handleExecuteSearch}
+              loading={isSearching}
+              ariaLabel="جستجوی محصولات"
+              placeholder="نام محصول یا سرویس را بنویسید"
+              inputClassName="!h-12 !text-sm !px-10"
+            />
+            {searchError && (
+              <p role="alert" className="text-sm">
+                جستجو انجام نشد.{' '}
                 <button
                   type="button"
-                  onClick={() => setHeroInputText('')}
-                  className="absolute left-28 p-1 text-muted-foreground hover:text-foreground cursor-pointer"
-                  title="پاک کردن متن"
+                  className="underline"
+                  onClick={() => handleExecuteSearch(heroInputText)}
                 >
-                  <X className="w-4 h-4" />
+                  تلاش دوباره
                 </button>
-              )}
-
-              <button
-                type="button"
-                onClick={() => handleExecuteSearch()}
-                disabled={isSearching}
-                className="absolute left-1 top-1 bottom-1 px-4 sm:px-5 rounded-control bg-primary hover:bg-primary-hover text-primary-foreground font-black text-xs duration-motion active:scale-95 shadow-control flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-60"
-              >
-                <Search
-                  className={`w-3.5 h-3.5 ${isSearching ? 'animate-spin' : ''}`}
-                />
-                <span>{isSearching ? 'در حال جستجو...' : 'جستجو کن'}</span>
-              </button>
-            </div>
-
-            {/* Quick Filter Tag Chips */}
-            <div className="flex items-center gap-2 overflow-x-auto scrollbar-none pt-1">
+              </p>
+            )}
+            <div className="flex items-center gap-2 flex-wrap pt-1">
               <span className="text-[11px] font-bold text-muted-foreground whitespace-nowrap flex items-center gap-1.5 shrink-0">
                 <Sparkles className="w-3.5 h-3.5 text-brand" />
-                <span>پیشنهادهای محبوب:</span>
+                <span>جستجوی سریع</span>
               </span>
               {[
                 { label: 'ChatGPT Plus', query: 'chatgpt' },
@@ -533,7 +524,7 @@ export const StorefrontPage: React.FC<StorefrontPageProps> = ({
                       navigate(tag.link)
                     } else {
                       setHeroInputText(tag.label)
-                      handleExecuteSearch(tag.query)
+                      handleExecuteSearch(tag.query ?? tag.label)
                     }
                   }}
                   className={`px-3 py-1 rounded-control border text-xs font-bold transition-all duration-motion active:scale-95 whitespace-nowrap cursor-pointer shrink-0 ${
@@ -570,7 +561,7 @@ export const StorefrontPage: React.FC<StorefrontPageProps> = ({
                   </div>
                   <div>
                     <h3 className="font-black text-sm sm:text-base text-foreground">
-                      نتایج جستجو در دیتابیس برای «{activeSearchQuery}»
+                      نتایج جستجو برای «{activeSearchQuery}»
                     </h3>
                     <p className="text-xs text-muted-foreground mt-0.5">
                       {toPersianDigits(searchResults.length)} محصول و اشتراک
@@ -593,8 +584,7 @@ export const StorefrontPage: React.FC<StorefrontPageProps> = ({
                 <div className="py-12 text-center text-muted-foreground space-y-2">
                   <Package className="w-10 h-10 mx-auto text-muted-foreground/40" />
                   <p className="font-bold text-sm text-foreground">
-                    محصولی با مشخصات «{activeSearchQuery}» در پایگاه‌داده یافت
-                    نشد
+                    برای «{activeSearchQuery}» محصولی پیدا نشد.
                   </p>
                   <p className="text-xs text-muted-foreground max-w-sm mx-auto">
                     لطفاً املای کلمه را بررسی کرده یا نام سرویس دیگری نظیر
@@ -1057,30 +1047,6 @@ export const StorefrontPage: React.FC<StorefrontPageProps> = ({
         {/* MAIN PRODUCTS CATALOG (Horizontal Scroll with hidden scrollbar) */}
         <ScrollReveal>
           <section id="products-catalog" className="space-y-4">
-            {activeSearchQuery && (
-              <div className="p-3.5 rounded-control bg-brand/10 border border-brand/30 flex items-center justify-between gap-3 text-xs animate-in fade-in duration-200">
-                <div className="flex items-center gap-2">
-                  <Search className="w-4 h-4 text-brand" />
-                  <span className="font-bold text-foreground">
-                    نتایج جستجو در دیتابیس برای:{' '}
-                    <strong className="text-brand">
-                      «{activeSearchQuery}»
-                    </strong>
-                  </span>
-                  <span className="text-[11px] text-muted-foreground font-latin">
-                    ({toPersianDigits(products.length)} محصول یافت شد)
-                  </span>
-                </div>
-                <button
-                  type="button"
-                  onClick={handleClearSearch}
-                  className="px-3 py-1 rounded-control bg-card hover:bg-muted text-foreground border border-border/60 text-xs font-bold cursor-pointer transition-colors shadow-xs"
-                >
-                  نمایش همه محصولات ✕
-                </button>
-              </div>
-            )}
-
             <div className="flex items-center justify-between">
               <div>
                 <h3 className="text-base sm:text-lg font-black text-foreground flex items-center gap-2">

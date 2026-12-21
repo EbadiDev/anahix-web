@@ -101,6 +101,21 @@ try {
     ),
     true,
   )
+  await page.keyboard.press('Control+k')
+  const input = page.locator('#catalog-search')
+  assert.ok(await input.evaluate((el) => el === document.activeElement))
+  const queried = page.waitForRequest(
+    (r) => new URL(r.url()).searchParams.get('search') === 'کی',
+    { timeout: 4000 },
+  )
+  await input.fill('كي')
+  await queried
+  await page
+    .getByText('نتایج جستجو برای', { exact: false })
+    .first()
+    .waitFor({ timeout: 4000 })
+  await page.getByRole('button', { name: 'پاک کردن متن جستجو' }).click()
+  assert.equal(await input.inputValue(), '')
   assert.deepEqual(failures, [])
 } finally {
   await browser.close()
