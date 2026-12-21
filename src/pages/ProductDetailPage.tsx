@@ -223,9 +223,9 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
     if (s.includes('gemini') || s.includes('google')) {
       return {
         icon: (
-          <GeminiIcon className="h-8 w-8 text-blue-600 dark:text-blue-400" />
+          <GeminiIcon className="h-8 w-8 text-primary" />
         ),
-        bg: 'bg-blue-500/10 border-blue-500/20 text-blue-600',
+        bg: 'bg-primary/10 border-primary/20 text-primary',
         brandName: 'Google Cloud & One',
       }
     }
@@ -500,7 +500,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                     {brand.brandName}
                   </span>
                   <div className="text-xs text-muted-foreground flex items-center gap-1.5 mt-0.5">
-                    <ShieldCheck className="h-3.5 w-3.5 text-blue-600" />
+                    <ShieldCheck className="h-3.5 w-3.5 text-primary" />
                     <span>
                       {selectedPlan?.duration_text
                         ? `لایسنس ۱۰۰٪ قانونی (${selectedPlan.duration_text})`
@@ -513,8 +513,8 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
 
                 {product.required_customer_input === 'telegram_username' ? (
                   <Badge
-                    variant="blue"
-                    className="gap-1.5 text-xs font-bold py-1 px-3 bg-sky-500/10 text-sky-400 border border-sky-500/20"
+                    variant="graphite"
+                    className="gap-1.5 text-xs font-bold py-1 px-3 bg-primary/10 text-primary border border-primary/20"
                   >
                     <Send className="h-3.5 w-3.5" />
                     فعال‌سازی با آیدی تلگرام (بدون نیاز به پسورد)
@@ -530,7 +530,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                   </Badge>
                 ) : (
                   <Badge
-                    variant="blue"
+                    variant="graphite"
                     className="gap-1.5 text-xs font-bold py-1 px-3 bg-muted text-foreground border border-border/60"
                   >
                     <Zap className="h-3.5 w-3.5 text-brand" />
@@ -547,7 +547,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                       return badges.map((b: string) => (
                         <Badge
                           key={b}
-                          variant="blue"
+                          variant="graphite"
                           className="gap-1.5 text-xs font-bold py-1 px-3 bg-secondary text-foreground border border-border/60"
                         >
                           <Sparkles className="h-3.5 w-3.5 text-brand" />
@@ -593,7 +593,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 bg-card border border-border/80 rounded-2xl p-4">
                   {product.features.map((feat) => (
                     <div key={feat} className="flex items-start gap-2.5">
-                      <div className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 mt-0.5">
+                      <div className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary mt-0.5">
                         <Check className="h-3 w-3" />
                       </div>
                       <span className="text-xs text-foreground/90 font-medium leading-relaxed">
@@ -608,7 +608,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
                 <div className="p-3 rounded-xl border border-border bg-card/60 space-y-1">
                   <span className="text-muted-foreground flex items-center gap-1">
-                    <Clock className="h-3.5 w-3.5 text-blue-600" />
+                    <Clock className="h-3.5 w-3.5 text-primary" />
                     <span>زمان فعال‌سازی:</span>
                   </span>
                   <span className="font-bold text-foreground block">
@@ -621,7 +621,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
 
                 <div className="p-3 rounded-xl border border-border bg-card/60 space-y-1">
                   <span className="text-muted-foreground flex items-center gap-1">
-                    <Lock className="h-3.5 w-3.5 text-blue-600" />
+                    <Lock className="h-3.5 w-3.5 text-primary" />
                     <span>نحوه دریافت:</span>
                   </span>
                   <span className="font-bold text-emerald-600 dark:text-emerald-400 block">
@@ -645,7 +645,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
 
                 <div className="p-3 rounded-xl border border-border bg-card/60 space-y-1 col-span-2 sm:col-span-1">
                   <span className="text-muted-foreground flex items-center gap-1">
-                    <ShieldCheck className="h-3.5 w-3.5 text-blue-600" />
+                    <ShieldCheck className="h-3.5 w-3.5 text-primary" />
                     <span>ضمانت اصالت:</span>
                   </span>
                   <span className="font-bold text-foreground block">
@@ -1158,7 +1158,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                         DNS)
                       </h4>
                     </div>
-                    <span className="text-[11px] text-blue-600 dark:text-blue-400 font-semibold">
+                    <span className="text-[11px] text-primary font-semibold">
                       بدون نیاز به افت سرعت
                     </span>
                   </div>
@@ -1176,7 +1176,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                         <span className="font-bold text-xs text-foreground block">
                           سامانه تحریم‌شکن شکن (Shecan)
                         </span>
-                        <span className="font-mono text-xs text-blue-600 dark:text-blue-400 block mt-0.5">
+                        <span className="font-mono text-xs text-primary block mt-0.5">
                           178.22.122.100 | 185.51.200.2
                         </span>
                       </div>
@@ -1207,7 +1207,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                         <span className="font-bold text-xs text-foreground block">
                           سامانه دی‌ان‌اس الکترو (Electro)
                         </span>
-                        <span className="font-mono text-xs text-blue-600 dark:text-blue-400 block mt-0.5">
+                        <span className="font-mono text-xs text-primary block mt-0.5">
                           78.157.42.101 | 78.157.42.100
                         </span>
                       </div>

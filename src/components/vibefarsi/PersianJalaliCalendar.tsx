@@ -206,7 +206,7 @@ export const PersianJalaliCalendar: React.FC<PersianJalaliCalendarProps> = ({
       {/* Calendar Header */}
       <div className="flex items-center justify-between pb-3 border-b border-border/60">
         <div className="flex items-center gap-2.5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-500/10 text-blue-600 dark:text-blue-400 font-bold">
+          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10 text-primary font-bold">
             <CalendarIcon className="h-5 w-5" />
           </div>
           <div>
@@ -293,9 +293,9 @@ export const PersianJalaliCalendar: React.FC<PersianJalaliCalendarProps> = ({
               onClick={() => handleSelectDay(day)}
               className={`relative h-9 w-full rounded-xl flex items-center justify-center font-bold transition-all ${
                 isSelected
-                  ? 'bg-blue-600 text-white shadow-md shadow-blue-600/30 font-black'
+                  ? 'bg-zinc-600 text-white shadow-md shadow-primary/30 font-black'
                   : isToday
-                    ? 'border-2 border-blue-500 text-blue-600 dark:text-blue-400 bg-blue-500/10'
+                    ? 'border-2 border-primary text-primary bg-primary/10'
                     : isFriday
                       ? 'text-rose-500 hover:bg-rose-500/10'
                       : 'hover:bg-muted/70 text-foreground'
@@ -307,7 +307,7 @@ export const PersianJalaliCalendar: React.FC<PersianJalaliCalendarProps> = ({
               {hasEvent && (
                 <span
                   className={`absolute bottom-1 h-1 w-1 rounded-full ${
-                    isSelected ? 'bg-white' : 'bg-blue-500'
+                    isSelected ? 'bg-white' : 'bg-zinc-600'
                   }`}
                 />
               )}
@@ -321,7 +321,7 @@ export const PersianJalaliCalendar: React.FC<PersianJalaliCalendarProps> = ({
         <div className="pt-3 border-t border-border/60 space-y-2">
           <div className="flex items-center justify-between text-xs font-bold text-muted-foreground">
             <span className="flex items-center gap-1.5 text-foreground">
-              <Sparkles className="h-3.5 w-3.5 text-blue-600" />
+              <Sparkles className="h-3.5 w-3.5 text-primary" />
               رویدادهای {toPersianDigits(selectedDay)}{' '}
               {PERSIAN_MONTHS[currentMonth - 1]}:
             </span>
@@ -340,13 +340,13 @@ export const PersianJalaliCalendar: React.FC<PersianJalaliCalendarProps> = ({
                   className="flex items-center justify-between rounded-xl border border-border/80 bg-muted/30 p-2 text-xs"
                 >
                   <div className="flex items-center gap-2">
-                    <span className="h-2 w-2 rounded-full bg-blue-500" />
+                    <span className="h-2 w-2 rounded-full bg-zinc-600" />
                     <span className="font-bold text-foreground">
                       {evt.title}
                     </span>
                   </div>
                   {evt.badge && (
-                    <span className="rounded-md bg-blue-500/10 px-2 py-0.5 text-[10px] font-bold text-blue-600 dark:text-blue-400">
+                    <span className="rounded-md bg-primary/10 px-2 py-0.5 text-[10px] font-bold text-primary">
                       {evt.badge}
                     </span>
                   )}

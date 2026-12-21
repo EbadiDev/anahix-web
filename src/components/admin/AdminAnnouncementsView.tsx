@@ -717,7 +717,7 @@ export const AdminAnnouncementsView: React.FC = () => {
                                     ? 'bg-amber-500/10 text-amber-500 border-amber-500/30'
                                     : a.severity === 'success'
                                       ? 'bg-emerald-500/10 text-emerald-500 border-emerald-500/30'
-                                      : 'bg-blue-500/10 text-blue-500 border-blue-500/30'
+                                      : 'bg-primary/10 text-primary border-primary/30'
                               }`}
                             >
                               {a.severity === 'discount'
@@ -779,20 +779,20 @@ export const AdminAnnouncementsView: React.FC = () => {
                                   href={`/${a.target_pages.replace(/^\//, '')}`}
                                   target="_blank"
                                   rel="noreferrer"
-                                  className="p-1.5 rounded-control border border-border/60 bg-secondary hover:bg-muted text-foreground hover:text-blue-500 transition-colors cursor-pointer shadow-control"
+                                  className="p-1.5 rounded-control border border-border/60 bg-secondary hover:bg-muted text-foreground hover:text-primary transition-colors cursor-pointer shadow-control"
                                   title="مشاهده صفحه هدف"
                                 >
-                                  <ExternalLink className="w-3.5 h-3.5 text-blue-500" />
+                                  <ExternalLink className="w-3.5 h-3.5 text-primary" />
                                 </a>
                               ) : (
                                 <a
                                   href="/"
                                   target="_blank"
                                   rel="noreferrer"
-                                  className="p-1.5 rounded-control border border-border/60 bg-secondary hover:bg-muted text-foreground hover:text-blue-500 transition-colors cursor-pointer shadow-control"
+                                  className="p-1.5 rounded-control border border-border/60 bg-secondary hover:bg-muted text-foreground hover:text-primary transition-colors cursor-pointer shadow-control"
                                   title="مشاهده در سایت"
                                 >
-                                  <ExternalLink className="w-3.5 h-3.5 text-blue-500" />
+                                  <ExternalLink className="w-3.5 h-3.5 text-primary" />
                                 </a>
                               )}
                               <button
@@ -877,9 +877,9 @@ export const AdminAnnouncementsView: React.FC = () => {
             <div className="rounded-surface border border-border/80 bg-card p-4 shadow-surface space-y-1.5">
               <div className="flex items-center justify-between text-muted-foreground text-xs font-bold">
                 <span>پیام‌های امنیتی و سشن</span>
-                <Shield className="w-4 h-4 text-cyan-400" />
+                <Shield className="w-4 h-4 text-primary" />
               </div>
-              <div className="text-xl sm:text-2xl font-black text-cyan-400 font-latin">
+              <div className="text-xl sm:text-2xl font-black text-primary font-latin">
                 {toPersianDigits(
                   customerMessages.filter(
                     (m) => m.type === 'security' || m.type === 'system',
@@ -988,7 +988,7 @@ export const AdminAnnouncementsView: React.FC = () => {
                                   : msg.type === 'loyalty'
                                     ? 'bg-amber-500/10 text-amber-500 border-amber-500/30'
                                     : msg.type === 'order'
-                                      ? 'bg-blue-500/10 text-blue-500 border-blue-500/30'
+                                      ? 'bg-primary/10 text-primary border-primary/30'
                                       : 'bg-secondary text-secondary-foreground border-border/40'
                               }`}
                             >

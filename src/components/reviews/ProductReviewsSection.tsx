@@ -295,7 +295,7 @@ export const ProductReviewsSection: React.FC<ProductReviewsSectionProps> = ({
                 setSelectedRating(selectedRating === item.star ? 0 : item.star)
               }
               className={`flex items-center gap-2.5 w-full text-right hover:opacity-80 transition py-0.5 rounded-lg ${
-                selectedRating === item.star ? 'bg-blue-500/10 px-2' : ''
+                selectedRating === item.star ? 'bg-primary/10 px-2' : ''
               }`}
             >
               <span className="text-[11px] font-bold text-muted-foreground w-12 shrink-0 flex items-center gap-1">
@@ -410,7 +410,7 @@ export const ProductReviewsSection: React.FC<ProductReviewsSectionProps> = ({
             <select
               value={sortOrder}
               onChange={(e) => setSortOrder(e.target.value)}
-              className="bg-card border border-border rounded-xl px-2.5 py-1 text-xs text-foreground font-medium focus:outline-none focus:ring-1 focus:ring-blue-600"
+              className="bg-card border border-border rounded-xl px-2.5 py-1 text-xs text-foreground font-medium focus:outline-none focus:ring-1 focus:ring-primary"
             >
               <option value="newest">جدیدترین</option>
               <option value="highest">بیشترین امتیاز</option>
@@ -424,7 +424,7 @@ export const ProductReviewsSection: React.FC<ProductReviewsSectionProps> = ({
       <div className="space-y-4">
         {loading ? (
           <div className="py-12 text-center text-xs text-muted-foreground space-y-2">
-            <div className="h-6 w-6 border-2 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto" />
+            <div className="h-6 w-6 border-2 border-primary border-t-transparent rounded-full animate-spin mx-auto" />
             <p>در حال بارگذاری نظرات و امتیازهای خریداران...</p>
           </div>
         ) : reviews.length > 0 ? (

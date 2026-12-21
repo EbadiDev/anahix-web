@@ -61,21 +61,21 @@ function getProductBrandConfig(category: string, title: string) {
   }
   if (t.includes('gemini') || t.includes('google')) {
     return {
-      icon: <GeminiIcon className="w-6 h-6 text-blue-500" />,
-      bg: 'bg-blue-500/10 dark:bg-blue-500/15 border-blue-500/20 text-blue-600 dark:text-blue-400',
+      icon: <GeminiIcon className="w-6 h-6 text-primary" />,
+      bg: 'bg-primary/10 dark:bg-primary/15 border-primary/20 text-primary',
       badge: 'Google AI',
     }
   }
   if (t.includes('cursor')) {
     return {
-      icon: <CursorIcon className="w-6 h-6 text-sky-500" />,
-      bg: 'bg-sky-500/10 dark:bg-sky-500/15 border-sky-500/20 text-sky-600 dark:text-sky-400',
+      icon: <CursorIcon className="w-6 h-6 text-primary" />,
+      bg: 'bg-primary/10 dark:bg-primary/15 border-primary/20 text-primary',
       badge: 'Cursor',
     }
   }
   return {
-    icon: <Zap className="w-6 h-6 text-blue-600" />,
-    bg: 'bg-blue-500/10 dark:bg-blue-500/15 border-blue-500/20 text-blue-600 dark:text-blue-400',
+    icon: <Zap className="w-6 h-6 text-primary" />,
+    bg: 'bg-primary/10 dark:bg-primary/15 border-primary/20 text-primary',
     badge: 'دیجیتال',
   }
 }
@@ -111,7 +111,7 @@ function getGatewayIcon(
     t.includes('mellat') ||
     t.includes('sepah')
   ) {
-    return <Landmark className="h-4 w-4 text-sky-500" />
+    return <Landmark className="h-4 w-4 text-primary" />
   }
   if (
     t.includes('bitcoin') ||
@@ -973,13 +973,13 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                         <div
                           className={`rounded-control border p-3 space-y-2.5 transition-all ${
                             cred.email?.trim()
-                              ? 'bg-sky-500/5 border-sky-500/30'
+                              ? 'bg-primary/5 border-primary/30'
                               : 'bg-muted/20 border-border/60'
                           }`}
                         >
                           <div className="flex items-center justify-between">
                             <div className="flex items-center gap-1.5 text-xs font-bold text-foreground">
-                              <Send className="w-3.5 h-3.5 text-sky-400" />
+                              <Send className="w-3.5 h-3.5 text-primary" />
                               <span>آیدی تلگرام خریدار جهت فعال‌سازی:</span>
                             </div>
                             <span

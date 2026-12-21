@@ -60,7 +60,7 @@ export const TypewriterText: React.FC<TypewriterTextProps> = ({
   return (
     <span className={`inline-flex items-center font-black ${className}`}>
       <span>{currentText}</span>
-      <span className="inline-block w-0.5 h-6 bg-blue-500 mr-1 animate-pulse" />
+      <span className="inline-block w-0.5 h-6 bg-zinc-600 mr-1 animate-pulse" />
     </span>
   )
 }

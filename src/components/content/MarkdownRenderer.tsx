@@ -468,7 +468,7 @@ const BlockRenderer: React.FC<{ block: Block }> = ({ block }) => {
           className="scroll-mt-28 text-lg md:text-xl font-bold text-foreground pt-4 pb-1 first:pt-0 first:mt-0 group flex items-center justify-between"
         >
           <span className="flex items-center gap-1.5">
-            <span className="w-1 h-3.5 rounded-full bg-blue-500/70 inline-block" />
+            <span className="w-1 h-3.5 rounded-full bg-primary/70 inline-block" />
             {renderInlineMarkdown(block.content || '')}
           </span>
           <a
@@ -514,7 +514,7 @@ const BlockRenderer: React.FC<{ block: Block }> = ({ block }) => {
               key={item}
               className="flex items-start gap-2.5 text-sm md:text-base text-slate-700 dark:text-slate-300 leading-relaxed"
             >
-              <span className="flex items-center justify-center h-5 w-5 rounded-md bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300 text-xs font-bold shrink-0 mt-0.5">
+              <span className="flex items-center justify-center h-5 w-5 rounded-md bg-secondary dark:bg-primary/40 text-primary text-xs font-bold shrink-0 mt-0.5">
                 {itemIdx + 1}
               </span>
               <span>{renderInlineMarkdown(item)}</span>
@@ -524,7 +524,7 @@ const BlockRenderer: React.FC<{ block: Block }> = ({ block }) => {
       )
     case 'blockquote':
       return (
-        <blockquote className="border-r-4 border-blue-600 dark:border-blue-500 bg-blue-50/50 dark:bg-blue-950/20 px-4 py-3 rounded-l-lg my-4 text-slate-700 dark:text-slate-300 italic text-sm md:text-base">
+        <blockquote className="border-r-4 border-primary dark:border-primary bg-primary/50 dark:bg-primary/20 px-4 py-3 rounded-l-lg my-4 text-slate-700 dark:text-slate-300 italic text-sm md:text-base">
           {renderInlineMarkdown(block.content || '')}
         </blockquote>
       )
@@ -538,7 +538,7 @@ const BlockRenderer: React.FC<{ block: Block }> = ({ block }) => {
         : isWarn
           ? 'border-amber-500/50 bg-amber-50/60 dark:bg-amber-950/20 text-amber-950 dark:text-amber-100'
           : isSuccess
-            ? 'border-blue-500/50 bg-blue-50/60 dark:bg-blue-950/20 text-blue-950 dark:text-blue-100'
+            ? 'border-primary/50 bg-primary/60 dark:bg-primary/20 text-primary'
             : 'border-slate-400/50 bg-slate-50/60 dark:bg-slate-900/40 text-slate-900 dark:text-slate-100'
 
       const Icon = isTip
@@ -554,7 +554,7 @@ const BlockRenderer: React.FC<{ block: Block }> = ({ block }) => {
         : isWarn
           ? 'text-amber-600 dark:text-amber-400'
           : isSuccess
-            ? 'text-blue-600 dark:text-blue-400'
+            ? 'text-primary'
             : 'text-slate-600 dark:text-slate-400'
 
       return (
@@ -771,7 +771,7 @@ function renderInlineMarkdown(text: string): React.ReactNode {
           href={linkUrl}
           target={linkUrl.startsWith('http') ? '_blank' : undefined}
           rel={linkUrl.startsWith('http') ? 'noopener noreferrer' : undefined}
-          className="text-blue-600 dark:text-blue-400 font-medium underline underline-offset-4 hover:text-blue-700 dark:hover:text-blue-300 inline-flex items-center gap-0.5"
+          className="text-primary font-medium underline underline-offset-4 hover:text-primary dark:hover:text-primary inline-flex items-center gap-0.5"
         >
           <span>{linkText}</span>
           {linkUrl.startsWith('http') && (
@@ -816,7 +816,7 @@ function renderInlineMarkdown(text: string): React.ReactNode {
       parts.push(
         <code
           key={`inline-${keyIdx++}`}
-          className="px-1.5 py-0.5 mx-0.5 rounded-md bg-muted text-blue-600 dark:text-blue-400 font-mono text-[13px] border border-border/60 dir-ltr inline-block"
+          className="px-1.5 py-0.5 mx-0.5 rounded-md bg-muted text-primary font-mono text-[13px] border border-border/60 dir-ltr inline-block"
         >
           {codeMatch[1]}
         </code>,

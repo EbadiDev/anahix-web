@@ -171,8 +171,8 @@ export const AdminBIAnalyticsView: React.FC = () => {
     return (
       <div className="flex flex-col items-center justify-center min-h-[480px] p-8 space-y-4">
         <div className="relative">
-          <div className="w-14 h-14 border-4 border-blue-500/20 border-t-blue-600 rounded-full animate-spin" />
-          <Sparkles className="w-6 h-6 text-blue-500 absolute inset-0 m-auto animate-pulse" />
+          <div className="w-14 h-14 border-4 border-primary/20 border-t-primary rounded-full animate-spin" />
+          <Sparkles className="w-6 h-6 text-primary absolute inset-0 m-auto animate-pulse" />
         </div>
         <p className="text-slate-400 font-medium text-sm animate-pulse">
           در حال پردازش داده‌های هوش تجاری و محاسبات سود ناخالص...
@@ -383,13 +383,13 @@ export const AdminBIAnalyticsView: React.FC = () => {
         </div>
 
         {/* Card 3: Paid Orders & Conversion */}
-        <div className="bg-card border border-border/80 rounded-surface p-4 sm:p-5 shadow-surface space-y-2.5 relative overflow-hidden group hover:border-sky-500/40 transition-colors text-foreground">
+        <div className="bg-card border border-border/80 rounded-surface p-4 sm:p-5 shadow-surface space-y-2.5 relative overflow-hidden group hover:border-primary/40 transition-colors text-foreground">
           <div className="flex items-center justify-between text-xs text-muted-foreground">
             <span className="font-bold flex items-center gap-1.5 text-foreground font-sans">
-              <CheckCircle2 className="w-4 h-4 text-sky-400" />
+              <CheckCircle2 className="w-4 h-4 text-primary" />
               سفارشات پرداختی
             </span>
-            <span className="px-2 py-0.5 rounded-control bg-sky-500/10 text-sky-400 font-sans text-[10px] font-bold border border-sky-500/20">
+            <span className="px-2 py-0.5 rounded-control bg-primary/10 text-primary font-sans text-[10px] font-bold border border-primary/20">
               {toPersianDigits(kpis.conversion_rate_percent)}٪ راندمان
             </span>
           </div>
@@ -489,8 +489,8 @@ export const AdminBIAnalyticsView: React.FC = () => {
 
         <div className="bg-card border border-border/80 p-4 rounded-surface shadow-surface flex items-center justify-between text-foreground">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-control bg-secondary text-cyan-400 border border-border/60 flex items-center justify-center">
-              <Globe2 className="w-5 h-5 text-cyan-400" />
+            <div className="w-10 h-10 rounded-control bg-secondary text-primary border border-border/60 flex items-center justify-center">
+              <Globe2 className="w-5 h-5 text-primary" />
             </div>
             <div>
               <p className="text-xs text-muted-foreground font-sans">
@@ -507,7 +507,7 @@ export const AdminBIAnalyticsView: React.FC = () => {
             </div>
           </div>
           <div className="text-left text-xs text-muted-foreground font-medium font-sans">
-            <span className="font-bold text-cyan-400 font-sans">
+            <span className="font-bold text-primary font-sans">
               {toPersianDigits(kpis.virtual_numbers_count)}
             </span>{' '}
             شماره موفق
@@ -574,8 +574,8 @@ export const AdminBIAnalyticsView: React.FC = () => {
                     x2="0"
                     y2="1"
                   >
-                    <stop offset="0%" stopColor="#3b82f6" stopOpacity="0.35" />
-                    <stop offset="100%" stopColor="#3b82f6" stopOpacity="0.0" />
+                    <stop offset="0%" stopColor="#71717a" stopOpacity="0.35" />
+                    <stop offset="100%" stopColor="#71717a" stopOpacity="0.0" />
                   </linearGradient>
                   <linearGradient
                     id="profitGradient"
@@ -671,7 +671,7 @@ export const AdminBIAnalyticsView: React.FC = () => {
                       <path
                         d={revPathD}
                         fill="none"
-                        stroke="#3b82f6"
+                        stroke="#71717a"
                         strokeWidth="3"
                         strokeLinecap="round"
                         strokeLinejoin="round"
@@ -716,7 +716,7 @@ export const AdminBIAnalyticsView: React.FC = () => {
                               cx={x}
                               cy={yRev}
                               r={isHovered ? 6 : 4}
-                              fill="#3b82f6"
+                              fill="#71717a"
                               stroke="#0f172a"
                               strokeWidth="2"
                               className="transition-all cursor-pointer"
@@ -1148,14 +1148,14 @@ export const AdminBIAnalyticsView: React.FC = () => {
             </p>
           </div>
 
-          <div className="p-4 rounded-surface border border-cyan-500/30 bg-cyan-500/5 space-y-2">
+          <div className="p-4 rounded-surface border border-primary/30 bg-primary/5 space-y-2">
             <div className="flex items-center justify-between text-xs">
               <span className="font-bold text-foreground">
                 سرویس مجازی 5SIM
               </span>
-              <span className="flex h-2 w-2 rounded-full bg-cyan-400 animate-pulse" />
+              <span className="flex h-2 w-2 rounded-full bg-primary animate-pulse" />
             </div>
-            <div className="text-sm font-black text-cyan-400">
+            <div className="text-sm font-black text-primary">
               فعال (کش دو دقیقه‌ای)
             </div>
             <p className="text-[11px] text-muted-foreground leading-relaxed">
@@ -1259,7 +1259,7 @@ export const AdminBIAnalyticsView: React.FC = () => {
         <div className="bg-card border border-border/80 p-6 rounded-surface shadow-surface space-y-4 text-foreground">
           <div className="flex items-center justify-between border-b border-border/60 pb-3">
             <h3 className="text-base font-black text-foreground flex items-center gap-2">
-              <Globe2 className="w-5 h-5 text-cyan-400" />
+              <Globe2 className="w-5 h-5 text-primary" />
               پراستفاده‌ترین شماره‌های مجازی بر اساس کشور (5SIM)
             </h3>
             <span className="text-xs text-muted-foreground font-bold">
@@ -1276,7 +1276,7 @@ export const AdminBIAnalyticsView: React.FC = () => {
               {data.top_countries.map((c, idx) => (
                 <div
                   key={c.country || idx}
-                  className="flex items-center justify-between p-3 rounded-surface bg-muted/20 border border-border/60 hover:border-cyan-500/30 transition-colors"
+                  className="flex items-center justify-between p-3 rounded-surface bg-muted/20 border border-border/60 hover:border-primary/30 transition-colors"
                 >
                   <div className="flex items-center gap-3">
                     <span
@@ -1292,7 +1292,7 @@ export const AdminBIAnalyticsView: React.FC = () => {
                       </h4>
                       <p className="text-[11px] text-muted-foreground mt-0.5">
                         سرویس پرطرفدار:{' '}
-                        <span className="text-cyan-400 font-bold">
+                        <span className="text-primary font-bold">
                           {c.top_service || 'عمومی'}
                         </span>
                       </p>
@@ -1303,7 +1303,7 @@ export const AdminBIAnalyticsView: React.FC = () => {
                     <span className="font-bold text-foreground block font-sans">
                       {formatNumber(c.orders_count)} شماره
                     </span>
-                    <span className="text-[11px] text-cyan-400 font-bold font-sans">
+                    <span className="text-[11px] text-primary font-bold font-sans">
                       {formatMoney(
                         c.revenue_toman,
                         data.effective_usd_rate
@@ -1414,12 +1414,12 @@ export const AdminBIAnalyticsView: React.FC = () => {
               {
                 label: 'لایسنس‌ها و اشتراک‌ها',
                 value: kpis.store_products_revenue || 5400000,
-                color: '#2563eb',
+                color: '#71717a',
               },
               {
                 label: 'شماره‌های مجازی (5SIM)',
                 value: kpis.virtual_numbers_revenue || 1850000,
-                color: '#06b6d4',
+                color: '#71717a',
               },
               {
                 label: 'سود ناخالص عملیاتی',

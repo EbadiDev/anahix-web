@@ -209,15 +209,15 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
       case 'credit-card':
       case 'zarinpal':
         return (
-          <CreditCard className="h-5 w-5 text-blue-600 dark:text-blue-400" />
+          <CreditCard className="h-5 w-5 text-primary" />
         )
       case 'bank':
-        return <Landmark className="h-5 w-5 text-sky-600 dark:text-sky-400" />
+        return <Landmark className="h-5 w-5 text-primary" />
       case 'bitcoin':
       case 'crypto':
         return <Coins className="h-5 w-5 text-amber-500" />
       default:
-        return <Wallet className="h-5 w-5 text-blue-600" />
+        return <Wallet className="h-5 w-5 text-primary" />
     }
   }
 
@@ -278,9 +278,9 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
 
           {/* Mode C: Personal Account Credentials */}
           {needsAccountUpgrade && (
-            <div className="rounded-xl border border-blue-500/20 bg-blue-500/5 p-4 space-y-3">
-              <div className="flex items-center gap-2 text-xs font-bold text-blue-700 dark:text-blue-300">
-                <ShieldCheck className="h-4 w-4 text-blue-600 dark:text-blue-400" />
+            <div className="rounded-xl border border-primary/20 bg-primary/5 p-4 space-y-3">
+              <div className="flex items-center gap-2 text-xs font-bold text-primary">
+                <ShieldCheck className="h-4 w-4 text-primary" />
                 <span>اطلاعات اکانت شخصی شما جهت ارتقا قانونی</span>
               </div>
 
@@ -322,7 +322,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
               </div>
 
               <div className="flex items-start gap-2 text-[11px] leading-relaxed text-muted-foreground pt-1">
-                <Lock className="h-3.5 w-3.5 shrink-0 text-blue-600 dark:text-blue-400 mt-0.5" />
+                <Lock className="h-3.5 w-3.5 shrink-0 text-primary mt-0.5" />
                 <span>
                   <b>حریم خصوصی {getSiteBrandName('پلی شاپ')}:</b> اطلاعات حساب
                   شما فقط برای انجام این سفارش استفاده می‌شود.
@@ -359,7 +359,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                         isDisabled
                           ? 'opacity-55 cursor-not-allowed bg-muted/20 border-border/40 select-none'
                           : isSelected
-                            ? 'border-blue-600 bg-blue-500/10 shadow-sm shadow-blue-500/10 ring-1 ring-blue-600 cursor-pointer'
+                            ? 'border-primary bg-primary/10 shadow-sm shadow-primary/10 ring-1 ring-primary cursor-pointer'
                             : 'border-border bg-card hover:bg-muted/50 cursor-pointer'
                       }`}
                     >
@@ -393,7 +393,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                               </Badge>
                             ) : p.is_default ? (
                               <Badge
-                                variant="blue"
+                                variant="graphite"
                                 className="text-[10px] py-0 px-1.5 font-normal"
                               >
                                 پیش‌فرض
@@ -468,7 +468,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
             )}
             <div className="flex justify-between items-baseline border-t border-border pt-2 text-sm font-bold">
               <span>مبلغ نهایی پرداخت:</span>
-              <span className="text-base text-blue-600 dark:text-blue-400">
+              <span className="text-base text-primary">
                 {formatToman(finalAmount)} تومان
               </span>
             </div>
@@ -479,7 +479,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
             <Button
               type="submit"
               disabled={loading}
-              className="flex-1 bg-blue-600 hover:bg-blue-700 text-white shadow-md shadow-blue-600/20"
+              className="flex-1 bg-zinc-600 hover:bg-zinc-700 text-white shadow-md shadow-primary/20"
             >
               {loading ? (
                 <>

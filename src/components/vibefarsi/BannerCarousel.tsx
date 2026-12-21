@@ -107,7 +107,7 @@ export const BannerCarousel: React.FC<BannerCarouselProps> = ({
         ) : (
           <div
             className={`absolute inset-0 bg-gradient-to-l ${
-              current.bg_gradient || 'from-blue-600 via-indigo-700 to-slate-900'
+              current.bg_gradient || 'from-primary via-primary to-slate-900'
             }`}
           />
         )}

@@ -70,15 +70,15 @@ const PRESET_COLORS = [
   },
   {
     label: 'لاجوردی',
-    hex: '#3b82f6',
-    border: 'border-blue-500/30',
-    bg: 'bg-blue-500/10 text-blue-400',
+    hex: '#71717a',
+    border: 'border-primary/30',
+    bg: 'bg-primary/10 text-primary',
   },
   {
     label: 'فیروزه‌ای',
-    hex: '#06b6d4',
-    border: 'border-cyan-500/30',
-    bg: 'bg-cyan-500/10 text-cyan-400',
+    hex: '#71717a',
+    border: 'border-primary/30',
+    bg: 'bg-primary/10 text-primary',
   },
 ]
 
@@ -140,7 +140,7 @@ export const AdminCalendarView: React.FC = () => {
         title: 'تمدید دوره‌ای سرورهای اختصاصی و پشتیبانی ۲۴ ساعته',
         type: 'maintenance',
         badge: 'عملیاتی',
-        color: '#3b82f6',
+        color: '#71717a',
         isActive: true,
       },
       {
@@ -168,8 +168,8 @@ export const AdminCalendarView: React.FC = () => {
   const [festivalSettings, setFestivalSettings] = useState<ThemeSettings>({
     event_name: 'عادی',
     event_active: false,
-    primary_color: '#2563eb',
-    accent_color: '#3b82f6',
+    primary_color: '#71717a',
+    accent_color: '#71717a',
     header_announcement:
       'تمامی سرویس‌ها و شماره‌های مجازی فعال و تحویل آنی برقرار است',
     event_effect: 'none',
@@ -524,7 +524,7 @@ export const AdminCalendarView: React.FC = () => {
     },
     {
       name: 'حالت عادی و پایدار',
-      color: '#2563eb',
+      color: '#71717a',
       effect: 'none',
       announcement:
         'تمامی سرویس‌ها و شماره‌های مجازی فعال و تحویل آنی برقرار است',
@@ -640,7 +640,7 @@ export const AdminCalendarView: React.FC = () => {
         const payload = {
           event_name: 'حالت عادی و پایدار',
           event_active: false,
-          primary_color: '#2563eb',
+          primary_color: '#71717a',
           header_announcement:
             'تمامی سرویس‌ها و شماره‌های مجازی فعال و تحویل آنی برقرار است',
         }
@@ -661,7 +661,7 @@ export const AdminCalendarView: React.FC = () => {
         const payload = {
           event_name: evt.title,
           event_active: true,
-          primary_color: evt.color || '#2563eb',
+          primary_color: evt.color || '#71717a',
           header_announcement: `${evt.title} ${evt.discountPercent ? `با ${evt.discountPercent}٪ تخفیف ویژه` : ''} در فروشگاه آناهیکس برقرار است`,
         }
         await api.updateAdminThemeSettings(payload)

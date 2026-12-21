@@ -131,9 +131,9 @@ export const BlogListPage: React.FC = () => {
       {/* Main Content */}
       <main className="flex-1 pb-16">
         {/* Hero Section */}
-        <div className="relative overflow-hidden border-b border-border bg-gradient-to-b from-blue-50/50 via-background to-background dark:from-blue-950/20 dark:via-background dark:to-background py-12 md:py-16">
+        <div className="relative overflow-hidden border-b border-border bg-gradient-to-b from-primary/50 via-background to-background dark:from-primary/20 dark:via-background dark:to-background py-12 md:py-16">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center space-y-4">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/10 border border-blue-500/20 text-blue-600 dark:text-blue-400 text-xs font-semibold">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-semibold">
               <Sparkles className="h-3.5 w-3.5" />
               <span>
                 وبلاگ تخصصی و پایگاه سئو {getSiteBrandName('پلی شاپ')}
@@ -197,7 +197,7 @@ export const BlogListPage: React.FC = () => {
           {/* Active Tag Filter Tag */}
           {selectedTag && (
             <div className="flex items-center gap-2 text-xs text-muted-foreground bg-muted/50 p-2.5 rounded-xl border border-border/60">
-              <Tag className="h-3.5 w-3.5 text-blue-600" />
+              <Tag className="h-3.5 w-3.5 text-primary" />
               <span>فیلتر بر اساس برچسب:</span>
               <strong className="text-foreground">{selectedTag}</strong>
               <button

@@ -950,7 +950,7 @@ export const VirtualNumbersPage: React.FC = () => {
               </div>
 
               <div className="p-3 rounded-control border border-border/60 bg-card flex items-center gap-2.5 shadow-xs">
-                <div className="w-8 h-8 rounded-control bg-sky-500/10 text-sky-400 flex items-center justify-center shrink-0">
+                <div className="w-8 h-8 rounded-control bg-primary/10 text-primary flex items-center justify-center shrink-0">
                   <Globe className="w-4 h-4" />
                 </div>
                 <div className="min-w-0">

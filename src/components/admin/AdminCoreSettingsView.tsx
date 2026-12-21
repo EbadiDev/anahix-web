@@ -2494,10 +2494,10 @@ export const AdminCoreSettingsView: React.FC<AdminCoreSettingsViewProps> = ({
               <div className="p-4 rounded-surface border border-border/60 bg-muted/20 space-y-3">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-black text-foreground flex items-center gap-2">
-                    <KeyRound className="w-4 h-4 text-blue-500" />
+                    <KeyRound className="w-4 h-4 text-primary" />
                     <span>شناسه کلاینت Google OAuth Client ID:</span>
                   </span>
-                  <span className="px-1.5 py-0.5 rounded-control text-[9px] font-bold bg-blue-500/10 text-blue-500 font-latin">
+                  <span className="px-1.5 py-0.5 rounded-control text-[9px] font-bold bg-primary/10 text-primary font-latin">
                     Google Sign-In
                   </span>
                 </div>

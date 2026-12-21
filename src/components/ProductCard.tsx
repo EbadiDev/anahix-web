@@ -100,20 +100,20 @@ export const ProductCard: React.FC<ProductCardProps> = memo(
       if (slug.includes('gemini') || slug.includes('google')) {
         return {
           icon: (
-            <GeminiIcon className="h-7 w-7 text-blue-400 group-hover:scale-110 transition-transform duration-200" />
+            <GeminiIcon className="h-7 w-7 text-primary group-hover:scale-110 transition-transform duration-200" />
           ),
-          bg: 'from-blue-950/40 via-zinc-900 to-zinc-950',
-          glow: 'bg-blue-500/10',
+          bg: 'from-primary/40 via-zinc-900 to-zinc-950',
+          glow: 'bg-primary/10',
           brandName: 'Google One',
         }
       }
       if (slug.includes('cursor')) {
         return {
           icon: (
-            <CursorIcon className="h-7 w-7 text-sky-400 group-hover:scale-110 transition-transform duration-200" />
+            <CursorIcon className="h-7 w-7 text-primary group-hover:scale-110 transition-transform duration-200" />
           ),
-          bg: 'from-sky-950/40 via-zinc-900 to-zinc-950',
-          glow: 'bg-sky-500/10',
+          bg: 'from-primary/40 via-zinc-900 to-zinc-950',
+          glow: 'bg-primary/10',
           brandName: 'Cursor AI',
         }
       }
@@ -301,7 +301,7 @@ export const ProductCard: React.FC<ProductCardProps> = memo(
                     <span>ارتقای اکانت</span>
                   </span>
                 ) : product.delivery_mode === 'INSTANT_ACCOUNT' ? (
-                  <span className="inline-flex items-center gap-1 rounded-control bg-indigo-600/90 text-white text-[10px] font-black px-2.5 py-1 shadow-xs backdrop-blur-md">
+                  <span className="inline-flex items-center gap-1 rounded-control bg-zinc-600/90 text-white text-[10px] font-black px-2.5 py-1 shadow-xs backdrop-blur-md">
                     <KeyRound className="h-3 w-3" />
                     <span>اکانت اختصاصی</span>
                   </span>

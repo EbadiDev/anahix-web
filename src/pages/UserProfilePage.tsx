@@ -855,7 +855,7 @@ export const UserProfilePage: React.FC = () => {
             ) : (
               /* If customer is null, show guest placeholder with call to action */
               <div className="rounded-2xl border border-border bg-card p-12 text-center space-y-4">
-                <div className="h-16 w-16 mx-auto rounded-2xl bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 flex items-center justify-center">
+                <div className="h-16 w-16 mx-auto rounded-2xl bg-secondary dark:bg-primary/60 text-primary flex items-center justify-center">
                   <User className="h-8 w-8" />
                 </div>
                 <div className="space-y-1 max-w-md mx-auto">
@@ -870,7 +870,7 @@ export const UserProfilePage: React.FC = () => {
                 <Button
                   type="button"
                   onClick={() => setIsAuthModalOpen(true)}
-                  className="bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs gap-2 px-6"
+                  className="bg-zinc-600 hover:bg-zinc-700 text-white font-bold text-xs gap-2 px-6"
                 >
                   <LogIn className="h-4 w-4" />
                   <span>ورود یا ثبت‌نام فوری</span>

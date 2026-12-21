@@ -326,12 +326,12 @@ export const AdminOperationsCenterView: React.FC<
               </div>
             </div>
 
-            <div className="p-4 rounded-surface border border-blue-500/30 bg-blue-500/5 space-y-1 text-right shadow-xs">
-              <div className="flex items-center justify-between text-blue-500 text-xs font-bold">
+            <div className="p-4 rounded-surface border border-primary/30 bg-primary/5 space-y-1 text-right shadow-xs">
+              <div className="flex items-center justify-between text-primary text-xs font-bold">
                 <span>در انتظار ورود اپراتور</span>
                 <Send className="w-4 h-4" />
               </div>
-              <div className="text-xl sm:text-2xl font-black font-mono font-latin text-blue-500">
+              <div className="text-xl sm:text-2xl font-black font-mono font-latin text-primary">
                 {toPersianDigits(
                   queueOrders.filter(
                     (o) =>
@@ -453,7 +453,7 @@ export const AdminOperationsCenterView: React.FC<
                         return {
                           label: 'در انتظار ورود اپراتور',
                           classes:
-                            'bg-blue-500/10 text-blue-400 border-blue-500/30',
+                            'bg-primary/10 text-primary border-primary/30',
                         }
                       case 'processing':
                         return {

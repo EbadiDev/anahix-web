@@ -146,9 +146,9 @@ export const HelpListPage: React.FC = () => {
 
       <main className="flex-1 pb-16">
         {/* Help Hero Search */}
-        <div className="relative overflow-hidden border-b border-border bg-gradient-to-b from-blue-50/60 via-background to-background dark:from-blue-950/20 dark:via-background dark:to-background py-14 md:py-20">
+        <div className="relative overflow-hidden border-b border-border bg-gradient-to-b from-primary/60 via-background to-background dark:from-primary/20 dark:via-background dark:to-background py-14 md:py-20">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center space-y-4">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/10 border border-blue-500/20 text-blue-600 dark:text-blue-400 text-xs font-semibold">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-semibold">
               <LifeBuoy className="h-3.5 w-3.5" />
               <span>
                 پایگاه دانش و مرکز پشتیبانی هوشمند {getSiteBrandName('پلی شاپ')}
@@ -205,7 +205,7 @@ export const HelpListPage: React.FC = () => {
                     }`}
                   >
                     <div className="flex items-center justify-between">
-                      <div className="p-3 rounded-xl bg-blue-500/10 text-primary">
+                      <div className="p-3 rounded-xl bg-primary/10 text-primary">
                         <IconComponent className="h-5 w-5" />
                       </div>
                       <span className="text-[11px] font-semibold text-muted-foreground bg-muted px-2 py-0.5 rounded-full">
@@ -306,7 +306,7 @@ export const HelpListPage: React.FC = () => {
                     <div className="space-y-2">
                       <div className="flex items-center justify-between text-xs">
                         <div className="flex items-center gap-2">
-                          <span className="font-semibold text-primary px-2.5 py-0.5 rounded-md bg-blue-500/10 text-[11px]">
+                          <span className="font-semibold text-primary px-2.5 py-0.5 rounded-md bg-primary/10 text-[11px]">
                             {g.category_name}
                           </span>
                           <button
@@ -334,7 +334,7 @@ export const HelpListPage: React.FC = () => {
                         </div>
                         <div className="flex items-center gap-2 text-muted-foreground text-[11px]">
                           <span className="flex items-center gap-1">
-                            <Clock className="h-3 w-3 text-blue-500" />
+                            <Clock className="h-3 w-3 text-primary" />
                             <span>{g.reading_time_minutes} دقیقه</span>
                           </span>
                           <span>•</span>

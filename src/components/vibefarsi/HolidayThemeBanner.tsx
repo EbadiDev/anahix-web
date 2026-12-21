@@ -54,7 +54,7 @@ export const HolidayThemeBanner: React.FC<HolidayThemeBannerProps> = ({
   return (
     <div
       dir="rtl"
-      className="relative z-30 overflow-hidden bg-gradient-to-r from-blue-700 via-indigo-700 to-purple-800 text-white px-3 sm:px-4 py-2 text-xs font-medium shadow-md transition-all select-none"
+      className="relative z-30 overflow-hidden bg-gradient-to-r from-primary via-primary to-purple-800 text-white px-3 sm:px-4 py-2 text-xs font-medium shadow-md transition-all select-none"
       style={{
         background: theme.primary_color
           ? `linear-gradient(90deg, ${theme.primary_color}, #18181b)`
@@ -153,7 +153,7 @@ const ConfettiEffect: React.FC = () => {
           key={key}
           className="absolute h-1.5 w-1.5 rounded-full animate-float"
           style={{
-            backgroundColor: ['#f43f5e', '#3b82f6', '#10b981', '#f59e0b'][
+            backgroundColor: ['#f43f5e', '#71717a', '#10b981', '#f59e0b'][
               i % 4
             ],
             left: `${(i * 8) % 100}%`,

@@ -96,16 +96,16 @@ export function getGatewayDisplay(
     case 'payping':
       return {
         label: 'درگاه پی‌پینگ',
-        icon: <CreditCard className="w-3.5 h-3.5 text-blue-500" />,
-        badgeClass: 'bg-blue-500/10 text-blue-500 border-blue-500/20',
+        icon: <CreditCard className="w-3.5 h-3.5 text-primary" />,
+        badgeClass: 'bg-primary/10 text-primary border-primary/20',
       }
     case 'card_to_card':
     case 'bank':
       return {
         label: 'کارت به کارت',
-        icon: <Landmark className="w-3.5 h-3.5 text-blue-500" />,
+        icon: <Landmark className="w-3.5 h-3.5 text-primary" />,
         badgeClass:
-          'bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/20',
+          'bg-primary/10 text-primary border-primary/20',
       }
     case 'crypto':
     case 'tether':

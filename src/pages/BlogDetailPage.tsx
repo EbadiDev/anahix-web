@@ -304,7 +304,7 @@ export const BlogDetailPage: React.FC = () => {
                   href={`https://t.me/share/url?url=${shareUrl}&text=${shareTitle}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="p-2 rounded-xl border border-border bg-card hover:bg-muted text-muted-foreground hover:text-blue-500 transition-colors"
+                  className="p-2 rounded-xl border border-border bg-card hover:bg-muted text-muted-foreground hover:text-primary transition-colors"
                   title="اشتراک‌گذاری در تلگرام"
                 >
                   <Share2 className="h-4 w-4" />
@@ -589,7 +589,7 @@ export const BlogDetailPage: React.FC = () => {
                               {c.content}
                             </p>
                             {c.admin_reply && (
-                              <div className="mr-3 p-3 rounded-xl bg-blue-50/60 dark:bg-blue-950/30 border-r-2 border-primary mt-2">
+                              <div className="mr-3 p-3 rounded-xl bg-primary/60 dark:bg-primary/30 border-r-2 border-primary mt-2">
                                 <span className="font-bold text-primary block mb-0.5">
                                   پاسخ تحریریه {getSiteBrandName('پلی شاپ')}:
                                 </span>
@@ -659,7 +659,7 @@ export const BlogDetailPage: React.FC = () => {
                               {rel.title}
                             </h4>
                             <span className="text-[10px] text-muted-foreground flex items-center gap-1">
-                              <Clock className="h-3 w-3 text-blue-500" />
+                              <Clock className="h-3 w-3 text-primary" />
                               <span>
                                 {rel.reading_time_minutes} دقیقه مطالعه
                               </span>

@@ -4,7 +4,6 @@ import { AnnouncementPopupModal } from './components/AnnouncementPopupModal'
 import { AdminProtectedRoute } from './components/auth/AdminProtectedRoute'
 import { ProtectedRoute } from './components/auth/ProtectedRoute'
 import { NotificationProvider } from './components/vibefarsi/NotificationContext'
-import { VibeThemeProvider } from './components/vibefarsi/ThemeContext'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { ProductDetailPage } from './pages/ProductDetailPage'
 import { StorefrontPage } from './pages/StorefrontPage'
@@ -205,109 +204,107 @@ export function App() {
   }
 
   return (
-    <VibeThemeProvider>
-      <NotificationProvider>
-        <BrowserRouter>
-          <Suspense fallback={PageLoadingFallback}>
-            <Routes>
-              {/* Public Storefront */}
-              <Route
-                path="/"
-                element={
-                  <StorefrontPage
-                    orders={orders}
-                    onOrderCreated={handleOrderCreated}
-                  />
-                }
-              />
+    <NotificationProvider>
+      <BrowserRouter>
+        <Suspense fallback={PageLoadingFallback}>
+          <Routes>
+            {/* Public Storefront */}
+            <Route
+              path="/"
+              element={
+                <StorefrontPage
+                  orders={orders}
+                  onOrderCreated={handleOrderCreated}
+                />
+              }
+            />
 
-              {/* Dedicated Product Detail Page (PDP) */}
-              <Route
-                path="/products/:slug"
-                element={
-                  <ProductDetailPage
-                    orders={orders}
-                    onOrderCreated={handleOrderCreated}
-                  />
-                }
-              />
+            {/* Dedicated Product Detail Page (PDP) */}
+            <Route
+              path="/products/:slug"
+              element={
+                <ProductDetailPage
+                  orders={orders}
+                  onOrderCreated={handleOrderCreated}
+                />
+              }
+            />
 
-              {/* Dedicated Dynamic Category Page */}
-              <Route path="/category/:slug" element={<CategoryDetailPage />} />
+            {/* Dedicated Dynamic Category Page */}
+            <Route path="/category/:slug" element={<CategoryDetailPage />} />
 
-              {/* Promotional Offers & Banners Showcase */}
-              <Route path="/offers" element={<OffersPage />} />
+            {/* Promotional Offers & Banners Showcase */}
+            <Route path="/offers" element={<OffersPage />} />
 
-              {/* Best Sellers Page */}
-              <Route path="/best-sellers" element={<BestSellersPage />} />
+            {/* Best Sellers Page */}
+            <Route path="/best-sellers" element={<BestSellersPage />} />
 
-              {/* Customer Profile (Protected by Auth Gate) */}
-              <Route
-                path="/profile"
-                element={
-                  <ProtectedRoute>
-                    <UserProfilePage />
-                  </ProtectedRoute>
-                }
-              />
+            {/* Customer Profile (Protected by Auth Gate) */}
+            <Route
+              path="/profile"
+              element={
+                <ProtectedRoute>
+                  <UserProfilePage />
+                </ProtectedRoute>
+              }
+            />
 
-              {/* Public Order Tracking */}
-              <Route
-                path="/track"
-                element={
-                  <OrderTrackingPage
-                    orders={orders}
-                    onUpdateOrder={handleUpdateOrder}
-                  />
-                }
-              />
+            {/* Public Order Tracking */}
+            <Route
+              path="/track"
+              element={
+                <OrderTrackingPage
+                  orders={orders}
+                  onUpdateOrder={handleUpdateOrder}
+                />
+              }
+            />
 
-              {/* Payment Gateway Redirect Callbacks */}
-              <Route
-                path="/payment/callback/payping"
-                element={
-                  <PaymentCallbackPage onOrderUpdated={handleUpdateOrder} />
-                }
-              />
+            {/* Payment Gateway Redirect Callbacks */}
+            <Route
+              path="/payment/callback/payping"
+              element={
+                <PaymentCallbackPage onOrderUpdated={handleUpdateOrder} />
+              }
+            />
 
-              {/* Virtual Numbers Receiving SMS */}
-              <Route path="/virtual-numbers" element={<VirtualNumbersPage />} />
+            {/* Virtual Numbers Receiving SMS */}
+            <Route path="/virtual-numbers" element={<VirtualNumbersPage />} />
 
-              {/* Blog & Knowledge Base (SEO Engine) */}
-              <Route path="/blog" element={<BlogListPage />} />
-              <Route path="/blog/:slug" element={<BlogDetailPage />} />
-              <Route path="/help" element={<HelpListPage />} />
-              <Route path="/help/:slug" element={<HelpDetailPage />} />
+            {/* Blog & Knowledge Base (SEO Engine) */}
+            <Route path="/blog" element={<BlogListPage />} />
+            <Route path="/blog/:slug" element={<BlogDetailPage />} />
+            <Route path="/help" element={<HelpListPage />} />
+            <Route path="/help/:slug" element={<HelpDetailPage />} />
 
-              <Route path="/setup" element={<SetupPage />} />
-              {/* Legacy admin login URL redirects to the unified admin gate */}
-              <Route
-                path="/admin/login"
-                element={<Navigate to="/admin/dashboard" replace />}
-              />
+            <Route path="/setup" element={<SetupPage />} />
+            {/* Legacy admin login URL redirects to the unified admin gate */}
+            <Route
+              path="/admin/login"
+              element={<Navigate to="/admin/dashboard" replace />}
+            />
 
-              {/* Admin Dashboard (Protected by Admin Auth Gate) */}
-              <Route
-                path="/admin/dashboard"
-                element={
-                  <AdminProtectedRoute>
-                    <AdminDashboardPage />
-                  </AdminProtectedRoute>
-                }
-              />
-              <Route
-                path="/admin"
-                element={<Navigate to="/admin/dashboard" replace />}
-              />
+            {/* Admin Dashboard (Protected by Admin Auth Gate) */}
+            <Route
+              path="/admin/dashboard"
+              element={
+                <AdminProtectedRoute>
+                  <AdminDashboardPage />
+                </AdminProtectedRoute>
+              }
+            />
+            <Route
+              path="/admin"
+              element={<Navigate to="/admin/dashboard" replace />}
+            />
 
-              {/* 404 Not Found Page for unmatched URLs */}
-              <Route path="*" element={<NotFoundPage />} />
-            </Routes>
-          </Suspense>
-          <AnnouncementPopupModal />
-        </BrowserRouter>
-      </NotificationProvider>
-    </VibeThemeProvider>
+            {/* 404 Not Found Page for unmatched URLs */}
+            <Route path="*" element={<NotFoundPage />} />
+          </Routes>
+        </Suspense>
+        <AnnouncementPopupModal />
+      </BrowserRouter>
+    </NotificationProvider>
   )
 }
 

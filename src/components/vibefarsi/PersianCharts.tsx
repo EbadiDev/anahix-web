@@ -24,7 +24,7 @@ export const PersianAreaChart: React.FC<PersianAreaChartProps> = ({
   title,
   height = 200,
   valueSuffix = 'تومان',
-  color = '#2563eb',
+  color = '#71717a',
 }) => {
   const [activePoint, setActivePoint] = useState<AreaChartDataPoint | null>(
     null,
@@ -70,7 +70,7 @@ export const PersianAreaChart: React.FC<PersianAreaChartProps> = ({
             {title}
           </h4>
           {activePoint && (
-            <div className="text-xs text-blue-600 dark:text-blue-400 font-bold">
+            <div className="text-xs text-primary font-bold">
               {activePoint.label}:{' '}
               {toPersianDigits(activePoint.value.toLocaleString())}{' '}
               {valueSuffix}
@@ -193,7 +193,7 @@ export const PersianBarChart: React.FC<PersianBarChartProps> = ({
                 <div
                   style={{
                     height: `${heightPct}%`,
-                    backgroundColor: item.color || '#2563eb',
+                    backgroundColor: item.color || '#71717a',
                   }}
                   className="w-full max-w-[28px] rounded-t-lg transition-all duration-300 hover:brightness-110 shadow-sm"
                 />

@@ -63,7 +63,7 @@ export const BrandIcons: React.FC = () => (
       <span>Anthropic Claude</span>
     </div>
     <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl border border-border bg-card text-xs font-semibold text-foreground">
-      <GeminiIcon className="h-4 w-4 text-blue-600 dark:text-blue-400" />
+      <GeminiIcon className="h-4 w-4 text-primary" />
       <span>Google Gemini</span>
     </div>
     <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl border border-border bg-card text-xs font-semibold text-foreground">

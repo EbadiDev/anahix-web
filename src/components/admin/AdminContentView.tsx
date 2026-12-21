@@ -1165,7 +1165,7 @@ export const AdminContentView: React.FC<AdminContentViewProps> = ({
                 <div className="space-y-1.5">
                   <label className="text-xs font-bold text-foreground flex items-center justify-between">
                     <span>محصول مرتبط جهت خرید (CTA)</span>
-                    <Sparkles className="h-3 w-3 text-blue-500" />
+                    <Sparkles className="h-3 w-3 text-primary" />
                   </label>
                   <select
                     value={articleForm.related_product_id}
@@ -1333,7 +1333,7 @@ export const AdminContentView: React.FC<AdminContentViewProps> = ({
                       key={`tag-item-${t}`}
                       className="flex items-center gap-1 text-xs bg-muted text-foreground px-2.5 py-1 rounded-lg border border-border/80"
                     >
-                      <Tag className="h-3 w-3 text-blue-600" />
+                      <Tag className="h-3 w-3 text-primary" />
                       <span>{t}</span>
                       <button
                         type="button"
@@ -1553,7 +1553,7 @@ export const AdminContentView: React.FC<AdminContentViewProps> = ({
                           </td>
                           <td className="p-3.5 text-center whitespace-nowrap">
                             <span
-                              className="bg-blue-500/10 text-blue-600 dark:text-blue-400 px-2.5 py-1 rounded-control font-bold text-[11px] whitespace-nowrap truncate max-w-[130px] inline-block shadow-xs"
+                              className="bg-primary/10 text-primary px-2.5 py-1 rounded-control font-bold text-[11px] whitespace-nowrap truncate max-w-[130px] inline-block shadow-xs"
                               title={art.category_name}
                             >
                               {art.category_name}
@@ -1593,7 +1593,7 @@ export const AdminContentView: React.FC<AdminContentViewProps> = ({
                                 className="inline-flex items-center gap-1 text-muted-foreground text-[11px] whitespace-nowrap cursor-default"
                                 title={`زمان تخمینی مطالعه: ${art.reading_time_minutes} دقیقه`}
                               >
-                                <Clock className="h-3 w-3 text-blue-500 shrink-0" />
+                                <Clock className="h-3 w-3 text-primary shrink-0" />
                                 <span>{art.reading_time_minutes} دقیقه</span>
                               </div>
 
@@ -1641,10 +1641,10 @@ export const AdminContentView: React.FC<AdminContentViewProps> = ({
                                 href={`/blog/${art.slug}`}
                                 target="_blank"
                                 rel="noreferrer"
-                                className="p-1.5 rounded-control border border-border/60 bg-secondary hover:bg-muted text-foreground hover:text-blue-500 transition-colors cursor-pointer shadow-control"
+                                className="p-1.5 rounded-control border border-border/60 bg-secondary hover:bg-muted text-foreground hover:text-primary transition-colors cursor-pointer shadow-control"
                                 title="مشاهده عمومی در سایت"
                               >
-                                <ExternalLink className="w-3.5 h-3.5 text-blue-500" />
+                                <ExternalLink className="w-3.5 h-3.5 text-primary" />
                               </a>
                               <button
                                 type="button"
@@ -2241,10 +2241,10 @@ export const AdminContentView: React.FC<AdminContentViewProps> = ({
                                 href={`/help/${g.slug}`}
                                 target="_blank"
                                 rel="noreferrer"
-                                className="p-1.5 rounded-control border border-border/60 bg-secondary hover:bg-muted text-foreground hover:text-blue-500 transition-colors cursor-pointer shadow-control"
+                                className="p-1.5 rounded-control border border-border/60 bg-secondary hover:bg-muted text-foreground hover:text-primary transition-colors cursor-pointer shadow-control"
                                 title="مشاهده زنده راهنما"
                               >
-                                <ExternalLink className="w-3.5 h-3.5 text-blue-500" />
+                                <ExternalLink className="w-3.5 h-3.5 text-primary" />
                               </a>
                               <button
                                 type="button"
@@ -2285,7 +2285,7 @@ export const AdminContentView: React.FC<AdminContentViewProps> = ({
                 className="bg-card border border-border rounded-xl p-4 shadow-xs flex items-start justify-between gap-3"
               >
                 <div className="flex items-start gap-3">
-                  <div className="p-2.5 rounded-xl bg-blue-500/10 text-primary mt-0.5">
+                  <div className="p-2.5 rounded-xl bg-primary/10 text-primary mt-0.5">
                     <BookOpen className="h-5 w-5" />
                   </div>
                   <div>
@@ -2452,7 +2452,7 @@ export const AdminContentView: React.FC<AdminContentViewProps> = ({
                             href={`/blog/${c.article_slug}`}
                             target="_blank"
                             rel="noreferrer"
-                            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-control bg-blue-500/10 text-blue-500 hover:text-blue-600 border border-blue-500/20 text-xs font-bold transition-all shadow-xs"
+                            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-control bg-primary/10 text-primary hover:text-primary border border-primary/20 text-xs font-bold transition-all shadow-xs"
                             title="مشاهده مقاله در سایت"
                           >
                             <BookOpen className="w-3.5 h-3.5" />
@@ -2478,7 +2478,7 @@ export const AdminContentView: React.FC<AdminContentViewProps> = ({
 
                     {/* Admin Reply Section */}
                     {c.admin_reply && (
-                      <div className="mr-4 p-3 rounded-xl bg-blue-50/50 dark:bg-blue-950/20 border-r-2 border-primary text-xs space-y-1">
+                      <div className="mr-4 p-3 rounded-xl bg-primary/50 dark:bg-primary/20 border-r-2 border-primary text-xs space-y-1">
                         <span className="font-semibold text-primary block">
                           پاسخ مدیریت:
                         </span>
@@ -2581,7 +2581,7 @@ export const AdminContentView: React.FC<AdminContentViewProps> = ({
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-start gap-3">
-                    <div className="p-2.5 rounded-xl bg-blue-500/10 text-primary shrink-0 mt-0.5">
+                    <div className="p-2.5 rounded-xl bg-primary/10 text-primary shrink-0 mt-0.5">
                       <Sparkles className="h-5 w-5" />
                     </div>
                     <div>

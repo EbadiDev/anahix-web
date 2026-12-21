@@ -171,7 +171,7 @@ export const ServiceBrandIcon: React.FC<ServiceBrandIconProps> = ({
     case 'telegram':
       return (
         <div
-          className={`flex items-center justify-center rounded-control bg-[#229ED9]/15 text-[#229ED9] shrink-0 ${className}`}
+          className={`flex items-center justify-center rounded-control bg-muted text-foreground shrink-0 ${className}`}
         >
           <svg
             width={size}
@@ -227,7 +227,7 @@ export const ServiceBrandIcon: React.FC<ServiceBrandIconProps> = ({
     case 'gmail':
       return (
         <div
-          className={`flex items-center justify-center rounded-control bg-[#4285F4]/15 text-[#4285F4] shrink-0 ${className}`}
+          className={`flex items-center justify-center rounded-control bg-muted text-foreground shrink-0 ${className}`}
         >
           <svg
             width={size}
@@ -282,7 +282,7 @@ export const ServiceBrandIcon: React.FC<ServiceBrandIconProps> = ({
     case 'discord':
       return (
         <div
-          className={`flex items-center justify-center rounded-control bg-[#5865F2]/15 text-[#5865F2] shrink-0 ${className}`}
+          className={`flex items-center justify-center rounded-control bg-muted text-foreground shrink-0 ${className}`}
         >
           <svg
             width={size}
@@ -318,7 +318,7 @@ export const ServiceBrandIcon: React.FC<ServiceBrandIconProps> = ({
     case 'tiktok':
       return (
         <div
-          className={`flex items-center justify-center rounded-control bg-zinc-900 text-cyan-400 shrink-0 ${className}`}
+          className={`flex items-center justify-center rounded-control bg-zinc-900 text-primary shrink-0 ${className}`}
         >
           <svg
             width={size}
@@ -336,7 +336,7 @@ export const ServiceBrandIcon: React.FC<ServiceBrandIconProps> = ({
     case 'steam':
       return (
         <div
-          className={`flex items-center justify-center rounded-control bg-[#171A21]/40 text-[#66C0F4] shrink-0 ${className}`}
+          className={`flex items-center justify-center rounded-control bg-muted text-foreground shrink-0 ${className}`}
         >
           <svg
             width={size}
@@ -372,7 +372,7 @@ export const ServiceBrandIcon: React.FC<ServiceBrandIconProps> = ({
     case 'paypal':
       return (
         <div
-          className={`flex items-center justify-center rounded-control bg-[#003087]/20 text-[#0079C1] shrink-0 ${className}`}
+          className={`flex items-center justify-center rounded-control bg-muted text-foreground shrink-0 ${className}`}
         >
           <svg
             width={size}

@@ -19,7 +19,7 @@ export const GridPattern: React.FC<GridPatternProps> = ({
       {squares.map(([x, y]) => (
         <div
           key={`${x}-${y}`}
-          className="absolute h-8 w-8 rounded-sm bg-blue-500/10 blur-[1px] animate-pulse"
+          className="absolute h-8 w-8 rounded-sm bg-primary/10 blur-[1px] animate-pulse"
           style={{
             left: `${x * 32}px`,
             top: `${y * 32}px`,

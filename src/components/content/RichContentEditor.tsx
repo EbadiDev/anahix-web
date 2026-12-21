@@ -553,10 +553,10 @@ export const RichContentEditor: React.FC<RichContentEditorProps> = ({
                   '> [!INFO]\n> اطلاعات تکمیلی و راهنمای مورد نیاز برای استفاده بهینه.',
                 )
               }
-              className="p-1.5 hover:bg-muted hover:text-blue-500 rounded-lg transition-colors"
+              className="p-1.5 hover:bg-muted hover:text-primary rounded-lg transition-colors"
               title="باکس اطلاعات (Info Box)"
             >
-              <Info className="h-4 w-4 text-blue-500" />
+              <Info className="h-4 w-4 text-primary" />
             </button>
             <button
               type="button"
@@ -773,9 +773,9 @@ export const RichContentEditor: React.FC<RichContentEditorProps> = ({
       <div className="flex flex-wrap items-center justify-between gap-4 px-4 py-2 border-t border-border bg-muted/40 text-[11px] text-muted-foreground">
         <div className="flex items-center gap-4">
           <span className="flex items-center gap-1 font-semibold text-foreground">
-            <Clock className="h-3.5 w-3.5 text-blue-600" />
+            <Clock className="h-3.5 w-3.5 text-primary" />
             <span>زمان تقریبی مطالعه:</span>
-            <span className="text-blue-600 font-bold">{readingTime} دقیقه</span>
+            <span className="text-primary font-bold">{readingTime} دقیقه</span>
           </span>
           <span>{wordsCount} کلمه</span>
           <span>{charCount} کاراکتر</span>

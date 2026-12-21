@@ -67,7 +67,7 @@ const DEPARTMENTS = [
 const PRIORITIES: { id: string; label: string; color: string }[] = [
   { id: 'all', label: 'همه اولویت‌ها', color: 'bg-slate-400' },
   { id: 'low', label: 'کم', color: 'bg-slate-400' },
-  { id: 'medium', label: 'متوسط', color: 'bg-blue-500' },
+  { id: 'medium', label: 'متوسط', color: 'bg-zinc-600' },
   { id: 'high', label: 'زیاد', color: 'bg-amber-500' },
   { id: 'urgent', label: 'بحرانی / فوری', color: 'bg-rose-500' },
 ]
@@ -419,7 +419,7 @@ export const AdminTicketsView: React.FC<AdminTicketsViewProps> = ({
         )
       case 'awaiting_user':
         return (
-          <span className="inline-flex items-center px-2.5 py-0.5 rounded-control bg-blue-500/15 text-blue-500 border border-blue-500/30 text-[11px] font-bold whitespace-nowrap shrink-0">
+          <span className="inline-flex items-center px-2.5 py-0.5 rounded-control bg-primary/15 text-primary border border-primary/30 text-[11px] font-bold whitespace-nowrap shrink-0">
             در انتظار پاسخ کاربر
           </span>
         )
@@ -461,7 +461,7 @@ export const AdminTicketsView: React.FC<AdminTicketsViewProps> = ({
         )
       case 'medium':
         return (
-          <span className="text-[10px] font-semibold text-blue-600 bg-blue-50 dark:bg-blue-950 px-2 py-0.5 rounded-full border border-blue-200 dark:border-blue-800">
+          <span className="text-[10px] font-semibold text-primary bg-secondary dark:bg-zinc-950 px-2 py-0.5 rounded-full border border-primary dark:border-primary">
             متوسط
           </span>
         )

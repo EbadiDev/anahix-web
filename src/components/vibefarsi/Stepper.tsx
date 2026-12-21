@@ -36,7 +36,7 @@ export const Stepper: React.FC<StepperProps> = ({ steps, className = '' }) => {
                   isCompleted
                     ? 'bg-emerald-500 text-white shadow-sm'
                     : isCurrent
-                      ? 'bg-blue-600 text-white ring-4 ring-blue-500/20 shadow-md font-black'
+                      ? 'bg-zinc-600 text-white ring-4 ring-primary/20 shadow-md font-black'
                       : 'bg-card border border-border text-muted-foreground'
                 }`}
               >

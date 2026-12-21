@@ -40,7 +40,7 @@ export const OperatorDeskView: React.FC<OperatorDeskViewProps> = ({
       <Card className="p-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-600/10 text-blue-600 dark:text-blue-400 border border-blue-500/20">
+            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10 text-primary border border-primary/20">
               <Headphones className="h-6 w-6" />
             </div>
             <div>
@@ -54,7 +54,7 @@ export const OperatorDeskView: React.FC<OperatorDeskViewProps> = ({
             </div>
           </div>
 
-          <Badge variant="blue" className="px-3 py-1 font-semibold text-xs">
+          <Badge variant="graphite" className="px-3 py-1 font-semibold text-xs">
             سفارشات در صف:{' '}
             {modeCOrders.filter((o) => o.status !== 'COMPLETED').length} مورد
           </Badge>
@@ -90,7 +90,7 @@ export const OperatorDeskView: React.FC<OperatorDeskViewProps> = ({
                 <div className="flex flex-wrap items-start justify-between gap-4 pb-4 border-b border-border">
                   <div>
                     <div className="flex items-center gap-2">
-                      <span className="font-latin text-base font-bold text-blue-600 dark:text-blue-400">
+                      <span className="font-latin text-base font-bold text-primary">
                         {order.order_no}
                       </span>
                       <Badge variant="amber" className="text-[11px]">
@@ -162,7 +162,7 @@ export const OperatorDeskView: React.FC<OperatorDeskViewProps> = ({
                     variant="outline"
                     size="sm"
                     onClick={() => setInvoiceOrderNo(order.order_no)}
-                    className="text-xs h-9 border-blue-200 dark:border-blue-900 text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-950/40 gap-1.5"
+                    className="text-xs h-9 border-primary dark:border-primary text-primary hover:bg-secondary dark:hover:bg-primary/40 gap-1.5"
                   >
                     <Printer className="h-3.5 w-3.5" />
                     <span>چاپ فاکتور رسمی</span>
@@ -176,7 +176,7 @@ export const OperatorDeskView: React.FC<OperatorDeskViewProps> = ({
                         onClick={() => onRequest2FA(order.order_no)}
                         className="text-xs h-9"
                       >
-                        <KeyRound className="h-3.5 w-3.5 ml-1.5 text-blue-600 dark:text-blue-400" />
+                        <KeyRound className="h-3.5 w-3.5 ml-1.5 text-primary" />
                         <span>درخواست کد تایید ۲FA از کاربر</span>
                       </Button>
 

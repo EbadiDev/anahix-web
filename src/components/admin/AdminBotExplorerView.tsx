@@ -141,7 +141,7 @@ export const AdminBotExplorerView: React.FC<AdminBotExplorerViewProps> = ({
   const getProviderBadgeColor = (key: string) => {
     switch (key) {
       case 'insightx':
-        return 'bg-blue-500/10 text-blue-400 border-blue-500/20'
+        return 'bg-primary/10 text-primary border-primary/20'
       case 'stackvault':
         return 'bg-purple-500/10 text-purple-400 border-purple-500/20'
       case 'paglu':
@@ -151,7 +151,7 @@ export const AdminBotExplorerView: React.FC<AdminBotExplorerViewProps> = ({
       case 'supreme':
         return 'bg-rose-500/10 text-rose-500 border-rose-500/20'
       case 'aisubs':
-        return 'bg-cyan-500/10 text-cyan-500 border-cyan-500/20'
+        return 'bg-primary/10 text-primary border-primary/20'
       default:
         return 'bg-muted text-muted-foreground'
     }

@@ -106,7 +106,7 @@ export const PasswordInput: React.FC<PasswordInputProps> = ({
                         : strength === 2
                           ? 'bg-amber-500 border-amber-600 shadow-xs'
                           : strength === 3
-                            ? 'bg-blue-500 border-blue-600 shadow-xs'
+                            ? 'bg-zinc-600 border-primary shadow-xs'
                             : 'bg-emerald-500 border-emerald-600 shadow-xs'
                       : 'bg-muted/80 border-border/80'
                   }`}

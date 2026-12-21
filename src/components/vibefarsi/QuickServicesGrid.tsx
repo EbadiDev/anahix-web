@@ -54,9 +54,9 @@ export const QuickServicesGrid: React.FC<QuickServicesGridProps> = ({
       title: 'جمینای ۱۸ ماهه قانونی',
       badge: 'به‌صرفه‌ترین',
       description: '۲ ترابایت فضای ابری گوگل وان همراه هوش مصنوعی',
-      icon: <Sparkles className="h-6 w-6 text-blue-400" />,
+      icon: <Sparkles className="h-6 w-6 text-primary" />,
       gradient:
-        'from-blue-500/20 via-indigo-500/10 to-transparent border-blue-500/30',
+        'from-primary/20 via-primary/10 to-transparent border-primary/30',
       link: '/products/gemini-advanced-18m',
     },
     {
@@ -74,9 +74,9 @@ export const QuickServicesGrid: React.FC<QuickServicesGridProps> = ({
       title: 'شماره مجازی بین‌المللی',
       badge: '۱۸۰ کشور',
       description: 'دریافت آنی پیامک تلگرام، اوپن‌ای‌آی و گوگل',
-      icon: <Radio className="h-6 w-6 text-cyan-400" />,
+      icon: <Radio className="h-6 w-6 text-primary" />,
       gradient:
-        'from-cyan-500/20 via-sky-500/10 to-transparent border-cyan-500/30',
+        'from-primary/20 via-primary/10 to-transparent border-primary/30',
       link: '/virtual-numbers',
     },
     {
@@ -96,7 +96,7 @@ export const QuickServicesGrid: React.FC<QuickServicesGridProps> = ({
       <div className="flex items-center justify-between">
         <div>
           <h3 className="text-base sm:text-lg font-black text-foreground flex items-center gap-2">
-            <Zap className="h-5 w-5 text-blue-600 dark:text-blue-400" />
+            <Zap className="h-5 w-5 text-primary" />
             <span>دسترسی سریع به سرویس‌های پرمخاطب</span>
           </h3>
           <p className="text-xs text-muted-foreground mt-0.5">
@@ -127,14 +127,14 @@ export const QuickServicesGrid: React.FC<QuickServicesGridProps> = ({
                   {item.icon}
                 </div>
                 {item.badge && (
-                  <span className="rounded-full bg-blue-500/10 border border-blue-500/20 px-2 py-0.5 text-[9px] font-bold text-blue-600 dark:text-blue-400 whitespace-nowrap">
+                  <span className="rounded-full bg-primary/10 border border-primary/20 px-2 py-0.5 text-[9px] font-bold text-primary whitespace-nowrap">
                     {item.badge}
                   </span>
                 )}
               </div>
 
               <div>
-                <h4 className="text-xs sm:text-sm font-bold text-foreground group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors line-clamp-1">
+                <h4 className="text-xs sm:text-sm font-bold text-foreground group-hover:text-primary dark:group-hover:text-primary transition-colors line-clamp-1">
                   {item.title}
                 </h4>
                 <p className="text-[10px] text-muted-foreground line-clamp-2 mt-1 leading-relaxed">
@@ -143,7 +143,7 @@ export const QuickServicesGrid: React.FC<QuickServicesGridProps> = ({
               </div>
             </div>
 
-            <div className="pt-3 flex items-center text-[10px] font-bold text-blue-600 dark:text-blue-400 opacity-80 group-hover:opacity-100 transition-opacity">
+            <div className="pt-3 flex items-center text-[10px] font-bold text-primary opacity-80 group-hover:opacity-100 transition-opacity">
               <span>ورود به پلن</span>
               <span className="mr-1 group-hover:-translate-x-1 transition-transform">
                 ←

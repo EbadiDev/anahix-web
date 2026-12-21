@@ -104,7 +104,7 @@ export const AdminLoyaltyTiersView: React.FC = () => {
     setFormMinSpend(10000000)
     setFormDiscount(3)
     setFormPriority(20)
-    setFormColor('#3b82f6')
+    setFormColor('#71717a')
     setFormIcon('zap')
     setFormDesc('')
     setFormPerks([
@@ -541,7 +541,7 @@ export const AdminLoyaltyTiersView: React.FC = () => {
                             tier.queue_priority >= 50
                               ? 'bg-amber-500/10 text-amber-500 border border-amber-500/30'
                               : tier.queue_priority >= 10
-                                ? 'bg-blue-500/10 text-blue-400 border border-blue-500/20'
+                                ? 'bg-primary/10 text-primary border border-primary/20'
                                 : 'bg-muted text-muted-foreground'
                           }`}
                         >

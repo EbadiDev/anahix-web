@@ -1585,11 +1585,11 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({
               {formatNumber(adminProducts.filter((p) => p.is_active).length)}
             </span>
           </div>
-          <div className="rounded-2xl border border-blue-500/20 bg-blue-500/5 p-4 shadow-sm">
-            <span className="text-[11px] font-medium text-blue-600 dark:text-blue-400 block">
+          <div className="rounded-2xl border border-primary/20 bg-primary/5 p-4 shadow-sm">
+            <span className="text-[11px] font-medium text-primary block">
               تحویل آنی کلید / وب‌هوک
             </span>
-            <span className="text-xl font-black text-blue-600 dark:text-blue-400 mt-1 block font-sans">
+            <span className="text-xl font-black text-primary mt-1 block font-sans">
               {formatNumber(
                 adminProducts.filter((p) => p.delivery_type === 'instant')
                   .length,
@@ -1622,7 +1622,7 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({
                   aria-label="فیلتر دسته‌بندی"
                   value={catalogCategoryFilter}
                   onChange={(e) => setCatalogCategoryFilter(e.target.value)}
-                  className="h-9 px-3 rounded-xl border border-border bg-background text-xs font-medium focus:outline-none focus:ring-1 focus:ring-blue-500 max-w-[200px]"
+                  className="h-9 px-3 rounded-xl border border-border bg-background text-xs font-medium focus:outline-none focus:ring-1 focus:ring-primary max-w-[200px]"
                 >
                   <option value="all">همه دسته‌بندی‌ها</option>
                   {storeCategories.map((c) => (
@@ -1670,7 +1670,7 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({
                   aria-label="فیلتر برند و گروه"
                   value={catalogGroupFilter}
                   onChange={(e) => setCatalogGroupFilter(e.target.value)}
-                  className="h-9 px-3 rounded-xl border border-border bg-background text-xs font-medium focus:outline-none focus:ring-1 focus:ring-blue-500 max-w-[200px]"
+                  className="h-9 px-3 rounded-xl border border-border bg-background text-xs font-medium focus:outline-none focus:ring-1 focus:ring-primary max-w-[200px]"
                 >
                   <option value="all">همه گروه‌ها و برندها</option>
                   {uniqueGroupTags.map((g) => (
@@ -1776,7 +1776,7 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({
             <div className="rounded-2xl border border-border bg-card overflow-hidden shadow-sm">
               {loading ? (
                 <div className="py-20 flex flex-col items-center justify-center text-muted-foreground gap-3">
-                  <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
+                  <Loader2 className="h-8 w-8 animate-spin text-primary" />
                   <span className="text-xs">
                     در حال بارگذاری کاتالوگ محصولات...
                   </span>
@@ -1794,7 +1794,7 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({
                   <button
                     type="button"
                     onClick={openCreateProductModal}
-                    className="mt-2 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition"
+                    className="mt-2 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-zinc-600 hover:bg-zinc-700 text-white text-xs font-bold transition"
                   >
                     <Plus className="h-4 w-4" />
                     <span>ایجاد اولین محصول</span>
@@ -2065,10 +2065,10 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({
                                 href={`/products/${p.slug}`}
                                 target="_blank"
                                 rel="noreferrer"
-                                className="p-1.5 rounded-control border border-border/60 bg-secondary hover:bg-muted text-foreground hover:text-blue-500 transition-colors cursor-pointer shadow-control"
+                                className="p-1.5 rounded-control border border-border/60 bg-secondary hover:bg-muted text-foreground hover:text-primary transition-colors cursor-pointer shadow-control"
                                 title="مشاهده در فروشگاه"
                               >
-                                <ExternalLink className="w-3.5 h-3.5 text-blue-500" />
+                                <ExternalLink className="w-3.5 h-3.5 text-primary" />
                               </a>
                               <button
                                 type="button"
@@ -2384,7 +2384,7 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({
                 <div className="p-5 border-b border-border bg-muted/30">
                   <div className="flex items-center justify-between mb-3">
                     <div className="flex items-center gap-2.5">
-                      <div className="h-9 w-9 rounded-xl bg-blue-600/10 text-blue-600 flex items-center justify-center">
+                      <div className="h-9 w-9 rounded-xl bg-primary/10 text-primary flex items-center justify-center">
                         <Package className="h-5 w-5" />
                       </div>
                       <div>
@@ -3405,7 +3405,7 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({
                             >
                               تصویر کاور محصول (کارت فروشگاه)
                             </label>
-                            <label className="text-blue-500 hover:underline cursor-pointer flex items-center gap-1 text-xs font-bold">
+                            <label className="text-primary hover:underline cursor-pointer flex items-center gap-1 text-xs font-bold">
                               <Upload className="h-3.5 w-3.5" />
                               <span>آپلود عکس</span>
                               <input
@@ -3437,7 +3437,7 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({
                             )}
                           </div>
                           {uploadingProductImage && (
-                            <p className="text-[11px] text-blue-500 flex items-center gap-1 pt-1">
+                            <p className="text-[11px] text-primary flex items-center gap-1 pt-1">
                               <Loader2 className="h-3 w-3 animate-spin" />
                               <span>در حال بارگذاری عکس روی سرور...</span>
                             </p>
@@ -4241,7 +4241,7 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({
                   )}
                   {productModalTab === 'seo' && (
                     <div className="space-y-4">
-                      <div className="flex items-center justify-between p-3 rounded-xl bg-blue-500/10 border border-blue-500/20 text-blue-600 dark:text-blue-400">
+                      <div className="flex items-center justify-between p-3 rounded-xl bg-primary/10 border border-primary/20 text-primary">
                         <div className="flex items-center gap-2">
                           <Globe className="h-4 w-4 shrink-0" />
                           <span className="text-xs">
@@ -4343,7 +4343,7 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({
                           dir="rtl"
                         >
                           <div className="flex items-center gap-2 text-[11px] text-muted-foreground">
-                            <div className="h-4 w-4 rounded-full bg-blue-600 flex items-center justify-center text-[9px] text-white font-bold">
+                            <div className="h-4 w-4 rounded-full bg-zinc-600 flex items-center justify-center text-[9px] text-white font-bold">
                               S
                             </div>
                             <span className="font-medium text-foreground">
@@ -4354,7 +4354,7 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({
                               /products/{pSlug || 'product-slug'}
                             </span>
                           </div>
-                          <h4 className="text-sm font-bold text-blue-600 hover:underline cursor-pointer leading-tight pt-1">
+                          <h4 className="text-sm font-bold text-primary hover:underline cursor-pointer leading-tight pt-1">
                             {pMetaTitle ||
                               (pTitleFA
                                 ? `خرید ${pTitleFA} | ${getSiteBrandName()}`
@@ -5402,7 +5402,7 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({
               <div className="max-w-md w-full my-auto bg-card rounded-surface border border-border/80 shadow-overlay p-6 space-y-4 animate-in zoom-in-95 text-foreground">
                 <div className="flex items-center justify-between border-b border-border pb-3">
                   <div className="flex items-center gap-2">
-                    <Download className="h-4 w-4 text-blue-600" />
+                    <Download className="h-4 w-4 text-primary" />
                     <h3 className="text-sm font-bold text-foreground">
                       خروجی کلیدهای انبار
                     </h3>
@@ -5415,7 +5415,7 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({
 
                 {exportLoading ? (
                   <div className="py-8 flex flex-col items-center justify-center text-muted-foreground gap-2">
-                    <Loader2 className="h-6 w-6 animate-spin text-blue-600" />
+                    <Loader2 className="h-6 w-6 animate-spin text-primary" />
                     <span className="text-xs">در حال دریافت داده‌ها...</span>
                   </div>
                 ) : exportedKeys.length === 0 ? (
@@ -5485,7 +5485,7 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({
               >
                 <div className="flex items-center justify-between border-b border-border pb-3">
                   <div className="flex items-center gap-2">
-                    <RefreshCw className="h-4 w-4 text-blue-600" />
+                    <RefreshCw className="h-4 w-4 text-primary" />
                     <h3 className="text-sm font-bold text-foreground">
                       تعویض کلید سفارش (گارانتی)
                     </h3>
@@ -5525,7 +5525,7 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({
                       placeholder="مثال: a1b2c3d4-..."
                       value={replaceOrderId}
                       onChange={(e) => setReplaceOrderId(e.target.value)}
-                      className="w-full h-9 px-3 rounded-xl border border-border bg-background font-mono focus:outline-none focus:ring-1 focus:ring-blue-500"
+                      className="w-full h-9 px-3 rounded-xl border border-border bg-background font-mono focus:outline-none focus:ring-1 focus:ring-primary"
                     />
                   </div>
 
@@ -5542,7 +5542,7 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({
                       placeholder="در صورت خالی بودن، خودکار تشخیص داده می‌شود"
                       value={replaceOldItemId}
                       onChange={(e) => setReplaceOldItemId(e.target.value)}
-                      className="w-full h-9 px-3 rounded-xl border border-border bg-background font-mono focus:outline-none focus:ring-1 focus:ring-blue-500"
+                      className="w-full h-9 px-3 rounded-xl border border-border bg-background font-mono focus:outline-none focus:ring-1 focus:ring-primary"
                     />
                   </div>
 
@@ -5559,7 +5559,7 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({
                       required
                       value={replaceReason}
                       onChange={(e) => setReplaceReason(e.target.value)}
-                      className="w-full h-9 px-3 rounded-xl border border-border bg-background focus:outline-none focus:ring-1 focus:ring-blue-500"
+                      className="w-full h-9 px-3 rounded-xl border border-border bg-background focus:outline-none focus:ring-1 focus:ring-primary"
                     />
                   </div>
                 </div>

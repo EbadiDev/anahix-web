@@ -172,9 +172,9 @@ const ToastItem: React.FC<{
       case 'warning':
         return <AlertTriangle className="h-5 w-5 text-amber-500 shrink-0" />
       case 'cart':
-        return <ShoppingCart className="h-5 w-5 text-blue-500 shrink-0" />
+        return <ShoppingCart className="h-5 w-5 text-primary shrink-0" />
       default:
-        return <Info className="h-5 w-5 text-blue-500 shrink-0" />
+        return <Info className="h-5 w-5 text-primary shrink-0" />
     }
   }
 

@@ -326,7 +326,7 @@ export const AdminBannersView: React.FC = () => {
         'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=1200&auto=format&fit=crop',
       link_url: '/#flash-sale',
       position: 'main_slider',
-      bg_gradient: 'from-blue-600 via-indigo-700 to-slate-900',
+      bg_gradient: 'from-primary via-primary to-slate-900',
       button_text: 'مشاهده و خرید',
       secondary_button_text: '',
       secondary_link_url: '',
@@ -1217,7 +1217,7 @@ export const AdminBannersView: React.FC = () => {
 
                         {/* Bottom Badges: Position on Right, Promo Badge on Left */}
                         <div className="absolute bottom-3 inset-x-3 flex items-center justify-between gap-1.5">
-                          <span className="px-2.5 py-1 rounded-control bg-slate-950/85 backdrop-blur-md text-sky-300 border border-sky-400/30 text-[11px] font-black shadow-control flex items-center gap-1">
+                          <span className="px-2.5 py-1 rounded-control bg-slate-950/85 backdrop-blur-md text-primary border border-primary/30 text-[11px] font-black shadow-control flex items-center gap-1">
                             <span>{getPositionLabel(b.position)}</span>
                           </span>
                           {b.badge_text ? (
@@ -1418,7 +1418,7 @@ export const AdminBannersView: React.FC = () => {
                         className="w-full h-full object-cover"
                       />
                     ) : (
-                      <div className="w-full h-full bg-gradient-to-l from-blue-600 via-indigo-700 to-slate-900" />
+                      <div className="w-full h-full bg-gradient-to-l from-primary via-primary to-slate-900" />
                     )}
                     <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/40 to-transparent flex flex-col justify-end p-4 text-right text-white space-y-1">
                       {editingBanner.badge_text && (

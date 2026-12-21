@@ -16,7 +16,7 @@ export const ShimmerButton: React.FC<ShimmerButtonProps> = ({
   shimmerSize = '0.05em',
   shimmerDuration = '3s',
   borderRadius = '0.625rem',
-  background = 'rgba(37, 99, 235, 1)',
+  background = 'var(--primary)',
   className = '',
   children,
   ...props
@@ -33,7 +33,7 @@ export const ShimmerButton: React.FC<ShimmerButtonProps> = ({
           '--bg': background,
         } as React.CSSProperties
       }
-      className={`group relative z-0 flex cursor-pointer items-center justify-center overflow-hidden whitespace-nowrap px-6 py-3 text-white font-bold [background:var(--bg)] [border-radius:var(--radius)] transition-all duration-200 hover:scale-[1.01] active:scale-[0.98] ${className}`}
+      className={`group relative z-0 flex cursor-pointer items-center justify-center overflow-hidden whitespace-nowrap px-6 py-3 text-primary-foreground font-bold [background:var(--bg)] [border-radius:var(--radius)] transition-all duration-200 hover:scale-[1.01] active:scale-[0.98] ${className}`}
       {...props}
     >
       {/* Sparkle beam reflection */}

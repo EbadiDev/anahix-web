@@ -83,21 +83,21 @@ export const AdminActionLogView: React.FC = () => {
         )
       case 'UPDATE_DELIVERY_SETTINGS':
         return (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20">
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold bg-primary/10 text-primary border border-primary/20">
             <Zap className="w-3 h-3" />
             تنظیم تحویل آنی
           </span>
         )
       case 'UPDATE_GROUP_STRATEGY':
         return (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 border border-cyan-500/20">
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold bg-primary/10 text-primary border border-primary/20">
             <Activity className="w-3 h-3" />
             استراتژی گروه
           </span>
         )
       case 'LINK_PRODUCT_PROVIDER':
         return (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20">
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold bg-primary/10 text-primary border border-primary/20">
             <Zap className="w-3 h-3" />
             اتصال به انبار آنی
           </span>
@@ -190,7 +190,7 @@ export const AdminActionLogView: React.FC = () => {
       <div className="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div>
           <div className="flex items-center gap-2.5">
-            <div className="w-10 h-10 rounded-xl bg-blue-100 dark:bg-blue-950/80 text-blue-600 dark:text-blue-400 flex items-center justify-center font-bold">
+            <div className="w-10 h-10 rounded-xl bg-secondary dark:bg-primary/80 text-primary flex items-center justify-center font-bold">
               <History className="w-5 h-5" />
             </div>
             <div>
@@ -248,7 +248,7 @@ export const AdminActionLogView: React.FC = () => {
               }}
               className={`px-2.5 py-1 rounded-lg font-medium transition-all ${
                 resourceFilter === ''
-                  ? 'bg-white dark:bg-slate-800 text-blue-600 dark:text-blue-400 shadow-xs'
+                  ? 'bg-white dark:bg-slate-800 text-primary shadow-xs'
                   : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
@@ -261,7 +261,7 @@ export const AdminActionLogView: React.FC = () => {
               }}
               className={`px-2.5 py-1 rounded-lg font-medium transition-all ${
                 resourceFilter === 'auth'
-                  ? 'bg-white dark:bg-slate-800 text-blue-600 dark:text-blue-400 shadow-xs'
+                  ? 'bg-white dark:bg-slate-800 text-primary shadow-xs'
                   : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
@@ -274,7 +274,7 @@ export const AdminActionLogView: React.FC = () => {
               }}
               className={`px-2.5 py-1 rounded-lg font-medium transition-all ${
                 resourceFilter === 'delivery_engine'
-                  ? 'bg-white dark:bg-slate-800 text-blue-600 dark:text-blue-400 shadow-xs'
+                  ? 'bg-white dark:bg-slate-800 text-primary shadow-xs'
                   : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
@@ -287,7 +287,7 @@ export const AdminActionLogView: React.FC = () => {
               }}
               className={`px-2.5 py-1 rounded-lg font-medium transition-all ${
                 resourceFilter === 'virtual_numbers'
-                  ? 'bg-white dark:bg-slate-800 text-blue-600 dark:text-blue-400 shadow-xs'
+                  ? 'bg-white dark:bg-slate-800 text-primary shadow-xs'
                   : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
@@ -300,7 +300,7 @@ export const AdminActionLogView: React.FC = () => {
               }}
               className={`px-2.5 py-1 rounded-lg font-medium transition-all ${
                 resourceFilter === 'order'
-                  ? 'bg-white dark:bg-slate-800 text-blue-600 dark:text-blue-400 shadow-xs'
+                  ? 'bg-white dark:bg-slate-800 text-primary shadow-xs'
                   : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
@@ -313,7 +313,7 @@ export const AdminActionLogView: React.FC = () => {
               }}
               className={`px-2.5 py-1 rounded-lg font-medium transition-all ${
                 resourceFilter === 'product'
-                  ? 'bg-white dark:bg-slate-800 text-blue-600 dark:text-blue-400 shadow-xs'
+                  ? 'bg-white dark:bg-slate-800 text-primary shadow-xs'
                   : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
@@ -346,7 +346,7 @@ export const AdminActionLogView: React.FC = () => {
                     className="py-12 text-center text-slate-400 dark:text-slate-500"
                   >
                     <div className="flex flex-col items-center justify-center gap-2">
-                      <RefreshCw className="w-5 h-5 animate-spin text-blue-500" />
+                      <RefreshCw className="w-5 h-5 animate-spin text-primary" />
                       <span>در حال دریافت رویدادهای سیستمی...</span>
                     </div>
                   </td>
@@ -374,7 +374,7 @@ export const AdminActionLogView: React.FC = () => {
                     {/* Admin User */}
                     <td className="py-3.5 px-4 font-medium text-slate-900 dark:text-white">
                       <div className="flex items-center gap-2">
-                        <div className="w-7 h-7 rounded-lg bg-blue-100 dark:bg-blue-950/80 text-blue-600 dark:text-blue-400 flex items-center justify-center font-bold text-xs shrink-0">
+                        <div className="w-7 h-7 rounded-lg bg-secondary dark:bg-primary/80 text-primary flex items-center justify-center font-bold text-xs shrink-0">
                           <UserCheck className="w-3.5 h-3.5" />
                         </div>
                         <div>
@@ -429,7 +429,7 @@ export const AdminActionLogView: React.FC = () => {
                     <td className="py-3.5 px-4 text-center">
                       <button
                         onClick={() => setSelectedLog(log)}
-                        className="p-1.5 rounded-lg text-slate-400 hover:text-blue-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+                        className="p-1.5 rounded-lg text-slate-400 hover:text-primary hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
                         title="مشاهده جزئیات داده‌ها"
                       >
                         <Eye className="w-4 h-4" />

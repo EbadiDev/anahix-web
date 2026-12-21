@@ -143,13 +143,13 @@ export const OfferProductCard: React.FC<OfferProductCardProps> = ({
     }
     if (slug.includes('gemini') || slug.includes('google')) {
       return {
-        icon: <GeminiIcon className="h-7 w-7 text-blue-400" />,
+        icon: <GeminiIcon className="h-7 w-7 text-primary" />,
         brandName: 'Google Gemini',
       }
     }
     if (slug.includes('cursor')) {
       return {
-        icon: <CursorIcon className="h-7 w-7 text-sky-400" />,
+        icon: <CursorIcon className="h-7 w-7 text-primary" />,
         brandName: 'Cursor AI',
       }
     }

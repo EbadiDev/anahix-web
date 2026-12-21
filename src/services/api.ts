@@ -3967,8 +3967,8 @@ export const apiService = {
       default_theme: 'graphite',
       event_name: 'عادی',
       event_active: false,
-      primary_color: '#2563eb',
-      accent_color: '#3b82f6',
+      primary_color: '#71717a',
+      accent_color: '#71717a',
       header_announcement:
         'تمامی سرویس‌ها و شماره‌های مجازی فعال و تحویل آنی برقرار است',
       event_effect: 'none',

@@ -64,8 +64,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   const [themeSettings, setThemeSettings] = useState<ThemeSettings>({
     event_name: 'عادی',
     event_active: false,
-    primary_color: '#2563eb',
-    accent_color: '#3b82f6',
+    primary_color: '#71717a',
+    accent_color: '#71717a',
     header_announcement: 'تمامی سرویس‌ها فعال و تحویل آنی برقرار است',
     event_effect: 'none',
     auth_google_enabled: true,

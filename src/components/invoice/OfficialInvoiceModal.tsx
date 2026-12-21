@@ -187,7 +187,7 @@ export const OfficialInvoiceModal: React.FC<OfficialInvoiceModalProps> = ({
               {/* Header: Store Name, Order Number, Status */}
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-100">
                 <div className="flex items-center gap-3.5">
-                  <div className="w-12 h-12 rounded-2xl bg-blue-600 text-white flex items-center justify-center font-black text-xl shadow-md print:border print:border-blue-600 print:shadow-none">
+                  <div className="w-12 h-12 rounded-2xl bg-zinc-600 text-white flex items-center justify-center font-black text-xl shadow-md print:border print:border-primary print:shadow-none">
                     A
                   </div>
                   <div>
@@ -196,7 +196,7 @@ export const OfficialInvoiceModal: React.FC<OfficialInvoiceModalProps> = ({
                         {invoice.seller?.company_name ||
                           'فروشگاه اشتراک و لایسنس'}
                       </h2>
-                      <span className="text-[10px] text-blue-600 font-semibold bg-blue-50 px-2 py-0.5 rounded-full border border-blue-100">
+                      <span className="text-[10px] text-primary font-semibold bg-secondary px-2 py-0.5 rounded-full border border-primary">
                         anahix.com
                       </span>
                     </div>
@@ -368,7 +368,7 @@ export const OfficialInvoiceModal: React.FC<OfficialInvoiceModalProps> = ({
                             <span className="font-bold text-slate-900 block">
                               {item.product_title}
                             </span>
-                            <span className="text-[11px] text-blue-600 font-medium">
+                            <span className="text-[11px] text-primary font-medium">
                               {item.delivery_type}
                             </span>
                           </td>
@@ -409,7 +409,7 @@ export const OfficialInvoiceModal: React.FC<OfficialInvoiceModalProps> = ({
                 <div className="flex items-center justify-between text-sm font-bold text-slate-900 pt-3 border-t border-slate-200">
                   <span>مبلغ نهایی پرداختی:</span>
                   <div className="text-left">
-                    <span className="font-mono text-base text-blue-700 font-black">
+                    <span className="font-mono text-base text-primary font-black">
                       {formatToman(
                         Math.max(
                           0,
@@ -433,7 +433,7 @@ export const OfficialInvoiceModal: React.FC<OfficialInvoiceModalProps> = ({
                   {invoice.payment_ref_id && (
                     <div className="flex items-center gap-1.5 text-slate-600">
                       <span>کد پیگیری شاپرک / تراکنش:</span>
-                      <span className="font-mono font-bold text-blue-700 flex items-center gap-1">
+                      <span className="font-mono font-bold text-primary flex items-center gap-1">
                         {invoice.payment_ref_id}
                         <button
                           type="button"

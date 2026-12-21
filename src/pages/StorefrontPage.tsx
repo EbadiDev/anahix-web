@@ -446,7 +446,7 @@ export const StorefrontPage: React.FC<StorefrontPageProps> = ({
       case 'shield-check':
         return <ShieldCheck className="h-4 w-4 text-emerald-500" />
       case 'headphones':
-        return <Headphones className="h-4 w-4 text-cyan-400" />
+        return <Headphones className="h-4 w-4 text-primary" />
       case 'lock':
         return <Lock className="h-4 w-4 text-purple-400" />
       case 'star':
@@ -1563,7 +1563,7 @@ export const StorefrontPage: React.FC<StorefrontPageProps> = ({
                     </span>
                   )}
                   {brandNameEn && (
-                    <span className="text-[11px] font-latin font-bold text-blue-500 block leading-none mt-0.5">
+                    <span className="text-[11px] font-latin font-bold text-primary block leading-none mt-0.5">
                       {brandNameEn}
                     </span>
                   )}
@@ -1838,6 +1838,13 @@ export const StorefrontPage: React.FC<StorefrontPageProps> = ({
 
           {/* Bottom Copyright Strip */}
           <div className="border-t border-border/60 pt-6 text-center text-xs text-muted-foreground">
+            <p className="mb-3 inline-flex flex-wrap items-center justify-center gap-1 rounded-full bg-zinc-900 px-4 py-2 leading-6 text-white">
+              ساخته‌شده با مهر توسط
+              <strong className="text-pink-200">تیم آناهیکس</strong>
+              <span aria-hidden="true" className="text-base">
+                🎀
+              </span>
+            </p>
             <p>
               © ۱۴۰۵ تمامی حقوق محفوظ است {brandName ? `| ${brandName}` : ''}{' '}
               {brandNameEn ? `(${brandNameEn})` : ''}

@@ -94,11 +94,11 @@ export const ProfileLoyaltyTab: React.FC<ProfileLoyaltyTabProps> = ({
         }
       case 'diamond':
         return {
-          bg: 'from-sky-700 via-blue-800 to-zinc-950',
-          border: 'border-sky-400/50 shadow-sky-500/25',
-          chip: 'bg-gradient-to-br from-sky-100 to-blue-300',
-          text: 'text-sky-950',
-          accent: 'text-sky-100',
+          bg: 'from-primary via-primary to-zinc-950',
+          border: 'border-primary/50 shadow-primary/25',
+          chip: 'bg-gradient-to-br from-primary to-primary',
+          text: 'text-primary',
+          accent: 'text-primary',
         }
       default: // bronze
         return {

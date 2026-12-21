@@ -418,7 +418,7 @@ export const ProfileNotificationsTab: React.FC = () => {
                                         ? 'bg-amber-500/10 text-amber-500 border-amber-500/30'
                                         : ann?.severity === 'success'
                                           ? 'bg-emerald-500/10 text-emerald-500 border-emerald-500/30'
-                                          : 'bg-blue-500/10 text-blue-500 border-blue-500/30'
+                                          : 'bg-primary/10 text-primary border-primary/30'
                                   }`}
                                 >
                                   {ann?.severity === 'discount'
@@ -432,7 +432,7 @@ export const ProfileNotificationsTab: React.FC = () => {
                               </>
                             ) : (
                               <>
-                                <span className="text-[10px] px-2 py-0.5 rounded-control font-black bg-cyan-500/10 text-cyan-500 border border-cyan-500/30">
+                                <span className="text-[10px] px-2 py-0.5 rounded-control font-black bg-primary/10 text-primary border border-primary/30">
                                   👤 پیام حساب
                                 </span>
                                 <span className="text-[10px] px-2 py-0.5 rounded-control font-bold bg-muted text-muted-foreground border border-border/40">
@@ -693,7 +693,7 @@ export const ProfileNotificationsTab: React.FC = () => {
                       </>
                     ) : (
                       <>
-                        <span className="text-[10px] px-2 py-0.5 rounded-control font-black bg-cyan-500/10 text-cyan-500 border border-cyan-500/20">
+                        <span className="text-[10px] px-2 py-0.5 rounded-control font-black bg-primary/10 text-primary border border-primary/20">
                           👤 پیام اختصاصی
                         </span>
                         <span className="text-[10px] px-2 py-0.5 rounded-control font-bold bg-muted text-muted-foreground border border-border/40">

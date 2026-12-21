@@ -504,7 +504,7 @@ export const AdminUsersView: React.FC = () => {
         <div className="bg-card rounded-surface border border-border/80 p-4 shadow-surface">
           <div className="flex items-center justify-between text-muted-foreground text-xs mb-1">
             <span>کل موجودی کیف پول‌ها</span>
-            <Wallet className="w-4 h-4 text-cyan-500" />
+            <Wallet className="w-4 h-4 text-primary" />
           </div>
           <div className="text-xl sm:text-2xl font-black font-sans text-foreground truncate">
             {formatToman(data?.total_balance_toman || 0)}{' '}

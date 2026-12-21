@@ -59,7 +59,7 @@ const DEPARTMENTS = [
 
 const PRIORITIES: { id: TicketPriorityType; label: string; color: string }[] = [
   { id: 'low', label: 'کم', color: 'bg-slate-400' },
-  { id: 'medium', label: 'متوسط', color: 'bg-blue-500' },
+  { id: 'medium', label: 'متوسط', color: 'bg-zinc-600' },
   { id: 'high', label: 'زیاد', color: 'bg-amber-500' },
   { id: 'urgent', label: 'بحرانی / فوری', color: 'bg-rose-500' },
 ]
@@ -970,7 +970,7 @@ export const ProfileSupportTab: React.FC<ProfileSupportTabProps> = ({
                             {msg.attachments && msg.attachments.length > 0 && (
                               <div className="mt-3 pt-2.5 border-t border-slate-200/40 dark:border-slate-700/40 space-y-2">
                                 <span
-                                  className={`text-[10px] font-bold block ${isUser ? 'text-blue-100' : 'text-slate-400'}`}
+                                  className={`text-[10px] font-bold block ${isUser ? 'text-primary' : 'text-slate-400'}`}
                                 >
                                   پیوست‌ها ({msg.attachments.length}):
                                 </span>
@@ -1004,7 +1004,7 @@ export const ProfileSupportTab: React.FC<ProfileSupportTabProps> = ({
                                           rel="noreferrer"
                                           className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-[11px] font-mono transition-colors ${
                                             isUser
-                                              ? 'border-blue-400 bg-blue-700/50 hover:bg-blue-700 text-white'
+                                              ? 'border-primary bg-primary/50 hover:bg-zinc-700 text-white'
                                               : 'border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300'
                                           }`}
                                         >

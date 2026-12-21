@@ -492,7 +492,7 @@ export const Header: React.FC<HeaderProps> = ({
                   className="h-9 w-auto max-w-[120px] object-contain group-hover:scale-105 transition-transform"
                 />
               ) : themeSettings?.site_name_en || themeSettings?.site_name_fa ? (
-                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-600 text-white font-black text-lg shadow-sm shadow-blue-600/30 group-hover:scale-105 transition-transform font-latin">
+                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-zinc-600 text-white font-black text-lg shadow-sm shadow-primary/30 group-hover:scale-105 transition-transform font-latin">
                   {(
                     themeSettings?.site_name_en ||
                     themeSettings?.site_name_fa ||
@@ -514,7 +514,7 @@ export const Header: React.FC<HeaderProps> = ({
                       </span>
                     ) : null}
                     {themeSettings?.site_name_en ? (
-                      <span className="font-latin text-xs font-bold text-blue-600 dark:text-blue-400">
+                      <span className="font-latin text-xs font-bold text-primary">
                         {themeSettings.site_name_en}
                       </span>
                     ) : null}
@@ -545,7 +545,7 @@ export const Header: React.FC<HeaderProps> = ({
                     }
                     className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl transition-all ${
                       categoryDropdownOpen
-                        ? 'bg-blue-500/10 text-blue-600 dark:text-blue-400 font-bold'
+                        ? 'bg-primary/10 text-primary font-bold'
                         : 'text-muted-foreground hover:text-foreground hover:bg-muted/60'
                     }`}
                   >
@@ -653,7 +653,7 @@ export const Header: React.FC<HeaderProps> = ({
                               item.children.some(
                                 (c: any) => c.link === pathname,
                               )
-                                ? 'text-blue-600 dark:text-blue-400 bg-blue-500/10 font-bold'
+                                ? 'text-primary bg-primary/10 font-bold'
                                 : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'
                             }`}
                           >
@@ -670,7 +670,7 @@ export const Header: React.FC<HeaderProps> = ({
                             )}
                             <span>{item.title}</span>
                             {item.badge && (
-                              <span className="px-1.5 py-0.2 rounded-full text-[9px] bg-blue-600 text-white font-bold font-latin">
+                              <span className="px-1.5 py-0.2 rounded-full text-[9px] bg-zinc-600 text-white font-bold font-latin">
                                 {item.badge}
                               </span>
                             )}
@@ -722,7 +722,7 @@ export const Header: React.FC<HeaderProps> = ({
                         to={item.link}
                         className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl transition-colors relative ${
                           pathname === item.link
-                            ? 'text-blue-600 dark:text-blue-400 bg-blue-500/10 font-bold'
+                            ? 'text-primary bg-primary/10 font-bold'
                             : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'
                         }`}
                       >
@@ -738,7 +738,7 @@ export const Header: React.FC<HeaderProps> = ({
                         )}
                         <span>{item.title}</span>
                         {item.badge && (
-                          <span className="px-1.5 py-0.2 rounded-full text-[9px] bg-blue-600 text-white font-bold font-latin">
+                          <span className="px-1.5 py-0.2 rounded-full text-[9px] bg-zinc-600 text-white font-bold font-latin">
                             {item.badge}
                           </span>
                         )}
@@ -751,13 +751,13 @@ export const Header: React.FC<HeaderProps> = ({
                       to="/virtual-numbers"
                       className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl transition-colors relative ${
                         pathname === '/virtual-numbers'
-                          ? 'text-blue-600 dark:text-blue-400 bg-blue-500/10 font-bold'
+                          ? 'text-primary bg-primary/10 font-bold'
                           : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'
                       }`}
                     >
                       <Radio className="h-4 w-4" />
                       <span>شماره مجازی (SMS)</span>
-                      <span className="px-1.5 py-0.2 rounded-full text-[9px] bg-blue-600 text-white font-bold">
+                      <span className="px-1.5 py-0.2 rounded-full text-[9px] bg-zinc-600 text-white font-bold">
                         جدید
                       </span>
                     </Link>
@@ -766,7 +766,7 @@ export const Header: React.FC<HeaderProps> = ({
                       to="/blog"
                       className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl transition-colors ${
                         pathname.startsWith('/blog')
-                          ? 'text-blue-600 dark:text-blue-400 bg-blue-500/10 font-bold'
+                          ? 'text-primary bg-primary/10 font-bold'
                           : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'
                       }`}
                     >
@@ -778,7 +778,7 @@ export const Header: React.FC<HeaderProps> = ({
                       to="/help"
                       className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl transition-colors ${
                         pathname.startsWith('/help')
-                          ? 'text-blue-600 dark:text-blue-400 bg-blue-500/10 font-bold'
+                          ? 'text-primary bg-primary/10 font-bold'
                           : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'
                       }`}
                     >

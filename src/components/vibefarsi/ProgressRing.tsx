@@ -16,7 +16,7 @@ export const ProgressRing: React.FC<ProgressRingProps> = ({
   progress,
   size = 64,
   strokeWidth = 6,
-  color = '#2563eb',
+  color = '#71717a',
   trackColor = 'oklch(1 0 0 / 8%)',
   showLabel = true,
   label,
