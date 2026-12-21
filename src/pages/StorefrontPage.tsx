@@ -42,6 +42,7 @@ import { ScrollReveal } from '../components/vibefarsi/ScrollReveal'
 import { SearchInput } from '../components/vibefarsi/SearchInput'
 import { TypewriterText } from '../components/vibefarsi/TypewriterText'
 import { useCart } from '../lib/cartStore'
+import { offer, unavailable } from '../lib/catalog'
 import { api, apiService } from '../services/api'
 import type {
   ArticleListItem,
@@ -406,16 +407,9 @@ export const StorefrontPage: React.FC<StorefrontPageProps> = ({
   }
 
   // Flash Sale Products (only active and non-expired)
-  const flashSaleProducts = products.filter((p) => {
-    if (!p.is_flash_sale || !p.flash_sale_price_toman) return false
-    if (p.flash_sale_end_at) {
-      const expiry = new Date(p.flash_sale_end_at).getTime()
-      if (!Number.isNaN(expiry) && expiry <= Date.now()) {
-        return false
-      }
-    }
-    return true
-  })
+  const flashSaleProducts = products.filter(
+    (p) => !unavailable(p) && offer(p).isFlashSaleActive,
+  )
 
   // Best Sellers Products
   const bestSellerProducts = products

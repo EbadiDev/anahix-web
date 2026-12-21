@@ -18,6 +18,7 @@ import type React from 'react'
 import { memo, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { cartStore, useCartItemQuantity } from '../lib/cartStore'
+import { offer, unavailable } from '../lib/catalog'
 import type { Product, ProductPlan } from '../types'
 import { getSiteBrandName } from '../utils/brand'
 import { formatToman, toPersianDigits } from '../utils/formatters'
@@ -45,14 +46,7 @@ export const ProductCard: React.FC<ProductCardProps> = memo(
     const [isStockAlertOpen, setIsStockAlertOpen] = useState(false)
 
     // Out of Stock detection
-    const isOutOfStock =
-      product.stock_mode === 'out_of_stock' ||
-      product.is_out_of_stock ||
-      (product.stock_mode !== 'always_in_stock' &&
-        product.available_stock !== undefined &&
-        product.available_stock <= 0)
-
-    // Granular cart quantity subscription (does NOT re-render card when other items change)
+    const isOutOfStock = unavailable(product)
     const currentQuantity = useCartItemQuantity(product.id, selectedPlan?.id)
 
     // Determine Brand Details & Default Graphic Cover
@@ -130,41 +124,12 @@ export const ProductCard: React.FC<ProductCardProps> = memo(
 
     const brand = getBrandDetails()
 
-    // Check if timed discount has expired
-    const isFlashSaleExpired = Boolean(
-      product.flash_sale_end_at &&
-        new Date(product.flash_sale_end_at).getTime() <= Date.now(),
-    )
-    const isFlashSaleActive = Boolean(
-      product.is_flash_sale &&
-        product.flash_sale_price_toman &&
-        !isFlashSaleExpired,
-    )
-
-    // Effective price & discount logic (dynamically responsive to selected plan)
-    const effectivePrice = selectedPlan
-      ? selectedPlan.price_toman
-      : isFlashSaleActive
-        ? (product.flash_sale_price_toman as number)
-        : product.price_toman
-
-    // Original price ONLY if explicitly set by admin or active flash sale (never fabricate discounts!)
-    const rawOriginalPrice = selectedPlan
-      ? selectedPlan.original_price_toman
-      : isFlashSaleActive
-        ? product.price_toman
-        : product.original_price_toman
-
-    const originalPrice =
-      rawOriginalPrice && rawOriginalPrice > effectivePrice
-        ? rawOriginalPrice
-        : undefined
-
-    const discountPercent =
-      originalPrice && originalPrice > effectivePrice
-        ? Math.round(((originalPrice - effectivePrice) / originalPrice) * 100)
-        : 0
-
+    const {
+      effectivePrice,
+      originalPrice,
+      isFlashSaleActive,
+      discountPercent,
+    } = offer(product, selectedPlan)
     // Live Timer for Timed Discount
     const hasTimedDiscount = Boolean(
       isFlashSaleActive && product.flash_sale_end_at,
@@ -230,10 +195,11 @@ export const ProductCard: React.FC<ProductCardProps> = memo(
     }
 
     const executeAddToCart = () => {
+      if (unavailable(product)) return
       cartStore.addItem(
         {
           ...product,
-          price_toman: effectivePrice,
+          price_toman: offer(product, selectedPlan).effectivePrice,
         },
         1,
         selectedPlan || undefined,
@@ -342,7 +308,7 @@ export const ProductCard: React.FC<ProductCardProps> = memo(
                   className="font-mono font-latin text-xs font-black text-rose-300 tracking-wider"
                   dir="ltr"
                 >
-                  {liveCountdown || '۰۰:۰۰:۰۰'}
+                  {toPersianDigits(liveCountdown) || '۰۰:۰۰:۰۰'}
                 </span>
               </div>
             )}
@@ -427,9 +393,29 @@ export const ProductCard: React.FC<ProductCardProps> = memo(
               return null
             })()}
 
+            {(product.warranty_text || product.delivery_method_text) && (
+              <dl className="grid gap-1 text-xs leading-5">
+                {[
+                  ['تحویل', product.delivery_method_text],
+                  ['ضمانت', product.warranty_text],
+                ].map(
+                  ([name, value]) =>
+                    value && (
+                      <div key={name} className="flex gap-3 justify-between">
+                        <dt className="text-muted-foreground">{name}</dt>
+                        <dd className="truncate" title={value}>
+                          {value}
+                        </dd>
+                      </div>
+                    ),
+                )}
+              </dl>
+            )}
             {/* Equal Height Guaranteed Container: Inventory Progress, Stock Mode or SLA text */}
             <div className="h-7 flex items-center">
-              {product.is_flash_sale && product.flash_sale_stock ? (
+              {!isOutOfStock &&
+              isFlashSaleActive &&
+              product.flash_sale_stock ? (
                 <div className="w-full space-y-1">
                   <div className="flex justify-between text-[10px] font-bold text-muted-foreground">
                     <span className="text-brand flex items-center gap-1">
@@ -441,9 +427,7 @@ export const ProductCard: React.FC<ProductCardProps> = memo(
                         'fa-IR',
                       )}{' '}
                       از{' '}
-                      {Number(product.flash_sale_stock || 50).toLocaleString(
-                        'fa-IR',
-                      )}{' '}
+                      {Number(product.flash_sale_stock).toLocaleString('fa-IR')}{' '}
                       فروخته شده
                     </span>
                   </div>

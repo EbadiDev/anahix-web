@@ -126,11 +126,9 @@ function normalizeProduct(raw: any): Product {
             }
           })()
         : [],
-    in_stock: raw.is_active !== false,
+    in_stock: raw.is_active !== false && raw.in_stock !== false,
     stock_count:
-      raw.available_stock ??
-      raw.stock_count ??
-      (raw.manual_stock ? Number(raw.manual_stock) : 12),
+      raw.available_stock ?? raw.stock_count ?? Number(raw.manual_stock ?? 0),
     stock_display_mode: raw.stock_display_mode || 'show_exact',
     stock_mode: raw.stock_mode || 'auto',
     manual_stock:
@@ -141,6 +139,7 @@ function normalizeProduct(raw: any): Product {
         ? raw.out_of_stock_text
         : 'ناموجود',
     is_out_of_stock:
+      raw.is_out_of_stock === true ||
       raw.stock_mode === 'out_of_stock' ||
       (raw.stock_mode !== 'always_in_stock' &&
         raw.available_stock !== undefined &&
@@ -191,7 +190,7 @@ function normalizeProduct(raw: any): Product {
       : undefined,
     is_best_seller: Boolean(raw.is_best_seller),
     is_featured: Boolean(raw.is_featured),
-    rating_average: Number(raw.rating_average || 5.0),
+    rating_average: Number(raw.rating_average ?? 0),
     sales_count: Number(raw.sales_count || 0),
     plans: raw.plans,
     comparison_table: raw.comparison_table,

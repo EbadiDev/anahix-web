@@ -1,3 +1,4 @@
+import { catalogPrice } from '../lib/catalog'
 import { ChevronLeft, ChevronRight, Package, Sparkles } from 'lucide-react'
 import type React from 'react'
 import { useEffect, useMemo, useState } from 'react'
@@ -63,7 +64,7 @@ export const CategoryDetailPage: React.FC = () => {
         setCategoryBanners(catBanners)
 
         if (allProds.length > 0) {
-          const maxP = Math.max(...allProds.map((p) => p.price_toman || 0))
+          const maxP = Math.max(...allProds.map(catalogPrice))
           if (maxP > 0) {
             setMaxPrice(Math.ceil(maxP / 500000) * 500000)
           }
@@ -174,10 +175,7 @@ export const CategoryDetailPage: React.FC = () => {
       }
 
       // Price filter
-      const effectivePrice =
-        p.is_flash_sale && p.flash_sale_price_toman
-          ? p.flash_sale_price_toman
-          : p.price_toman
+      const effectivePrice = catalogPrice(p)
       if (effectivePrice > maxPrice) return false
 
       // Delivery mode filter
@@ -218,8 +216,8 @@ export const CategoryDetailPage: React.FC = () => {
     })
 
     return list.sort((a, b) => {
-      if (sortBy === 'price_asc') return a.price_toman - b.price_toman
-      if (sortBy === 'price_desc') return b.price_toman - a.price_toman
+      if (sortBy === 'price_asc') return catalogPrice(a) - catalogPrice(b)
+      if (sortBy === 'price_desc') return catalogPrice(b) - catalogPrice(a)
       if (sortBy === 'sales') return (b.sales_count || 0) - (a.sales_count || 0)
       return 0
     })

@@ -52,6 +52,11 @@ try {
     for (const width of [320, 360, 390, 430, 768, 1024, 1366, 1440, 1920]) {
       await page.setViewportSize({ width, height: 800 })
       if (width === 390 && process.env.REVIEW_PATH === path) {
+        if (path === '/category/all')
+          await page
+            .getByText(product.title_fa, { exact: true })
+            .first()
+            .scrollIntoViewIfNeeded({ timeout: 4000 })
         await page.waitForTimeout(500)
         await page.screenshot({ path: 'node_modules/.cache/review.jpg' })
       }
