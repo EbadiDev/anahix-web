@@ -1033,7 +1033,7 @@ export const AdminCoreSettingsView: React.FC<AdminCoreSettingsViewProps> = ({
                     فرمت‌های SVG یا PNG (اندازه ۳۲×۳۲)
                   </span>
                 </div>
-                <div className="flex items-center gap-3">
+                <div className="flex flex-wrap items-center gap-3">
                   <div className="w-12 h-12 rounded-control bg-card border border-border/80 flex items-center justify-center shrink-0 shadow-xs p-1">
                     {themeSettings.site_favicon_url ? (
                       <img
@@ -1068,7 +1068,7 @@ export const AdminCoreSettingsView: React.FC<AdminCoreSettingsViewProps> = ({
                       }
                     }}
                     placeholder="/favicon.svg یا https://..."
-                    className="flex-1 h-10 px-3.5 rounded-field border border-border/60 bg-card text-xs text-foreground focus:outline-none focus:border-brand font-latin dir-ltr text-left"
+                    className="flex-1 basis-40 min-w-0 h-10 px-3.5 rounded-field border border-border/60 bg-card text-xs text-foreground focus:outline-none focus:border-brand font-latin dir-ltr text-left"
                   />
                   <label className="h-10 px-3.5 rounded-field bg-secondary hover:bg-muted text-foreground border border-border/60 text-xs font-bold flex items-center gap-1.5 cursor-pointer shrink-0 shadow-xs duration-motion active:scale-[0.98]">
                     <Upload className="w-3.5 h-3.5 text-brand" />
@@ -1101,7 +1101,7 @@ export const AdminCoreSettingsView: React.FC<AdminCoreSettingsViewProps> = ({
                     تصویر افقی ترنسپرنت (PNG / WebP)
                   </span>
                 </div>
-                <div className="flex items-center gap-3">
+                <div className="flex flex-wrap items-center gap-3">
                   <div className="h-12 w-20 rounded-control bg-card border border-border/80 flex items-center justify-center shrink-0 shadow-xs p-1">
                     {themeSettings.site_logo_url ? (
                       <img
@@ -1138,7 +1138,7 @@ export const AdminCoreSettingsView: React.FC<AdminCoreSettingsViewProps> = ({
                       }
                     }}
                     placeholder="/images/logo.png یا https://..."
-                    className="flex-1 h-10 px-3.5 rounded-field border border-border/60 bg-card text-xs text-foreground focus:outline-none focus:border-brand font-latin dir-ltr text-left"
+                    className="flex-1 basis-40 min-w-0 h-10 px-3.5 rounded-field border border-border/60 bg-card text-xs text-foreground focus:outline-none focus:border-brand font-latin dir-ltr text-left"
                   />
                   <label className="h-10 px-3.5 rounded-field bg-secondary hover:bg-muted text-foreground border border-border/60 text-xs font-bold flex items-center gap-1.5 cursor-pointer shrink-0 shadow-xs duration-motion active:scale-[0.98]">
                     <Upload className="w-3.5 h-3.5 text-brand" />

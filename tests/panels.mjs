@@ -98,6 +98,13 @@ try {
           .first()
           .click()
         await page.waitForTimeout(500)
+        await page.setViewportSize({ width: 320, height: 760 })
+        await page.waitForTimeout(200)
+        const overflow = await page.evaluate(
+          () => document.documentElement.scrollWidth - innerWidth,
+        )
+        if (overflow > 1) errors.push({ title, overflow })
+        await page.setViewportSize({ width: 1280, height: 800 })
         console.log(title, page.url().split('?').pop())
       }
     }

@@ -1001,9 +1001,9 @@ export const AdminCalendarView: React.FC = () => {
                 </p>
               </div>
 
-              <div className="flex items-center gap-3">
+              <div className="flex flex-wrap w-full lg:w-auto items-center gap-3">
                 {/* Real-time search box with debounce & action buttons */}
-                <div className="w-44 sm:w-60">
+                <div className="w-full sm:w-60">
                   <SearchInput
                     value={tableSearch}
                     onChange={setTableSearch}
@@ -1013,7 +1013,7 @@ export const AdminCalendarView: React.FC = () => {
                 </div>
 
                 {/* Filter Pills */}
-                <div className="flex items-center gap-1.5 bg-muted/30 p-1 rounded-control border border-border/60">
+                <div className="flex flex-wrap items-center gap-1.5 bg-muted/30 p-1 rounded-control border border-border/60">
                   <button
                     type="button"
                     onClick={() => setTableFilter('all')}

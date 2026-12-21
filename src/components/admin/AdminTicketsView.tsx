@@ -593,7 +593,7 @@ export const AdminTicketsView: React.FC<AdminTicketsViewProps> = ({
           <select
             value={departmentFilter}
             onChange={(e) => setDepartmentFilter(e.target.value)}
-            className="h-10 px-3 rounded-field border border-border/60 bg-muted/20 text-foreground text-xs flex-1 sm:flex-none outline-none focus:border-brand font-medium cursor-pointer"
+            className="h-10 px-3 rounded-field border border-border/60 bg-muted/20 text-foreground text-xs min-w-0 w-full sm:w-auto sm:flex-none outline-none focus:border-brand font-medium cursor-pointer"
           >
             {DEPARTMENTS.map((d) => (
               <option key={d.id} value={d.id}>
@@ -605,7 +605,7 @@ export const AdminTicketsView: React.FC<AdminTicketsViewProps> = ({
           <select
             value={priorityFilter}
             onChange={(e) => setPriorityFilter(e.target.value)}
-            className="h-10 px-3 rounded-field border border-border/60 bg-muted/20 text-foreground text-xs flex-1 sm:flex-none outline-none focus:border-brand font-medium cursor-pointer"
+            className="h-10 px-3 rounded-field border border-border/60 bg-muted/20 text-foreground text-xs min-w-0 w-full sm:w-auto sm:flex-none outline-none focus:border-brand font-medium cursor-pointer"
           >
             {PRIORITIES.map((p) => (
               <option key={p.id} value={p.id}>

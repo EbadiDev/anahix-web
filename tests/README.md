@@ -28,10 +28,21 @@ No real login, payment, SMS purchase or admin write is performed.
 The repeat mobile Lighthouse navigation on Vite without an API scored 100 accessibility,
 96 best practices and 100 SEO. Network failures still appear in the console.
 Measure Web Vitals on the deployed site with representative catalog data.
-SEO tags are updated in the browser. Crawlers that skip JavaScript need prerendered HTML.
-For a release build, set SITE_URL to the public origin and run `bun run sitemap`
-after the build with the read-only public catalog endpoints reachable. It writes dist/sitemap.xml.
 
-Remaining coverage includes a real payment sandbox, all admin and profile tabs, real-device
-keyboards and screen readers. Test multi-product purchases with the same account and
+Run `bun run test:panels` against Vite at 127.0.0.1:3001 with Chrome installed.
+The fixture suite checks the login dialog and visits the main sections of both
+panels, including a 320px layout check. Nested forms and live data need separate tests.
+
+Run `bun run build` then `bun run preview:panels` to open an isolated Chrome
+window with temporary credentials printed in the terminal. The preview uses
+fixtures, blocks writes and expires on close. Use `bun run preview:panels --check`
+to verify sign-in and both dashboards automatically.
+
+For release, set SITE_URL to the public origin and run `bun run build:public`
+with public catalog endpoints reachable. Verify the sitemap and summaries.
+Run `bun run test:public` only on a disposable build as it writes fixture pages.
+Rebuild before deployment.
+
+Remaining coverage includes a real payment sandbox, real-device keyboards
+and screen readers. Test multi-product purchases with the same account and
 different accounts. The current API only supports one credential pair per order.
