@@ -84,9 +84,9 @@ export const StorefrontPage: React.FC<StorefrontPageProps> = ({
   const [successOrderModal, setSuccessOrderModal] = useState<Order | null>(null)
   const [customer, setCustomer] = useState<CustomerProfile | null>(null)
   const [themeSettings, setThemeSettings] = useState<ThemeSettings | null>(null)
-  const brandName = themeSettings?.site_name_fa || getSiteBrandName('') || ''
+  const brandName = themeSettings?.site_name_fa || getSiteBrandName('آناهیکس')
   const brandNameEn = themeSettings?.site_name_en || ''
-  const supportTelegram = themeSettings?.support_telegram || '@PlyShopSupport'
+  const supportTelegram = themeSettings?.support_telegram || ''
   const [products, setProducts] = useState<Product[]>([])
   const [banners, setBanners] = useState<BannerData[]>([])
   const [middleBanners, setMiddleBanners] = useState<BannerData[]>([])
@@ -383,32 +383,7 @@ export const StorefrontPage: React.FC<StorefrontPageProps> = ({
         }
       } catch {}
     }
-    return [
-      {
-        id: 't-1',
-        icon: 'zap',
-        title: 'تحویل آنی ۰ ثانیه‌ای',
-        desc: 'صدور بلافاصله پس از پرداخت',
-      },
-      {
-        id: 't-2',
-        icon: 'credit-card',
-        title: 'پرداخت امن ریالی و تتر',
-        desc: 'شبکه شتاب و تتر TRC20',
-      },
-      {
-        id: 't-3',
-        icon: 'shield-check',
-        title: 'ضمانت ۳۰ روزه تعویض',
-        desc: 'گارانتی کامل و عدم مسدودی',
-      },
-      {
-        id: 't-4',
-        icon: 'headphones',
-        title: 'پشتیبانی ۲۴ ساعته تلگرام',
-        desc: 'پاسخگویی سریع کارشناسان',
-      },
-    ]
+    return []
   }, [themeSettings?.trust_ticker_json])
 
   const getTrustIcon = (iconName: string) => {
@@ -450,18 +425,21 @@ export const StorefrontPage: React.FC<StorefrontPageProps> = ({
   const faqItems = [
     {
       id: 'faq-1',
-      title: 'آیا اشتراک‌ها قانونی پرداخت می‌شوند و قطعی نخواهند داشت؟',
-      content: `بله، تمامی اشتراک‌های ${brandName} به صورت ۱۰۰٪ قانونی توسط کارت‌های اعتباری بین‌المللی اختصاصی و بدون استفاده از روش‌های پرخطر یا اشتراکی هکی پرداخت می‌شوند. در طول دوره اشتراک ضمانت کامل و عدم قطعی ارائه می‌گردد.`,
+      title: 'شرایط ضمانت هر اشتراک را کجا ببینم؟',
+      content:
+        'در صفحهٔ محصول، شرایط ضمانت و روش تحویل را پیش از انتخاب پلن بررسی کنید.',
     },
     {
       id: 'faq-2',
-      title: 'تفاوت تحویل لینک فوری و ارتقای اکانت شخصی چیست؟',
-      content: `در حالت «لینک فوری»، بلافاصله پس از پرداخت لینک دعوت فمیلی اختصاصی برای شما صادر شده و درجا روی جیمیل شما فعال می‌شود. در حالت «ارتقای اکانت شخصی»، اپراتور متخصص ${brandName} با ورود امن و تبادل لایو کد ۲FA اشتراک را مستقیم روی اکانت خودتان تمدید می‌کند.`,
+      title: 'لینک دعوت چه تفاوتی با ارتقای حساب دارد؟',
+      content:
+        'با لینک دعوت به یک گروه اضافه می‌شوید. در ارتقای حساب، اشتراک روی حساب خودتان فعال می‌شود.',
     },
     {
-      id: 'faq-4',
-      title: 'در صورت بروز مشکل در فرآیند فعال‌سازی چه باید کرد؟',
-      content: `پشتیبانی ۲۴ ساعته تلگرام ${brandName} (${supportTelegram}) آماده پاسخگویی سریع است. همچنین می‌توانید با شماره سفارش خود وضعیت را در تب «پیگیری سفارش» لحظه‌ای رصد نمایید.`,
+      id: 'faq-3',
+      title: 'چطور سفارشم را پیگیری کنم؟',
+      content:
+        'در بخش پیگیری سفارش، شمارهٔ سفارش را وارد کنید. برای راهنمایی بیشتر از پنل کاربری تیکت بفرستید.',
     },
   ]
 
@@ -509,12 +487,12 @@ export const StorefrontPage: React.FC<StorefrontPageProps> = ({
                 <span>جستجوی سریع</span>
               </span>
               {[
-                { label: 'ChatGPT Plus', query: 'chatgpt' },
-                { label: 'Claude 3.7 Sonnet', query: 'claude' },
-                { label: 'Cursor Pro', query: 'cursor' },
-                { label: 'Gemini Advanced', query: 'gemini' },
-                { label: 'شماره مجازی 5SIM', link: '/virtual-numbers' },
-                { label: 'اشتراک تیمی', query: 'team' },
+                ...products.slice(0, 3).map((p) => ({
+                  label: p.title_fa,
+                  query: p.title_fa,
+                  link: '',
+                })),
+                { label: 'شماره مجازی', query: '', link: '/virtual-numbers' },
               ].map((tag) => (
                 <button
                   key={tag.label}
@@ -527,9 +505,10 @@ export const StorefrontPage: React.FC<StorefrontPageProps> = ({
                       handleExecuteSearch(tag.query ?? tag.label)
                     }
                   }}
-                  className={`px-3 py-1 rounded-control border text-xs font-bold transition-all duration-motion active:scale-95 whitespace-nowrap cursor-pointer shrink-0 ${
+                  className={`max-w-full truncate px-3 py-2 rounded-control border text-xs font-bold transition-all duration-motion active:scale-95 whitespace-nowrap cursor-pointer shrink-0 ${
+                    activeSearchQuery &&
                     activeSearchQuery.toLowerCase() ===
-                    (tag.query || '').toLowerCase()
+                      (tag.query || '').toLowerCase()
                       ? 'bg-primary text-primary-foreground border-primary shadow-control'
                       : 'bg-muted/30 hover:bg-muted text-foreground border-border/60 hover:border-brand/30'
                   }`}
@@ -683,171 +662,116 @@ export const StorefrontPage: React.FC<StorefrontPageProps> = ({
             </ScrollReveal>
           )}
 
-        {/* HERO SECTION WITH TYPEWRITER & VIBE FARSI GRID */}
-        <ScrollReveal>
-          <section className="relative overflow-hidden rounded-surface border-line bg-card p-6 sm:p-10 shadow-surface duration-motion ease-motion">
-            <GridPattern
-              squares={[
-                [2, 1],
-                [5, 2],
-                [8, 3],
-                [14, 2],
-              ]}
-            />
-
-            <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-              {/* Hero Left/Right Content */}
-              <div className="lg:col-span-7 space-y-4 text-right">
-                <div className="inline-flex items-center gap-2 rounded-control border border-brand/30 bg-brand/10 px-3 py-1 text-xs font-bold text-brand">
-                  <Zap className="h-3.5 w-3.5" />
-                  <span>
-                    {themeSettings?.hero_badge_text ||
-                      'تحویل آنی لایسنس و اکانت‌های هوش مصنوعی'}
-                  </span>
-                </div>
-
-                <h1 className="text-2xl sm:text-4xl md:text-5xl font-black tracking-tight text-foreground leading-tight">
-                  {themeSettings?.hero_title || 'خرید قانونی اشتراک‌های'}{' '}
-                  <TypewriterText
-                    words={
-                      themeSettings?.hero_typewriter_words
-                        ? themeSettings.hero_typewriter_words
-                            .split(',')
-                            .map((w) => w.trim())
-                        : [
-                            'ChatGPT Plus',
-                            'Claude 3.7 Sonnet',
-                            'Gemini Advanced',
-                            'Cursor AI Pro',
-                            'Google One 2TB',
-                          ]
-                    }
-                    className="text-foreground font-latin underline decoration-brand/60 underline-offset-8"
-                  />
-                </h1>
-
-                <p className="text-xs sm:text-base text-muted-foreground leading-relaxed max-w-xl">
-                  {themeSettings?.hero_description ||
-                    'دسترسی مستقیم و پایدار به قدرتمندترین ابزارهای هوش مصنوعی روز جهان با پرداخت ریالی عضو شتاب و تضمین بدون مسدودی.'}
+        <section className="relative overflow-hidden rounded-surface border border-border bg-card p-5 sm:p-8">
+          <GridPattern
+            squares={[
+              [2, 1],
+              [5, 2],
+              [8, 3],
+            ]}
+          />
+          <div className="relative grid gap-6 items-center lg:grid-cols-12">
+            <div
+              className={
+                banners.length || heroSideBanners.length
+                  ? 'lg:col-span-7'
+                  : 'lg:col-span-12'
+              }
+            >
+              {themeSettings?.hero_badge_text && (
+                <p className="text-xs text-brand mb-3">
+                  {themeSettings.hero_badge_text}
                 </p>
-
-                <div className="pt-2 flex flex-wrap items-center gap-3 sm:gap-4 text-xs text-muted-foreground">
-                  <div className="flex items-center gap-1.5">
-                    <ShieldCheck className="h-4 w-4 text-brand" />
-                    <span>ضمانت کامل بازگشت وجه</span>
-                  </div>
-                  <div className="flex items-center gap-1.5">
-                    <Lock className="h-4 w-4 text-brand" />
-                    <span>پشتیبانی از پرداخت تا تحویل</span>
-                  </div>
-                  <div className="flex items-center gap-1.5">
-                    <CreditCard className="h-4 w-4 text-brand" />
-                    <span>پرداخت عضو شتاب و تتر</span>
-                  </div>
-                </div>
-
-                {/* Graphite buttons */}
-                <div className="pt-3 flex items-center gap-3">
-                  <a
-                    href={themeSettings?.hero_btn1_link || '#products-catalog'}
-                  >
-                    <button
-                      type="button"
-                      className="h-10 px-5 rounded-control bg-primary hover:bg-primary-hover text-primary-foreground font-black text-xs sm:text-sm duration-motion ease-motion active:scale-[0.98] flex items-center gap-1.5 shadow-control cursor-pointer"
-                    >
-                      <span>
-                        {themeSettings?.hero_btn1_text ||
-                          'مشاهده کاتالوگ اشتراک‌ها'}
-                      </span>
-                      <span>←</span>
-                    </button>
-                  </a>
-                  <Link
-                    to={themeSettings?.hero_btn2_link || '/virtual-numbers'}
-                    className="h-10 px-5 rounded-control border-line bg-card hover:bg-muted text-xs sm:text-sm font-bold text-foreground duration-motion ease-motion active:scale-[0.98] flex items-center"
-                  >
-                    {themeSettings?.hero_btn2_text || 'شماره مجازی (SMS)'}
-                  </Link>
-                </div>
-              </div>
-
-              {/* Hero Slider/Banner Column */}
-              <div className="lg:col-span-5 space-y-3">
-                {banners.length > 0 ? (
-                  <BannerCarousel banners={banners} />
-                ) : (
-                  <div className="relative overflow-hidden rounded-surface border-line bg-card p-6 text-right space-y-3 shadow-surface">
-                    <div className="inline-flex items-center gap-1.5 rounded-control border border-brand/30 bg-brand/10 text-brand px-3 py-1 text-xs font-bold">
-                      <Sparkles className="h-3.5 w-3.5" />
-                      <span>پیشنهاد برگزیده ماه</span>
-                    </div>
-                    <h3 className="text-xl font-black text-foreground">
-                      Google Gemini Advanced ۱۸ ماهه قانونی
-                    </h3>
-                    <p className="text-xs text-muted-foreground leading-relaxed">
-                      با ۲ ترابایت فضای ابری گوگل وان و دسترسی کامل به Gemini
-                      1.5 Pro با نازل‌ترین هزینه ریالی
-                    </p>
-                    <ArrowLink to="/products/gemini-advanced-18m">
-                      سفارش آنی سرویس
-                    </ArrowLink>
-                  </div>
+              )}
+              <h1 className="text-xl sm:text-3xl font-black leading-relaxed">
+                {themeSettings?.hero_title ||
+                  'اشتراک ابزارهای هوش مصنوعی و خدمات دیجیتال'}{' '}
+                {themeSettings?.hero_typewriter_words && (
+                  <TypewriterText
+                    words={themeSettings.hero_typewriter_words
+                      .split(',')
+                      .map((w) => w.trim())
+                      .filter(Boolean)}
+                    className="font-latin"
+                  />
                 )}
-
-                {/* Hero Side / Sub-Hero Promotional Cards (Matching Screenshot 1 Layout) */}
-                {heroSideBanners.length > 0 && (
-                  <div className="space-y-2.5">
-                    {heroSideBanners.slice(0, 2).map((sb) => (
-                      <div
-                        key={sb.id}
-                        className="group relative overflow-hidden rounded-surface border border-border/80 bg-card p-3 sm:p-3.5 shadow-surface hover:border-brand/40 duration-motion transition-all flex items-center justify-between gap-3 select-none"
-                      >
-                        {/* Action Link Button with Arrow on the left */}
-                        <Link
-                          to={sb.link_url || '#'}
-                          className="h-8 px-3 rounded-control border border-border/60 bg-secondary/80 hover:bg-muted text-xs font-bold text-foreground inline-flex items-center gap-1.5 shadow-control duration-motion active:scale-95 cursor-pointer shrink-0"
-                        >
-                          <span>{sb.button_text || 'لذت ببر'}</span>
-                          <ArrowLeft className="w-3.5 h-3.5" />
-                        </Link>
-
-                        {/* Title, Amber Badge & Thumbnail on the right */}
-                        <div className="flex items-center gap-3 min-w-0">
-                          <div className="min-w-0 text-right">
-                            <div className="flex items-center justify-end gap-1.5 flex-wrap">
-                              {sb.badge_text && (
-                                <span className="text-[10px] px-2 py-0.5 rounded-control bg-amber-500/10 text-amber-500 border border-amber-500/20 font-black shrink-0">
-                                  {sb.badge_text}
-                                </span>
-                              )}
-                              <span className="font-black text-xs sm:text-sm text-foreground truncate">
-                                {sb.title}
-                              </span>
-                            </div>
-                            {sb.subtitle && (
-                              <p className="text-[11px] text-muted-foreground truncate mt-0.5">
-                                {sb.subtitle}
-                              </p>
-                            )}
-                          </div>
-
-                          {sb.image_url && (
-                            <img
-                              src={sb.image_url}
-                              alt={sb.title}
-                              className="w-12 h-12 rounded-control object-cover shrink-0 border border-border/60 group-hover:scale-105 transition-transform shadow-xs"
-                            />
-                          )}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                )}
+              </h1>
+              <p className="mt-2 text-sm leading-7 text-muted-foreground">
+                {themeSettings?.hero_description ||
+                  'قیمت، مدت اشتراک و روش تحویل را مقایسه کنید و پلن مناسب خودتان را انتخاب کنید.'}
+              </p>
+              <div className="mt-5 flex flex-wrap gap-2 text-xs font-bold">
+                <a
+                  href={themeSettings?.hero_btn1_link || '#products-catalog'}
+                  className="inline-flex h-11 items-center px-4 rounded-control bg-primary text-primary-foreground hover:bg-primary-hover"
+                >
+                  {themeSettings?.hero_btn1_text || 'دیدن اشتراک‌ها'}{' '}
+                  <span aria-hidden="true" className="ms-2">
+                    ←
+                  </span>
+                </a>
+                <Link
+                  to={themeSettings?.hero_btn2_link || '/virtual-numbers'}
+                  className="inline-flex h-11 items-center px-4 rounded-control border border-border bg-card hover:bg-muted"
+                >
+                  {themeSettings?.hero_btn2_text || 'شماره مجازی'}
+                </Link>
               </div>
             </div>
-          </section>
-        </ScrollReveal>
+            <div className="empty:hidden lg:col-span-5 space-y-3">
+              {banners.length > 0 && <BannerCarousel banners={banners} />}
+              {/* Hero Side / Sub-Hero Promotional Cards (Matching Screenshot 1 Layout) */}
+              {heroSideBanners.length > 0 && (
+                <div className="space-y-2.5">
+                  {heroSideBanners.slice(0, 2).map((sb) => (
+                    <div
+                      key={sb.id}
+                      className="group relative overflow-hidden rounded-surface border border-border/80 bg-card p-3 sm:p-3.5 shadow-surface hover:border-brand/40 duration-motion transition-all flex items-center justify-between gap-3 select-none"
+                    >
+                      {/* Action Link Button with Arrow on the left */}
+                      <Link
+                        to={sb.link_url || '#'}
+                        className="h-8 px-3 rounded-control border border-border/60 bg-secondary/80 hover:bg-muted text-xs font-bold text-foreground inline-flex items-center gap-1.5 shadow-control duration-motion active:scale-95 cursor-pointer shrink-0"
+                      >
+                        <span>{sb.button_text || 'لذت ببر'}</span>
+                        <ArrowLeft className="w-3.5 h-3.5" />
+                      </Link>
 
+                      {/* Title, Amber Badge & Thumbnail on the right */}
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div className="min-w-0 text-right">
+                          <div className="flex items-center justify-end gap-1.5 flex-wrap">
+                            {sb.badge_text && (
+                              <span className="text-[10px] px-2 py-0.5 rounded-control bg-amber-500/10 text-amber-500 border border-amber-500/20 font-black shrink-0">
+                                {sb.badge_text}
+                              </span>
+                            )}
+                            <span className="font-black text-xs sm:text-sm text-foreground truncate">
+                              {sb.title}
+                            </span>
+                          </div>
+                          {sb.subtitle && (
+                            <p className="text-[11px] text-muted-foreground truncate mt-0.5">
+                              {sb.subtitle}
+                            </p>
+                          )}
+                        </div>
+
+                        {sb.image_url && (
+                          <img
+                            src={sb.image_url}
+                            alt={sb.title}
+                            className="w-12 h-12 rounded-control object-cover shrink-0 border border-border/60 group-hover:scale-105 transition-transform shadow-xs"
+                          />
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        </section>
         {/* FLASH SALE / TIMED DISCOUNTS SECTION */}
         {(flashSaleProducts.length > 0 || flashSaleBanners.length > 0) && (
           <ScrollReveal>
@@ -1054,7 +978,7 @@ export const StorefrontPage: React.FC<StorefrontPageProps> = ({
                   <span>کاتالوگ اشتراک‌ها و سرویس‌های هوش مصنوعی</span>
                 </h3>
                 <p className="text-xs text-muted-foreground mt-0.5">
-                  دسترسی به کلیه ابزارهای پریمیوم با تحویل آنی و تضمین اصالت
+                  برای بررسی پلن‌ها، نام محصول را انتخاب کنید.
                 </p>
               </div>
 
@@ -1390,73 +1314,6 @@ export const StorefrontPage: React.FC<StorefrontPageProps> = ({
           </ScrollReveal>
         )}
 
-        {/* 4-PILLAR REASSURANCE TRUST GRID */}
-        <ScrollReveal>
-          <section className="rounded-surface border-line bg-card p-6 sm:p-8 shadow-surface">
-            <div className="text-center mb-8">
-              <h3 className="text-lg font-black text-foreground">
-                چرا {brandName} را برای خرید اکانت‌های هوش مصنوعی انتخاب می‌کنند؟
-              </h3>
-              <p className="text-xs text-muted-foreground mt-1">
-                استانداردهای شفاف امنیتی و فنی منطبق با ساختار پرداختی بین‌المللی
-              </p>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 text-right">
-              <div className="p-4 rounded-control bg-muted/60 border-line space-y-2">
-                <div className="flex h-9 w-9 items-center justify-center rounded-control bg-card text-brand font-black border-line">
-                  <Zap className="h-4 w-4" />
-                </div>
-                <h4 className="font-bold text-xs sm:text-sm text-foreground">
-                  تحویل آنی و بدون معطلی
-                </h4>
-                <p className="text-[11px] text-muted-foreground leading-relaxed">
-                  لینک‌های اختصاصی و اکانت‌های پیش‌ساخته بلافاصله پس از پرداخت صادر
-                  می‌گردند.
-                </p>
-              </div>
-
-              <div className="p-4 rounded-control bg-muted/60 border-line space-y-2">
-                <div className="flex h-9 w-9 items-center justify-center rounded-control bg-card text-brand font-black border-line">
-                  <ShieldCheck className="h-4 w-4" />
-                </div>
-                <h4 className="font-bold text-xs sm:text-sm text-foreground">
-                  تضمین عدم مسدودی و اصالت
-                </h4>
-                <p className="text-[11px] text-muted-foreground leading-relaxed">
-                  پرداخت‌ها با مسترکارت معتبر انجام شده و در طول دوره به هیچ
-                  عنوان مسدود نمی‌شوند.
-                </p>
-              </div>
-
-              <div className="p-4 rounded-control bg-muted/60 border-line space-y-2">
-                <div className="flex h-9 w-9 items-center justify-center rounded-control bg-card text-brand font-black border-line">
-                  <Lock className="h-4 w-4" />
-                </div>
-                <h4 className="font-bold text-xs sm:text-sm text-foreground">
-                  حریم خصوصی اطلاعات
-                </h4>
-                <p className="text-[11px] text-muted-foreground leading-relaxed">
-                  اطلاعات حساب شما فقط برای انجام سفارش استفاده می‌شود.
-                </p>
-              </div>
-
-              <div className="p-4 rounded-control bg-muted/60 border-line space-y-2">
-                <div className="flex h-9 w-9 items-center justify-center rounded-control bg-card text-brand font-black border-line">
-                  <Headphones className="h-4 w-4" />
-                </div>
-                <h4 className="font-bold text-xs sm:text-sm text-foreground">
-                  پشتیبانی ۲۴ ساعته متخصص
-                </h4>
-                <p className="text-[11px] text-muted-foreground leading-relaxed">
-                  کارشناسان فنی مسلط به پلتفرم‌های هوش مصنوعی در کلیه روزهای هفته
-                  پاسخگوی شما هستند.
-                </p>
-              </div>
-            </div>
-          </section>
-        </ScrollReveal>
-
         {/* FAQ ACCORDION SECTION (VIBE FARSI ACCORDION) */}
         <ScrollReveal>
           <section className="rounded-surface border-line bg-card p-6 sm:p-8 space-y-5 shadow-surface">
@@ -1518,23 +1375,25 @@ export const StorefrontPage: React.FC<StorefrontPageProps> = ({
               <p className="text-xs leading-relaxed text-muted-foreground">
                 {themeSettings?.footer_description ||
                   themeSettings?.site_subtitle ||
-                  'سامانه هوشمند ارائه قانونی اشتراک‌های بین‌المللی، لایسنس‌های هوش مصنوعی و شماره‌های مجازی در ایران با زیرساخت پرداخت امن شتاب و تتر.'}
+                  'فروشگاه اشتراک‌های دیجیتال، ابزارهای هوش مصنوعی و شمارهٔ مجازی.'}
               </p>
 
-              <div className="pt-1">
-                <a
-                  href={`https://t.me/${supportTelegram.replace('@', '')}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-control bg-secondary hover:bg-muted text-foreground border border-border/60 px-3.5 py-2 text-xs font-bold transition shadow-xs cursor-pointer group"
-                >
-                  <Headphones className="h-4 w-4 text-brand group-hover:scale-110 transition-transform" />
-                  <span>پشتیبانی تلگرام:</span>
-                  <span className="font-latin dir-ltr text-brand">
-                    {supportTelegram}
-                  </span>
-                </a>
-              </div>
+              {supportTelegram && (
+                <div className="pt-1">
+                  <a
+                    href={`https://t.me/${supportTelegram.replace('@', '')}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 rounded-control bg-secondary hover:bg-muted text-foreground border border-border/60 px-3.5 py-2 text-xs font-bold transition shadow-xs cursor-pointer group"
+                  >
+                    <Headphones className="h-4 w-4 text-brand group-hover:scale-110 transition-transform" />
+                    <span>پشتیبانی تلگرام:</span>
+                    <span className="font-latin dir-ltr text-brand">
+                      {supportTelegram}
+                    </span>
+                  </a>
+                </div>
+              )}
             </div>
 
             {/* Column 2: Quick Links */}
