@@ -291,6 +291,7 @@ export const StorefrontPage: React.FC<StorefrontPageProps> = ({
     items: { product_id: string; plan_id?: string; quantity: number }[]
     payment_platform: string
     customer_phone: string
+    customer_email?: string
     account_email?: string
     account_password?: string
     customer_notes?: string
@@ -300,6 +301,7 @@ export const StorefrontPage: React.FC<StorefrontPageProps> = ({
       items: data.items,
       payment_platform: data.payment_platform,
       customer_phone: data.customer_phone,
+      customer_email: data.customer_email,
       account_email: data.account_email,
       account_password: data.account_password,
       customer_notes: data.customer_notes,
@@ -532,9 +534,9 @@ export const StorefrontPage: React.FC<StorefrontPageProps> = ({
                     <Search className="w-4 h-4" />
                   </div>
                   <div>
-                    <h3 className="font-black text-sm sm:text-base text-foreground">
+                    <h2 className="font-black text-sm sm:text-base text-foreground">
                       نتایج جستجو برای «{activeSearchQuery}»
-                    </h3>
+                    </h2>
                     <p className="text-xs text-muted-foreground mt-0.5">
                       {toPersianDigits(searchResults.length)} محصول و اشتراک
                       یافت شد
@@ -773,10 +775,10 @@ export const StorefrontPage: React.FC<StorefrontPageProps> = ({
             <section id="flash-sale" className="space-y-4">
               <div className="flex items-center justify-between">
                 <div>
-                  <h3 className="text-base sm:text-lg font-black text-foreground flex items-center gap-2">
+                  <h2 className="text-base sm:text-lg font-black text-foreground flex items-center gap-2">
                     <Flame className="h-5 w-5 text-rose-500 animate-pulse" />
                     <span>جشنواره تخفیف‌های شگفت‌انگیز و زمان‌دار</span>
-                  </h3>
+                  </h2>
                   <p className="text-xs text-muted-foreground mt-0.5">
                     فرصت محدود خرید لایسنس‌ها با بالاترین درصد تخفیف نقدی
                   </p>
@@ -854,9 +856,9 @@ export const StorefrontPage: React.FC<StorefrontPageProps> = ({
                                 </span>
                               </span>
                             </div>
-                            <h4 className="font-black text-sm sm:text-base text-white">
+                            <h3 className="font-black text-sm sm:text-base text-white">
                               {fb.title}
-                            </h4>
+                            </h3>
                             {fb.subtitle && (
                               <p className="text-xs text-white/80 line-clamp-1">
                                 {fb.subtitle}
@@ -902,10 +904,10 @@ export const StorefrontPage: React.FC<StorefrontPageProps> = ({
             <section className="space-y-4">
               <div className="flex items-center justify-between">
                 <div>
-                  <h3 className="text-base sm:text-lg font-black text-foreground flex items-center gap-2">
+                  <h2 className="text-base sm:text-lg font-black text-foreground flex items-center gap-2">
                     <Star className="h-5 w-5 text-amber-500 fill-amber-500" />
                     <span>پرفروش‌ترین و محبوب‌ترین اشتراک‌ها</span>
-                  </h3>
+                  </h2>
                   <p className="text-xs text-muted-foreground mt-0.5">
                     انتخاب اول متخصصان، برنامه‌نویسان و تولیدکنندگان محتوا
                   </p>
@@ -970,10 +972,10 @@ export const StorefrontPage: React.FC<StorefrontPageProps> = ({
           <section id="products-catalog" className="space-y-4">
             <div className="flex items-center justify-between">
               <div>
-                <h3 className="text-base sm:text-lg font-black text-foreground flex items-center gap-2">
+                <h2 className="text-base sm:text-lg font-black text-foreground flex items-center gap-2">
                   <Sparkles className="h-5 w-5 text-brand" />
                   <span>کاتالوگ اشتراک‌ها و سرویس‌های هوش مصنوعی</span>
-                </h3>
+                </h2>
                 <p className="text-xs text-muted-foreground mt-0.5">
                   برای بررسی پلن‌ها، نام محصول را انتخاب کنید.
                 </p>
@@ -1062,10 +1064,10 @@ export const StorefrontPage: React.FC<StorefrontPageProps> = ({
             <section className="my-6 sm:my-8 space-y-4">
               <div className="flex items-center justify-between">
                 <div>
-                  <h3 className="text-base sm:text-lg font-black text-foreground flex items-center gap-2">
+                  <h2 className="text-base sm:text-lg font-black text-foreground flex items-center gap-2">
                     <Sparkles className="h-5 w-5 text-brand" />
                     <span>پیشنهادهای شگفت‌انگیز و پروموشن‌های منتخب</span>
-                  </h3>
+                  </h2>
                   <p className="text-xs text-muted-foreground mt-0.5">
                     فرصت‌های استثنایی خرید اکانت‌ها و شماره‌های مجازی با قیمت‌های
                     ویژه
@@ -1143,9 +1145,9 @@ export const StorefrontPage: React.FC<StorefrontPageProps> = ({
                             </div>
                           )}
 
-                          <h4 className="font-black text-base sm:text-lg text-white drop-shadow-xs">
+                          <h3 className="font-black text-base sm:text-lg text-white drop-shadow-xs">
                             {mb.title}
-                          </h4>
+                          </h3>
                           {mb.subtitle && (
                             <p className="text-xs text-white/85 line-clamp-2 leading-relaxed font-normal">
                               {mb.subtitle}
@@ -1173,10 +1175,10 @@ export const StorefrontPage: React.FC<StorefrontPageProps> = ({
             <section className="space-y-4">
               <div className="flex items-center justify-between">
                 <div>
-                  <h3 className="text-base sm:text-lg font-black text-foreground flex items-center gap-2">
+                  <h2 className="text-base sm:text-lg font-black text-foreground flex items-center gap-2">
                     <BookOpen className="h-5 w-5 text-brand" />
                     <span>آموزش‌ها و آخرین اخبار هوش مصنوعی</span>
-                  </h3>
+                  </h2>
                   <p className="text-xs text-muted-foreground mt-0.5">
                     راهنمای جامع کار با مدل‌های هوش مصنوعی و ترفندهای حرفه‌ای
                   </p>
@@ -1256,9 +1258,9 @@ export const StorefrontPage: React.FC<StorefrontPageProps> = ({
                               </span>
                             </span>
                           </div>
-                          <h4 className="text-sm sm:text-base font-black text-foreground group-hover:text-primary-foreground/90 transition-colors line-clamp-2 leading-snug">
+                          <h3 className="text-sm sm:text-base font-black text-foreground group-hover:text-primary transition-colors line-clamp-2 leading-snug">
                             {art.title}
-                          </h4>
+                          </h3>
                           <p className="text-xs text-muted-foreground line-clamp-2 leading-relaxed">
                             {art.excerpt}
                           </p>
@@ -1319,9 +1321,9 @@ export const StorefrontPage: React.FC<StorefrontPageProps> = ({
         <ScrollReveal>
           <section className="rounded-surface border-line bg-card p-6 sm:p-8 space-y-5 shadow-surface">
             <div className="text-center space-y-1">
-              <h3 className="text-lg font-black text-foreground">
+              <h2 className="text-lg font-black text-foreground">
                 پرسش‌های متداول خریداران
-              </h3>
+              </h2>
               <p className="text-xs text-muted-foreground">
                 پاسخ به سوالات متداول درباره نحوه پرداخت، فعال‌سازی و پشتیبانی
               </p>
@@ -1401,10 +1403,10 @@ export const StorefrontPage: React.FC<StorefrontPageProps> = ({
 
             {/* Column 2: Quick Links */}
             <div className="space-y-3">
-              <h5 className="font-black text-foreground text-xs flex items-center gap-1.5 pb-1 border-b border-border/40">
+              <h2 className="font-black text-foreground text-xs flex items-center gap-1.5 pb-1 border-b border-border/40">
                 <span className="w-1.5 h-1.5 rounded-full bg-brand" />
                 <span>دسترسی سریع و صفحات</span>
-              </h5>
+              </h2>
               <ul className="space-y-2 text-xs">
                 {themeSettings?.footer_menu_json ? (
                   (() => {
@@ -1490,10 +1492,10 @@ export const StorefrontPage: React.FC<StorefrontPageProps> = ({
 
             {/* Column 3: Top AI Services (Fully Dynamic & Admin Managed) */}
             <div className="space-y-3">
-              <h5 className="font-black text-foreground text-xs flex items-center gap-1.5 pb-1 border-b border-border/40">
+              <h2 className="font-black text-foreground text-xs flex items-center gap-1.5 pb-1 border-b border-border/40">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
                 <span>سرویس‌های پرطرفدار</span>
-              </h5>
+              </h2>
               <ul className="space-y-2 text-xs">
                 {themeSettings?.footer_services_json ? (
                   (() => {
@@ -1581,10 +1583,10 @@ export const StorefrontPage: React.FC<StorefrontPageProps> = ({
 
             {footerTrustBadges.length > 0 && (
               <div className="space-y-3">
-                <h5 className="font-black text-foreground text-xs flex items-center gap-1.5 pb-1 border-b border-border/40">
+                <h2 className="font-black text-foreground text-xs flex items-center gap-1.5 pb-1 border-b border-border/40">
                   <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
                   <span>نمادهای رسمی و مجوزها</span>
-                </h5>
+                </h2>
 
                 {/* Trust Badges Grid - Authentic Standard Proportions */}
                 <div className="flex items-center gap-2.5 flex-wrap pt-1">

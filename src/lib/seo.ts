@@ -1,6 +1,7 @@
 import { useLayoutEffect } from 'react'
 import { useLocation } from 'react-router-dom'
 import { getSiteBrandName } from '../utils/brand'
+
 const pages: Record<string, string> = {
   '/': 'اشتراک‌های دیجیتال و ابزارهای هوش مصنوعی',
   '/offers': 'پیشنهادهای ویژه',

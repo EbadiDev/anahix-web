@@ -1,4 +1,3 @@
-import { writeMetadata } from '../lib/seo'
 import {
   Check,
   Clock,
@@ -19,6 +18,7 @@ import { CartDrawer } from '../components/CartDrawer'
 import { MarkdownRenderer } from '../components/content/MarkdownRenderer'
 import { Header } from '../components/Header'
 import { useNotification } from '../components/vibefarsi/NotificationContext'
+import { writeMetadata } from '../lib/seo'
 import { api } from '../services/api'
 import type { HelpGuideDetail } from '../types'
 import { getSiteBrandName } from '../utils/brand'

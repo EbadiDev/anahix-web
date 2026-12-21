@@ -1,4 +1,3 @@
-import { useDialogFocus } from '../lib/useDialogFocus'
 import {
   ArrowRight,
   KeyRound,
@@ -10,6 +9,7 @@ import {
 import type React from 'react'
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
+import { useDialogFocus } from '../lib/useDialogFocus'
 import { api, setTurnstileToken } from '../services/api'
 import type { CustomerProfile, ThemeSettings } from '../types'
 import { toEnDigits } from '../utils/formatters'

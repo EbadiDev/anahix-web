@@ -1,4 +1,3 @@
-import { useDialogFocus } from '../lib/useDialogFocus'
 import {
   AlertCircle,
   Coins,
@@ -14,6 +13,7 @@ import {
 import type React from 'react'
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
+import { useDialogFocus } from '../lib/useDialogFocus'
 import { apiService } from '../services/api'
 import type {
   CartItem,

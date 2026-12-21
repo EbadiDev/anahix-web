@@ -1,5 +1,3 @@
-import { absolute, writeMetadata } from '../lib/seo'
-import { offer, unavailable } from '../lib/catalog'
 import {
   AlertCircle,
   ArrowLeft,
@@ -46,6 +44,8 @@ import { useNotification } from '../components/vibefarsi/NotificationContext'
 import { QuantitySelector } from '../components/vibefarsi/QuantitySelector'
 import { ScrollReveal } from '../components/vibefarsi/ScrollReveal'
 import { cartStore, useCart } from '../lib/cartStore'
+import { offer, unavailable } from '../lib/catalog'
+import { absolute, writeMetadata } from '../lib/seo'
 import { apiService } from '../services/api'
 import type {
   CustomerProfile,
@@ -336,6 +336,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
     items: { product_id: string; plan_id?: string; quantity: number }[]
     payment_platform: string
     customer_phone: string
+    customer_email?: string
     account_email?: string
     account_password?: string
     customer_notes?: string
@@ -345,6 +346,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
       items: data.items,
       payment_platform: data.payment_platform,
       customer_phone: data.customer_phone,
+      customer_email: data.customer_email,
       account_email: data.account_email,
       account_password: data.account_password,
       customer_notes: data.customer_notes,
@@ -888,7 +890,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                           <button
                             type="button"
                             onClick={() => setIsStockAlertOpen(true)}
-                            className="w-full h-11 rounded-control bg-brand hover:bg-brand/90 text-white font-black text-xs shadow-control flex items-center justify-center gap-2 cursor-pointer duration-motion active:scale-[0.98]"
+                            className="w-full h-11 rounded-control bg-brand hover:bg-brand/90 text-brand-foreground font-black text-xs shadow-control flex items-center justify-center gap-2 cursor-pointer duration-motion active:scale-[0.98]"
                           >
                             <Bell className="w-4 h-4" />
                             <span>موجود شد به من اطلاع بده</span>

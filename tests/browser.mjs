@@ -54,7 +54,7 @@ try {
     if (new URL(req.url()).pathname === '/api/v1/payments') paymentRequests++
   })
   for (const path of paths) {
-    await page.goto('http://127.0.0.1:3001' + path)
+    await page.goto(`http://127.0.0.1:3001${path}`)
     await page.waitForSelector('#root > *', { timeout: 6000 })
     await page.waitForTimeout(300)
     if (path === '/products/demo') {
@@ -259,6 +259,46 @@ try {
   if (process.env.REVIEW_PATH === 'profile')
     await page.screenshot({ path: 'node_modules/.cache/review.jpg' })
 
+  await page.route('**/api/v1/auth/me', (route) =>
+    route.fulfill({
+      json: { code: 200, data: { ...customer, phone: '09120000001' } },
+    }),
+  )
+  await page.route('**/api/v1/payments', (route) =>
+    route.fulfill({
+      json: {
+        code: 200,
+        data: [{ id: 2, name: 'درگاه آزمایشی', platform: 'fixture' }],
+      },
+    }),
+  )
+  let submissions = 0
+  await page.route('**/api/v1/orders', (route) => {
+    if (route.request().method() === 'POST') submissions++
+    return route.fulfill({ status: 503, json: { code: 503 } })
+  })
+  await page.route('**/orders/check-stock', (route) =>
+    route.fulfill({ status: 503, json: { code: 503 } }),
+  )
+  await page.goto('http://127.0.0.1:3001/')
+  await trigger.click({ timeout: 5000 })
+  await cart
+    .getByRole('button', { name: /ادامه به پرداخت/ })
+    .click({ timeout: 4000 })
+  const submit = cart.getByRole('button', { name: 'ثبت نهایی سفارش و پرداخت' })
+  await submit.click({ timeout: 5000 })
+  await cart
+    .getByText('بررسی موجودی انجام نشد.', { exact: false })
+    .waitFor({ timeout: 5000 })
+  assert.equal(submissions, 0)
+  assert.ok(await submit.isEnabled())
+  await page.waitForTimeout(400)
+  if (process.env.REVIEW_PATH === 'stock')
+    await page.screenshot({ path: 'node_modules/.cache/review.jpg' })
+  await page.unroute('**/api/v1/auth/me')
+  await page.route('**/api/v1/auth/me', (route) =>
+    route.fulfill({ json: { code: 200, data: customer } }),
+  )
   customer.is_admin = true
   await page.evaluate(
     (user) =>

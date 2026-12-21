@@ -1,4 +1,3 @@
-import { useDialogFocus } from '../lib/useDialogFocus'
 import {
   AlertCircle,
   ArrowLeft,
@@ -29,8 +28,10 @@ import type React from 'react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useCart } from '../lib/cartStore'
+import { unavailable as isProductOutOfStock } from '../lib/catalog'
+import { useDialogFocus } from '../lib/useDialogFocus'
 import { apiService } from '../services/api'
-import type { CustomerProfile, PaymentGateway, Product } from '../types'
+import type { CustomerProfile, PaymentGateway } from '../types'
 import { formatToman, toPersianDigits } from '../utils/formatters'
 import { AuthModal } from './AuthModal'
 import { ClaudeIcon, CursorIcon, GeminiIcon, OpenAIIcon } from './BrandIcons'
@@ -343,17 +344,6 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
   // Mobile navigation step: 'items' | 'checkout'
   const [mobileStep, setMobileStep] = useState<'items' | 'checkout'>('items')
 
-  // Stock check helper
-  const isProductOutOfStock = (prod: Product) => {
-    return (
-      prod.stock_mode === 'out_of_stock' ||
-      prod.is_out_of_stock ||
-      (prod.stock_mode !== 'always_in_stock' &&
-        prod.available_stock !== undefined &&
-        prod.available_stock <= 0)
-    )
-  }
-
   const hasOutOfStockItems = items.some(({ product }) =>
     isProductOutOfStock(product),
   )
@@ -362,6 +352,9 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
   useEffect(() => {
     if (!isOpen) {
       setMobileStep('items')
+      setItemCreds({})
+      setSelectedPlatform('')
+      setDbPayments([])
     }
   }, [isOpen])
 
@@ -538,14 +531,39 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
       return
     }
 
-    const userPhone = savedAccountPhone || customer?.phone || phone.trim()
+    const userPhone = savedAccountPhone || activeCustomer?.phone || phone.trim()
+    if (!userPhone) {
+      triggerError('برای ثبت سفارش، شماره موبایل را در پروفایل تکمیل کنید.')
+      return
+    }
     const userEmail =
       savedAccountEmail || customer?.email || emailAddress.trim()
 
+    const firstModeC = modeCItems[0]
+    const firstCred = firstModeC
+      ? itemCreds[String(firstModeC.product.id)]
+      : undefined
+    // The order contract supports one account only. Never serialize credentials in notes.
+    if (
+      modeCItems.some((it) => {
+        const creds = itemCreds[String(it.product.id)]
+        return (
+          creds?.email?.trim() !== firstCred?.email?.trim() ||
+          creds?.password !== firstCred?.password
+        )
+      })
+    ) {
+      triggerError('برای حساب‌های متفاوت، سفارش‌های جداگانه ثبت کنید.')
+      return
+    }
     // Validate Mode C items
     for (const it of modeCItems) {
       const c = itemCreds[String(it.product.id)]
-      if (!c?.email?.trim() || !c?.password?.trim()) {
+      if (
+        !c?.email?.trim() ||
+        (it.product.required_customer_input !== 'telegram_username' &&
+          !c?.password?.trim())
+      ) {
         triggerError(
           `لطفاً اطلاعات اکانت مربوط به «${it.product.title_fa}» را وارد نمایید.`,
         )
@@ -583,10 +601,11 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
         })),
       )
 
-      if (
-        !stockCheck.all_in_stock &&
-        stockCheck.out_of_stock_items?.length > 0
-      ) {
+      if (!stockCheck.all_in_stock) {
+        if (!stockCheck.out_of_stock_items?.length) {
+          triggerError('موجودی سبد خرید تأیید نشد. دوباره تلاش کنید.')
+          return
+        }
         stockCheck.out_of_stock_items.forEach((oos) => {
           triggerError(
             `اتمام موجودی: «${oos.product_title}» (${oos.reason}). این کالا از سبد خرید شما حذف گردید.`,
@@ -599,21 +618,6 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
       }
       setIsCheckingStock(false)
 
-      const firstModeC = modeCItems[0]
-      const firstCred = firstModeC
-        ? itemCreds[String(firstModeC.product.id)]
-        : undefined
-
-      const notes =
-        modeCItems.length > 1
-          ? modeCItems
-              .map(
-                (it) =>
-                  `[${it.product.title_fa}]: ${itemCreds[String(it.product.id)]?.email} / ${itemCreds[String(it.product.id)]?.password}`,
-              )
-              .join(' | ')
-          : undefined
-
       if (onSubmit) {
         await onSubmit({
           items: items.map((it) => ({
@@ -622,19 +626,18 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
             quantity: it.quantity,
           })),
           payment_platform: selectedPlatform,
-          customer_phone:
-            userPhone ||
-            (savedAccountPhone ? savedAccountPhone : '09120000000'),
+          customer_phone: userPhone,
           customer_email: userEmail || firstCred?.email,
           account_email: firstCred?.email || userEmail,
           account_password: firstCred?.password,
-          customer_notes: notes,
+
           coupon_code: coupon?.code,
         })
       }
     } catch (err: any) {
       triggerError(err.message || 'خطا در ثبت سفارش. لطفاً دوباره تلاش کنید.')
     } finally {
+      setIsCheckingStock(false)
       setIsSubmitting(false)
     }
   }
@@ -756,7 +759,10 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
 
         {/* Consolidated Single Error Toast / Banner with auto-dismiss & close button */}
         {submitError && (
-          <div className="mx-4 sm:mx-6 mt-3 p-3 rounded-surface bg-rose-500/10 border border-rose-500/30 flex items-start sm:items-center justify-between gap-2.5 text-xs text-rose-500 font-bold animate-in fade-in slide-in-from-top-1 shrink-0">
+          <div
+            role="alert"
+            className="mx-4 sm:mx-6 mt-3 p-3 rounded-surface bg-rose-500/10 border border-rose-500/30 flex items-start sm:items-center justify-between gap-2.5 text-xs text-rose-800 dark:text-rose-200 font-bold shrink-0"
+          >
             <div className="flex items-start sm:items-center gap-2 flex-1 min-w-0">
               <AlertCircle className="w-4 h-4 shrink-0 text-rose-500 mt-0.5 sm:mt-0" />
               <span className="leading-relaxed break-words whitespace-normal flex-1">
@@ -1487,6 +1493,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                   }}
                   disabled={
                     isSubmitting ||
+                    (isUserLoggedIn && !selectedPlatform) ||
                     hasOutOfStockItems ||
                     (isUserLoggedIn &&
                       selectedPlatform === 'balance' &&

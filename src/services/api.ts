@@ -612,13 +612,14 @@ export const apiService = {
         body: JSON.stringify({ items }),
       })
       const json = await res.json()
-      if (res.ok && json.code === 200 && json.data) {
+      if (
+        res.ok &&
+        json.code === 200 &&
+        typeof json.data?.all_in_stock === 'boolean'
+      )
         return json.data
-      }
-    } catch (err) {
-      console.error('Failed to check cart stock:', err)
-    }
-    return { all_in_stock: true, out_of_stock_items: [] }
+    } catch {}
+    throw new Error('بررسی موجودی انجام نشد. دوباره تلاش کنید.')
   },
 
   async createOrder(payload: {

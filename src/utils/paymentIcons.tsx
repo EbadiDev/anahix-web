@@ -104,8 +104,7 @@ export function getGatewayDisplay(
       return {
         label: 'کارت به کارت',
         icon: <Landmark className="w-3.5 h-3.5 text-primary" />,
-        badgeClass:
-          'bg-primary/10 text-primary border-primary/20',
+        badgeClass: 'bg-primary/10 text-primary border-primary/20',
       }
     case 'crypto':
     case 'tether':
