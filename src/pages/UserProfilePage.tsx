@@ -40,7 +40,6 @@ import { ProfileSupportTab } from '../components/profile/ProfileSupportTab'
 import { ProfileWalletTab } from '../components/profile/ProfileWalletTab'
 import { SidebarProfileAvatar } from '../components/profile/SidebarProfileAvatar'
 import { WalletTopupModal } from '../components/profile/WalletTopupModal'
-import { TelegramIcon } from '../components/SocialIcons'
 import { Button } from '../components/ui/button'
 import { LoadingState } from '../components/vibefarsi/LoadingState'
 import { apiService } from '../services/api'
@@ -146,9 +145,9 @@ export const UserProfilePage: React.FC = () => {
 
   // Listen to tabParam changes
   useEffect(() => {
-    if (tabParam && validTabs.includes(tabParam) && tabParam !== activeTab) {
-      setActiveTab(tabParam)
-    }
+    setActiveTab(
+      tabParam && validTabs.includes(tabParam) ? tabParam : 'overview',
+    )
   }, [tabParam])
 
   // Count active number sessions
@@ -375,7 +374,7 @@ export const UserProfilePage: React.FC = () => {
                 ? 'به‌زودی'
                 : referralStats?.commission_rate_percent
                   ? `${toPersianDigits(referralStats.commission_rate_percent)}٪`
-                  : '۱۰٪',
+                  : undefined,
             group: 'financial' as const,
           },
         ]
@@ -428,302 +427,98 @@ export const UserProfilePage: React.FC = () => {
       )}
 
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
-        {/* Clean Breadcrumb Navigation (Without duplicate buttons or harsh border) */}
-        <nav
-          aria-label="Breadcrumb"
-          className="text-xs text-muted-foreground flex items-center gap-2"
-        >
-          <Link to="/" className="hover:text-foreground transition-colors">
-            خانه
-          </Link>
-          <span className="opacity-40">/</span>
-          <span className="text-foreground font-medium">حساب کاربری</span>
-          <span className="opacity-40">/</span>
-          <span className="text-brand font-bold">{activeTabDef.label}</span>
-        </nav>
-
-        {/* Mobile & Tablet Profile Avatar Card (Responsive - Visible on mobile/tablet) */}
-        {customer && (
-          <div className="lg:hidden">
-            <SidebarProfileAvatar
-              customer={customer}
-              onProfileUpdated={(updated) => setCustomer(updated)}
-              onNavigateToPersonal={() => handleSelectTab('personal')}
-            />
-          </div>
-        )}
-
-        {/* Mobile Horizontal Pill Scroll Navigation */}
-        <div className="lg:hidden overflow-x-auto pb-2 -mx-4 px-4 scrollbar-none">
-          <div className="flex items-center gap-1.5 min-w-max">
-            {tabs.map((tab) => {
-              const Icon = tab.icon
-              const isActive = activeTab === tab.id
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => handleSelectTab(tab.id)}
-                  className={`flex items-center gap-2 px-3 py-2 rounded-control text-xs font-bold transition-all duration-motion ease-motion active:scale-[0.98] ${
-                    isActive
-                      ? 'bg-primary text-primary-foreground font-black shadow-control'
-                      : 'border-line bg-card text-muted-foreground hover:text-foreground hover:bg-muted'
-                  }`}
-                >
-                  <Icon
-                    className={`h-3.5 w-3.5 ${isActive ? 'text-primary-foreground' : 'text-muted-foreground'}`}
-                  />
-                  <span>{tab.shortLabel}</span>
-                  {tab.badge && (
-                    <span
-                      className={`px-1.5 py-0.2 rounded-control text-[9px] font-mono ${
-                        isActive
-                          ? 'bg-primary-foreground/20 text-primary-foreground'
-                          : 'bg-muted text-foreground font-bold border-line'
-                      }`}
-                    >
-                      {tab.badge}
-                    </span>
-                  )}
-                </button>
-              )
-            })}
-          </div>
-        </div>
-
-        {/* Desktop 2-Column Grid Layout */}
-        <div className="grid grid-cols-12 gap-6 items-start">
-          {/* Sidebar Navigation with Vibe Farsi Avatar Card on Top */}
-          <aside className="hidden lg:block lg:col-span-3 space-y-4 sticky top-20">
+        <div className="grid items-start gap-5 lg:grid-cols-[16rem_minmax(0,1fr)]">
+          <aside className="rounded-surface border border-border bg-card shadow-surface lg:sticky lg:top-4 lg:max-h-[calc(100dvh-2rem)] lg:overflow-y-auto">
             {customer && (
-              <SidebarProfileAvatar
-                customer={customer}
-                onProfileUpdated={(updated) => setCustomer(updated)}
-                onNavigateToPersonal={() => handleSelectTab('personal')}
-              />
+              <div className="p-4">
+                <SidebarProfileAvatar
+                  customer={customer}
+                  onProfileUpdated={setCustomer}
+                  onNavigateToPersonal={() => handleSelectTab('personal')}
+                />
+              </div>
             )}
-
-            <div className="rounded-surface border border-border/60 bg-card p-3 shadow-surface space-y-4 duration-motion ease-motion">
-              {/* General Group */}
-              <div>
-                <span className="px-3 text-[10px] font-bold text-muted-foreground tracking-wider uppercase block mb-1.5">
-                  بخش عمومی
-                </span>
-                <div className="space-y-0.5">
-                  {tabs
-                    .filter((t) => t.group === 'general')
-                    .map((tab) => {
-                      const Icon = tab.icon
-                      const isActive = activeTab === tab.id
-                      return (
+            <nav aria-label="بخش‌های حساب" className="hidden lg:block px-3 pb-3">
+              {(['general', 'services', 'financial', 'system'] as const).map(
+                (group) => (
+                  <div key={group} className="border-t border-border py-2">
+                    <p className="px-3 py-2 text-xs font-medium text-muted-foreground">
+                      {
+                        {
+                          general: 'حساب من',
+                          services: 'خریدها',
+                          financial: 'امور مالی',
+                          system: 'ارتباط و تنظیمات',
+                        }[group]
+                      }
+                    </p>
+                    {tabs
+                      .filter((tab) => tab.group === group)
+                      .map(({ id, icon: Icon, label, badge }) => (
                         <button
-                          key={tab.id}
                           type="button"
-                          onClick={() => handleSelectTab(tab.id)}
-                          className={`w-full flex items-center justify-between px-3 py-2.5 rounded-control text-xs font-bold transition-all text-right duration-motion ease-motion active:scale-[0.98] ${
-                            isActive
-                              ? 'bg-primary text-primary-foreground font-black shadow-control'
-                              : 'text-muted-foreground hover:text-foreground hover:bg-muted'
-                          }`}
+                          key={id}
+                          onClick={() => handleSelectTab(id)}
+                          aria-current={activeTab === id ? 'page' : undefined}
+                          className="w-full flex items-center gap-2.5 rounded-control px-3 min-h-10 text-xs font-semibold hover:bg-muted aria-[current=page]:bg-primary aria-[current=page]:text-primary-foreground"
                         >
-                          <div className="flex items-center gap-2.5">
-                            <Icon
-                              className={`h-4 w-4 ${
-                                isActive
-                                  ? 'text-primary-foreground'
-                                  : 'text-muted-foreground'
-                              }`}
-                            />
-                            <span>{tab.label}</span>
-                          </div>
-                          <ChevronLeft
-                            className={`h-3.5 w-3.5 opacity-60 ${
-                              isActive ? 'text-primary-foreground' : ''
-                            }`}
-                          />
-                        </button>
-                      )
-                    })}
-                </div>
-              </div>
-
-              {/* Services & Orders Group */}
-              <div className="pt-2">
-                <span className="px-3 text-[10px] font-bold text-muted-foreground tracking-wider uppercase block mb-1.5">
-                  سرویس‌ها و سفارش‌ها
-                </span>
-                <div className="space-y-0.5">
-                  {tabs
-                    .filter((t) => t.group === 'services')
-                    .map((tab) => {
-                      const Icon = tab.icon
-                      const isActive = activeTab === tab.id
-                      return (
-                        <button
-                          key={tab.id}
-                          type="button"
-                          onClick={() => handleSelectTab(tab.id)}
-                          className={`w-full flex items-center justify-between px-3 py-2.5 rounded-control text-xs font-bold transition-all text-right duration-motion ease-motion active:scale-[0.98] ${
-                            isActive
-                              ? 'bg-primary text-primary-foreground font-black shadow-control'
-                              : 'text-muted-foreground hover:text-foreground hover:bg-muted'
-                          }`}
-                        >
-                          <div className="flex items-center gap-2.5">
-                            <Icon
-                              className={`h-4 w-4 ${
-                                isActive
-                                  ? 'text-primary-foreground'
-                                  : 'text-muted-foreground'
-                              }`}
-                            />
-                            <span>{tab.label}</span>
-                          </div>
-                          {tab.badge ? (
-                            <span
-                              className={`px-2 py-0.5 rounded-control text-[10px] font-mono ${
-                                isActive
-                                  ? 'bg-primary-foreground/20 text-primary-foreground'
-                                  : 'border-line bg-muted text-foreground'
-                              }`}
-                            >
-                              {tab.badge}
+                          <Icon className="size-4" />
+                          {label}
+                          {badge && (
+                            <span className="ms-auto text-[11px]">
+                              {typeof badge === 'number'
+                                ? toPersianDigits(badge)
+                                : badge}
                             </span>
-                          ) : (
-                            <ChevronLeft
-                              className={`h-3.5 w-3.5 opacity-60 ${
-                                isActive ? 'text-primary-foreground' : ''
-                              }`}
-                            />
                           )}
                         </button>
-                      )
-                    })}
-                </div>
-              </div>
-
-              {/* Financial Group */}
-              <div className="pt-2">
-                <span className="px-3 text-[10px] font-bold text-muted-foreground tracking-wider uppercase block mb-1.5">
-                  بخش مالی و درآمد
-                </span>
-                <div className="space-y-0.5">
-                  {tabs
-                    .filter((t) => t.group === 'financial')
-                    .map((tab) => {
-                      const Icon = tab.icon
-                      const isActive = activeTab === tab.id
-                      return (
-                        <button
-                          key={tab.id}
-                          type="button"
-                          onClick={() => handleSelectTab(tab.id)}
-                          className={`w-full flex items-center justify-between px-3 py-2.5 rounded-control text-xs font-bold transition-all text-right duration-motion ease-motion active:scale-[0.98] ${
-                            isActive
-                              ? 'bg-primary text-primary-foreground font-black shadow-control'
-                              : 'text-muted-foreground hover:text-foreground hover:bg-muted'
-                          }`}
-                        >
-                          <div className="flex items-center gap-2.5">
-                            <Icon
-                              className={`h-4 w-4 ${
-                                isActive
-                                  ? 'text-primary-foreground'
-                                  : 'text-muted-foreground'
-                              }`}
-                            />
-                            <span>{tab.label}</span>
-                          </div>
-                          {tab.badge ? (
-                            <span
-                              className={`px-2 py-0.5 rounded-control text-[10px] font-bold ${
-                                isActive
-                                  ? 'bg-primary-foreground/20 text-primary-foreground'
-                                  : 'border-brand/30 bg-brand/10 text-brand'
-                              }`}
-                            >
-                              {tab.badge}
-                            </span>
-                          ) : (
-                            <ChevronLeft
-                              className={`h-3.5 w-3.5 opacity-60 ${
-                                isActive ? 'text-primary-foreground' : ''
-                              }`}
-                            />
-                          )}
-                        </button>
-                      )
-                    })}
-                </div>
-              </div>
-
-              {/* System & Support Group */}
-              <div className="pt-2">
-                <span className="px-3 text-[10px] font-bold text-muted-foreground tracking-wider uppercase block mb-1.5">
-                  پشتیبانی و تنظیمات
-                </span>
-                <div className="space-y-0.5">
-                  {tabs
-                    .filter((t) => t.group === 'system')
-                    .map((tab) => {
-                      const Icon = tab.icon
-                      const isActive = activeTab === tab.id
-                      return (
-                        <button
-                          key={tab.id}
-                          type="button"
-                          onClick={() => handleSelectTab(tab.id)}
-                          className={`w-full flex items-center justify-between px-3 py-2.5 rounded-control text-xs font-bold transition-all text-right duration-motion ease-motion active:scale-[0.98] ${
-                            isActive
-                              ? 'bg-primary text-primary-foreground font-black shadow-control'
-                              : 'text-muted-foreground hover:text-foreground hover:bg-muted'
-                          }`}
-                        >
-                          <div className="flex items-center gap-2.5">
-                            <Icon
-                              className={`h-4 w-4 ${
-                                isActive
-                                  ? 'text-primary-foreground'
-                                  : 'text-muted-foreground'
-                              }`}
-                            />
-                            <span>{tab.label}</span>
-                          </div>
-                          <ChevronLeft
-                            className={`h-3.5 w-3.5 opacity-60 ${
-                              isActive ? 'text-primary-foreground' : ''
-                            }`}
-                          />
-                        </button>
-                      )
-                    })}
-                </div>
-              </div>
-            </div>
-
-            {/* Need Help Card */}
-            <div className="rounded-surface border-line bg-card p-4 text-right space-y-2.5 shadow-surface duration-motion ease-motion">
-              <div className="flex items-center gap-2 text-brand font-bold text-xs">
-                <TelegramIcon className="h-4 w-4" />
-                <span>پشتیبانی در تلگرام</span>
-              </div>
-              <p className="text-[11px] text-muted-foreground leading-relaxed">
-                سوالی دارید یا در دریافت شماره مجازی نیاز به راهنمایی دارید؟ تیم
-                پشتیبانی تلگرام آماده پاسخگویی است.
-              </p>
-              <a
-                href="https://t.me/AnahixSupport"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center justify-center w-full py-2 px-3 rounded-control bg-primary text-primary-foreground font-black text-xs duration-motion ease-motion hover:bg-primary-hover active:scale-[0.98] shadow-control"
+                      ))}
+                  </div>
+                ),
+              )}
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="text-xs px-3 h-10 text-destructive"
               >
-                ارتباط با پشتیبان در تلگرام
-              </a>
+                خروج از حساب
+              </button>
+            </nav>
+            <div className="lg:hidden border-t border-border p-2 flex gap-2">
+              <select
+                aria-label="انتخاب بخش حساب"
+                value={activeTab}
+                onChange={(event) => handleSelectTab(event.target.value)}
+                className="flex-1 min-w-0 rounded-control h-11 bg-muted text-foreground text-xs font-bold px-2"
+              >
+                {tabs.map((t) => (
+                  <option key={t.id} value={t.id}>
+                    {t.label}
+                  </option>
+                ))}
+              </select>
+              <button
+                type="button"
+                onClick={() => handleSelectTab('support')}
+                className="px-3 rounded-control bg-secondary text-xs"
+              >
+                پشتیبانی
+              </button>
             </div>
           </aside>
-
-          {/* Main Tab Content Panel */}
-          <section className="col-span-12 lg:col-span-9">
+          <section className="min-w-0 space-y-5">
+            <div className="flex items-center justify-between gap-2">
+              <h1 className="text-lg sm:text-2xl font-black">
+                {activeTabDef.label}
+              </h1>
+              <Link
+                to="/"
+                className="inline-flex items-center gap-2 text-xs h-10 px-3 border border-border bg-card rounded-control hover:bg-muted"
+              >
+                بازگشت به فروشگاه
+                <ChevronLeft className="size-4" />
+              </Link>
+            </div>
             {loading ? (
               <div className="rounded-2xl border border-border bg-card p-12 shadow-surface">
                 <LoadingState
@@ -860,7 +655,7 @@ export const UserProfilePage: React.FC = () => {
                 </div>
                 <div className="space-y-1 max-w-md mx-auto">
                   <h3 className="text-lg font-bold text-foreground">
-                    ورود به حساب کاربری {getSiteBrandName('پلی شاپ')}
+                    ورود به حساب کاربری {getSiteBrandName('آناهیکس')}
                   </h3>
                   <p className="text-xs text-muted-foreground">
                     جهت مشاهده سفارشات، موجودی کیف پول و بخش‌های مختلف حساب

@@ -53,7 +53,7 @@ await page.route('**/*', (route) => {
 })
 const shot = async (name) => {
   await page.waitForTimeout(420)
-  await page.screenshot({ path: 'node_modules/.cache/' + name + '.jpg' })
+  await page.screenshot({ path: `node_modules/.cache/${name}.jpg` })
 }
 try {
   await page.goto(base)
@@ -91,6 +91,25 @@ try {
         )
       )
         errors.push(name + width)
+    }
+
+    if (name === 'profile') {
+      const tabs = page.getByLabel('انتخاب بخش حساب')
+      const options = await tabs
+        .locator('option')
+        .evaluateAll((items) => items.map((item) => item.value))
+      assert.ok(options.length >= 12)
+      for (const id of options) {
+        await tabs.selectOption(id)
+        await page.waitForTimeout(160)
+        if (
+          await page.evaluate(
+            () => document.documentElement.scrollWidth > innerWidth + 1,
+          )
+        )
+          errors.push(id)
+      }
+      console.log('profile tabs', options.length)
     }
   }
   assert.deepEqual(errors, [])
