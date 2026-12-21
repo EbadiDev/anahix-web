@@ -170,6 +170,8 @@ export const AdminTicketsView: React.FC<AdminTicketsViewProps> = ({
           page_size: 50,
         })
 
+        if (!res.stats)
+          throw new Error('آمار تیکت‌ها دریافت نشد. دوباره تلاش کنید.')
         setTickets(res.items || [])
         setStats(res.stats)
         if (onUpdatePendingCount) {

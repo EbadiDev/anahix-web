@@ -1,6 +1,6 @@
 import type React from 'react'
 import { lazy, Suspense, useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 
 import {
   AdminSidebar,
@@ -72,7 +72,36 @@ const AdminUsersView = lazy(() =>
 )
 export const AdminDashboardPage: React.FC = () => {
   const navigate = useNavigate()
-  const [activeTab, setActiveTab] = useState<AdminTabType>('bi-analytics')
+  const [params, updateParams] = useSearchParams()
+  const requested = params.get('tab')
+  const allowed: AdminTabType[] = [
+    'bi-analytics',
+    'calendar',
+    'banners',
+    'announcements',
+    'coupons',
+    'loyalty-tiers',
+    'products',
+    'all-orders',
+    'users',
+    'support',
+    'content',
+    'settings',
+    'tickets',
+    'reviews',
+    'queue',
+    'delivery',
+    'virtual-numbers',
+    'billing',
+    'sms-gateway',
+    'system',
+    'audit-logs',
+  ]
+  const activeTab = allowed.find((tab) => tab === requested) ?? 'bi-analytics'
+  const setActiveTab = (tab: AdminTabType) => {
+    updateParams({ tab })
+    window.scrollTo({ top: 0, behavior: 'instant' })
+  }
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false)
   const [adminUser, setAdminUser] = useState<any>(null)
   const [reviewsPendingCount, setReviewsPendingCount] = useState<number>(0)
@@ -95,7 +124,6 @@ export const AdminDashboardPage: React.FC = () => {
       setAdminUser({
         username: profile.email || profile.phone || 'admin',
         full_name: profile.full_name || 'مدیر سیستم',
-        role: 'super_admin',
       })
     }
 
@@ -123,7 +151,7 @@ export const AdminDashboardPage: React.FC = () => {
         reviewsPendingCount={reviewsPendingCount}
         vnEnabled={true}
         vnStatus="active"
-        deliveryEnabled={true}
+        deliveryEnabled={false}
         deliveryStatus="active"
         onLogout={handleLogout}
         isMobileOpen={isMobileSidebarOpen}
@@ -140,7 +168,30 @@ export const AdminDashboardPage: React.FC = () => {
         />
 
         {/* View Content Container */}
-        <div className="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 flex-1">
+        <main className="max-w-[1440px] w-full mx-auto px-3 sm:px-6 lg:px-7 py-5 flex-1 min-w-0">
+          <nav
+            aria-label="دسترسی سریع مدیریت"
+            className="mb-5 flex items-center gap-1 border-b border-border overflow-x-auto"
+          >
+            {(
+              [
+                { id: 'bi-analytics', title: 'نمای کلی' },
+                { id: 'all-orders', title: 'سفارش‌ها' },
+                { id: 'products', title: 'محصولات' },
+                { id: 'support', title: 'پشتیبانی' },
+              ] as const
+            ).map((t) => (
+              <button
+                key={t.id}
+                type="button"
+                aria-current={activeTab === t.id ? 'page' : undefined}
+                onClick={() => setActiveTab(t.id)}
+                className="px-2 sm:px-4 text-xs h-11 border-b-2 border-transparent whitespace-nowrap font-semibold text-muted-foreground aria-[current=page]:text-foreground aria-[current=page]:border-primary hover:text-foreground"
+              >
+                {t.title}
+              </button>
+            ))}
+          </nav>
           <Suspense
             fallback={
               <p
@@ -212,20 +263,20 @@ export const AdminDashboardPage: React.FC = () => {
 
             {/* TAB: SYSTEM & CORE CONFIGURATION (UNIFIED SETTINGS DESK) */}
             {activeTab === 'settings' && <AdminCoreSettingsView />}
-            {activeTab === ('billing' as any) && (
+            {activeTab === 'billing' && (
               <AdminCoreSettingsView initialSubTab="billing" />
             )}
-            {activeTab === ('sms-gateway' as any) && (
+            {activeTab === 'sms-gateway' && (
               <AdminCoreSettingsView initialSubTab="sms" />
             )}
-            {activeTab === ('system' as any) && (
+            {activeTab === 'system' && (
               <AdminCoreSettingsView initialSubTab="gateways" />
             )}
-            {activeTab === ('audit-logs' as any) && (
+            {activeTab === 'audit-logs' && (
               <AdminCoreSettingsView initialSubTab="audit-logs" />
             )}
           </Suspense>
-        </div>
+        </main>
       </div>
     </div>
   )

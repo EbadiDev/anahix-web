@@ -103,6 +103,7 @@ export const AdminBIAnalyticsView: React.FC = () => {
   // Currency Formatter Helpers
   const formatMoney = (toman: number, usdt: number) => {
     if (currencyUnit === 'usdt') {
+      if (!Number.isFinite(usdt)) return '—'
       return `$${usdt.toLocaleString('en-US', {
         minimumFractionDigits: 2,
         maximumFractionDigits: 2,
@@ -143,8 +144,8 @@ export const AdminBIAnalyticsView: React.FC = () => {
       'تاریخ',
       'فروش (تومان)',
       'سود ناخالص (تومان)',
-      'تعداد کل سفارشات',
-      'سفارشات موفق',
+      'تعداد کل سفارش‌ها',
+      'سفارش‌ها موفق',
       'نرخ تبدیل (%)',
     ]
     const rows = data.time_series.map((p) => [
@@ -227,9 +228,8 @@ export const AdminBIAnalyticsView: React.FC = () => {
       {/* Top Bar Header & Controls */}
       <AdminHeaderBanner
         icon={LayoutDashboard}
-        title="داشبورد مدیریتی"
-        subtitle="مرکز پایش وضعیت زنده، تحلیل عملکرد هفتگی، سفارشات اخیر و شاخص‌های کلیدی سامانه"
-        badgeText="میز فرمان و وضعیت زنده"
+        title="گزارش فروش"
+        subtitle="درآمد، سود و سفارش‌ها در بازهٔ انتخابی"
         actions={
           <div className="flex flex-wrap items-center gap-2">
             {/* Currency Toggle */}
@@ -329,7 +329,7 @@ export const AdminBIAnalyticsView: React.FC = () => {
               title="خروجی فایل CSV"
               className="p-2.5 bg-card hover:bg-muted text-foreground rounded-control border border-border/60 transition shadow-control flex items-center gap-1.5 text-xs font-semibold cursor-pointer duration-motion active:scale-[0.98]"
             >
-              <Download className="w-4 h-4 text-emerald-400" />
+              <Download className="w-4 h-4 text-emerald-800 dark:text-emerald-300" />
               <span className="hidden sm:inline">خروجی CSV</span>
             </button>
           </div>
@@ -337,23 +337,31 @@ export const AdminBIAnalyticsView: React.FC = () => {
       />
 
       {/* Primary Executive KPI Cards Grid (5-Card Deck) */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
+      <div className="grid grid-cols-1 min-[380px]:grid-cols-2 md:grid-cols-3 2xl:grid-cols-5 gap-3 [&>*:first-child]:min-[380px]:col-span-2 [&>*:first-child]:2xl:col-span-1">
         {/* Card 1: Gross Revenue */}
         <div className="bg-card border border-border/80 rounded-surface p-4 sm:p-5 shadow-surface space-y-2.5 relative overflow-hidden group hover:border-brand/40 transition-colors text-foreground">
-          <div className="flex items-center justify-between text-xs text-muted-foreground">
+          <div className="flex items-center justify-between flex-wrap gap-1 text-xs text-muted-foreground">
             <span className="font-bold flex items-center gap-1.5 text-foreground font-sans">
               <ShoppingBag className="w-4 h-4 text-brand" />
-              فروش کل ناخالص
+              فروش ناخالص
             </span>
             <span className="px-2 py-0.5 rounded-control bg-secondary text-brand font-sans text-[10px] font-bold border border-border/60">
-              {timeRange === '7d' ? '۷ روزه' : timeRange}
+              {
+                {
+                  '7d': '۷ روز',
+                  '30d': '۳۰ روز',
+                  '90d': '۳ ماه',
+                  '1y': 'یک سال',
+                  all: 'همه',
+                }[timeRange]
+              }
             </span>
           </div>
-          <div className="text-xl sm:text-2xl font-black text-foreground tracking-tight font-sans">
+          <div className="text-lg sm:text-xl font-black text-foreground tracking-tight font-sans">
             {formatMoney(kpis.total_revenue_toman, kpis.total_revenue_usdt)}
           </div>
-          <div className="flex items-center justify-between pt-2 border-t border-border/60 text-[11px] text-muted-foreground font-sans">
-            <span>سفارشات موفق:</span>
+          <div className="flex items-center justify-between pt-2 border-t border-border/60 text-[11px] text-muted-foreground font-sans flex-wrap gap-1">
+            <span>سفارش‌ها موفق:</span>
             <span className="font-bold text-foreground font-sans">
               {formatNumber(kpis.paid_orders)} سفارش
             </span>
@@ -362,19 +370,19 @@ export const AdminBIAnalyticsView: React.FC = () => {
 
         {/* Card 2: Gross Profit & Margin */}
         <div className="bg-card border border-border/80 rounded-surface p-4 sm:p-5 shadow-surface space-y-2.5 relative overflow-hidden group hover:border-emerald-500/40 transition-colors text-foreground">
-          <div className="flex items-center justify-between text-xs text-muted-foreground">
+          <div className="flex items-center justify-between flex-wrap gap-1 text-xs text-muted-foreground">
             <span className="font-bold flex items-center gap-1.5 text-foreground font-sans">
-              <TrendingUp className="w-4 h-4 text-emerald-400" />
-              سود ناخالص واقعی
+              <TrendingUp className="w-4 h-4 text-emerald-800 dark:text-emerald-300" />
+              سود ناخالص
             </span>
-            <span className="px-2 py-0.5 rounded-control bg-emerald-500/10 text-emerald-400 font-bold text-[10px] border border-emerald-500/20 font-sans">
+            <span className="px-2 py-0.5 rounded-control bg-emerald-500/10 text-emerald-800 dark:text-emerald-300 font-bold text-[10px] border border-emerald-500/20 font-sans">
               مارجین: {toPersianDigits(kpis.gross_margin_percent)}٪
             </span>
           </div>
-          <div className="text-xl sm:text-2xl font-black text-emerald-400 tracking-tight font-sans">
+          <div className="text-lg sm:text-xl font-black text-emerald-800 dark:text-emerald-300 tracking-tight font-sans">
             {formatMoney(kpis.gross_profit_toman, kpis.gross_profit_usdt)}
           </div>
-          <div className="flex items-center justify-between pt-2 border-t border-border/60 text-[11px] text-muted-foreground font-sans">
+          <div className="flex items-center justify-between pt-2 border-t border-border/60 text-[11px] text-muted-foreground font-sans flex-wrap gap-1">
             <span>بهای تمام‌شده:</span>
             <span className="font-bold text-foreground font-sans">
               {formatMoney(kpis.total_cogs_toman, kpis.total_cogs_usdt)}
@@ -384,22 +392,22 @@ export const AdminBIAnalyticsView: React.FC = () => {
 
         {/* Card 3: Paid Orders & Conversion */}
         <div className="bg-card border border-border/80 rounded-surface p-4 sm:p-5 shadow-surface space-y-2.5 relative overflow-hidden group hover:border-primary/40 transition-colors text-foreground">
-          <div className="flex items-center justify-between text-xs text-muted-foreground">
+          <div className="flex items-center justify-between flex-wrap gap-1 text-xs text-muted-foreground">
             <span className="font-bold flex items-center gap-1.5 text-foreground font-sans">
               <CheckCircle2 className="w-4 h-4 text-primary" />
-              سفارشات پرداختی
+              سفارش‌ها پرداختی
             </span>
             <span className="px-2 py-0.5 rounded-control bg-primary/10 text-primary font-sans text-[10px] font-bold border border-primary/20">
               {toPersianDigits(kpis.conversion_rate_percent)}٪ راندمان
             </span>
           </div>
-          <div className="text-xl sm:text-2xl font-black text-foreground tracking-tight font-sans">
+          <div className="text-lg sm:text-xl font-black text-foreground tracking-tight font-sans">
             {formatNumber(kpis.paid_orders)}
             <span className="text-xs font-normal text-muted-foreground mr-1.5 font-sans">
               سفارش موفق
             </span>
           </div>
-          <div className="flex items-center justify-between pt-2 border-t border-border/60 text-[11px] text-muted-foreground font-sans">
+          <div className="flex items-center justify-between pt-2 border-t border-border/60 text-[11px] text-muted-foreground font-sans flex-wrap gap-1">
             <span>کل سبدهای ثبت‌شده:</span>
             <span className="font-bold text-foreground font-sans">
               {toPersianDigits(kpis.total_orders)} سبد
@@ -409,22 +417,22 @@ export const AdminBIAnalyticsView: React.FC = () => {
 
         {/* Card 4: Average Order Value (AOV) */}
         <div className="bg-card border border-border/80 rounded-surface p-4 sm:p-5 shadow-surface space-y-2.5 relative overflow-hidden group hover:border-amber-500/40 transition-colors text-foreground">
-          <div className="flex items-center justify-between text-xs text-muted-foreground">
+          <div className="flex items-center justify-between flex-wrap gap-1 text-xs text-muted-foreground">
             <span className="font-bold flex items-center gap-1.5 text-foreground font-sans">
-              <BarChart3 className="w-4 h-4 text-amber-400" />
+              <BarChart3 className="w-4 h-4 text-amber-800 dark:text-amber-300" />
               میانگین سبد (AOV)
             </span>
-            <span className="px-2 py-0.5 rounded-control bg-amber-500/10 text-amber-400 font-sans text-[10px] font-bold border border-amber-500/20">
+            <span className="px-2 py-0.5 rounded-control bg-amber-500/10 text-amber-800 dark:text-amber-300 font-sans text-[10px] font-bold border border-amber-500/20">
               میانگین
             </span>
           </div>
-          <div className="text-xl sm:text-2xl font-black text-amber-400 tracking-tight font-sans">
+          <div className="text-lg sm:text-xl font-black text-amber-800 dark:text-amber-300 tracking-tight font-sans">
             {formatMoney(
               kpis.average_order_value_toman,
               kpis.average_order_value_usdt,
             )}
           </div>
-          <div className="flex items-center justify-between pt-2 border-t border-border/60 text-[11px] text-muted-foreground font-sans">
+          <div className="flex items-center justify-between pt-2 border-t border-border/60 text-[11px] text-muted-foreground font-sans flex-wrap gap-1">
             <span>مشتریان خریدار:</span>
             <span className="font-bold text-foreground font-sans">
               {toPersianDigits(kpis.total_customers)} کاربر
@@ -434,24 +442,24 @@ export const AdminBIAnalyticsView: React.FC = () => {
 
         {/* Card 5: Registered Users & Signups */}
         <div className="bg-card border border-border/80 rounded-surface p-4 sm:p-5 shadow-surface space-y-2.5 relative overflow-hidden group hover:border-purple-500/40 transition-colors text-foreground">
-          <div className="flex items-center justify-between text-xs text-muted-foreground">
+          <div className="flex items-center justify-between flex-wrap gap-1 text-xs text-muted-foreground">
             <span className="font-bold flex items-center gap-1.5 text-foreground font-sans">
-              <Users className="w-4 h-4 text-purple-400" />
+              <Users className="w-4 h-4 text-foreground" />
               کاربران ثبت‌نامی
             </span>
-            <span className="px-2 py-0.5 rounded-control bg-purple-500/10 text-purple-400 font-sans text-[10px] font-bold border border-purple-500/20">
+            <span className="px-2 py-0.5 rounded-control bg-purple-500/10 text-foreground font-sans text-[10px] font-bold border border-purple-500/20">
               +{toPersianDigits(kpis.new_registered_users || 0)} جدید
             </span>
           </div>
-          <div className="text-xl sm:text-2xl font-black text-foreground tracking-tight font-sans">
+          <div className="text-lg sm:text-xl font-black text-foreground tracking-tight font-sans">
             {formatNumber(kpis.total_registered_users || kpis.total_customers)}
             <span className="text-xs font-normal text-muted-foreground mr-1.5 font-sans">
               کاربر
             </span>
           </div>
-          <div className="flex items-center justify-between pt-2 border-t border-border/60 text-[11px] text-muted-foreground font-sans">
+          <div className="flex items-center justify-between pt-2 border-t border-border/60 text-[11px] text-muted-foreground font-sans flex-wrap gap-1">
             <span>خریداران فعال:</span>
-            <span className="font-bold text-purple-400 font-sans">
+            <span className="font-bold text-foreground font-sans">
               {formatNumber(kpis.total_customers)} خریدار یکتا
             </span>
           </div>
@@ -521,7 +529,7 @@ export const AdminBIAnalyticsView: React.FC = () => {
           <div>
             <h2 className="text-base sm:text-lg font-black text-foreground flex items-center gap-2">
               <LineChartIcon className="w-5 h-5 text-brand" />
-              نمودار تحلیلی درآمد، سود ناخالص و روند سفارشات
+              نمودار تحلیلی درآمد، سود ناخالص و روند سفارش‌ها
             </h2>
             <p className="text-xs text-muted-foreground mt-0.5">
               تفکیک بر اساس بازه انتخابی (
@@ -539,13 +547,13 @@ export const AdminBIAnalyticsView: React.FC = () => {
               <span className="w-2.5 h-2.5 rounded-full bg-brand inline-block shadow-sm" />
               درآمد فروش (Revenue)
             </div>
-            <div className="flex items-center gap-1.5 text-emerald-400 font-semibold">
+            <div className="flex items-center gap-1.5 text-emerald-800 dark:text-emerald-300 font-semibold">
               <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block shadow-sm" />
               سود ناخالص (Gross Profit)
             </div>
-            <div className="flex items-center gap-1.5 text-purple-400 font-semibold">
+            <div className="flex items-center gap-1.5 text-foreground font-semibold">
               <span className="w-2.5 h-2.5 rounded-full bg-purple-500 inline-block shadow-sm" />
-              تعداد سفارشات
+              تعداد سفارش‌ها
             </div>
           </div>
         </div>
@@ -801,10 +809,10 @@ export const AdminBIAnalyticsView: React.FC = () => {
                   </span>
                 </div>
                 <div className="border-r border-border/60 pr-3">
-                  <span className="text-emerald-400 block font-normal font-sans">
+                  <span className="text-emerald-800 dark:text-emerald-300 block font-normal font-sans">
                     سود ناخالص:
                   </span>
-                  <span className="font-bold text-emerald-400 font-sans">
+                  <span className="font-bold text-emerald-800 dark:text-emerald-300 font-sans">
                     {formatMoney(
                       hoveredPoint.gross_profit_toman,
                       hoveredPoint.gross_profit_usdt,
@@ -812,19 +820,19 @@ export const AdminBIAnalyticsView: React.FC = () => {
                   </span>
                 </div>
                 <div className="border-r border-border/60 pr-3">
-                  <span className="text-purple-400 block font-normal font-sans">
+                  <span className="text-foreground block font-normal font-sans">
                     تعداد سفارش:
                   </span>
-                  <span className="font-bold text-purple-400 font-sans">
+                  <span className="font-bold text-foreground font-sans">
                     {toPersianDigits(hoveredPoint.paid_orders)} پرداخت از{' '}
                     {toPersianDigits(hoveredPoint.total_orders)}
                   </span>
                 </div>
                 <div className="border-r border-border/60 pr-3">
-                  <span className="text-amber-400 block font-normal font-sans">
+                  <span className="text-amber-800 dark:text-amber-300 block font-normal font-sans">
                     نرخ تبدیل:
                   </span>
-                  <span className="font-bold text-amber-400 font-sans">
+                  <span className="font-bold text-amber-800 dark:text-amber-300 font-sans">
                     {toPersianDigits(hoveredPoint.conversion_rate)}٪
                   </span>
                 </div>
@@ -882,7 +890,7 @@ export const AdminBIAnalyticsView: React.FC = () => {
                       حاشیه سود
                     </th>
                     <th className="p-3 text-center whitespace-nowrap font-sans">
-                      سفارشات موفق
+                      سفارش‌ها موفق
                     </th>
                     <th className="p-3 text-right min-w-[120px] whitespace-nowrap font-sans">
                       سهم از کل فروش
@@ -922,14 +930,14 @@ export const AdminBIAnalyticsView: React.FC = () => {
                             pt.revenue_usdt - pt.gross_profit_usdt,
                           )}
                         </td>
-                        <td className="p-3 text-emerald-400 font-black font-sans whitespace-nowrap tabular-nums">
+                        <td className="p-3 text-emerald-800 dark:text-emerald-300 font-black font-sans whitespace-nowrap tabular-nums">
                           {formatMoney(
                             pt.gross_profit_toman,
                             pt.gross_profit_usdt,
                           )}
                         </td>
                         <td className="p-3 text-center whitespace-nowrap">
-                          <span className="px-2 py-0.5 rounded-control bg-emerald-500/10 text-emerald-400 font-bold text-[10px] border border-emerald-500/20 font-sans whitespace-nowrap">
+                          <span className="px-2 py-0.5 rounded-control bg-emerald-500/10 text-emerald-800 dark:text-emerald-300 font-bold text-[10px] border border-emerald-500/20 font-sans whitespace-nowrap">
                             {toPersianDigits(pt.gross_margin)}٪
                           </span>
                         </td>
@@ -964,7 +972,7 @@ export const AdminBIAnalyticsView: React.FC = () => {
             <ShoppingBag className="w-5 h-5 text-brand" />
             <div>
               <h3 className="text-base font-black text-foreground">
-                آخرین سفارشات ثبت‌شده در سیستم
+                آخرین سفارش‌ها ثبت‌شده در سیستم
               </h3>
               <p className="text-xs text-muted-foreground mt-0.5">
                 جریان زنده ثبت سفارش‌ها، وضعیت پرداخت و اطلاعات مشتریان
@@ -981,12 +989,12 @@ export const AdminBIAnalyticsView: React.FC = () => {
             <RefreshCw
               className={`w-3.5 h-3.5 ${loadingOrders ? 'animate-spin' : ''}`}
             />
-            <span>تازه‌سازی سفارشات</span>
+            <span>تازه‌سازی سفارش‌ها</span>
           </button>
         </div>
 
         {loadingOrders ? (
-          <LoadingState message="در حال دریافت آخرین سفارشات..." />
+          <LoadingState message="در حال دریافت آخرین سفارش‌ها..." />
         ) : recentOrders.length === 0 ? (
           <div className="py-8 text-center text-muted-foreground text-xs">
             هنوز سفارشی در سامانه ثبت نشده است.
@@ -1080,7 +1088,7 @@ export const AdminBIAnalyticsView: React.FC = () => {
                           <span
                             className={`px-2 py-0.5 rounded-control text-[10px] font-bold border font-sans ${
                               isSuccess
-                                ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30'
+                                ? 'bg-emerald-500/10 text-emerald-800 dark:text-emerald-300 border-emerald-500/30'
                                 : isProcessing
                                   ? 'bg-amber-500/10 text-amber-500 border-amber-500/30'
                                   : isCancelled
@@ -1123,7 +1131,7 @@ export const AdminBIAnalyticsView: React.FC = () => {
       <div className="bg-card border border-border/80 p-5 sm:p-6 rounded-surface shadow-surface space-y-4 text-foreground">
         <div className="border-b border-border/60 pb-3">
           <h3 className="text-base font-black text-foreground flex items-center gap-2">
-            <Activity className="w-5 h-5 text-emerald-400" />
+            <Activity className="w-5 h-5 text-emerald-800 dark:text-emerald-300" />
             سلامت سیستم و اتصالات زیرساخت فنی
           </h3>
           <p className="text-xs text-muted-foreground mt-0.5">
@@ -1134,7 +1142,7 @@ export const AdminBIAnalyticsView: React.FC = () => {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <div className="p-4 rounded-surface border border-emerald-500/30 bg-emerald-500/5 space-y-2">
-            <div className="flex items-center justify-between text-xs">
+            <div className="flex items-center justify-between flex-wrap gap-1 text-xs">
               <span className="font-bold text-foreground">
                 درگاه پرداخت شاپرک
               </span>
@@ -1149,7 +1157,7 @@ export const AdminBIAnalyticsView: React.FC = () => {
           </div>
 
           <div className="p-4 rounded-surface border border-primary/30 bg-primary/5 space-y-2">
-            <div className="flex items-center justify-between text-xs">
+            <div className="flex items-center justify-between flex-wrap gap-1 text-xs">
               <span className="font-bold text-foreground">
                 سرویس مجازی 5SIM
               </span>
@@ -1164,7 +1172,7 @@ export const AdminBIAnalyticsView: React.FC = () => {
           </div>
 
           <div className="p-4 rounded-surface border border-brand/30 bg-brand/5 space-y-2">
-            <div className="flex items-center justify-between text-xs">
+            <div className="flex items-center justify-between flex-wrap gap-1 text-xs">
               <span className="font-bold text-foreground">
                 صرافی SwapWallet
               </span>
@@ -1209,7 +1217,7 @@ export const AdminBIAnalyticsView: React.FC = () => {
                     <span
                       className={`w-6 h-6 rounded-full flex items-center justify-center font-bold text-xs font-sans ${
                         idx === 0
-                          ? 'bg-amber-500/20 text-amber-400 border border-amber-500/40'
+                          ? 'bg-amber-500/20 text-amber-800 dark:text-amber-300 border border-amber-500/40'
                           : idx === 1
                             ? 'bg-slate-400/20 text-slate-300 border border-slate-400/40'
                             : idx === 2
@@ -1239,7 +1247,7 @@ export const AdminBIAnalyticsView: React.FC = () => {
                           : 0,
                       )}
                     </span>
-                    <span className="text-[11px] text-emerald-400 font-bold font-sans">
+                    <span className="text-[11px] text-emerald-800 dark:text-emerald-300 font-bold font-sans">
                       سود:{' '}
                       {formatMoney(
                         prod.gross_profit_toman,
@@ -1324,7 +1332,7 @@ export const AdminBIAnalyticsView: React.FC = () => {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-border/60 pb-3">
           <div>
             <h3 className="text-base font-black text-foreground flex items-center gap-2">
-              <Medal className="w-5 h-5 text-amber-400" />
+              <Medal className="w-5 h-5 text-amber-800 dark:text-amber-300" />
               توزیع مشتریان در سطوح باشگاه وفاداری (VIP Club Distribution)
             </h3>
             <p className="text-xs text-muted-foreground mt-0.5">
@@ -1381,7 +1389,7 @@ export const AdminBIAnalyticsView: React.FC = () => {
                 </p>
               </div>
 
-              <div className="pt-2 border-t border-border/60 flex items-center justify-between text-xs font-sans">
+              <div className="pt-2 border-t border-border/60 flex items-center justify-between flex-wrap gap-1 text-xs font-sans">
                 <span className="text-muted-foreground font-sans">
                   حجم خرید سطح:
                 </span>

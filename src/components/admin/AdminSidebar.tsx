@@ -16,9 +16,16 @@ import {
   X,
 } from 'lucide-react'
 import type React from 'react'
+import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
+import { useDialogFocus } from '../../lib/useDialogFocus'
+import { SearchInput } from '../vibefarsi/SearchInput'
 
 export type AdminTabType =
+  | 'billing'
+  | 'system'
+  | 'audit-logs'
+  | 'sms-gateway'
   | 'bi-analytics'
   | 'calendar'
   | 'banners'
@@ -82,13 +89,26 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
   isMobileOpen,
   onCloseMobile,
 }) => {
+  const [query, setQuery] = useState('')
+  const dialogRef = useDialogFocus(isMobileOpen)
+  useEffect(() => {
+    if (!isMobileOpen) {
+      setQuery('')
+      return
+    }
+    const close = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onCloseMobile()
+    }
+    window.addEventListener('keydown', close)
+    return () => window.removeEventListener('keydown', close)
+  }, [isMobileOpen, onCloseMobile])
   const groups: NavGroup[] = [
     {
       label: 'میز کار',
       items: [
         {
           id: 'bi-analytics',
-          title: 'داشبورد مدیریتی',
+          title: 'گزارش فروش',
           icon: LayoutDashboard,
         },
         {
@@ -123,7 +143,7 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
       items: [
         {
           id: 'products',
-          title: 'عملیات و محصولات',
+          title: 'محصولات و تحویل',
           icon: Boxes,
           badge: queueCount > 0 ? queueCount : undefined,
           pulse: deliveryEnabled,
@@ -181,13 +201,30 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
   ]
 
   const handleNavClick = (tabId: AdminTabType) => {
+    setQuery('')
     onSelectTab(tabId)
     onCloseMobile()
   }
 
+  const normalize = (v: string) =>
+    v
+      .replaceAll('ي', 'ی')
+      .replaceAll('ك', 'ک')
+      .replace(/[\s\u200c]/g, '')
+  const visibleGroups = groups
+    .map((g) => ({
+      ...g,
+      items: g.items.filter((item) =>
+        normalize(g.label + item.title).includes(normalize(query)),
+      ),
+    }))
+    .filter((g) => g.items.length)
   const sidebarContent = (
     <div className="flex flex-col h-full bg-card border-l border-border/80 text-foreground select-none">
-      {/* Mobile Drawer Close Bar */}
+      <div className="hidden lg:flex items-center gap-2 px-5 h-16 shrink-0 border-b border-border">
+        <LayoutDashboard className="size-5" />
+        <strong className="text-sm">مدیریت فروشگاه</strong>
+      </div>
       <div className="lg:hidden p-3 border-b border-border/60 flex items-center justify-between">
         <span className="text-xs font-bold text-muted-foreground">
           منوی مدیریت
@@ -202,11 +239,24 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
         </button>
       </div>
 
-      {/* Navigation Groups - Clean, Readable and Free of Truncate Cuts */}
+      <div className="px-3 pt-3">
+        <SearchInput
+          value={query}
+          onChange={setQuery}
+          ariaLabel="جستجوی بخش‌ها"
+          placeholder="جستجوی بخش‌ها"
+          debounceMs={180}
+        />
+      </div>
       <div className="flex-1 overflow-y-auto px-2.5 py-3 space-y-3.5 scrollbar-thin">
-        {groups.map((group) => (
+        {!visibleGroups.length && (
+          <p role="status" className="text-xs text-center p-4">
+            بخشی پیدا نشد.
+          </p>
+        )}
+        {visibleGroups.map((group) => (
           <div key={group.label} className="space-y-0.5">
-            <div className="px-2.5 pb-0.5 text-[10px] font-black text-muted-foreground/80 tracking-wider uppercase">
+            <div className="px-2.5 pb-0.5 text-[11px] font-medium text-muted-foreground tracking-wider uppercase">
               {group.label}
             </div>
             <div className="space-y-0.5">
@@ -217,10 +267,11 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
                 return (
                   <button
                     key={item.id}
+                    aria-current={isActive ? 'page' : undefined}
                     type="button"
                     onClick={() => handleNavClick(item.id)}
                     title={item.title}
-                    className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-control text-right duration-motion ease-motion transition-all group relative cursor-pointer active:scale-[0.98] ${
+                    className={`w-full flex items-center justify-between px-3 py-2 min-h-11 rounded-control text-right duration-motion ease-motion transition-all group relative cursor-pointer active:scale-[0.98] ${
                       isActive
                         ? 'bg-primary text-primary-foreground font-black shadow-control'
                         : 'text-muted-foreground hover:bg-muted hover:text-foreground'
@@ -237,7 +288,7 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
                         <Icon className="w-3.5 h-3.5" />
                       </div>
                       <div className="min-w-0 flex-1 text-right">
-                        <div className="text-[11.5px] font-bold leading-tight truncate">
+                        <div className="text-xs font-bold leading-tight truncate">
                           {item.title}
                         </div>
                       </div>
@@ -288,10 +339,6 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
               </div>
               <div className="text-[10px] text-muted-foreground truncate flex items-center gap-1 font-latin">
                 <span>@{adminUser?.username || 'admin'}</span>
-                <span>•</span>
-                <span className="text-brand font-semibold font-sans">
-                  {adminUser?.role === 'super_admin' ? 'مدیر کل' : 'اپراتور'}
-                </span>
               </div>
             </div>
           </div>
@@ -305,16 +352,6 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
             <LogOut className="w-4 h-4" />
           </button>
         </div>
-
-        <div className="flex items-center justify-between px-1 text-[11px] text-muted-foreground">
-          <span className="flex items-center gap-1.5">
-            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-            <span>سرور آنلاین (:8080)</span>
-          </span>
-          <span className="font-latin text-[10px] text-muted-foreground">
-            v2.5 Pro
-          </span>
-        </div>
       </div>
     </div>
   )
@@ -322,7 +359,7 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
   return (
     <>
       {/* Desktop Persistent Sidebar */}
-      <aside className="hidden lg:block w-60 h-screen sticky top-0 shrink-0 z-30">
+      <aside className="hidden lg:block w-64 h-dvh sticky top-0 shrink-0 z-30">
         {sidebarContent}
       </aside>
 
@@ -330,6 +367,11 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
       {isMobileOpen &&
         createPortal(
           <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="منوی مدیریت"
+            tabIndex={-1}
+            ref={dialogRef}
             className="fixed inset-0 lg:hidden flex"
             style={{
               position: 'fixed',
@@ -338,7 +380,7 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
               right: 0,
               bottom: 0,
               width: '100vw',
-              height: '100vh',
+              height: '100dvh',
               zIndex: 2147483600,
             }}
             dir="rtl"

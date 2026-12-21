@@ -93,6 +93,41 @@ try {
         errors.push(name + width)
     }
 
+    if (name === 'admin') {
+      const toggle = page.getByRole('button', { name: 'باز کردن منوی مدیریت' })
+      await toggle.click()
+      const menu = page.getByRole('dialog', { name: 'منوی مدیریت' })
+      await menu.waitFor()
+      await menu.getByRole('textbox').fill('فروش')
+      await page.waitForTimeout(350)
+      assert.equal(await menu.getByTitle('تقویم رویدادها').count(), 0)
+      await page.keyboard.press('Escape')
+      await menu.waitFor({ state: 'hidden' })
+      await page.setViewportSize({ width: 1280, height: 800 })
+      const links = page
+        .locator('aside button[title]')
+        .filter({ hasNotText: 'خروج' })
+      const titles = await links.evaluateAll((items) =>
+        items
+          .map((item) => item.title)
+          .filter(
+            (x) =>
+              !x.includes('خروج') &&
+              !x.includes('جستجو') &&
+              !x.includes('پاک کردن'),
+          ),
+      )
+      assert.equal(titles.length, 12)
+      for (const title of titles) {
+        await page
+          .locator('aside')
+          .getByTitle(title, { exact: true })
+          .first()
+          .click()
+        await page.waitForTimeout(500)
+        console.log(title, page.url().split('?').pop())
+      }
+    }
     if (name === 'profile') {
       const tabs = page.getByLabel('انتخاب بخش حساب')
       const options = await tabs
