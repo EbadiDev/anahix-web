@@ -603,18 +603,14 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         zIndex: 2147483647,
       }}
     >
-      <div className="relative w-full max-w-md max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain rounded-surface border border-border/80 bg-card p-6 sm:p-8 shadow-overlay text-card-foreground">
-        {/* Glow ambient background in Graphite style */}
-        <div className="pointer-events-none absolute -top-20 -right-20 h-44 w-44 rounded-full bg-brand/10 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-20 -left-20 h-44 w-44 rounded-full bg-foreground/5 blur-3xl" />
-
+      <div className="relative w-full max-w-md min-w-0 overflow-x-hidden max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain rounded-surface border border-border/80 bg-card p-4 sm:p-7 shadow-overlay text-card-foreground [overflow-wrap:anywhere]">
         {/* Modal Close Button */}
         <ModalCloseButton onClick={onClose} className="absolute top-5 left-5" />
 
         {/* Header Branding */}
-        <div className="text-center space-y-2 mb-6">
-          <div className="inline-flex h-12 w-12 items-center justify-center rounded-control bg-secondary text-secondary-foreground border border-border/60 font-black text-xl shadow-control">
-            A
+        <div className="text-center space-y-2 mb-4">
+          <div className="inline-flex h-10 w-10 items-center justify-center rounded-control bg-secondary text-secondary-foreground border border-border/60 font-black text-xl shadow-control">
+            آ
           </div>
           <h2 className="text-xl font-black text-foreground">
             {authMode === 'login'
