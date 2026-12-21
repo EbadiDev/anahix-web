@@ -1,4 +1,8 @@
 export type PublicEntry = {
+  image_url?: string
+  banner_url?: string
+  cover_image?: string
+  og_image_url?: string
   slug: string
   title?: string
   title_fa?: string

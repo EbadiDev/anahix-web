@@ -22,6 +22,13 @@ export function prerender(
   const description =
     item?.meta_description || item?.excerpt || item?.description_fa || title
   const url = origin + path
+  const source =
+    item?.og_image_url ||
+    item?.image_url ||
+    item?.banner_url ||
+    item?.cover_image
+  const image =
+    source && URL.canParse(source, origin) ? new URL(source, origin) : null
   const category = path.split('/')[1]
   const links = Array.from(entries)
     .filter(
@@ -40,6 +47,9 @@ export function prerender(
       <meta property="og:title" content={title} />
       <meta property="og:description" content={description} />
       <meta property="og:url" content={url} />
+      {image && ['http:', 'https:'].includes(image.protocol) && (
+        <meta property="og:image" content={image.href} />
+      )}
       <meta
         property="og:type"
         content={
@@ -93,6 +103,7 @@ if (import.meta.main) {
               ? [
                   {
                     slug: 'demo',
+                    image_url: '/sample.webp',
                     title_fa: 'اشتراک آزمایشی',
                     description_fa: '<img src=x onerror=alert(1)>',
                   },

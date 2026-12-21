@@ -19,6 +19,10 @@ try {
   assert.equal(await page.locator('h1').innerText(), 'اشتراک آزمایشی')
   assert.equal(await page.locator('img').count(), 0)
   assert.equal(
+    await page.locator('meta[property="og:image"]').getAttribute('content'),
+    'https://example.invalid/sample.webp',
+  )
+  assert.equal(
     await page.locator('link[rel=canonical]').getAttribute('href'),
     page.url(),
   )
