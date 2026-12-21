@@ -7,7 +7,6 @@ import {
   Headphones,
   MessageSquare,
   RefreshCw,
-  Search,
   Star,
   XCircle,
 } from 'lucide-react'
@@ -18,6 +17,7 @@ import { apiService } from '../../services/api'
 import type { ReviewItem } from '../../types'
 import { toPersianDigits } from '../../utils/formatters'
 import { LoadingState } from '../vibefarsi/LoadingState'
+import { SearchInput } from '../vibefarsi/SearchInput'
 
 export const ProfileReviewsTab: React.FC = () => {
   const [reviews, setReviews] = useState<ReviewItem[]>([])
@@ -75,17 +75,15 @@ export const ProfileReviewsTab: React.FC = () => {
 
           <div className="flex items-center gap-2 w-full sm:w-auto justify-end">
             <div className="w-full sm:w-64 relative">
-              <input
-                type="text"
-                placeholder="جستجو در نظرات من..."
+              <SearchInput
                 value={searchQuery}
-                onChange={(e) => {
-                  setSearchQuery(e.target.value)
+                placeholder="جستجو در نظرات من..."
+                ariaLabel="جستجو در نظرات من..."
+                onChange={(q) => {
+                  setSearchQuery(q)
                   setVisibleCount(4)
                 }}
-                className="w-full h-10 pr-9 pl-3 text-xs rounded-field bg-muted/20 border border-border/60 text-foreground outline-none focus:border-brand transition-colors"
               />
-              <Search className="w-4 h-4 absolute right-3 top-3 text-muted-foreground pointer-events-none" />
             </div>
 
             <button
@@ -118,14 +116,14 @@ export const ProfileReviewsTab: React.FC = () => {
         </div>
 
         <div className="p-4 rounded-surface bg-emerald-500/10 border border-emerald-500/30 space-y-1 shadow-surface">
-          <div className="flex items-center justify-between text-xs text-emerald-400 font-bold">
+          <div className="flex items-center justify-between text-xs text-emerald-700 dark:text-emerald-400 font-bold">
             <span>تایید شده و منتشر شده</span>
-            <CheckCircle2 className="h-4 w-4 text-emerald-400" />
+            <CheckCircle2 className="h-4 w-4 text-emerald-700 dark:text-emerald-400" />
           </div>
-          <div className="text-2xl font-black text-emerald-400 font-latin">
+          <div className="text-2xl font-black text-emerald-700 dark:text-emerald-400 font-latin">
             {toPersianDigits(approvedCount)}
           </div>
-          <p className="text-[10px] text-emerald-400/80">
+          <p className="text-[10px] text-emerald-700 dark:text-emerald-400/80">
             نمایش عمومی در صفحه محصول
           </p>
         </div>
@@ -206,8 +204,8 @@ export const ProfileReviewsTab: React.FC = () => {
                         </span>
                       )}
                       {rev.status === 'approved' && (
-                        <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-400 bg-emerald-500/10 border border-emerald-500/30 px-2.5 py-1 rounded-control">
-                          <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />
+                        <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-500/10 border border-emerald-500/30 px-2.5 py-1 rounded-control">
+                          <CheckCircle2 className="h-3.5 w-3.5 text-emerald-700 dark:text-emerald-400" />
                           <span>تایید و منتشر شده</span>
                         </span>
                       )}

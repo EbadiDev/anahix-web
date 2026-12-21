@@ -223,8 +223,8 @@ export const ProfilePersonalTab: React.FC<ProfilePersonalTabProps> = ({
     : 'شماره همراه ثبت‌نشده است'
 
   return (
-    <div className="space-y-6 animate-in fade-in duration-200 max-w-4xl">
-      <div className="rounded-surface border border-border/40 bg-card p-5 sm:p-6 shadow-surface">
+    <div className="space-y-4">
+      <div className="rounded-surface border border-border/80 bg-card p-4 sm:p-5 shadow-surface">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between pb-4 border-b border-border/60 gap-4">
           <div className="space-y-1">
             <h3 className="text-base font-bold text-foreground flex items-center gap-2">
@@ -322,8 +322,8 @@ export const ProfilePersonalTab: React.FC<ProfilePersonalTabProps> = ({
                     آدرس ایمیل حساب کاربری
                   </label>
                   {isEmailVerified ? (
-                    <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-400 bg-emerald-500/10 border border-emerald-500/30 px-2 py-0.5 rounded-control">
-                      <CheckCircle2 className="w-3 h-3 text-emerald-400" />
+                    <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-500/10 border border-emerald-500/30 px-2 py-0.5 rounded-control">
+                      <CheckCircle2 className="w-3 h-3 text-emerald-700 dark:text-emerald-400" />
                       <span>تایید شده</span>
                     </span>
                   ) : (
@@ -368,7 +368,7 @@ export const ProfilePersonalTab: React.FC<ProfilePersonalTabProps> = ({
               </div>
 
               {isEmailVerified ? (
-                <p className="text-[11px] text-emerald-400 mt-1 flex items-center gap-1 font-medium">
+                <p className="text-[11px] text-emerald-700 dark:text-emerald-400 mt-1 flex items-center gap-1 font-medium">
                   <Shield className="w-3 h-3 shrink-0" />
                   <span>
                     هویت آدرس ایمیل با پروتکل امنیتی تایید شده و آماده دریافت
@@ -397,8 +397,8 @@ export const ProfilePersonalTab: React.FC<ProfilePersonalTabProps> = ({
                     شماره موبایل حساب کاربری
                   </label>
                   {isRealPhone ? (
-                    <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-400 bg-emerald-500/10 border border-emerald-500/30 px-2 py-0.5 rounded-control">
-                      <CheckCircle2 className="w-3 h-3 text-emerald-400" />
+                    <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-500/10 border border-emerald-500/30 px-2 py-0.5 rounded-control">
+                      <CheckCircle2 className="w-3 h-3 text-emerald-700 dark:text-emerald-400" />
                       <span>تایید شده</span>
                     </span>
                   ) : (
@@ -444,7 +444,7 @@ export const ProfilePersonalTab: React.FC<ProfilePersonalTabProps> = ({
               </div>
 
               {isRealPhone ? (
-                <p className="text-[11px] text-emerald-400 mt-1 flex items-center gap-1 font-medium">
+                <p className="text-[11px] text-emerald-700 dark:text-emerald-400 mt-1 flex items-center gap-1 font-medium">
                   <Shield className="w-3 h-3 shrink-0" />
                   <span>
                     هویت شماره موبایل با پیامک امن مخابراتی OTP تایید شده است

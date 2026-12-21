@@ -130,9 +130,9 @@ export const ProfileNumberSessionsTab: React.FC<
   }, [sessions, searchQuery])
 
   return (
-    <div className="space-y-6 animate-in fade-in duration-300">
+    <div className="space-y-4">
       {/* 1. Header Banner - Graphite Minimal Technical */}
-      <div className="rounded-surface border border-border/60 bg-card p-5 sm:p-6 shadow-surface flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      <div className="rounded-surface border border-border/60 bg-card p-4 sm:p-5 shadow-surface flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
             <div className="w-8 h-8 rounded-control bg-secondary text-secondary-foreground border border-border/60 flex items-center justify-center shadow-control">

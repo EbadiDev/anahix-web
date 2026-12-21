@@ -221,7 +221,9 @@ export const ProfileNotificationsTab: React.FC = () => {
       case 'order':
         return <Package className="w-5 h-5 text-brand" />
       case 'security':
-        return <Shield className="w-5 h-5 text-emerald-400" />
+        return (
+          <Shield className="w-5 h-5 text-emerald-700 dark:text-emerald-400" />
+        )
       case 'loyalty':
         return <Sparkles className="w-5 h-5 text-brand" />
       default:
@@ -230,12 +232,9 @@ export const ProfileNotificationsTab: React.FC = () => {
   }
 
   return (
-    <div
-      className="space-y-6 animate-in fade-in duration-300 max-w-4xl text-right"
-      dir="rtl"
-    >
+    <div className="space-y-4 text-right" dir="rtl">
       {/* 1. Header Banner */}
-      <div className="rounded-surface border border-border/60 bg-card p-5 sm:p-6 shadow-surface flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 duration-motion ease-motion">
+      <div className="rounded-surface border border-border/60 bg-card p-4 sm:p-5 shadow-surface flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 duration-motion ease-motion">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
             <div className="w-8 h-8 rounded-control bg-secondary text-secondary-foreground border border-border/60 flex items-center justify-center shadow-control">
@@ -264,7 +263,7 @@ export const ProfileNotificationsTab: React.FC = () => {
       </div>
 
       {/* 2. Notifications & Announcements List */}
-      <div className="rounded-surface border border-border/60 bg-card p-5 sm:p-6 shadow-surface space-y-4 duration-motion ease-motion">
+      <div className="rounded-surface border border-border/60 bg-card p-4 sm:p-5 shadow-surface space-y-4 duration-motion ease-motion">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-border/40">
           <div className="flex items-center gap-2">
             <h4 className="text-sm font-bold text-foreground">
@@ -647,7 +646,7 @@ export const ProfileNotificationsTab: React.FC = () => {
                   </div>
                 )}
 
-              <div className="p-5 sm:p-6 space-y-4 pt-3">
+              <div className="p-4 sm:p-5 space-y-4 pt-3">
                 {(!selectedDetailItem.kind ||
                   selectedDetailItem.kind !== 'announcement' ||
                   !selectedDetailItem.data.image_url) && (

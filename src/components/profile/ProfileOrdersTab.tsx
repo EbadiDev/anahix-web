@@ -179,7 +179,7 @@ export const ProfileOrdersTab: React.FC<ProfileOrdersTabProps> = ({
   }
 
   return (
-    <div className="space-y-6 animate-in fade-in duration-300">
+    <div className="space-y-4">
       {/* 1. Header and Filters - Graphite Tokens */}
       <div className="rounded-surface border border-border/60 bg-card p-5 shadow-surface space-y-4">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
@@ -377,7 +377,7 @@ export const ProfileOrdersTab: React.FC<ProfileOrdersTabProps> = ({
                     item.status === 'COMPLETED' ||
                     item.status === 'FINISHED' ||
                     item.status === 'RECEIVED'
-                      ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30'
+                      ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/30'
                       : 'bg-brand/10 text-brand border-brand/30'
                   }`}
                 >
@@ -481,7 +481,7 @@ export const ProfileOrdersTab: React.FC<ProfileOrdersTabProps> = ({
             dir="rtl"
           >
             <div className="min-h-full w-full flex items-start sm:items-center justify-center">
-              <div className="w-full max-w-lg my-auto bg-card text-card-foreground rounded-surface border border-border/80 shadow-overlay p-5 sm:p-6 space-y-5 animate-in zoom-in-95">
+              <div className="w-full max-w-lg my-auto bg-card text-card-foreground rounded-surface border border-border/80 shadow-overlay p-4 sm:p-5 space-y-5 animate-in zoom-in-95">
                 {/* Modal Header */}
                 <div className="flex items-center justify-between pb-3 border-b border-border/60">
                   <div className="flex items-center gap-2.5">
@@ -515,7 +515,7 @@ export const ProfileOrdersTab: React.FC<ProfileOrdersTabProps> = ({
                     <span
                       className={`font-black text-xs px-2.5 py-0.5 rounded-control ${
                         selectedOrder.status === 'COMPLETED'
-                          ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/30'
+                          ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30'
                           : 'bg-brand/10 text-brand border border-brand/30'
                       }`}
                     >
@@ -526,14 +526,14 @@ export const ProfileOrdersTab: React.FC<ProfileOrdersTabProps> = ({
                   </div>
 
                   <div className="grid grid-cols-3 gap-2 text-center text-[10px] font-bold pt-1 border-t border-border/40">
-                    <div className="text-emerald-400 space-y-0.5">
-                      <div className="w-5 h-5 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-400 mx-auto flex items-center justify-center">
+                    <div className="text-emerald-700 dark:text-emerald-400 space-y-0.5">
+                      <div className="w-5 h-5 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-700 dark:text-emerald-400 mx-auto flex items-center justify-center">
                         <Check className="w-3 h-3" />
                       </div>
                       <span>ثبت سفارش</span>
                     </div>
-                    <div className="text-emerald-400 space-y-0.5">
-                      <div className="w-5 h-5 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-400 mx-auto flex items-center justify-center">
+                    <div className="text-emerald-700 dark:text-emerald-400 space-y-0.5">
+                      <div className="w-5 h-5 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-700 dark:text-emerald-400 mx-auto flex items-center justify-center">
                         <Check className="w-3 h-3" />
                       </div>
                       <span>پرداخت موفق</span>
@@ -541,14 +541,14 @@ export const ProfileOrdersTab: React.FC<ProfileOrdersTabProps> = ({
                     <div
                       className={`space-y-0.5 ${
                         selectedOrder.status === 'COMPLETED'
-                          ? 'text-emerald-400'
+                          ? 'text-emerald-700 dark:text-emerald-400'
                           : 'text-brand'
                       }`}
                     >
                       <div
                         className={`w-5 h-5 rounded-full mx-auto flex items-center justify-center ${
                           selectedOrder.status === 'COMPLETED'
-                            ? 'bg-emerald-500/20 border border-emerald-500/40 text-emerald-400'
+                            ? 'bg-emerald-500/20 border border-emerald-500/40 text-emerald-700 dark:text-emerald-400'
                             : 'bg-brand/20 border border-brand/40 text-brand animate-pulse'
                         }`}
                       >

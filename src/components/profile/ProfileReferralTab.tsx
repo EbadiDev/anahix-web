@@ -103,7 +103,7 @@ export const ProfileReferralTab: React.FC<ProfileReferralTabProps> = ({
     stats?.withdrawable_commission_toman ?? customer.referral_balance_toman ?? 0
 
   return (
-    <div className="space-y-6 animate-in fade-in duration-300 max-w-4xl">
+    <div className="space-y-4">
       {/* 1. Hero Referral Program Card - Graphite Minimal Technical */}
       <div className="p-6 rounded-surface border border-border/60 bg-card text-card-foreground shadow-surface space-y-5 duration-motion ease-motion">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -159,7 +159,7 @@ export const ProfileReferralTab: React.FC<ProfileReferralTabProps> = ({
           >
             {copied ? (
               <>
-                <Check className="w-3.5 h-3.5 text-emerald-400" />
+                <Check className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400" />
                 <span>لینک کپی شد!</span>
               </>
             ) : (
@@ -174,7 +174,7 @@ export const ProfileReferralTab: React.FC<ProfileReferralTabProps> = ({
 
       {/* Feedback Alerts */}
       {transferSuccess && (
-        <div className="p-3.5 rounded-control bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-bold flex items-center gap-2">
+        <div className="p-3.5 rounded-control bg-emerald-500/10 border border-emerald-500/20 text-emerald-700 dark:text-emerald-400 text-xs font-bold flex items-center gap-2">
           <CheckCircle2 className="w-4 h-4 shrink-0" />
           <span>{transferSuccess}</span>
         </div>
@@ -223,7 +223,7 @@ export const ProfileReferralTab: React.FC<ProfileReferralTabProps> = ({
               خریدهای موفق
             </span>
             <div className="w-8 h-8 rounded-control bg-secondary text-secondary-foreground border border-border/60 flex items-center justify-center shadow-control">
-              <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+              <CheckCircle2 className="w-4 h-4 text-emerald-700 dark:text-emerald-400" />
             </div>
           </div>
           <div className="text-2xl font-black text-foreground font-sans">
@@ -308,7 +308,7 @@ export const ProfileReferralTab: React.FC<ProfileReferralTabProps> = ({
       </div>
 
       {/* 3. Referral Information */}
-      <div className="rounded-surface border border-border/60 bg-card text-card-foreground p-5 sm:p-6 shadow-surface space-y-3">
+      <div className="rounded-surface border border-border/60 bg-card text-card-foreground p-4 sm:p-5 shadow-surface space-y-3">
         <h3 className="text-sm font-bold text-foreground flex items-center gap-2 pb-3 border-b border-border/40">
           <History className="w-4 h-4 text-brand" />
           <span>نحوه تسویه و قوانین باشگاه معرفین آناهیکس</span>

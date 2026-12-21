@@ -109,6 +109,9 @@ try {
       }
     }
     if (name === 'profile') {
+      await page
+        .getByText('برای کسی که دنیا را کمی صورتی‌تر کرد', { exact: false })
+        .waitFor()
       const tabs = page.getByLabel('انتخاب بخش حساب')
       const options = await tabs
         .locator('option')
@@ -116,7 +119,8 @@ try {
       assert.ok(options.length >= 12)
       for (const id of options) {
         await tabs.selectOption(id)
-        await page.waitForTimeout(160)
+        await page.waitForTimeout(270)
+        if (['products', 'settings'].includes(id)) await shot(id)
         if (
           await page.evaluate(
             () => document.documentElement.scrollWidth > innerWidth + 1,

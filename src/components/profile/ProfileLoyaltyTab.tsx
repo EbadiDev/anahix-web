@@ -178,7 +178,7 @@ export const ProfileLoyaltyTab: React.FC<ProfileLoyaltyTabProps> = ({
   const cardTheme = getCardTheme(currentTier?.code || 'bronze')
 
   return (
-    <div className="space-y-8 animate-in fade-in duration-300">
+    <div className="space-y-4">
       {/* Header Banner - Graphite Minimal Technical */}
       <div className="rounded-surface border border-border/60 bg-card p-6 shadow-surface flex flex-col md:flex-row items-start md:items-center justify-between gap-4 duration-motion ease-motion">
         <div className="space-y-1">
@@ -230,7 +230,7 @@ export const ProfileLoyaltyTab: React.FC<ProfileLoyaltyTabProps> = ({
                       <span className="font-black text-xs tracking-wider block font-latin">
                         ANAHIX VIP
                       </span>
-                      <span className="text-[9px] uppercase tracking-widest opacity-80 font-latin">
+                      <span className="text-[11px] uppercase tracking-widest opacity-80 font-latin">
                         CLUB MEMBER
                       </span>
                     </div>
@@ -282,7 +282,7 @@ export const ProfileLoyaltyTab: React.FC<ProfileLoyaltyTabProps> = ({
                 {/* Card Bottom: Customer Info & Code */}
                 <div className="flex items-end justify-between pt-2 border-t border-white/20 text-xs">
                   <div>
-                    <span className="text-[9px] uppercase text-white/70 block font-latin">
+                    <span className="text-[11px] uppercase text-white/70 block font-latin">
                       MEMBER NAME
                     </span>
                     <span className="font-bold text-sm block">
@@ -291,7 +291,7 @@ export const ProfileLoyaltyTab: React.FC<ProfileLoyaltyTabProps> = ({
                   </div>
 
                   <div className="text-left font-mono">
-                    <span className="text-[9px] uppercase text-white/70 block font-latin">
+                    <span className="text-[11px] uppercase text-white/70 block font-latin">
                       REFERRAL / ID
                     </span>
                     <span className="font-black tracking-widest text-sm font-latin">
@@ -313,7 +313,7 @@ export const ProfileLoyaltyTab: React.FC<ProfileLoyaltyTabProps> = ({
 
                 {/* Signature Strip & CVV Security */}
                 <div className="space-y-1.5 my-1">
-                  <div className="flex items-center justify-between text-[9px] text-white/70 uppercase font-latin">
+                  <div className="flex items-center justify-between text-[11px] text-white/70 uppercase font-latin">
                     <span>SECURITY SEAL / VERIFIED BY ANAHIX</span>
                     <span>CVV / SEC</span>
                   </div>
@@ -334,11 +334,11 @@ export const ProfileLoyaltyTab: React.FC<ProfileLoyaltyTabProps> = ({
 
                 {/* Perks Terms & Seal */}
                 <div className="space-y-1 text-right">
-                  <p className="text-[9px] text-white/80 leading-relaxed">
+                  <p className="text-[11px] text-white/80 leading-relaxed">
                     این کارت شناسایی دیجیتال اعضای ویژه آناهیکس است و تخفیف‌های
                     نقدی آن به صورت خودکار روی هر سفارش اعمال می‌گردد.
                   </p>
-                  <div className="flex items-center justify-between text-[9px] text-white/60 pt-1 border-t border-white/20 font-latin">
+                  <div className="flex items-center justify-between text-[11px] text-white/60 pt-1 border-t border-white/20 font-latin">
                     <span>anahix.com</span>
                     <span>ALL RIGHTS RESERVED</span>
                   </div>
@@ -359,12 +359,12 @@ export const ProfileLoyaltyTab: React.FC<ProfileLoyaltyTabProps> = ({
                 {nextTier ? (
                   <>
                     <span>سطح بعدی: {nextTier.name}</span>
-                    <span className="text-xs font-bold text-emerald-400 px-2 py-0.5 rounded-control bg-emerald-500/10 border border-emerald-500/20 font-latin">
+                    <span className="text-xs font-bold text-emerald-700 dark:text-emerald-400 px-2 py-0.5 rounded-control bg-emerald-500/10 border border-emerald-500/20 font-latin">
                       {toPersianDigits(nextTier.discount_percent)}٪ تخفیف
                     </span>
                   </>
                 ) : (
-                  <span className="text-emerald-400 flex items-center gap-1.5">
+                  <span className="text-emerald-700 dark:text-emerald-400 flex items-center gap-1.5">
                     <Crown className="w-5 h-5 text-brand" />
                     شما در بالاترین سطح باشگاه (VIP کلاب) قرار دارید!
                   </span>
@@ -430,7 +430,7 @@ export const ProfileLoyaltyTab: React.FC<ProfileLoyaltyTabProps> = ({
               )}
             </div>
           ) : (
-            <div className="bg-emerald-500/10 border border-emerald-500/20 p-4 rounded-control text-xs text-emerald-400 space-y-1">
+            <div className="bg-emerald-500/10 border border-emerald-500/20 p-4 rounded-control text-xs text-emerald-700 dark:text-emerald-400 space-y-1">
               <p className="font-bold">
                 تبریک! تمام مزایا و تخفیف‌های ویژه VIP برای شما فعال است.
               </p>
@@ -447,7 +447,7 @@ export const ProfileLoyaltyTab: React.FC<ProfileLoyaltyTabProps> = ({
               <span className="text-[11px] text-muted-foreground block">
                 سود ذخیره‌شده از تخفیف‌ها
               </span>
-              <span className="text-sm font-black text-emerald-400 mt-1 block font-sans">
+              <span className="text-sm font-black text-emerald-700 dark:text-emerald-400 mt-1 block font-sans">
                 {formatToman(profile?.total_saved_toman || 0)} تومان
               </span>
             </div>
@@ -547,7 +547,7 @@ export const ProfileLoyaltyTab: React.FC<ProfileLoyaltyTabProps> = ({
                     </div>
                     <div className="text-[11px] text-muted-foreground flex justify-between">
                       <span>تخفیف خودکار:</span>
-                      <strong className="text-emerald-400 font-black font-sans">
+                      <strong className="text-emerald-700 dark:text-emerald-400 font-black font-sans">
                         {t.discount_percent > 0
                           ? `${toPersianDigits(t.discount_percent)}٪ تخفیف`
                           : 'استاندارد'}

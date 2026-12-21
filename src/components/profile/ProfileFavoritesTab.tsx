@@ -78,7 +78,7 @@ export const ProfileFavoritesTab: React.FC = () => {
         return {
           label: 'مقاله وبلاگ',
           badgeClass:
-            'bg-emerald-500/10 text-emerald-400 border-emerald-500/20',
+            'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/20',
           icon: <BookOpen className="w-3.5 h-3.5" />,
         }
       case 'guide':
@@ -102,7 +102,7 @@ export const ProfileFavoritesTab: React.FC = () => {
       dir="rtl"
     >
       {/* Top Header Card */}
-      <div className="bg-card p-5 sm:p-6 rounded-surface border border-border/80 shadow-surface space-y-4">
+      <div className="bg-card p-4 sm:p-5 rounded-surface border border-border/80 shadow-surface space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border/60 pb-4">
           <div>
             <h3 className="text-base font-black text-foreground flex items-center gap-2">

@@ -4,7 +4,6 @@ import {
   History,
   Plus,
   RefreshCw,
-  Search,
   Wallet,
   Zap,
 } from 'lucide-react'
@@ -15,6 +14,7 @@ import type { CustomerProfile, WalletLedgerItem } from '../../types'
 import { getSiteBrandName } from '../../utils/brand'
 import { formatToman, toPersianDigits } from '../../utils/formatters'
 import { LoadingState } from '../vibefarsi/LoadingState'
+import { SearchInput } from '../vibefarsi/SearchInput'
 
 interface ProfileWalletTabProps {
   customer: CustomerProfile
@@ -74,7 +74,7 @@ export const ProfileWalletTab: React.FC<ProfileWalletTabProps> = ({
   }, [ledger, filter, searchQuery])
 
   return (
-    <div className="space-y-6 animate-in fade-in duration-300 max-w-4xl">
+    <div className="space-y-4">
       {/* 1. Hero Wallet Card - Graphite Minimal Technical */}
       <div className="p-6 rounded-surface border border-border/60 bg-card text-card-foreground shadow-surface flex flex-col md:flex-row items-start md:items-center justify-between gap-6 duration-motion ease-motion">
         <div className="space-y-1.5">
@@ -124,7 +124,7 @@ export const ProfileWalletTab: React.FC<ProfileWalletTabProps> = ({
 
         <div className="p-4 rounded-control border border-border/60 bg-muted/20 flex items-center gap-3">
           <div className="w-9 h-9 rounded-control bg-secondary text-secondary-foreground border border-border/60 flex items-center justify-center shrink-0 shadow-control">
-            <RefreshCw className="w-4 h-4 text-emerald-400" />
+            <RefreshCw className="w-4 h-4 text-emerald-700 dark:text-emerald-400" />
           </div>
           <div className="text-xs">
             <h5 className="font-bold text-foreground">استرداد وجه خودکار</h5>
@@ -148,7 +148,7 @@ export const ProfileWalletTab: React.FC<ProfileWalletTabProps> = ({
       </div>
 
       {/* 3. Transaction Ledger History */}
-      <div className="rounded-surface border border-border/60 bg-card p-5 sm:p-6 shadow-surface space-y-4 duration-motion ease-motion">
+      <div className="rounded-surface border border-border/60 bg-card p-4 sm:p-5 shadow-surface space-y-4 duration-motion ease-motion">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-border/40">
           <div>
             <h4 className="text-sm font-bold text-foreground flex items-center gap-2">
@@ -162,17 +162,15 @@ export const ProfileWalletTab: React.FC<ProfileWalletTabProps> = ({
 
           <div className="flex items-center gap-2 flex-wrap sm:flex-nowrap">
             <div className="relative w-full sm:w-44">
-              <input
-                type="text"
-                placeholder="جستجو در تراکنش‌ها..."
+              <SearchInput
                 value={searchQuery}
-                onChange={(e) => {
-                  setSearchQuery(e.target.value)
+                placeholder="جستجو در تراکنش‌ها..."
+                ariaLabel="جستجو در تراکنش‌ها..."
+                onChange={(q) => {
+                  setSearchQuery(q)
                   setVisibleCount(6)
                 }}
-                className="w-full h-8 pr-8 pl-3 text-xs rounded-field bg-muted/20 border border-border/60 text-foreground outline-none focus:border-brand transition-colors"
               />
-              <Search className="w-3.5 h-3.5 absolute right-2.5 top-2.5 text-muted-foreground pointer-events-none" />
             </div>
 
             {/* Filter Pills */}
@@ -251,7 +249,7 @@ export const ProfileWalletTab: React.FC<ProfileWalletTabProps> = ({
                       <div
                         className={`w-9 h-9 rounded-control flex items-center justify-center shrink-0 border ${
                           isPlus
-                            ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400'
+                            ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-400'
                             : 'bg-muted border-border/60 text-muted-foreground'
                         }`}
                       >
@@ -275,7 +273,9 @@ export const ProfileWalletTab: React.FC<ProfileWalletTabProps> = ({
                     <div className="text-left font-sans">
                       <span
                         className={`font-black text-sm block ${
-                          isPlus ? 'text-emerald-400' : 'text-foreground'
+                          isPlus
+                            ? 'text-emerald-700 dark:text-emerald-400'
+                            : 'text-foreground'
                         }`}
                       >
                         {isPlus ? '+' : '-'}

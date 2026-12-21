@@ -1,12 +1,4 @@
-import {
-  Clock,
-  Key,
-  Package,
-  Search,
-  ShieldCheck,
-  Sparkles,
-  X,
-} from 'lucide-react'
+import { Clock, Key, Package, Sparkles, X } from 'lucide-react'
 import type React from 'react'
 import { useMemo, useState } from 'react'
 import { createPortal } from 'react-dom'
@@ -14,6 +6,7 @@ import { Link } from 'react-router-dom'
 import type { Order } from '../../types'
 import { formatToman, toPersianDigits } from '../../utils/formatters'
 import { useNotification } from '../vibefarsi/NotificationContext'
+import { SearchInput } from '../vibefarsi/SearchInput'
 
 interface ProfileProductsTabProps {
   orders: Order[]
@@ -30,9 +23,7 @@ export const ProfileProductsTab: React.FC<ProfileProductsTabProps> = ({
 
   // Filter completed and digital product orders
   const digitalProducts = useMemo(() => {
-    return orders.filter(
-      (o) => o.delivery_mode !== undefined && o.product_title,
-    )
+    return orders.filter((o) => o.status === 'COMPLETED' && o.product_title)
   }, [orders])
 
   const filteredProducts = useMemo(() => {
@@ -57,37 +48,35 @@ export const ProfileProductsTab: React.FC<ProfileProductsTabProps> = ({
   }
 
   return (
-    <div className="space-y-6 animate-in fade-in duration-200">
+    <div className="space-y-4">
       {/* 1. Header Banner - Graphite Technical Minimal */}
-      <div className="rounded-surface border border-border/40 bg-card p-5 sm:p-6 shadow-surface flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      <div className="rounded-surface border border-border/80 bg-card p-4 sm:p-5 shadow-surface flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
             <div className="w-8 h-8 rounded-control bg-secondary text-secondary-foreground border border-border/60 flex items-center justify-center">
               <Sparkles className="w-4 h-4 text-brand" />
             </div>
             <h3 className="text-base font-bold text-foreground">
-              اشتراک‌ها و لایسنس‌های هوش مصنوعی من (My Products)
+              محصولات تحویل‌شده
             </h3>
           </div>
           <p className="text-xs text-muted-foreground mt-0.5">
-            دسترسی به کلیدهای اشتراک، اکانت‌های فعال، لینک‌های دعوت و تاریخ انقضا
+            برای بررسی خریدهای در حال پردازش به سفارش‌ها بروید.
           </p>
         </div>
 
         {/* Search & Action Bar */}
-        <div className="flex items-center gap-2 w-full sm:w-auto">
+        <div className="flex flex-col sm:flex-row sm:items-center gap-2 w-full sm:w-auto">
           <div className="relative flex-1 sm:w-56">
-            <input
-              type="text"
-              placeholder="جستجو در اشتراک‌ها..."
+            <SearchInput
               value={searchQuery}
-              onChange={(e) => {
-                setSearchQuery(e.target.value)
+              placeholder="جستجو در اشتراک‌ها..."
+              ariaLabel="جستجو در اشتراک‌ها..."
+              onChange={(q) => {
+                setSearchQuery(q)
                 setVisibleCount(6)
               }}
-              className="w-full h-9 pr-8 pl-3 text-xs rounded-field bg-muted/20 border border-border/60 text-foreground outline-none focus:border-brand transition-colors"
             />
-            <Search className="w-3.5 h-3.5 absolute right-2.5 top-3 text-muted-foreground pointer-events-none" />
           </div>
 
           <Link to="/">
@@ -112,8 +101,7 @@ export const ProfileProductsTab: React.FC<ProfileProductsTabProps> = ({
               : 'هنوز اشتراک یا محصول دیجیتالی ثبت نکرده‌اید'}
           </h4>
           <p className="text-xs text-muted-foreground mt-1">
-            اکانت‌های پرمیوم هوش مصنوعی (ChatGPT Plus, Claude Pro, Gemini) با
-            تحویل آنی
+            پس از تحویل، اطلاعات خرید شما اینجا نمایش داده می‌شود.
           </p>
           <Link to="/" className="inline-block mt-4">
             <button
@@ -128,12 +116,13 @@ export const ProfileProductsTab: React.FC<ProfileProductsTabProps> = ({
         <div className="space-y-4">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {filteredProducts.slice(0, visibleCount).map((order) => {
-              const isCompleted = order.status === 'COMPLETED'
+              const slug =
+                order.product_slug || order.delivered_items?.[0]?.product_slug
 
               return (
                 <div
                   key={order.order_no}
-                  className="p-5 rounded-surface border border-border/40 bg-card shadow-surface duration-motion ease-motion hover:border-zinc-700/80 transition-all flex flex-col justify-between space-y-4"
+                  className="p-5 rounded-surface border border-border/80 bg-card shadow-surface duration-motion ease-motion hover:border-foreground/40 transition-all flex flex-col justify-between space-y-4"
                 >
                   <div>
                     <div className="flex items-start justify-between gap-3">
@@ -151,14 +140,8 @@ export const ProfileProductsTab: React.FC<ProfileProductsTabProps> = ({
                         </div>
                       </div>
 
-                      <span
-                        className={`text-xs px-2.5 py-0.5 rounded-control font-bold border ${
-                          isCompleted
-                            ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20'
-                            : 'bg-brand/10 text-brand border-brand/20'
-                        }`}
-                      >
-                        {isCompleted ? 'فعال و تحویل‌شده' : 'در حال پردازش'}
+                      <span className="text-xs text-emerald-700 dark:text-emerald-400">
+                        تحویل‌شده
                       </span>
                     </div>
 
@@ -166,11 +149,11 @@ export const ProfileProductsTab: React.FC<ProfileProductsTabProps> = ({
                       <div className="flex items-center justify-between text-muted-foreground">
                         <span>روش تحویل:</span>
                         <span className="font-semibold text-foreground">
-                          {order.delivery_mode === 'INSTANT_LINK'
-                            ? 'لینک دعوت اختصاصی'
-                            : order.delivery_mode === 'UPGRADE_EXISTING'
-                              ? 'ارتقای اکانت شخصی'
-                              : 'اکانت اختصاصی آماده'}
+                          {order.delivered_link
+                            ? 'لینک فعال‌سازی'
+                            : order.delivered_credentials
+                              ? 'اطلاعات ورود'
+                              : 'طبق سفارش'}
                         </span>
                       </div>
 
@@ -192,19 +175,23 @@ export const ProfileProductsTab: React.FC<ProfileProductsTabProps> = ({
                     </div>
                   </div>
 
-                  <div className="flex items-center justify-between pt-3 border-t border-border/60 gap-2">
-                    <div className="flex items-center gap-1.5 text-xs text-emerald-400 font-medium">
-                      <ShieldCheck className="w-4 h-4" />
-                      <span>ضمانت کامل کارکرد</span>
-                    </div>
+                  <div className="flex flex-wrap items-center justify-between pt-3 border-t border-border/60 gap-2">
+                    {slug && (
+                      <Link
+                        className="text-xs underline"
+                        to={`/products/${encodeURIComponent(slug)}`}
+                      >
+                        خرید دوباره
+                      </Link>
+                    )}
 
                     <button
                       type="button"
                       onClick={() => setSelectedProduct(order)}
-                      className="h-8 px-3 rounded-control border border-border/40 bg-card hover:bg-muted text-xs font-bold text-foreground duration-motion ease-motion active:scale-[0.98] flex items-center gap-1.5 cursor-pointer"
+                      className="h-8 px-3 rounded-control border border-border/80 bg-card hover:bg-muted text-xs font-bold text-foreground duration-motion ease-motion active:scale-[0.98] flex items-center gap-1.5 cursor-pointer"
                     >
                       <Key className="w-3.5 h-3.5 text-brand" />
-                      <span>اطلاعات لایسنس</span>
+                      <span>جزئیات تحویل</span>
                     </button>
                   </div>
                 </div>
@@ -265,7 +252,7 @@ export const ProfileProductsTab: React.FC<ProfileProductsTabProps> = ({
                 {selectedProduct.delivered_link ? (
                   <div className="space-y-2">
                     <span className="text-xs font-semibold text-foreground">
-                      لینک دعوت اشتراک فعال:
+                      لینک تحویل:
                     </span>
                     <div className="p-2.5 rounded-control bg-muted/30 border border-border/60 flex items-center justify-between gap-2">
                       <span className="text-xs font-mono truncate text-brand font-latin">

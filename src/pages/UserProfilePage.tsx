@@ -467,9 +467,15 @@ export const UserProfilePage: React.FC = () => {
             handleSelectTab={handleSelectTab}
             handleLogout={handleLogout}
           />
-          <section className="min-w-0 space-y-5">
-            <div className="flex items-center justify-between gap-2">
-              <h1 className="text-lg sm:text-2xl font-black">
+          <section className="profile-workspace min-w-0 space-y-4">
+            <div className="flex flex-wrap items-center gap-3">
+              <span className="grid size-10 place-items-center bg-primary text-primary-foreground rounded-control">
+                <activeTabDef.icon className="size-5" />
+              </span>
+              <h1
+                aria-live="polite"
+                className="text-base sm:text-xl font-bold me-auto"
+              >
                 {activeTabDef.label}
               </h1>
               <Link
@@ -636,6 +642,11 @@ export const UserProfilePage: React.FC = () => {
                   <span>ورود یا ثبت‌نام فوری</span>
                 </Button>
               </div>
+            )}
+            {customer && activeTab === 'overview' && (
+              <p className="mx-auto w-fit rounded-full px-4 py-2 bg-white border border-pink-200 text-pink-800 text-center text-xs leading-6">
+                برای کسی که دنیا را کمی صورتی‌تر کرد 🤍🎀
+              </p>
             )}
           </section>
         </div>

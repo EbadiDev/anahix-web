@@ -39,6 +39,7 @@ import { ConfirmModal } from '../vibefarsi/ConfirmModal'
 import { LoadingState } from '../vibefarsi/LoadingState'
 import { ModalCloseButton } from '../vibefarsi/ModalCloseButton'
 import { useNotification } from '../vibefarsi/NotificationContext'
+import { SearchInput } from '../vibefarsi/SearchInput'
 import { ToggleSwitch } from '../vibefarsi/ToggleSwitch'
 
 interface ProfileSupportTabProps {
@@ -499,7 +500,7 @@ export const ProfileSupportTab: React.FC<ProfileSupportTabProps> = ({
         )
       case 'resolved':
         return (
-          <span className="bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 rounded-control px-2.5 py-0.5 text-[11px] font-bold whitespace-nowrap shrink-0">
+          <span className="bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30 rounded-control px-2.5 py-0.5 text-[11px] font-bold whitespace-nowrap shrink-0">
             حل شده / پاسخ داده شده
           </span>
         )
@@ -513,10 +514,7 @@ export const ProfileSupportTab: React.FC<ProfileSupportTabProps> = ({
   }
 
   return (
-    <div
-      className="space-y-6 animate-in fade-in duration-300 max-w-5xl text-right"
-      dir="rtl"
-    >
+    <div className="space-y-4 max-w-5xl text-right" dir="rtl">
       {/* 1. Filter, Search & Actions Controls */}
       <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3">
         {/* Filters */}
@@ -599,15 +597,14 @@ export const ProfileSupportTab: React.FC<ProfileSupportTabProps> = ({
         {/* Search, Refresh and Create Button Group */}
         <div className="flex items-center gap-2 flex-1 sm:flex-initial justify-end">
           <div className="relative flex-1 sm:w-64">
-            <input
-              type="text"
-              placeholder="جستجو در شناسه یا موضوع تیکت..."
+            <SearchInput
               value={searchQuery}
-              onChange={(e) => {
-                setSearchQuery(e.target.value)
+              placeholder="جستجو در شناسه یا موضوع تیکت..."
+              ariaLabel="جستجو در شناسه یا موضوع تیکت..."
+              onChange={(q) => {
+                setSearchQuery(q)
                 setVisibleTicketsCount(5)
               }}
-              className="w-full h-10 px-3.5 text-xs rounded-field bg-muted/20 border border-border/60 text-foreground outline-none focus:border-brand transition-colors"
             />
           </div>
 
@@ -698,7 +695,7 @@ export const ProfileSupportTab: React.FC<ProfileSupportTabProps> = ({
                     </span>
                     {!isSmsDisabled && ticket.notify_via_sms && (
                       <span
-                        className="inline-flex items-center gap-1 text-[10px] text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-1.5 py-0.5 rounded-control shrink-0 font-medium"
+                        className="inline-flex items-center gap-1 text-[10px] text-emerald-700 dark:text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-1.5 py-0.5 rounded-control shrink-0 font-medium"
                         title="اطلاع‌رسانی پیامکی فعال است"
                       >
                         <Phone className="w-2.5 h-2.5" />
@@ -845,7 +842,7 @@ export const ProfileSupportTab: React.FC<ProfileSupportTabProps> = ({
                       {!isSmsDisabled && ticketDetail.ticket.notify_via_sms && (
                         <>
                           <span>•</span>
-                          <span className="text-emerald-400 flex items-center gap-1 font-medium">
+                          <span className="text-emerald-700 dark:text-emerald-400 flex items-center gap-1 font-medium">
                             <Phone className="w-3 h-3" />
                             اطلاع‌رسانی پیامک فعال
                           </span>
@@ -1235,7 +1232,7 @@ export const ProfileSupportTab: React.FC<ProfileSupportTabProps> = ({
             dir="rtl"
           >
             <div className="min-h-full w-full flex items-start sm:items-center justify-center">
-              <div className="w-full max-w-xl my-auto bg-card text-card-foreground rounded-surface border border-border/80 shadow-overlay p-5 sm:p-6 space-y-4 max-h-[90vh] overflow-y-auto animate-in zoom-in-95">
+              <div className="w-full max-w-xl my-auto bg-card text-card-foreground rounded-surface border border-border/80 shadow-overlay p-4 sm:p-5 space-y-4 max-h-[90vh] overflow-y-auto animate-in zoom-in-95">
                 <div className="flex items-center justify-between pb-3 border-b border-border/60">
                   <h3 className="text-base font-bold text-foreground flex items-center gap-2">
                     <div className="w-7 h-7 rounded-control bg-secondary text-brand flex items-center justify-center">
@@ -1453,7 +1450,7 @@ export const ProfileSupportTab: React.FC<ProfileSupportTabProps> = ({
                               ariaLabel="ارسال پیامک به محض پاسخ کارشناس"
                             />
                             <span className="text-foreground flex items-center gap-1 font-medium">
-                              <Phone className="w-3.5 h-3.5 text-emerald-400" />
+                              <Phone className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400" />
                               ارسال پیامک به محض پاسخ کارشناس پشتیبانی
                             </span>
                           </div>

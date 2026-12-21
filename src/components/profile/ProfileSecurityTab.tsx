@@ -191,9 +191,9 @@ export const ProfileSecurityTab: React.FC<ProfileSecurityTabProps> = ({
   }
 
   return (
-    <div className="space-y-6 animate-in fade-in duration-300 max-w-4xl">
+    <div className="space-y-4">
       {/* 1. Authentication Methods Overview */}
-      <div className="rounded-surface border border-border/60 bg-card p-5 sm:p-6 shadow-surface space-y-4">
+      <div className="rounded-surface border border-border/60 bg-card p-4 sm:p-5 shadow-surface space-y-4">
         <div className="pb-3 border-b border-border/40">
           <h3 className="text-base font-bold text-foreground flex items-center gap-2">
             <Shield className="w-4 h-4 text-brand" />
@@ -218,7 +218,7 @@ export const ProfileSecurityTab: React.FC<ProfileSecurityTabProps> = ({
                     شماره موبایل (SMS OTP)
                   </span>
                   {isRealPhone ? (
-                    <span className="inline-flex items-center gap-1 text-[10px] font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-2 py-0.5 rounded-control">
+                    <span className="inline-flex items-center gap-1 text-[10px] font-bold bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20 px-2 py-0.5 rounded-control">
                       <CheckCircle2 className="w-3 h-3" />
                       <span>تایید شده</span>
                     </span>
@@ -250,7 +250,7 @@ export const ProfileSecurityTab: React.FC<ProfileSecurityTabProps> = ({
                     آدرس ایمیل
                   </span>
                   {isEmailVerified ? (
-                    <span className="inline-flex items-center gap-1 text-[10px] font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-2 py-0.5 rounded-control">
+                    <span className="inline-flex items-center gap-1 text-[10px] font-bold bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20 px-2 py-0.5 rounded-control">
                       <CheckCircle2 className="w-3 h-3" />
                       <span>تایید شده</span>
                     </span>
@@ -277,7 +277,7 @@ export const ProfileSecurityTab: React.FC<ProfileSecurityTabProps> = ({
       </div>
 
       {/* 2. 2-Step Password Reset & Change Flow */}
-      <div className="rounded-surface border border-border/60 bg-card p-5 sm:p-6 shadow-surface space-y-4">
+      <div className="rounded-surface border border-border/60 bg-card p-4 sm:p-5 shadow-surface space-y-4">
         <div className="pb-3 border-b border-border/40">
           <h3 className="text-base font-bold text-foreground flex items-center gap-2">
             <KeyRound className="w-4 h-4 text-brand" />
@@ -340,7 +340,7 @@ export const ProfileSecurityTab: React.FC<ProfileSecurityTabProps> = ({
                     </span>
                   </div>
                   {!isEmailVerified && customer.email ? (
-                    <span className="text-[9px] text-rose-500 font-bold bg-rose-500/10 px-1.5 py-0.2 rounded-control">
+                    <span className="text-[11px] text-rose-500 font-bold bg-rose-500/10 px-1.5 py-0.2 rounded-control">
                       تایید نشده
                     </span>
                   ) : null}
@@ -476,7 +476,7 @@ export const ProfileSecurityTab: React.FC<ProfileSecurityTabProps> = ({
       </div>
 
       {/* 3. Active Session Device */}
-      <div className="rounded-surface border border-border/60 bg-card p-5 sm:p-6 shadow-surface space-y-4">
+      <div className="rounded-surface border border-border/60 bg-card p-4 sm:p-5 shadow-surface space-y-4">
         <div className="pb-3 border-b border-border/40">
           <h3 className="text-base font-bold text-foreground flex items-center gap-2">
             <Laptop className="w-4 h-4 text-brand" />
@@ -501,7 +501,7 @@ export const ProfileSecurityTab: React.FC<ProfileSecurityTabProps> = ({
                 <span className="text-xs font-bold text-foreground">
                   {clientEnv.browser} ({clientEnv.os})
                 </span>
-                <span className="inline-flex items-center gap-1 text-[11px] text-emerald-400 font-medium">
+                <span className="inline-flex items-center gap-1 text-[11px] text-emerald-700 dark:text-emerald-400 font-medium">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
                   نشست فعلی
                 </span>
