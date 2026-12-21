@@ -116,6 +116,18 @@ try {
           await editor.getByText('پیش‌نمایش کارت محصول', { exact: true }).click()
           await editor.locator('[inert]').waitFor()
           await shot('editor')
+          await editor.getByText('۲. شیوه تحویل و اتصال به ربات').click()
+          const linkButton = editor.getByRole('button', {
+            name: 'لینک تبدیل حساب',
+            exact: true,
+          })
+          await linkButton.click()
+          assert.equal(await linkButton.getAttribute('aria-pressed'), 'true')
+          await editor
+            .locator('[inert]')
+            .getByText('لینک تبدیل حساب', { exact: true })
+            .first()
+            .waitFor()
           assert.ok(
             await editor.evaluate(
               (el) =>

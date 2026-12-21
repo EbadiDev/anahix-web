@@ -106,6 +106,34 @@ try {
   assert.deepEqual(resized, [256, 256, 'image/webp'])
   await page.waitForTimeout(420)
   await page.screenshot({ path: 'node_modules/.cache/catalog.jpg' })
+  let alert
+  await page.route('**/api/v1/products/unavailable', (r) =>
+    r.fulfill({
+      json: {
+        code: 200,
+        data: {
+          ...demo,
+          stock_mode: 'out_of_stock',
+          available_stock: 0,
+          required_customer_input: 'telegram_username',
+        },
+      },
+    }),
+  )
+  await page.route('**/api/v1/stock-alerts', (r) => {
+    alert = r.request().postDataJSON()
+    return r.fulfill({ json: { code: 200, data: { success: true } } })
+  })
+  await page.goto(`${origin}/products/unavailable`)
+  await guide.getByText(/شناسهٔ تلگرام بدون رمز عبور/).waitFor()
+  await page.getByRole('button', { name: 'موجود شد به من اطلاع بده' }).click()
+  const dialog = page.getByRole('dialog', { name: 'اطلاع از موجودی' })
+  await dialog.getByLabel(/شماره موبایل/).fill('۰۹۰۰۰۰۰۰۰۰۰')
+  await dialog.getByRole('button', { name: 'ثبت اطلاع‌رسانی موجودی' }).click()
+  await dialog.getByText('درخواست شما ثبت شد!').waitFor()
+  assert.equal(alert.mobile, '09000000000')
+  await page.keyboard.press('Escape')
+  await dialog.waitFor({ state: 'hidden' })
   assert.deepEqual(errors, [])
 } finally {
   await browser.close()

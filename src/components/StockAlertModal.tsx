@@ -1,7 +1,8 @@
 import { Bell, CheckCircle2, Loader2, Smartphone } from 'lucide-react'
 import type React from 'react'
-import { useState } from 'react'
+import { useEffect, useId, useState } from 'react'
 import { createPortal } from 'react-dom'
+import { useDialogFocus } from '../lib/useDialogFocus'
 import { apiService } from '../services/api'
 import type { Product } from '../types'
 import { ModalCloseButton } from './vibefarsi/ModalCloseButton'
@@ -26,6 +27,19 @@ export const StockAlertModal: React.FC<StockAlertModalProps> = ({
   const [submitting, setSubmitting] = useState(false)
   const [submitted, setSubmitted] = useState(false)
 
+  const id = useId()
+  const ref = useDialogFocus(isOpen)
+  useEffect(() => {
+    if (!isOpen) {
+      setSubmitted(false)
+      return
+    }
+    function close(e: KeyboardEvent) {
+      if (e.key === 'Escape') onClose()
+    }
+    document.addEventListener('keydown', close)
+    return () => document.removeEventListener('keydown', close)
+  }, [isOpen, onClose])
   if (!isOpen) return null
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -47,10 +61,8 @@ export const StockAlertModal: React.FC<StockAlertModalProps> = ({
         'درخواست ثبت شد',
         'شمارهٔ شما برای اطلاع‌رسانی موجودی ثبت شد.',
       )
-      setTimeout(() => {
-        setSubmitted(false)
-        onClose()
-      }, 2000)
+      setMobile('')
+      setEmail('')
     } catch (err: any) {
       notifyError('خطا در ثبت درخواست', err.message)
     } finally {
@@ -61,8 +73,13 @@ export const StockAlertModal: React.FC<StockAlertModalProps> = ({
   return createPortal(
     <div className="fixed inset-0 z-[250] flex items-center justify-center p-4 bg-background/85 backdrop-blur-md animate-in fade-in duration-200">
       <div
+        ref={ref}
+        tabIndex={-1}
+        role="dialog"
+        aria-modal="true"
+        aria-label="اطلاع از موجودی"
         dir="rtl"
-        className="w-full max-w-md bg-card rounded-surface border border-border/80 shadow-surface p-5 sm:p-6 space-y-4 text-right animate-in zoom-in-95 duration-200 text-foreground"
+        className="w-full max-w-md max-h-[92dvh] overflow-y-auto bg-card rounded-surface border border-border/80 shadow-surface p-5 sm:p-6 space-y-4 text-right animate-in zoom-in-95 duration-200 text-foreground"
       >
         <div className="flex items-center justify-between border-b border-border/60 pb-3">
           <div className="flex items-center gap-2">
@@ -73,7 +90,7 @@ export const StockAlertModal: React.FC<StockAlertModalProps> = ({
               <h4 className="font-bold text-sm text-foreground">
                 موجود شد به من اطلاع بده
               </h4>
-              <p className="text-[11px] text-muted-foreground truncate max-w-[220px]">
+              <p className="text-[11px] text-muted-foreground break-words">
                 {product.title_fa} {planTitle ? `(${planTitle})` : ''}
               </p>
             </div>
@@ -90,23 +107,24 @@ export const StockAlertModal: React.FC<StockAlertModalProps> = ({
               درخواست شما ثبت شد!
             </h4>
             <p className="text-xs text-muted-foreground">
-              به محض شارژ مجدد موجودی در انبار، بلافاصله پیامک اطلاع‌رسانی برای
-              شما ارسال خواهد شد.
+              درخواست برای کل محصول ثبت شد.
             </p>
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="space-y-4 text-xs">
             <p className="text-muted-foreground leading-relaxed">
-              با ثبت شماره تماس خود، به محض تامین و شارژ موجودی این سرویس توسط
-              تامین‌کننده، پیامک اطلاع‌رسانی خودکار برای شما ارسال می‌گردد.
+              برای دریافت پیامک موجودی محصول، شمارهٔ خود را وارد کنید. این
+              درخواست برای کل محصول است و به پلن خاصی محدود نیست.
             </p>
 
             <div className="space-y-1.5">
-              <label className="font-bold text-foreground block">
+              <label htmlFor={id} className="font-bold text-foreground block">
                 شماره موبایل برای پیامک <span className="text-rose-500">*</span>
               </label>
               <div className="relative">
                 <input
+                  id={id}
+                  autoComplete="tel"
                   type="tel"
                   required
                   dir="ltr"
@@ -130,10 +148,14 @@ export const StockAlertModal: React.FC<StockAlertModalProps> = ({
             </div>
 
             <div className="space-y-1.5">
-              <label className="font-bold text-foreground block">
+              <label
+                htmlFor={`${id}-email`}
+                className="font-bold text-foreground block"
+              >
                 آدرس ایمیل (اختیاری):
               </label>
               <input
+                id={`${id}-email`}
                 type="email"
                 dir="ltr"
                 value={email}
@@ -145,16 +167,9 @@ export const StockAlertModal: React.FC<StockAlertModalProps> = ({
 
             <div className="flex items-center justify-end gap-2 pt-2 border-t border-border/60">
               <button
-                type="button"
-                onClick={onClose}
-                className="h-9 px-4 rounded-control border border-border/60 bg-secondary hover:bg-muted text-xs font-bold transition shadow-xs cursor-pointer"
-              >
-                انصراف
-              </button>
-              <button
                 type="submit"
                 disabled={submitting}
-                className="h-9 px-5 rounded-control bg-primary hover:bg-primary-hover text-primary-foreground font-black text-xs shadow-control flex items-center gap-1.5 cursor-pointer duration-motion active:scale-[0.98] disabled:opacity-50"
+                className="w-full h-11 justify-center rounded-control bg-primary hover:bg-primary-hover text-primary-foreground font-black text-xs shadow-control flex items-center gap-1.5 cursor-pointer duration-motion active:scale-[0.98] disabled:opacity-50"
               >
                 {submitting ? (
                   <Loader2 className="w-3.5 h-3.5 animate-spin" />

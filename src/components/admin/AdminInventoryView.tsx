@@ -4164,6 +4164,24 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({
                                 <option key={key} value={label} />
                               ))}
                           </datalist>
+                          <div className="mt-2 flex flex-wrap gap-2">
+                            {[methods.activation, methods.family].map(
+                              (label) => (
+                                <button
+                                  type="button"
+                                  key={label}
+                                  aria-pressed={pDeliveryMethodText === label}
+                                  onClick={() => {
+                                    setPDeliveredPayloadType('activation_link')
+                                    setPDeliveryMethodText(label)
+                                  }}
+                                  className="px-3 h-10 text-xs rounded-control border bg-card aria-pressed:bg-primary aria-pressed:text-primary-foreground"
+                                >
+                                  {label}
+                                </button>
+                              ),
+                            )}
+                          </div>
                         </div>
                         <div>
                           <label className="font-bold text-foreground block mb-1">

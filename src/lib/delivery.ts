@@ -28,16 +28,13 @@ type Facts = Partial<
 export function method(p: Facts): Method {
   const input = p.required_customer_input
   if (input === 'telegram_username') return 'telegram'
-  if (
-    input === 'account_creds' ||
-    p.delivery_mode === 'UPGRADE_EXISTING' ||
-    p.category === 'personal_upgrade'
-  )
+  if (input === 'account_creds' || p.delivery_mode === 'UPGRADE_EXISTING')
     return 'upgrade'
   const explicit = Object.entries(methods).find(
     ([, value]) => value === p.delivery_method_text?.trim(),
   )
   if (explicit) return explicit[0] as Method
+  if (p.category === 'personal_upgrade') return 'upgrade'
   const kind = p.delivered_payload_type || p.supplier_delivery_kind
   if (
     kind === 'credentials_pair' ||
@@ -92,6 +89,8 @@ export function timing(p: Product, plan?: ProductPlan | null) {
     : 'اعلام نشده'
 }
 export function requirements(p: Product) {
+  if (p.required_customer_input === undefined && method(p) === 'upgrade')
+    return 'پیش از پرداخت، مشخصات حساب موردنظر را بررسی کنید.'
   switch (p.required_customer_input) {
     case 'telegram_username':
       return 'شناسهٔ تلگرام بدون رمز عبور'
