@@ -1453,7 +1453,7 @@ export const AdminContentView: React.FC<AdminContentViewProps> = ({
             <div className="space-y-4">
               {/* Filter bar */}
               <div className="bg-card border border-border rounded-xl p-3 flex flex-wrap items-center justify-between gap-3">
-                <div className="flex-1 min-w-[240px]">
+                <div className="flex-1 basis-60 min-w-0">
                   <SearchInput
                     value={articleSearch}
                     onChange={setArticleSearch}
@@ -1463,7 +1463,7 @@ export const AdminContentView: React.FC<AdminContentViewProps> = ({
                   />
                 </div>
 
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap min-w-0 max-w-full items-center gap-2">
                   <select
                     value={articleCategory}
                     onChange={(e) => setArticleCategory(e.target.value)}
@@ -2105,7 +2105,7 @@ export const AdminContentView: React.FC<AdminContentViewProps> = ({
             /* Guides List View */
             <div className="space-y-4">
               <div className="bg-card border border-border rounded-xl p-3 flex flex-wrap items-center justify-between gap-3">
-                <div className="flex-1 min-w-[240px]">
+                <div className="flex-1 basis-60 min-w-0">
                   <SearchInput
                     value={guideSearch}
                     onChange={setGuideSearch}
@@ -2115,7 +2115,7 @@ export const AdminContentView: React.FC<AdminContentViewProps> = ({
                   />
                 </div>
 
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap min-w-0 max-w-full items-center gap-2">
                   <select
                     value={guideCategory}
                     onChange={(e) => setGuideCategory(e.target.value)}
@@ -2354,7 +2354,7 @@ export const AdminContentView: React.FC<AdminContentViewProps> = ({
         <div className="space-y-4">
           {/* Comments Filter & Search Toolbar */}
           <div className="bg-card border border-border rounded-xl p-3 flex flex-wrap items-center justify-between gap-3 shadow-xs">
-            <div className="flex-1 min-w-[240px]">
+            <div className="flex-1 basis-60 min-w-0">
               <SearchInput
                 value={commentSearch}
                 onChange={setCommentSearch}
@@ -2364,7 +2364,7 @@ export const AdminContentView: React.FC<AdminContentViewProps> = ({
               />
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap min-w-0 max-w-full items-center gap-2">
               <select
                 value={commentStatusFilter}
                 onChange={(e) => setCommentStatusFilter(e.target.value)}
@@ -2414,9 +2414,12 @@ export const AdminContentView: React.FC<AdminContentViewProps> = ({
                   )
                 })
                 .map((c) => (
-                  <div key={c.id} className="p-4 space-y-3">
+                  <div
+                    key={c.id}
+                    className="p-4 space-y-3 [overflow-wrap:anywhere]"
+                  >
                     <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/60 pb-3">
-                      <div className="flex items-center gap-2.5">
+                      <div className="flex min-w-0 flex-wrap items-center gap-2.5">
                         <div className="w-8 h-8 rounded-full bg-primary/10 text-primary flex items-center justify-center font-bold text-xs shrink-0">
                           {c.author_name?.[0] || 'U'}
                         </div>
@@ -2447,7 +2450,7 @@ export const AdminContentView: React.FC<AdminContentViewProps> = ({
                         </span>
                       </div>
 
-                      <div className="flex items-center gap-2">
+                      <div className="flex min-w-0 flex-wrap items-center gap-2">
                         {c.article_slug ? (
                           <a
                             href={`/blog/${c.article_slug}`}
@@ -2491,7 +2494,7 @@ export const AdminContentView: React.FC<AdminContentViewProps> = ({
 
                     {/* Comment Action Buttons */}
                     <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-                      <div className="flex items-center gap-2">
+                      <div className="flex min-w-0 flex-wrap items-center gap-2">
                         {c.status !== 'approved' && (
                           <button
                             type="button"
@@ -2586,7 +2589,7 @@ export const AdminContentView: React.FC<AdminContentViewProps> = ({
                       <Sparkles className="h-5 w-5" />
                     </div>
                     <div>
-                      <div className="flex items-center gap-2">
+                      <div className="flex min-w-0 flex-wrap items-center gap-2">
                         <h3 className="font-bold text-sm text-foreground">
                           {tmpl.title}
                         </h3>

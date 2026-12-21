@@ -166,10 +166,13 @@ export const AnnouncementPopupModal: React.FC = () => {
   const sev = getSeverityDetails(activePopup.severity)
 
   return (
-    <div className="fixed inset-0 z-[250] flex items-center justify-center p-4 bg-background/85 backdrop-blur-md animate-in fade-in duration-200">
+    <div
+      data-announcement=""
+      className="fixed inset-0 z-[250] flex items-center justify-center p-4 bg-background/85 backdrop-blur-md animate-in fade-in duration-200"
+    >
       <div
         dir="rtl"
-        className="w-full max-w-lg bg-card rounded-surface border border-border/80 shadow-surface overflow-hidden space-y-4 text-right animate-in zoom-in-95 duration-200 text-foreground"
+        className="w-full max-w-lg max-h-[92dvh] overflow-y-auto bg-card rounded-surface border border-border/80 shadow-surface space-y-4 text-right animate-in zoom-in-95 duration-200 text-foreground"
       >
         {activePopup.image_url && (
           <div className="w-full h-44 sm:h-52 overflow-hidden bg-muted relative">
@@ -180,6 +183,7 @@ export const AnnouncementPopupModal: React.FC = () => {
             />
             <button
               type="button"
+              aria-label="بستن اطلاعیه"
               onClick={handleDismiss}
               className="absolute top-3 left-3 w-8 h-8 rounded-full bg-slate-950/70 text-white flex items-center justify-center hover:bg-slate-950 cursor-pointer shadow-md"
             >

@@ -279,7 +279,7 @@ export const TransactionsLogView: React.FC<TransactionsLogViewProps> = ({
         {/* Filter Pills */}
         <div className="flex flex-wrap items-center gap-2">
           {/* Type Filter */}
-          <div className="flex items-center gap-1 p-1 rounded-control bg-muted/30 border border-border/60 text-xs">
+          <div className="flex flex-wrap items-center gap-1 p-1 rounded-control bg-muted/30 border border-border/60 text-xs">
             <button
               type="button"
               onClick={() => {
@@ -353,7 +353,7 @@ export const TransactionsLogView: React.FC<TransactionsLogViewProps> = ({
           </div>
 
           {/* Status Filter */}
-          <div className="flex items-center gap-1 p-1 rounded-control bg-muted/30 border border-border/60 text-xs">
+          <div className="flex flex-wrap items-center gap-1 p-1 rounded-control bg-muted/30 border border-border/60 text-xs">
             <button
               type="button"
               onClick={() => {

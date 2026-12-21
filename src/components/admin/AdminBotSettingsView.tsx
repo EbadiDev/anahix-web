@@ -228,7 +228,11 @@ export const AdminBotSettingsView: React.FC = () => {
     >
   >({})
 
+  const [missing, setMissing] = useState<string[]>([])
   const loadData = async () => {
+    setMissing([])
+    const unavailable = (label: string) => () =>
+      setMissing((prev) => (prev.includes(label) ? prev : [...prev, label]))
     setLoadingBots(true)
     try {
       const [botList, dSettings] = await Promise.all([
@@ -241,23 +245,23 @@ export const AdminBotSettingsView: React.FC = () => {
       apiService
         .getSupplierAlerts()
         .then(setSupplierAlerts)
-        .catch(() => {})
+        .catch(unavailable('هشدارها'))
       apiService
         .getPricingRules()
         .then(setPricingRules)
-        .catch(() => {})
+        .catch(unavailable('قوانین قیمت‌گذاری'))
       apiService
         .getSupplierProducts(selectedSourceProducts)
         .then(setSupplierProducts)
-        .catch(() => {})
+        .catch(unavailable('فهرست محصولات'))
       apiService
         .getProfitReport({ group_by: profitGroupBy })
         .then(setProfitReport)
-        .catch(() => {})
+        .catch(unavailable('گزارش سود'))
       apiService
         .getSupplierTopups(selectedSourceProducts)
         .then(setTopups)
-        .catch(() => {})
+        .catch(unavailable('تاریخچه شارژ'))
 
       // Initialize form state
       const initialForm: Record<string, any> = {}
@@ -523,6 +527,22 @@ export const AdminBotSettingsView: React.FC = () => {
 
   return (
     <div className="space-y-6 text-foreground text-right" dir="rtl">
+      {missing.length > 0 && (
+        <div
+          role="status"
+          className="rounded-control bg-muted border p-4 text-xs leading-6"
+        >
+          دریافت این اطلاعات از سرور ممکن نشد — {missing.join('، ')}.
+          <button
+            type="button"
+            className="ms-3 underline"
+            onClick={loadData}
+            disabled={loadingBots}
+          >
+            تلاش دوباره
+          </button>
+        </div>
+      )}
       {/* Top Banner */}
       <div className="bg-card p-5 rounded-surface border border-border/80 shadow-surface flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
