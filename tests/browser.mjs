@@ -8,6 +8,8 @@ const product = {
   title_fa: 'اشتراک آزمایشی',
   slug: 'demo',
   price_toman: 125000,
+  is_flash_sale: true,
+  flash_sale_price_toman: 95000,
   available_stock: 5,
   stock_mode: 'always_in_stock',
   features: [],
@@ -51,6 +53,12 @@ try {
     const overflow = []
     for (const width of [320, 360, 390, 430, 768, 1024, 1366, 1440, 1920]) {
       await page.setViewportSize({ width, height: 800 })
+      if (width === 390 && path === '/products/demo') {
+        const bar = page.getByRole('complementary', { name: 'خلاصه خرید' })
+        assert.match(await bar.innerText(), /۹۵/)
+        await bar.getByRole('link').click()
+        await page.locator('#product-options').waitFor({ timeout: 4000 })
+      }
       if (width === 390 && process.env.REVIEW_PATH === path) {
         if (path === '/category/all')
           await page

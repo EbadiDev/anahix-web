@@ -1,3 +1,4 @@
+import { offer, unavailable } from '../lib/catalog'
 import {
   AlertCircle,
   ArrowLeft,
@@ -233,17 +234,25 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
       brandName:
         product?.group_title_fa ||
         product?.title_fa ||
-        getSiteBrandName('پلی شاپ'),
+        getSiteBrandName('آناهیکس'),
     }
   }
 
-  const isOutOfStock =
-    product?.stock_mode === 'out_of_stock' ||
-    product?.is_out_of_stock ||
-    (product?.stock_mode !== 'always_in_stock' &&
-      product?.available_stock !== undefined &&
-      product.available_stock <= 0)
-
+  const isOutOfStock = !product || unavailable(product)
+  const [, refreshExpiry] = useState(0)
+  useEffect(() => {
+    if (!product?.flash_sale_end_at) return
+    const end = Date.parse(product.flash_sale_end_at)
+    let timer: ReturnType<typeof setTimeout>
+    function schedule() {
+      const remaining = end - Date.now()
+      if (remaining > 0)
+        timer = setTimeout(schedule, Math.min(remaining, 2147483647))
+      else refreshExpiry((n) => n + 1)
+    }
+    schedule()
+    return () => clearTimeout(timer)
+  }, [product?.flash_sale_end_at])
   const shouldShowNoticeModal = () => {
     if (!product?.pre_purchase_notice) return false
     if (
@@ -275,7 +284,11 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
 
   const executeAddToCart = () => {
     if (!product) return
-    cartStore.addItem(product, 1, selectedPlan || undefined)
+    cartStore.addItem(
+      { ...product, price_toman: offer(product, selectedPlan).effectivePrice },
+      1,
+      selectedPlan || undefined,
+    )
     setAddedToast(true)
     setTimeout(() => setAddedToast(false), 3000)
     setIsNoticeModalOpen(false)
@@ -312,7 +325,11 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
 
   const executeInstantBuy = () => {
     if (!product) return
-    cartStore.addItem(product, 1, selectedPlan || undefined)
+    cartStore.addItem(
+      { ...product, price_toman: offer(product, selectedPlan).effectivePrice },
+      1,
+      selectedPlan || undefined,
+    )
     setIsCartOpen(true)
     setIsNoticeModalOpen(false)
   }
@@ -437,21 +454,12 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
   }
 
   const brand = getBrandDetails()
-  const effectivePrice = selectedPlan?.price_toman ?? product.price_toman
-  const originalPrice =
-    selectedPlan?.original_price_toman &&
-    selectedPlan.original_price_toman > effectivePrice
-      ? selectedPlan.original_price_toman
-      : product.original_price_toman &&
-          product.original_price_toman > effectivePrice
-        ? product.original_price_toman
-        : effectivePrice
-  const savingsToman = Math.max(0, originalPrice - effectivePrice)
-  const savingsPercent =
-    originalPrice > effectivePrice
-      ? Math.round((savingsToman / originalPrice) * 100)
-      : 0
-
+  const {
+    effectivePrice,
+    originalPrice,
+    discountPercent: savingsPercent,
+  } = offer(product, selectedPlan)
+  const savingsToman = (originalPrice ?? effectivePrice) - effectivePrice
   return (
     <div className="min-h-screen bg-background text-foreground flex flex-col font-sans transition-colors duration-200">
       <Header
@@ -461,7 +469,28 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
         onOpenCart={() => setIsCartOpen(true)}
       />
 
-      <main className="flex-1 max-w-7xl mx-auto px-4 sm:px-6 py-6 w-full space-y-12">
+      {!isCartOpen &&
+        !isAuthOpen &&
+        !isNoticeModalOpen &&
+        !isStockAlertOpen && (
+          <aside
+            aria-label="خلاصه خرید"
+            className="fixed inset-x-0 bottom-0 z-30 flex items-center justify-between bg-card border-t border-border px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] lg:hidden"
+          >
+            <strong className="text-sm">
+              {isOutOfStock
+                ? 'ناموجود'
+                : `${formatToman(effectivePrice)} تومان`}
+            </strong>
+            <a
+              href="#product-options"
+              className="h-11 px-4 inline-flex items-center rounded-control bg-primary text-primary-foreground font-bold text-xs"
+            >
+              {isOutOfStock ? 'اطلاع از موجودی' : 'انتخاب و خرید'}
+            </a>
+          </aside>
+        )}
+      <main className="flex-1 max-w-7xl mx-auto px-4 sm:px-6 pt-6 pb-28 lg:pb-6 w-full space-y-12">
         {/* Unified Breadcrumb Navigation */}
         <Breadcrumb
           items={[
@@ -500,11 +529,10 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                   <div className="text-xs text-muted-foreground flex items-center gap-1.5 mt-0.5">
                     <ShieldCheck className="h-3.5 w-3.5 text-primary" />
                     <span>
-                      {selectedPlan?.duration_text
-                        ? `لایسنس ۱۰۰٪ قانونی (${selectedPlan.duration_text})`
-                        : product.duration_days
-                          ? `لایسنس ۱۰۰٪ قانونی (${toPersianDigits(product.duration_days)} روزه)`
-                          : 'لایسنس ۱۰۰٪ معتبر و قانونی'}
+                      {selectedPlan?.duration_text ||
+                        (product.duration_days
+                          ? `${toPersianDigits(product.duration_days)} روز`
+                          : 'مشخصات اشتراک')}
                     </span>
                   </div>
                 </div>
@@ -644,18 +672,12 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                 <div className="p-3 rounded-xl border border-border bg-card/60 space-y-1 col-span-2 sm:col-span-1">
                   <span className="text-muted-foreground flex items-center gap-1">
                     <ShieldCheck className="h-3.5 w-3.5 text-primary" />
-                    <span>ضمانت اصالت:</span>
+                    <span>شرایط ضمانت</span>
                   </span>
                   <span className="font-bold text-foreground block">
                     {product.warranty_text ||
                       product.supplier_warranty ||
-                      (selectedPlan?.duration_text
-                        ? `گارانتی ${selectedPlan.duration_text}`
-                        : selectedPlan?.duration_days
-                          ? `گارانتی ${toPersianDigits(selectedPlan.duration_days)} روزه`
-                          : product.duration_days
-                            ? `گارانتی ${toPersianDigits(product.duration_days)} روزه`
-                            : 'ضمانت اصالت فعال‌سازی')}
+                      'اعلام نشده'}
                   </span>
                 </div>
 
@@ -706,7 +728,10 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
 
             {/* Left Column: Interactive Plan Switcher & Checkout Card (5 cols) */}
             <div className="lg:col-span-5">
-              <div className="rounded-surface border border-border/80 bg-card p-5 sm:p-6 shadow-surface space-y-6 sticky top-24 relative overflow-hidden">
+              <div
+                id="product-options"
+                className="rounded-surface border border-border/80 bg-card p-5 sm:p-6 shadow-surface space-y-6 lg:sticky lg:top-24 scroll-mt-6"
+              >
                 {/* Plan Options Selector Grid (Rendered ONLY if product has multiple plans configured in admin) */}
                 {product.plans && product.plans.length > 1 && (
                   <div>
@@ -727,6 +752,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                           <button
                             key={plan.id}
                             type="button"
+                            aria-pressed={isSelected}
                             onClick={() => setSelectedPlan(plan)}
                             className={`w-full p-3.5 rounded-control border text-right duration-motion ease-motion transition-all flex items-center justify-between gap-3 cursor-pointer ${
                               isSelected
@@ -949,11 +975,11 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                 <div className="pt-3.5 flex items-center justify-around text-[11px] text-muted-foreground text-center border-t border-border/60">
                   <div className="flex flex-col items-center gap-1">
                     <ShieldCheck className="h-4 w-4 text-brand" />
-                    <span>ضمانت بازگشت وجه</span>
+                    <span>بررسی شرایط ضمانت</span>
                   </div>
                   <div className="flex flex-col items-center gap-1">
                     <CreditCard className="h-4 w-4 text-brand" />
-                    <span>پرداخت امن شاپرک</span>
+                    <span>انتخاب روش پرداخت</span>
                   </div>
                   <a
                     href={
@@ -1388,7 +1414,14 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
         onSuccess={() => {
           setIsAuthOpen(false)
           if (product) {
-            cartStore.addItem(product, 1, selectedPlan || undefined)
+            cartStore.addItem(
+              {
+                ...product,
+                price_toman: offer(product, selectedPlan).effectivePrice,
+              },
+              1,
+              selectedPlan || undefined,
+            )
             setIsCartOpen(true)
           }
         }}

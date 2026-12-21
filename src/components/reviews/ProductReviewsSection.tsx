@@ -160,7 +160,7 @@ export const ProductReviewsSection: React.FC<ProductReviewsSectionProps> = ({
   }
 
   const summary = data?.summary || {
-    average_rating: 5.0,
+    average_rating: 0,
     total_reviews: 0,
     rating_breakdown: {
       star_5: 0,
@@ -212,144 +212,147 @@ export const ProductReviewsSection: React.FC<ProductReviewsSectionProps> = ({
         </div>
       </div>
 
-      {/* RATING SUMMARY & STATS CARD */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 bg-muted/20 border border-border/60 rounded-surface p-5 sm:p-6">
-        {/* Left: Overall Big Score */}
-        <div className="lg:col-span-4 flex flex-col items-center justify-center p-6 bg-card border border-border/80 rounded-surface text-center space-y-3 shadow-xs">
-          <div className="flex items-baseline gap-1">
-            <span className="text-4xl sm:text-5xl font-black text-foreground tracking-tight font-sans">
-              {(() => {
-                const r = summary.average_rating
-                return toPersianDigits(
-                  r % 1 === 0 ? r.toString() : r.toFixed(1),
+      {summary.total_reviews > 0 && (
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 bg-muted/20 border border-border/60 rounded-surface p-5 sm:p-6">
+          {/* Left: Overall Big Score */}
+          <div className="lg:col-span-4 flex flex-col items-center justify-center p-6 bg-card border border-border/80 rounded-surface text-center space-y-3 shadow-xs">
+            <div className="flex items-baseline gap-1">
+              <span className="text-4xl sm:text-5xl font-black text-foreground tracking-tight font-sans">
+                {(() => {
+                  const r = summary.average_rating
+                  return toPersianDigits(
+                    r % 1 === 0 ? r.toString() : r.toFixed(1),
+                  )
+                })()}
+              </span>
+              <span className="text-sm font-bold text-muted-foreground font-sans">
+                از ۵
+              </span>
+            </div>
+
+            <div className="flex items-center gap-1 text-amber-500">
+              {[1, 2, 3, 4, 5].map((star) => {
+                const full = star <= Math.round(summary.average_rating)
+                return (
+                  <Star
+                    key={star}
+                    className={`h-5 w-5 ${
+                      full
+                        ? 'fill-amber-500 text-amber-500'
+                        : 'text-muted-foreground/30'
+                    }`}
+                  />
                 )
-              })()}
-            </span>
-            <span className="text-sm font-bold text-muted-foreground font-sans">
-              از ۵
-            </span>
-          </div>
+              })}
+            </div>
 
-          <div className="flex items-center gap-1 text-amber-500">
-            {[1, 2, 3, 4, 5].map((star) => {
-              const full = star <= Math.round(summary.average_rating)
-              return (
-                <Star
-                  key={star}
-                  className={`h-5 w-5 ${
-                    full
-                      ? 'fill-amber-500 text-amber-500'
-                      : 'text-muted-foreground/30'
-                  }`}
-                />
-              )
-            })}
-          </div>
-
-          <div className="flex flex-wrap items-center justify-center gap-2 pt-1 font-sans">
-            <span className="text-xs font-bold text-emerald-500 bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-1 rounded-control font-sans">
-              {toPersianDigits(summary.satisfaction_rate)}٪ رضایت کامل خریداران
-            </span>
-            <span className="text-xs font-medium text-muted-foreground font-sans">
-              بر اساس {formatNumber(summary.total_reviews)} تجربه خرید واقعی
-            </span>
-          </div>
-        </div>
-
-        {/* Middle: Rating Breakdown Bars */}
-        <div className="lg:col-span-4 flex flex-col justify-center space-y-2.5 bg-card border border-border/80 rounded-surface p-5">
-          <h4 className="text-xs font-bold text-foreground mb-1">
-            تفکیک امتیازدهی خریداران
-          </h4>
-          {[
-            {
-              star: 5,
-              count: summary.rating_breakdown.star_5,
-              percent: summary.rating_breakdown.star_5_percent,
-            },
-            {
-              star: 4,
-              count: summary.rating_breakdown.star_4,
-              percent: summary.rating_breakdown.star_4_percent,
-            },
-            {
-              star: 3,
-              count: summary.rating_breakdown.star_3,
-              percent: summary.rating_breakdown.star_3_percent,
-            },
-            {
-              star: 2,
-              count: summary.rating_breakdown.star_2,
-              percent: summary.rating_breakdown.star_2_percent,
-            },
-            {
-              star: 1,
-              count: summary.rating_breakdown.star_1,
-              percent: summary.rating_breakdown.star_1_percent,
-            },
-          ].map((item) => (
-            <button
-              key={item.star}
-              type="button"
-              onClick={() =>
-                setSelectedRating(selectedRating === item.star ? 0 : item.star)
-              }
-              className={`flex items-center gap-2.5 w-full text-right hover:opacity-80 transition py-0.5 rounded-lg ${
-                selectedRating === item.star ? 'bg-primary/10 px-2' : ''
-              }`}
-            >
-              <span className="text-[11px] font-bold text-muted-foreground w-12 shrink-0 flex items-center gap-1">
-                <span>{item.star}</span>
-                <Star className="h-3 w-3 fill-amber-400 text-amber-400" />
+            <div className="flex flex-wrap items-center justify-center gap-2 pt-1 font-sans">
+              <span className="text-xs font-bold text-emerald-500 bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-1 rounded-control font-sans">
+                {toPersianDigits(summary.satisfaction_rate)}٪ رضایت کامل
+                خریداران
               </span>
-              <div className="flex-1 h-2 rounded-full bg-muted overflow-hidden relative">
-                <div
-                  className="h-full bg-amber-400 rounded-full transition-all duration-500"
-                  style={{ width: `${item.percent}%` }}
-                />
-              </div>
-              <span className="text-[11px] font-medium text-muted-foreground w-8 text-left shrink-0">
-                {item.percent}%
+              <span className="text-xs font-medium text-muted-foreground font-sans">
+                بر اساس {formatNumber(summary.total_reviews)} تجربه خرید واقعی
               </span>
-            </button>
-          ))}
-        </div>
+            </div>
+          </div>
 
-        {/* Right: Top Experience Badges Grid */}
-        <div className="lg:col-span-4 flex flex-col justify-center bg-card border border-border/80 rounded-surface p-5 space-y-3">
-          <div className="flex items-center justify-between">
-            <h4 className="text-xs font-bold text-foreground flex items-center gap-1.5">
-              <Zap className="h-3.5 w-3.5 text-brand" />
-              <span>شاخص‌های تجربه خرید خریداران</span>
+          {/* Middle: Rating Breakdown Bars */}
+          <div className="lg:col-span-4 flex flex-col justify-center space-y-2.5 bg-card border border-border/80 rounded-surface p-5">
+            <h4 className="text-xs font-bold text-foreground mb-1">
+              تفکیک امتیازدهی خریداران
             </h4>
-            <span className="text-[10px] text-muted-foreground">
-              درصد تایید
-            </span>
+            {[
+              {
+                star: 5,
+                count: summary.rating_breakdown.star_5,
+                percent: summary.rating_breakdown.star_5_percent,
+              },
+              {
+                star: 4,
+                count: summary.rating_breakdown.star_4,
+                percent: summary.rating_breakdown.star_4_percent,
+              },
+              {
+                star: 3,
+                count: summary.rating_breakdown.star_3,
+                percent: summary.rating_breakdown.star_3_percent,
+              },
+              {
+                star: 2,
+                count: summary.rating_breakdown.star_2,
+                percent: summary.rating_breakdown.star_2_percent,
+              },
+              {
+                star: 1,
+                count: summary.rating_breakdown.star_1,
+                percent: summary.rating_breakdown.star_1_percent,
+              },
+            ].map((item) => (
+              <button
+                key={item.star}
+                type="button"
+                onClick={() =>
+                  setSelectedRating(
+                    selectedRating === item.star ? 0 : item.star,
+                  )
+                }
+                className={`flex items-center gap-2.5 w-full text-right hover:opacity-80 transition py-0.5 rounded-lg ${
+                  selectedRating === item.star ? 'bg-primary/10 px-2' : ''
+                }`}
+              >
+                <span className="text-[11px] font-bold text-muted-foreground w-12 shrink-0 flex items-center gap-1">
+                  <span>{item.star}</span>
+                  <Star className="h-3 w-3 fill-amber-400 text-amber-400" />
+                </span>
+                <div className="flex-1 h-2 rounded-full bg-muted overflow-hidden relative">
+                  <div
+                    className="h-full bg-amber-400 rounded-full transition-all duration-500"
+                    style={{ width: `${item.percent}%` }}
+                  />
+                </div>
+                <span className="text-[11px] font-medium text-muted-foreground w-8 text-left shrink-0">
+                  {item.percent}%
+                </span>
+              </button>
+            ))}
           </div>
 
-          {summary.top_tags && summary.top_tags.length > 0 ? (
-            <div className="flex flex-wrap gap-2">
-              {summary.top_tags.map((tag) => (
-                <div
-                  key={tag.tag}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-control bg-secondary text-foreground border border-border/60 text-xs font-bold shadow-xs"
-                >
-                  <Check className="h-3 w-3 text-emerald-500 stroke-[3]" />
-                  <span>{tag.tag}</span>
-                  <span className="text-[10px] bg-muted px-1.5 py-0.5 rounded-control text-muted-foreground font-mono font-latin">
-                    {Number(tag.percent).toLocaleString('fa-IR')}٪
-                  </span>
-                </div>
-              ))}
+          {/* Right: Top Experience Badges Grid */}
+          <div className="lg:col-span-4 flex flex-col justify-center bg-card border border-border/80 rounded-surface p-5 space-y-3">
+            <div className="flex items-center justify-between">
+              <h4 className="text-xs font-bold text-foreground flex items-center gap-1.5">
+                <Zap className="h-3.5 w-3.5 text-brand" />
+                <span>شاخص‌های تجربه خرید خریداران</span>
+              </h4>
+              <span className="text-[10px] text-muted-foreground">
+                درصد تایید
+              </span>
             </div>
-          ) : (
-            <div className="text-xs text-muted-foreground py-4 text-center">
-              خریداران هنوز برچسبی برای این محصول ثبت نکرده‌اند.
-            </div>
-          )}
-        </div>
-      </div>
 
+            {summary.top_tags && summary.top_tags.length > 0 ? (
+              <div className="flex flex-wrap gap-2">
+                {summary.top_tags.map((tag) => (
+                  <div
+                    key={tag.tag}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-control bg-secondary text-foreground border border-border/60 text-xs font-bold shadow-xs"
+                  >
+                    <Check className="h-3 w-3 text-emerald-500 stroke-[3]" />
+                    <span>{tag.tag}</span>
+                    <span className="text-[10px] bg-muted px-1.5 py-0.5 rounded-control text-muted-foreground font-mono font-latin">
+                      {Number(tag.percent).toLocaleString('fa-IR')}٪
+                    </span>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className="text-xs text-muted-foreground py-4 text-center">
+                خریداران هنوز برچسبی برای این محصول ثبت نکرده‌اند.
+              </div>
+            )}
+          </div>
+        </div>
+      )}
       {/* FILTERS & SORTING TOOLBAR */}
       {error && (
         <div className="p-3.5 rounded-2xl bg-destructive/10 border border-destructive/20 text-destructive text-xs flex items-center gap-2">
