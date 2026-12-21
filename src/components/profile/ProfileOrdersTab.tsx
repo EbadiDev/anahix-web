@@ -1,5 +1,4 @@
 import {
-  Check,
   ChevronLeft,
   ChevronRight,
   Clock,
@@ -20,7 +19,7 @@ import { Link } from 'react-router-dom'
 import type { CustomerProfile, Order, VirtualNumberOrder } from '../../types'
 import { formatToman, toPersianDigits } from '../../utils/formatters'
 import { OfficialInvoiceModal } from '../invoice/OfficialInvoiceModal'
-import { orderDelivery } from '../OrderProgress'
+import { OrderProgress, orderDelivery } from '../OrderProgress'
 import { SubmitReviewModal } from '../reviews/SubmitReviewModal'
 import { useNotification } from '../vibefarsi/NotificationContext'
 import { SearchInput } from '../vibefarsi/SearchInput'
@@ -73,6 +72,8 @@ export const ProfileOrdersTab: React.FC<ProfileOrdersTabProps> = ({
     // 1. Digital product orders
     orders.forEach((o) => {
       let label = 'در حال پردازش'
+      if (o.status === 'PENDING_PAYMENT') label = 'در انتظار پرداخت'
+      if (o.status === 'WAITING_CUSTOMER_2FA') label = 'نیازمند تأیید شما'
       if (o.status === 'COMPLETED') label = 'تحویل داده شده'
       if (o.status === 'FAILED') label = 'ناموفق'
       if (o.status === 'REFUNDED') label = 'استرداد وجه'
@@ -509,66 +510,12 @@ export const ProfileOrdersTab: React.FC<ProfileOrdersTabProps> = ({
                   </button>
                 </div>
 
-                {/* Order Status Stepper */}
-                <div className="p-3.5 rounded-control bg-muted/20 border border-border/60 space-y-3">
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="text-muted-foreground">وضعیت سفارش:</span>
-                    <span
-                      className={`font-black text-xs px-2.5 py-0.5 rounded-control ${
-                        selectedOrder.status === 'COMPLETED'
-                          ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30'
-                          : 'bg-brand/10 text-brand border border-brand/30'
-                      }`}
-                    >
-                      {selectedOrder.status === 'COMPLETED'
-                        ? 'تحویل داده شده'
-                        : 'در صف اپراتور / در حال پردازش'}
-                    </span>
-                  </div>
-
-                  <div className="grid grid-cols-3 gap-2 text-center text-[10px] font-bold pt-1 border-t border-border/40">
-                    <div className="text-emerald-700 dark:text-emerald-400 space-y-0.5">
-                      <div className="w-5 h-5 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-700 dark:text-emerald-400 mx-auto flex items-center justify-center">
-                        <Check className="w-3 h-3" />
-                      </div>
-                      <span>ثبت سفارش</span>
-                    </div>
-                    <div className="text-emerald-700 dark:text-emerald-400 space-y-0.5">
-                      <div className="w-5 h-5 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-700 dark:text-emerald-400 mx-auto flex items-center justify-center">
-                        <Check className="w-3 h-3" />
-                      </div>
-                      <span>پرداخت موفق</span>
-                    </div>
-                    <div
-                      className={`space-y-0.5 ${
-                        selectedOrder.status === 'COMPLETED'
-                          ? 'text-emerald-700 dark:text-emerald-400'
-                          : 'text-brand'
-                      }`}
-                    >
-                      <div
-                        className={`w-5 h-5 rounded-full mx-auto flex items-center justify-center ${
-                          selectedOrder.status === 'COMPLETED'
-                            ? 'bg-emerald-500/20 border border-emerald-500/40 text-emerald-700 dark:text-emerald-400'
-                            : 'bg-brand/20 border border-brand/40 text-brand animate-pulse'
-                        }`}
-                      >
-                        {selectedOrder.status === 'COMPLETED' ? (
-                          <Check className="w-3 h-3" />
-                        ) : (
-                          <Clock className="w-3 h-3" />
-                        )}
-                      </div>
-                      <span>تحویل لایسنس</span>
-                    </div>
-                  </div>
-                </div>
-
+                <OrderProgress status={selectedOrder.status} />
                 {/* Delivered Credentials or Link */}
                 {selectedOrder.delivered_link && (
                   <div className="p-3.5 rounded-control bg-muted/30 border border-border/60 space-y-2">
                     <span className="text-xs font-bold text-foreground block">
-                      لینک دعوت اختصاصی اشتراک:
+                      لینک تحویل سفارش:
                     </span>
                     <div className="flex items-center justify-between gap-2 bg-card p-2.5 rounded-control border border-border/60">
                       <span className="text-xs font-mono truncate text-brand font-latin">

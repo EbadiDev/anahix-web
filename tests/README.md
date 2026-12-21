@@ -40,8 +40,11 @@ to verify sign-in and both dashboards automatically.
 
 For release, set SITE_URL to the public origin and run `bun run build:public`
 with public catalog endpoints reachable. Verify the sitemap and summaries.
-Run `bun run test:public` only on a disposable build as it writes fixture pages.
-Rebuild before deployment.
+Run `bun run test:public` after building. Its fixture HTML stays under node_modules/.cache.
+Run `bun run test:live` with a build, Vite on port 3001 and the API on 8080.
+Chrome loads dist assets, reads local data and reports lab performance in a short observation window.
+Run `bun run test:catalog` with the same servers to test live product pages and fixture-only
+plan selection, filtering and browser image resizing. Both checks block non-GET requests.
 
 Remaining coverage includes a real payment sandbox, real-device keyboards
 and screen readers. Test multi-product purchases with the same account and

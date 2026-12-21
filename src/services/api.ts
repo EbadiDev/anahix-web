@@ -699,7 +699,7 @@ export const apiService = {
 
   async createOrder(payload: {
     product_id?: string | number
-    items?: { product_id: string; quantity: number }[]
+    items?: { product_id: string; plan_id?: string; quantity: number }[]
     payment_platform: string
     customer_phone: string
     customer_email?: string
@@ -714,7 +714,7 @@ export const apiService = {
       items: payload.items,
       payment_method: payload.payment_platform,
       customer_phone: payload.customer_phone,
-      customer_email: payload.customer_email || payload.account_email || '',
+      customer_email: payload.customer_email || '',
       customer_account_email: payload.account_email || '',
       customer_account_password: payload.account_password || '',
       customer_notes: payload.customer_notes || '',
@@ -733,12 +733,20 @@ export const apiService = {
       throw new Error(json.msg || 'خطا در ثبت سفارش')
     }
 
-    // Retrieve genuine order record from database
+    // A successful POST must not be repeated if its follow-up read is unavailable.
     const realOrder = await this.getOrderDetail(
       json.data.order_number,
       json.data.access_token,
+    ).catch(() =>
+      normalizeOrderDetail(
+        {
+          ...json.data,
+          status: 'pending_payment',
+          customer_phone: payload.customer_phone,
+        },
+        json.data.access_token,
+      ),
     )
-
     // Persist to local customer order history
     if (json.data?.payment_url) {
       realOrder.payment_url = json.data.payment_url

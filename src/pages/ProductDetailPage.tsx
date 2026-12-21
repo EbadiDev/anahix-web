@@ -280,40 +280,11 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
   }
 
   // Handle checkout submission inside cart
-  const handleCartCheckoutSubmit = async (data: {
-    items: { product_id: string; plan_id?: string; quantity: number }[]
-    payment_platform: string
-    customer_phone: string
-    customer_email?: string
-    account_email?: string
-    account_password?: string
-    customer_notes?: string
-    coupon_code?: string
-  }) => {
-    const newOrder = await apiService.createOrder({
-      items: data.items,
-      payment_platform: data.payment_platform,
-      customer_phone: data.customer_phone,
-      customer_email: data.customer_email,
-      account_email: data.account_email,
-      account_password: data.account_password,
-      customer_notes: data.customer_notes,
-      coupon_code: cart.coupon?.code || data.coupon_code,
-    })
-
-    cart.clearCart()
-    setIsCartOpen(false)
-
+  const handleOrdered = (newOrder: Order) => {
     if (
-      newOrder.payment_url &&
-      (newOrder.payment_url.startsWith('http') ||
-        newOrder.payment_url.startsWith('/payment/callback'))
+      newOrder.payment_platform === 'balance' &&
+      !['PENDING_PAYMENT', 'FAILED', 'REFUNDED'].includes(newOrder.status)
     ) {
-      window.location.href = newOrder.payment_url
-      return
-    }
-
-    if (data.payment_platform === 'balance') {
       if (setBalance) {
         setBalance((prev) => Math.max(0, prev - newOrder.amount_toman))
       }
@@ -1213,7 +1184,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
         isOpen={isCartOpen}
         onClose={() => setIsCartOpen(false)}
         customer={customer}
-        onSubmit={handleCartCheckoutSubmit}
+        onOrdered={handleOrdered}
       />
 
       {/* Pre-Purchase Notice Modal */}

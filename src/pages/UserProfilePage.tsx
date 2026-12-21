@@ -677,11 +677,6 @@ export const UserProfilePage: React.FC = () => {
         isOpen={isCartOpen}
         onClose={() => setIsCartOpen(false)}
         customer={customer}
-        payments={[]}
-        onSubmit={async () => {
-          setIsCartOpen(false)
-          refreshProfile()
-        }}
       />
     </div>
   )

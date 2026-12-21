@@ -30,7 +30,7 @@ import { useCart } from '../lib/cartStore'
 import { unavailable as isProductOutOfStock } from '../lib/catalog'
 import { useDialogFocus } from '../lib/useDialogFocus'
 import { apiService } from '../services/api'
-import type { CustomerProfile, PaymentGateway } from '../types'
+import type { CustomerProfile, Order, PaymentGateway } from '../types'
 import { formatToman, toPersianDigits } from '../utils/formatters'
 import { AuthModal } from './AuthModal'
 import { ClaudeIcon, CursorIcon, GeminiIcon, OpenAIIcon } from './BrandIcons'
@@ -131,16 +131,7 @@ interface CartDrawerProps {
   onClose: () => void
   customer?: CustomerProfile | null
   payments?: PaymentGateway[]
-  onSubmit?: (data: {
-    items: { product_id: string; plan_id?: string; quantity: number }[]
-    payment_platform: string
-    customer_phone: string
-    customer_email?: string
-    account_email?: string
-    account_password?: string
-    customer_notes?: string
-    coupon_code?: string
-  }) => Promise<void>
+  onOrdered?: (order: Order) => void
 }
 
 export const CartDrawer: React.FC<CartDrawerProps> = ({
@@ -148,7 +139,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
   onClose,
   customer,
   payments = [],
-  onSubmit,
+  onOrdered,
 }) => {
   const {
     items,
@@ -626,26 +617,40 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
       }
       setIsCheckingStock(false)
 
-      if (onSubmit) {
-        await onSubmit({
-          items: items.map((it) => ({
-            product_id: String(it.product.id),
-            plan_id: it.plan?.id,
-            quantity: it.quantity,
-          })),
-          payment_platform: selectedPlatform,
-          customer_phone: userPhone,
-          customer_email:
-            userEmail ||
-            (firstModeC?.product.required_customer_input === 'telegram_username'
-              ? undefined
-              : firstCred?.email),
-          account_email: firstCred?.email || userEmail,
-          account_password: firstCred?.password,
+      const order = await apiService.createOrder({
+        items: items.map((it) => ({
+          product_id: String(it.product.id),
+          plan_id: it.plan?.id,
+          quantity: it.quantity,
+        })),
+        payment_platform: selectedPlatform,
+        customer_phone: userPhone,
+        customer_email:
+          userEmail ||
+          (firstModeC?.product.required_customer_input === 'telegram_username'
+            ? undefined
+            : firstCred?.email),
+        account_email: firstCred?.email || userEmail,
+        account_password: firstCred?.password,
 
-          coupon_code: coupon?.code,
-        })
+        coupon_code: coupon?.code,
+      })
+      clearCart()
+      setItemCreds({})
+      onClose()
+      if (
+        order.payment_url &&
+        (/^https?:\/\//i.test(order.payment_url) ||
+          order.payment_url.startsWith('/payment/callback'))
+      ) {
+        window.location.assign(order.payment_url)
+        return
       }
+      if (onOrdered) onOrdered(order)
+      else
+        window.location.assign(
+          `/track?order_no=${encodeURIComponent(order.order_no)}`,
+        )
     } catch (err: any) {
       triggerError(err.message || 'خطا در ثبت سفارش. لطفاً دوباره تلاش کنید.')
     } finally {

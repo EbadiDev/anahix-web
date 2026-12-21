@@ -372,6 +372,25 @@ try {
   await page.route('**/api/v1/auth/me', (route) =>
     route.fulfill({ json: { code: 200, data: customer } }),
   )
+  await page.goto('http://127.0.0.1:3001/products/demo')
+  await page
+    .getByRole('button', { name: 'افزودن به سبد خرید', exact: true })
+    .first()
+    .click({ timeout: 5000 })
+  await page.route('**/api/v1/auth/me', (route) =>
+    route.fulfill({
+      json: { code: 200, data: { ...customer, phone: '09120000001' } },
+    }),
+  )
+  await page.goto('http://127.0.0.1:3001/profile')
+  await trigger.click({ timeout: 5000 })
+  await cart
+    .getByRole('button', { name: /ادامه به پرداخت/ })
+    .click({ timeout: 5000 })
+  await submit.click({ timeout: 5000 })
+  await page.waitForURL('**/track?**', { timeout: 8500 })
+  assert.equal(submissions, 2)
+  assert.equal(callbacks, 2)
   customer.is_admin = true
   await page.evaluate(
     (user) =>

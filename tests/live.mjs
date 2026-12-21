@@ -6,7 +6,7 @@ const browser = await chromium.launch({ channel: 'chrome' })
 try {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } })
   const { data } = await (
-    await page.request.get(base + '/api/v1/products')
+    await page.request.get(`${base}/api/v1/products`)
   ).json()
   assert.ok(data.length)
   const errors = []
@@ -21,7 +21,7 @@ try {
       /^\/assets\/[\w.-]+$/.test(url.pathname) ||
       url.pathname === '/favicon.svg'
     )
-      return route.fulfill({ path: 'dist' + url.pathname })
+      return route.fulfill({ path: `dist${url.pathname}` })
     if (
       url.pathname.startsWith('/api/') ||
       url.pathname.startsWith('/uploads/')
@@ -40,7 +40,7 @@ try {
         if (!e.hadRecentInput) window.metrics.shift += e.value
     }).observe({ type: 'layout-shift', buffered: true })
   })
-  for (const path of ['/', '/products/' + data[0].slug]) {
+  for (const path of ['/', `/products/${data[0].slug}`]) {
     await page.goto(base + path)
     await page
       .getByText(data[0].title_fa, { exact: true })

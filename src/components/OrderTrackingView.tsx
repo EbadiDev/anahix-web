@@ -999,7 +999,7 @@ export const OrderTrackingView: React.FC<OrderTrackingViewProps> = ({
               <div className="rounded-surface border border-brand/30 bg-brand/5 p-5 space-y-3.5">
                 <div className="flex items-center gap-2 text-brand font-bold text-sm">
                   <KeyRound className="h-5 w-5 text-brand" />
-                  <span>اطلاعات اکانت اختصاصی تحویل داده شد</span>
+                  <span>اطلاعات اکانت آماده تحویل داده شد</span>
                 </div>
 
                 <div

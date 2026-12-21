@@ -4,7 +4,6 @@ import { useEffect, useMemo, useState } from 'react'
 import { useParams, useSearchParams } from 'react-router-dom'
 import { CartDrawer } from '../components/CartDrawer'
 import { Header } from '../components/Header'
-import { OrderSuccessModal } from '../components/OrderSuccessModal'
 import { ProductCard } from '../components/ProductCard'
 import { Breadcrumb } from '../components/vibefarsi/Breadcrumb'
 import { LoadingState } from '../components/vibefarsi/LoadingState'
@@ -29,7 +28,6 @@ export const CategoryDetailPage: React.FC = () => {
   const [subcategories, setSubcategories] = useState<ContentCategory[]>([])
   const [selectedSubcategory, setSelectedSubcategory] = useState<string>('all')
   const [products, setProducts] = useState<Product[]>([])
-  const [successOrderModal, setSuccessOrderModal] = useState<Order | null>(null)
   const [loading, setLoading] = useState(true)
   const [isCartOpen, setIsCartOpen] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
@@ -44,9 +42,7 @@ export const CategoryDetailPage: React.FC = () => {
   const [page, setPage] = useState<number>(1)
   const [pageSize, setPageSize] = useState<number>(9)
 
-  const [orders, setOrders] = useState<Order[]>(() =>
-    apiService.getCustomerOrders(),
-  )
+  const [orders] = useState<Order[]>(() => apiService.getCustomerOrders())
 
   useEffect(() => {
     const currentSlug = slug || ''
@@ -540,25 +536,7 @@ export const CategoryDetailPage: React.FC = () => {
         </section>
       </main>
 
-      <CartDrawer
-        isOpen={isCartOpen}
-        onClose={() => setIsCartOpen(false)}
-        customer={null}
-        payments={[]}
-        onSubmit={async (data) => {
-          setIsCartOpen(false)
-          const newOrder = await apiService.createOrder(data)
-          setOrders((prev) => [newOrder, ...prev])
-          setSuccessOrderModal(newOrder)
-        }}
-      />
-
-      {/* Post-Purchase Order Success & Fulfillment Modal */}
-      <OrderSuccessModal
-        isOpen={Boolean(successOrderModal)}
-        order={successOrderModal}
-        onClose={() => setSuccessOrderModal(null)}
-      />
+      <CartDrawer isOpen={isCartOpen} onClose={() => setIsCartOpen(false)} />
     </div>
   )
 }
