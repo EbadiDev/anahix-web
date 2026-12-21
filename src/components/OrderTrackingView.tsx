@@ -21,8 +21,8 @@ import { apiService } from '../services/api'
 import type { Order } from '../types'
 import { formatToman, toPersianDigits } from '../utils/formatters'
 import { OfficialInvoiceModal } from './invoice/OfficialInvoiceModal'
+import { OrderProgress, paid, ThankYou } from './OrderProgress'
 import { LoadingState } from './vibefarsi/LoadingState'
-import { type StepItem, Stepper } from './vibefarsi/Stepper'
 
 interface OrderTrackingViewProps {
   orders: Order[]
@@ -233,8 +233,7 @@ export const OrderTrackingView: React.FC<OrderTrackingViewProps> = ({
       if (st === 'success') {
         return {
           status: 'success',
-          message:
-            'پرداخت شما با موفقیت از طریق درگاه شاپرک تایید و سفارش ثبت گردید.',
+          message: 'پرداخت سفارش تأیید شد.',
         }
       }
       if (st === 'failed') {
@@ -268,7 +267,7 @@ export const OrderTrackingView: React.FC<OrderTrackingViewProps> = ({
 
   // Sync initialOrderNo if passed or changed
   useEffect(() => {
-    const targetNo = resolveDefaultOrderNo(orders, initialOrderNo)
+    const targetNo = initialOrderNo?.trim()
     if (targetNo) {
       setSelectedOrderNo(targetNo)
       setSearchQuery(targetNo)
@@ -276,41 +275,38 @@ export const OrderTrackingView: React.FC<OrderTrackingViewProps> = ({
         localStorage.setItem('anahix_last_tracked_order', targetNo)
       } catch {}
     }
-  }, [initialOrderNo, orders])
+  }, [initialOrderNo])
 
-  const activeOrder =
-    orders.find(
-      (o) =>
-        o?.order_no &&
-        o.order_no.toLowerCase() ===
-          (searchQuery || selectedOrderNo).toLowerCase(),
-    ) || orders[0]
+  const activeOrder = orders.find(
+    (o) =>
+      o?.order_no && o.order_no.toLowerCase() === selectedOrderNo.toLowerCase(),
+  )
 
   // If order is not present in local memory yet (e.g. direct URL navigation), fetch it from API
   useEffect(() => {
-    const target = (
-      searchQuery ||
-      selectedOrderNo ||
-      initialOrderNo ||
-      ''
-    ).trim()
+    const target = selectedOrderNo.trim()
+    let active = true
     if (!activeOrder && target) {
       setSearchLoading(true)
       apiService
         .getOrderDetail(target)
         .then((ord) => {
-          if (ord) {
+          if (active && ord) {
             onUpdateOrder(ord)
           }
         })
         .catch(() => {
-          setSearchError('سفارشی با این شماره در سامانه آناهیکس یافت نشد.')
+          if (active)
+            setSearchError('سفارشی با این شماره در سامانه آناهیکس یافت نشد.')
         })
         .finally(() => {
-          setSearchLoading(false)
+          if (active) setSearchLoading(false)
         })
     }
-  }, [activeOrder, searchQuery, selectedOrderNo, initialOrderNo, onUpdateOrder])
+    return () => {
+      active = false
+    }
+  }, [activeOrder, selectedOrderNo, onUpdateOrder])
 
   // Filter active tracking orders to prevent endless clutter of old completed orders
   const activeTrackingOrders = useMemo(() => {
@@ -374,7 +370,7 @@ export const OrderTrackingView: React.FC<OrderTrackingViewProps> = ({
   // Live polling for the active order
   const pollActiveOrder = useCallback(async () => {
     if (!activeOrder) return
-    if (activeOrder.status === 'COMPLETED' || activeOrder.status === 'FAILED') {
+    if (['COMPLETED', 'FAILED', 'REFUNDED'].includes(activeOrder.status)) {
       return
     }
 
@@ -413,7 +409,7 @@ export const OrderTrackingView: React.FC<OrderTrackingViewProps> = ({
   // Polling interval timer
   useEffect(() => {
     if (!activeOrder) return
-    if (activeOrder.status === 'COMPLETED' || activeOrder.status === 'FAILED') {
+    if (['COMPLETED', 'FAILED', 'REFUNDED'].includes(activeOrder.status)) {
       return
     }
 
@@ -528,16 +524,31 @@ export const OrderTrackingView: React.FC<OrderTrackingViewProps> = ({
   if (!activeOrder) {
     return (
       <div className="rounded-surface border border-border/80 bg-card p-12 text-center shadow-surface">
-        <div className="w-12 h-12 rounded-control bg-secondary text-brand flex items-center justify-center mx-auto mb-3 shadow-control">
-          <ShoppingBag className="w-6 h-6" />
-        </div>
-        <h3 className="text-base font-black text-foreground">
-          هنوز سفارشی برای پیگیری ثبت نشده است
-        </h3>
-        <p className="text-xs text-muted-foreground mt-1 max-w-sm mx-auto">
-          برای ثبت سفارش جدید و خرید اشتراک‌های پرمیوم هوش مصنوعی، به بخش فروشگاه
-          آناهیکس مراجعه فرمایید.
-        </p>
+        <h3 className="text-base font-bold">پیگیری سفارش</h3>
+        <form
+          onSubmit={handleSearchSubmit}
+          className="flex flex-wrap justify-center mt-4 gap-2"
+        >
+          <input
+            aria-label="شماره سفارش"
+            placeholder="شماره سفارش"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="h-11 min-w-0 max-w-full px-3 rounded-field border bg-muted/20"
+          />
+          <button
+            disabled={searchLoading}
+            type="submit"
+            className="h-11 px-4 rounded-control bg-primary text-primary-foreground"
+          >
+            {searchLoading ? 'در حال بررسی…' : 'رهگیری'}
+          </button>
+        </form>
+        {searchError && (
+          <p role="alert" className="mt-3 text-sm text-destructive">
+            {searchError}
+          </p>
+        )}
       </div>
     )
   }
@@ -548,47 +559,6 @@ export const OrderTrackingView: React.FC<OrderTrackingViewProps> = ({
     activeOrder.two_factor_status === 'requested'
   const is2FASubmitted =
     activeOrder.two_factor_status === 'submitted' || otpSent
-  const isCompleted = activeOrder.status === 'COMPLETED'
-
-  // Construct VibeFarsi 4-Step Stepper items for Mode C Personal Upgrades
-  const stepperSteps: StepItem[] = [
-    {
-      number: 1,
-      title: 'ثبت و پرداخت موفق',
-      description: 'سفارش در سیستم تایید شد',
-      status: 'completed',
-    },
-    {
-      number: 2,
-      title: 'تخصیص به اپراتور امن',
-      description: 'در صف بررسی اپراتور',
-      status:
-        activeOrder.status !== 'PENDING_PAYMENT' ? 'completed' : 'current',
-    },
-    {
-      number: 3,
-      title: 'تبادل لایو ۲FA',
-      description: isWaiting2FA
-        ? 'نیازمند ارسال کد تایید'
-        : is2FASubmitted || isCompleted
-          ? 'کد دریافت شد'
-          : 'آماده‌سازی ورود',
-      status:
-        isCompleted || is2FASubmitted
-          ? 'completed'
-          : isWaiting2FA
-            ? 'current'
-            : 'upcoming',
-    },
-    {
-      number: 4,
-      title: 'فعال‌سازی و پاکسازی امن',
-      description: isCompleted
-        ? 'رمزها به طور خودکار پاکسازی شد'
-        : 'تحویل نهایی اشتراک',
-      status: isCompleted ? 'completed' : 'upcoming',
-    },
-  ]
 
   return (
     <div className="space-y-5 sm:space-y-6">
@@ -730,19 +700,25 @@ export const OrderTrackingView: React.FC<OrderTrackingViewProps> = ({
       ) : (
         <div className="rounded-surface border border-border/60 bg-card p-5 sm:p-7 shadow-surface space-y-6">
           {/* Payment Feedback Banner (From Gateway Return) */}
-          {paymentFeedback.status === 'success' && (
-            <div className="flex items-center gap-2.5 p-3.5 rounded-control bg-emerald-500/10 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400 text-xs font-bold animate-in fade-in">
-              <CheckCircle2 className="w-4 h-4 shrink-0" />
-              <span>{paymentFeedback.message}</span>
-            </div>
-          )}
-          {paymentFeedback.status === 'failed' && (
-            <div className="flex items-center gap-2.5 p-3.5 rounded-control bg-rose-500/10 border border-rose-500/30 text-rose-500 text-xs font-bold animate-in fade-in">
-              <AlertCircle className="w-4 h-4 shrink-0" />
-              <span>{paymentFeedback.message}</span>
-            </div>
-          )}
+          {activeOrder.order_no === initialOrderNo &&
+            paymentFeedback.status === 'success' &&
+            paid(activeOrder.status) && (
+              <div className="flex items-center gap-2.5 p-3.5 rounded-control bg-emerald-500/10 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400 text-xs font-bold animate-in fade-in">
+                <CheckCircle2 className="w-4 h-4 shrink-0" />
+                <span>{paymentFeedback.message}</span>
+              </div>
+            )}
+          {activeOrder.order_no === initialOrderNo &&
+            paymentFeedback.status === 'failed' &&
+            !paid(activeOrder.status) && (
+              <div className="flex items-center gap-2.5 p-3.5 rounded-control bg-rose-500/10 border border-rose-500/30 text-rose-500 text-xs font-bold animate-in fade-in">
+                <AlertCircle className="w-4 h-4 shrink-0" />
+                <span>{paymentFeedback.message}</span>
+              </div>
+            )}
 
+          <ThankYou status={activeOrder.status} />
+          <OrderProgress status={activeOrder.status} />
           {/* Top Header: Order Number, Status, Price & Invoice Button */}
           <div className="flex flex-col md:flex-row md:items-start justify-between gap-5 border-b border-border/60 pb-6">
             <div className="space-y-2.5">
@@ -777,7 +753,15 @@ export const OrderTrackingView: React.FC<OrderTrackingViewProps> = ({
                 ) : (
                   <span className="inline-flex items-center gap-1.5 py-1 px-3 rounded-control bg-muted text-foreground border border-border/60 text-xs font-bold">
                     <Clock className="h-3.5 w-3.5 text-muted-foreground" />
-                    <span>در حال پردازش در صف</span>
+                    <span>
+                      {activeOrder.status === 'FAILED'
+                        ? 'ناموفق یا منقضی'
+                        : activeOrder.status === 'REFUNDED'
+                          ? 'بازگشت وجه'
+                          : activeOrder.status === 'PENDING_PAYMENT'
+                            ? 'در انتظار پرداخت'
+                            : 'در صف پردازش'}
+                    </span>
                   </span>
                 )}
               </div>
@@ -964,7 +948,7 @@ export const OrderTrackingView: React.FC<OrderTrackingViewProps> = ({
               <div className="rounded-surface border border-brand/30 bg-brand/5 p-5 space-y-3.5">
                 <div className="flex items-center gap-2 text-brand font-bold text-sm">
                   <CheckCircle2 className="h-5 w-5 text-brand" />
-                  <span>لینک فعال‌سازی اختصاصی شما صادر شد (تحویل آنی)</span>
+                  <span>لینک تحویل سفارش</span>
                 </div>
                 <p className="text-xs text-muted-foreground leading-relaxed">
                   این لینک یک‌بارمصرف و قانونی است. با کلیک بر روی آن یا باز کردن
@@ -1058,90 +1042,87 @@ export const OrderTrackingView: React.FC<OrderTrackingViewProps> = ({
             )}
 
           {/* MODE C: VibeFarsi 4-Step Stepper & Live 2FA Handshake */}
-          {isModeC && (
-            <div className="space-y-6 pt-2">
-              {/* VibeFarsi Stepper Component */}
-              <div className="p-4 sm:p-6 rounded-surface border border-border/60 bg-muted/15 shadow-xs">
-                <Stepper steps={stepperSteps} />
-              </div>
-
-              {/* LIVE 2FA PROMPT CARD */}
-              {isWaiting2FA && (
-                <div className="rounded-surface border-2 border-dashed border-amber-500/60 bg-amber-500/10 p-5 sm:p-6 space-y-4 animate-in fade-in-50 duration-200">
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div className="flex items-center gap-3 text-amber-700 dark:text-amber-300">
-                      <div className="w-10 h-10 rounded-control bg-amber-500/20 text-amber-500 flex items-center justify-center shrink-0">
-                        <AlertTriangle className="h-5 w-5" />
+          {(isModeC || isWaiting2FA || is2FASubmitted) &&
+            paid(activeOrder.status) &&
+            activeOrder.status !== 'COMPLETED' && (
+              <div className="space-y-6 pt-2">
+                {/* LIVE 2FA PROMPT CARD */}
+                {isWaiting2FA && (
+                  <div className="rounded-surface border-2 border-dashed border-amber-500/60 bg-amber-500/10 p-5 sm:p-6 space-y-4 animate-in fade-in-50 duration-200">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                      <div className="flex items-center gap-3 text-amber-700 dark:text-amber-300">
+                        <div className="w-10 h-10 rounded-control bg-amber-500/20 text-amber-500 flex items-center justify-center shrink-0">
+                          <AlertTriangle className="h-5 w-5" />
+                        </div>
+                        <div>
+                          <h4 className="text-sm font-black">
+                            {activeOrder.two_factor_prompt ||
+                              'اپراتور نیازمند کد تایید دو مرحله‌ای (۲FA / OTP) حساب شماست'}
+                          </h4>
+                          <p className="text-xs text-muted-foreground mt-0.5">
+                            کد تایید ارسال‌شده به ایمیل یا پیامک حساب خود را وارد
+                            کرده و برای اپراتور ارسال نمایید:
+                          </p>
+                        </div>
                       </div>
-                      <div>
-                        <h4 className="text-sm font-black">
-                          {activeOrder.two_factor_prompt ||
-                            'اپراتور نیازمند کد تایید دو مرحله‌ای (۲FA / OTP) حساب شماست'}
-                        </h4>
-                        <p className="text-xs text-muted-foreground mt-0.5">
-                          کد تایید ارسال‌شده به ایمیل یا پیامک حساب خود را وارد
-                          کرده و برای اپراتور ارسال نمایید:
-                        </p>
+
+                      <div className="rounded-control border border-amber-500/30 bg-amber-500/20 px-3.5 py-1.5 font-latin text-xs font-black text-amber-700 dark:text-amber-300 shrink-0 self-start sm:self-auto">
+                        مهلت کد: {Math.floor(countdown / 60)}:
+                        {(countdown % 60).toString().padStart(2, '0')}
                       </div>
                     </div>
 
-                    <div className="rounded-control border border-amber-500/30 bg-amber-500/20 px-3.5 py-1.5 font-latin text-xs font-black text-amber-700 dark:text-amber-300 shrink-0 self-start sm:self-auto">
-                      مهلت کد: {Math.floor(countdown / 60)}:
-                      {(countdown % 60).toString().padStart(2, '0')}
-                    </div>
-                  </div>
-
-                  {!otpSent ? (
-                    <form
-                      onSubmit={handleSubmitOtp}
-                      className="flex flex-col sm:flex-row gap-2.5 max-w-md pt-2"
-                    >
-                      <input
-                        type="text"
-                        dir="ltr"
-                        maxLength={32}
-                        placeholder="کد تایید یا عبارت ۲FA"
-                        value={otpCode}
-                        onChange={(e) => {
-                          setOtpCode(e.target.value.trim())
-                          setOtpError('')
-                        }}
-                        className="text-center font-latin text-base tracking-wider font-bold h-11 bg-background rounded-field border border-border/80 text-foreground outline-none focus:border-brand flex-1"
-                        required
-                      />
-                      <button
-                        type="submit"
-                        disabled={otpLoading}
-                        className="h-11 px-5 rounded-control bg-primary hover:bg-primary-hover text-primary-foreground text-xs font-black duration-motion ease-motion active:scale-[0.98] shadow-control flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 shrink-0"
+                    {!otpSent ? (
+                      <form
+                        onSubmit={handleSubmitOtp}
+                        className="flex flex-col sm:flex-row gap-2.5 max-w-md pt-2"
                       >
-                        {otpLoading ? (
-                          <RefreshCw className="h-4 w-4 animate-spin" />
-                        ) : (
-                          <Send className="h-4 w-4" />
-                        )}
-                        <span>ارسال به اپراتور</span>
-                      </button>
-                    </form>
-                  ) : (
-                    <div className="flex items-center gap-2.5 rounded-control border border-emerald-500/30 bg-emerald-500/15 p-4 text-xs text-emerald-700 dark:text-emerald-300 font-bold">
-                      <CheckCircle2 className="h-5 w-5 text-emerald-400 shrink-0" />
-                      <span>
-                        کد تایید با موفقیت در میز اپراتور دریافت شد! در حال
-                        فعال‌سازی قانونی اشتراک شما...
-                      </span>
-                    </div>
-                  )}
+                        <input
+                          type="text"
+                          dir="ltr"
+                          maxLength={32}
+                          placeholder="کد تایید یا عبارت ۲FA"
+                          value={otpCode}
+                          onChange={(e) => {
+                            setOtpCode(e.target.value.trim())
+                            setOtpError('')
+                          }}
+                          className="text-center font-latin text-base tracking-wider font-bold h-11 bg-background rounded-field border border-border/80 text-foreground outline-none focus:border-brand flex-1"
+                          required
+                        />
+                        <button
+                          type="submit"
+                          disabled={otpLoading}
+                          className="h-11 px-5 rounded-control bg-primary hover:bg-primary-hover text-primary-foreground text-xs font-black duration-motion ease-motion active:scale-[0.98] shadow-control flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 shrink-0"
+                        >
+                          {otpLoading ? (
+                            <RefreshCw className="h-4 w-4 animate-spin" />
+                          ) : (
+                            <Send className="h-4 w-4" />
+                          )}
+                          <span>ارسال به اپراتور</span>
+                        </button>
+                      </form>
+                    ) : (
+                      <div className="flex items-center gap-2.5 rounded-control border border-emerald-500/30 bg-emerald-500/15 p-4 text-xs text-emerald-700 dark:text-emerald-300 font-bold">
+                        <CheckCircle2 className="h-5 w-5 text-emerald-400 shrink-0" />
+                        <span>
+                          کد تایید با موفقیت در میز اپراتور دریافت شد! در حال
+                          فعال‌سازی قانونی اشتراک شما...
+                        </span>
+                      </div>
+                    )}
 
-                  {otpError && (
-                    <div className="text-xs text-destructive font-bold flex items-center gap-1.5">
-                      <AlertCircle className="w-3.5 h-3.5 shrink-0" />
-                      <span>{otpError}</span>
-                    </div>
-                  )}
-                </div>
-              )}
-            </div>
-          )}
+                    {otpError && (
+                      <div className="text-xs text-destructive font-bold flex items-center gap-1.5">
+                        <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                        <span>{otpError}</span>
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+            )}
         </div>
       )}
 

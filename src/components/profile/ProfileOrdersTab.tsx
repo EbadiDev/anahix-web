@@ -20,6 +20,7 @@ import { Link } from 'react-router-dom'
 import type { CustomerProfile, Order, VirtualNumberOrder } from '../../types'
 import { formatToman, toPersianDigits } from '../../utils/formatters'
 import { OfficialInvoiceModal } from '../invoice/OfficialInvoiceModal'
+import { orderDelivery } from '../OrderProgress'
 import { SubmitReviewModal } from '../reviews/SubmitReviewModal'
 import { useNotification } from '../vibefarsi/NotificationContext'
 import { SearchInput } from '../vibefarsi/SearchInput'
@@ -81,7 +82,7 @@ export const ProfileOrdersTab: React.FC<ProfileOrdersTabProps> = ({
         orderNo: o.order_no,
         type: 'digital_product',
         title: o.product_title,
-        subtitle: `روش تحویل: ${o.delivery_mode}`,
+        subtitle: `روش تحویل: ${orderDelivery(o)}`,
         amount: o.amount_toman,
         status: o.status,
         statusLabel: label,
@@ -234,7 +235,7 @@ export const ProfileOrdersTab: React.FC<ProfileOrdersTabProps> = ({
             }`}
           >
             <Zap className="w-3.5 h-3.5" />
-            <span>لایسنس‌های تحویل آنی</span>
+            <span>خریدهای دیجیتال</span>
           </button>
 
           <button
@@ -670,11 +671,7 @@ export const ProfileOrdersTab: React.FC<ProfileOrdersTabProps> = ({
                   <div className="flex justify-between text-muted-foreground">
                     <span>شیوه تحویل:</span>
                     <span className="font-bold text-foreground">
-                      {selectedOrder.delivery_mode === 'INSTANT_LINK'
-                        ? 'لینک دعوت اختصاصی'
-                        : selectedOrder.delivery_mode === 'UPGRADE_EXISTING'
-                          ? 'ارتقای اکانت شخصی'
-                          : 'اکانت آماده اختصاصی'}
+                      {orderDelivery(selectedOrder)}
                     </span>
                   </div>
                   <div className="flex justify-between text-muted-foreground">

@@ -199,7 +199,9 @@ export function App() {
   const handleUpdateOrder = (updated: Order) => {
     apiService.updateCustomerOrder(updated)
     setOrders((prev) =>
-      prev.map((o) => (o.order_no === updated.order_no ? updated : o)),
+      prev.some((o) => o.order_no === updated.order_no)
+        ? prev.map((o) => (o.order_no === updated.order_no ? updated : o))
+        : [updated, ...prev],
     )
   }
 

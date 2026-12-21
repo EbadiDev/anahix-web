@@ -293,8 +293,12 @@ export const ProfileProductsTab: React.FC<ProfileProductsTabProps> = ({
                   <div className="p-4 rounded-control bg-amber-500/10 border border-amber-500/20 text-xs text-amber-500 flex items-center gap-2">
                     <Clock className="w-4 h-4 shrink-0" />
                     <span>
-                      سفارش در صف اپراتور قرار دارد و به زودی اطلاعات تحویل ثبت
-                      خواهد شد.
+                      <Link
+                        className="underline"
+                        to={`/track?order_no=${encodeURIComponent(selectedProduct.order_no)}`}
+                      >
+                        مشاهده همه اقلام و جزئیات تحویل
+                      </Link>
                     </span>
                   </div>
                 )}

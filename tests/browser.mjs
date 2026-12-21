@@ -335,12 +335,39 @@ try {
   await page.waitForURL('**/track?**', { timeout: 8000 })
   assert.equal(submissions, 1)
   assert.equal(callbacks, 1)
+  await page
+    .getByText('از خریدتان ممنونیم', { exact: false })
+    .first()
+    .waitFor({ timeout: 5000 })
+  await page
+    .getByRole('region', { name: 'مراحل سفارش' })
+    .waitFor({ timeout: 5000 })
+  await page.screenshot({ path: 'node_modules/.cache/paid.jpg' })
   const saved = await page.evaluate(() =>
     JSON.parse(localStorage.getItem('anahix_customer_orders')),
   )
   assert.equal(saved.length, 1)
   assert.equal(saved[0].order_no, 'TEST123')
   assert.equal(saved[0].token, 'test-only')
+  await page.route('**/api/v1/orders/SECOND', (route) =>
+    route.fulfill({
+      json: {
+        code: 200,
+        data: { ...receipt, order_number: 'SECOND', status: 'expired' },
+      },
+    }),
+  )
+  await page.goto(
+    'http://127.0.0.1:3001/track?order_no=SECOND&payment_status=success',
+  )
+  await page
+    .getByText('ناموفق یا منقضی', { exact: true })
+    .first()
+    .waitFor({ timeout: 5000 })
+  assert.equal(
+    await page.getByText('از خریدتان ممنونیم', { exact: false }).count(),
+    0,
+  )
   await page.unroute('**/api/v1/auth/me')
   await page.route('**/api/v1/auth/me', (route) =>
     route.fulfill({ json: { code: 200, data: customer } }),

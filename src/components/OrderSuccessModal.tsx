@@ -5,7 +5,6 @@ import {
   Copy,
   ExternalLink,
   PackageCheck,
-  ShieldCheck,
   Sparkles,
 } from 'lucide-react'
 import type React from 'react'
@@ -14,6 +13,7 @@ import { createPortal } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
 import type { Order } from '../types'
 import { toPersianDigits } from '../utils/formatters'
+import { paid, ThankYou } from './OrderProgress'
 import { ModalCloseButton } from './vibefarsi/ModalCloseButton'
 import { useNotification } from './vibefarsi/NotificationContext'
 
@@ -35,12 +35,7 @@ export const OrderSuccessModal: React.FC<OrderSuccessModalProps> = ({
   if (!isOpen || !order) return null
 
   // Determine if instant or manual
-  const isInstant =
-    order.status === 'COMPLETED' ||
-    Boolean(order.delivered_link) ||
-    Boolean(order.delivered_credentials) ||
-    order.delivered_items?.some((i) => Boolean(i.payload))
-
+  const isInstant = order.status === 'COMPLETED'
   const payload =
     order.delivered_link || order.delivered_items?.[0]?.payload || ''
 
@@ -62,7 +57,7 @@ export const OrderSuccessModal: React.FC<OrderSuccessModalProps> = ({
     <div className="fixed inset-0 z-[250] flex items-center justify-center p-3 sm:p-5 overflow-y-auto bg-background/85 backdrop-blur-md animate-in fade-in duration-200">
       <div
         dir="rtl"
-        className="relative w-full max-w-lg bg-card rounded-surface border border-border/80 shadow-overlay overflow-hidden flex flex-col my-auto text-foreground animate-in zoom-in-95 duration-200"
+        className="relative w-full max-w-lg bg-card rounded-surface border border-border/80 shadow-overlay max-h-[92dvh] overflow-y-auto flex flex-col my-auto text-foreground animate-in zoom-in-95 duration-200"
       >
         {/* Top Header Badge */}
         <div className="p-5 sm:p-6 pb-4 border-b border-border/60 flex items-center justify-between bg-muted/20">
@@ -94,7 +89,13 @@ export const OrderSuccessModal: React.FC<OrderSuccessModalProps> = ({
                       : 'bg-amber-500/10 text-amber-500 border border-amber-500/20'
                   }`}
                 >
-                  {isInstant ? 'تحویل آنی ۰ ثانیه' : 'در صف اپراتور'}
+                  {isInstant
+                    ? 'تحویل‌شده'
+                    : paid(order.status)
+                      ? 'در حال پردازش'
+                      : order.status === 'PENDING_PAYMENT'
+                        ? 'در انتظار پرداخت'
+                        : 'تکمیل نشد'}
                 </span>
               </div>
               <p className="text-xs text-muted-foreground mt-0.5">
@@ -111,7 +112,7 @@ export const OrderSuccessModal: React.FC<OrderSuccessModalProps> = ({
 
         {/* Content Body */}
         <div className="p-5 sm:p-6 space-y-4 text-right text-xs">
-          {/* Instant Delivery Result Box */}
+          <ThankYou status={order.status} />
           {isInstant ? (
             <div className="p-4 rounded-surface border border-emerald-500/30 bg-emerald-500/5 space-y-3">
               <div className="flex items-center justify-between">
@@ -181,40 +182,11 @@ export const OrderSuccessModal: React.FC<OrderSuccessModalProps> = ({
               )}
 
               <p className="text-[11px] text-muted-foreground leading-relaxed">
-                این اطلاعات برای شما پیامک شده و همیشه در بخش «سفارش‌های من» پنل
-                کاربری نیز در دسترس است.
+                برای مشاهدهٔ همهٔ اقلام به پیگیری سفارش بروید.
               </p>
             </div>
           ) : (
-            /* Manual Operator Queue Notice */
-            <div className="p-4 rounded-surface border border-brand/30 bg-brand/5 space-y-3">
-              <div className="flex items-center gap-2 text-brand font-bold text-xs">
-                <Clock className="w-4 h-4 shrink-0" />
-                <span>سفارش شما در صف بررسی کارشناسان قرار گرفت</span>
-              </div>
-
-              <p className="text-muted-foreground leading-relaxed">
-                کارشناس ما در سریع‌ترین زمان ممکن اقدام به بررسی، ارتقا یا
-                فعال‌سازی اکانت شما خواهد نمود.
-              </p>
-
-              <div className="flex items-center justify-between p-2.5 rounded-control bg-card border border-border/60 text-[11px]">
-                <span className="text-muted-foreground font-bold">
-                  زمان تقریبی انجام سفارش:
-                </span>
-                <span className="font-bold text-foreground">
-                  ۱۰ الی ۳۰ دقیقه
-                </span>
-              </div>
-
-              <div className="text-[11px] text-muted-foreground flex items-center gap-1.5 pt-1">
-                <ShieldCheck className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-                <span>
-                  در صورت نیاز به تبادل کد ۲FA، در بخش پیگیری سفارش به شما اطلاع
-                  داده می‌شود.
-                </span>
-              </div>
-            </div>
+            <p>آخرین وضعیت پرداخت و تحویل را در پیگیری سفارش ببینید.</p>
           )}
         </div>
 
@@ -225,7 +197,7 @@ export const OrderSuccessModal: React.FC<OrderSuccessModalProps> = ({
             onClick={handleGoToTrack}
             className="w-full h-11 rounded-control bg-primary hover:bg-primary-hover text-primary-foreground font-black text-xs sm:text-sm shadow-control flex items-center justify-center gap-2 cursor-pointer duration-motion active:scale-[0.98]"
           >
-            <span>مشاهده و رهگیری زنده سفارش در سامانه (/track)</span>
+            <span>پیگیری سفارش</span>
             <ArrowLeft className="w-4 h-4" />
           </button>
         </div>

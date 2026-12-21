@@ -15,7 +15,6 @@ import {
   Percent,
   Plus,
   Send,
-  ShieldCheck,
   ShoppingBag,
   Smartphone,
   Tag,
@@ -35,6 +34,7 @@ import type { CustomerProfile, PaymentGateway } from '../types'
 import { formatToman, toPersianDigits } from '../utils/formatters'
 import { AuthModal } from './AuthModal'
 import { ClaudeIcon, CursorIcon, GeminiIcon, OpenAIIcon } from './BrandIcons'
+import { DeliveryBadge } from './ProductIdentity'
 import { WalletTopupModal } from './profile/WalletTopupModal'
 import { ModalCloseButton } from './vibefarsi/ModalCloseButton'
 
@@ -446,14 +446,22 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
 
   // Multi-product 1-Click Sync: copies first filled credential to all Mode C items
   const modeCItems = items.filter(
-    (it) => it.product.delivery_mode === 'UPGRADE_EXISTING',
+    (it) =>
+      it.product.delivery_mode === 'UPGRADE_EXISTING' ||
+      ['account_creds', 'telegram_username'].includes(
+        it.product.required_customer_input || '',
+      ),
   )
 
   const firstFilledModeC = modeCItems.find((it) => {
     const c = itemCreds[String(it.product.id)]
     return c?.email?.trim() && c?.password?.trim()
   })
-  const isFirstCredFilled = Boolean(firstFilledModeC)
+  const isFirstCredFilled =
+    Boolean(firstFilledModeC) &&
+    modeCItems.every(
+      (it) => it.product.required_customer_input !== 'telegram_username',
+    )
 
   const handleSyncFirstCredToAll = () => {
     const firstFilled = modeCItems.find((it) => {
@@ -627,7 +635,11 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
           })),
           payment_platform: selectedPlatform,
           customer_phone: userPhone,
-          customer_email: userEmail || firstCred?.email,
+          customer_email:
+            userEmail ||
+            (firstModeC?.product.required_customer_input === 'telegram_username'
+              ? undefined
+              : firstCred?.email),
           account_email: firstCred?.email || userEmail,
           account_password: firstCred?.password,
 
@@ -925,17 +937,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                             </div>
 
                             <div className="flex items-center gap-2.5 flex-wrap text-xs">
-                              {isModeC ? (
-                                <span className="inline-flex items-center gap-1 text-brand font-medium text-[10px] sm:text-[11px] bg-brand/10 px-2 py-0.5 rounded-control border border-brand/20">
-                                  <ShieldCheck className="w-3.5 h-3.5" />
-                                  <span>ارتقا روی اکانت شخصی</span>
-                                </span>
-                              ) : (
-                                <span className="inline-flex items-center gap-1 text-emerald-400 font-medium text-[10px] sm:text-[11px] bg-emerald-500/10 px-2 py-0.5 rounded-control border border-emerald-500/20">
-                                  <Zap className="w-3.5 h-3.5" />
-                                  <span>تحویل آنی</span>
-                                </span>
-                              )}
+                              <DeliveryBadge product={product} />
 
                               <span className="text-muted-foreground text-[10px] sm:text-[11px] flex items-center gap-1">
                                 <span>واحد:</span>

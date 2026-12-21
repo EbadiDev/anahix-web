@@ -269,9 +269,12 @@ export function normalizeOrderDetail(
   d: Record<string, any>,
   token?: string,
 ): Order {
-  let status: OrderStatus = 'PAID'
+  let status: OrderStatus = 'PENDING_PAYMENT'
   const s = (d.status || '').toLowerCase()
   if (s === 'completed') status = 'COMPLETED'
+  else if (['cancelled', 'expired', 'failed'].includes(s)) status = 'FAILED'
+  else if (s === 'refunded') status = 'REFUNDED'
+  else if (s === 'pending_payment') status = 'PENDING_PAYMENT'
   else if (
     d.two_factor_status === 'requested' ||
     s === 'awaiting_customer_action'
@@ -280,14 +283,11 @@ export function normalizeOrderDetail(
   else if (s === 'processing' || d.two_factor_status === 'submitted')
     status = 'PROCESSING'
   else if (s === 'in_queue' || s === 'operator_queue') status = 'OPERATOR_QUEUE'
-  else if (s === 'pending_payment') status = 'PENDING_PAYMENT'
-  else if (s === 'failed') status = 'FAILED'
-  else if (s === 'refunded') status = 'REFUNDED'
-  else status = 'PAID'
+  else if (s === 'paid') status = 'PAID'
 
-  let mode: DeliveryMode = 'INSTANT_LINK'
+  let mode: DeliveryMode = 'UNSPECIFIED'
   if (
-    d.delivery_type === 'manual_timed' ||
+    d.two_factor_status === 'requested' ||
     d.delivery_type === 'upgrade_existing'
   ) {
     mode = 'UPGRADE_EXISTING'
@@ -304,10 +304,11 @@ export function normalizeOrderDetail(
   ) {
     const first = d.delivered_items[0]
     if (first.payload?.startsWith('http')) {
+      mode = 'INSTANT_LINK'
       deliveredLink = first.payload
-    } else if (first.payload) {
+    } else if (first.payload && mode === 'INSTANT_ACCOUNT') {
       deliveredCreds = {
-        email: d.customer_email || 'اکانت اختصاصی',
+        email: d.customer_email || 'اطلاعات ورود',
         password: first.payload,
         notes: first.instructions,
       }
@@ -318,12 +319,13 @@ export function normalizeOrderDetail(
     id: d.order_id,
     order_no: d.order_number,
     token: token,
-    product_id: d.order_id,
+    product_id: d.product_id || '',
+    product_slug: d.delivered_items?.[0]?.product_slug,
     product_title:
       d.delivered_items?.[0]?.product_title ||
       (mode === 'UPGRADE_EXISTING'
         ? 'ارتقای اشتراک روی اکانت شخصی'
-        : 'لایسنس آنی هوش مصنوعی'),
+        : 'محصول دیجیتال'),
     delivery_mode: mode,
     amount_toman: Number(d.total_amount_toman || 0),
     status: status,
