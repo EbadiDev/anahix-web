@@ -18,36 +18,19 @@ import {
 import type React from 'react'
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
+import type {
+  AdminIdentity,
+  AdminTabType,
+} from '../../features/admin/navigation'
 import { useDialogFocus } from '../../lib/useDialogFocus'
 import { SearchInput } from '../vibefarsi/SearchInput'
 
-export type AdminTabType =
-  | 'billing'
-  | 'system'
-  | 'audit-logs'
-  | 'sms-gateway'
-  | 'bi-analytics'
-  | 'calendar'
-  | 'banners'
-  | 'announcements'
-  | 'coupons'
-  | 'loyalty-tiers'
-  | 'users'
-  | 'all-orders'
-  | 'queue'
-  | 'support'
-  | 'tickets'
-  | 'reviews'
-  | 'content'
-  | 'delivery'
-  | 'virtual-numbers'
-  | 'products'
-  | 'settings'
+export type { AdminTabType } from '../../features/admin/navigation'
 
 interface AdminSidebarProps {
   activeTab: AdminTabType
   onSelectTab: (tab: AdminTabType) => void
-  adminUser: any
+  adminUser: AdminIdentity | null
   queueCount: number
   ticketsPendingCount?: number
   reviewsPendingCount?: number

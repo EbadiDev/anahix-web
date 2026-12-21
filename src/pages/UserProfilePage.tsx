@@ -19,59 +19,90 @@ import {
   X,
 } from 'lucide-react'
 import type React from 'react'
-import { useEffect, useMemo, useState } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { AuthModal } from '../components/AuthModal'
 import { CartDrawer } from '../components/CartDrawer'
 import { Header } from '../components/Header'
-import { ProfileFavoritesTab } from '../components/profile/ProfileFavoritesTab'
-import { ProfileLoyaltyTab } from '../components/profile/ProfileLoyaltyTab'
-import { ProfileNotificationsTab } from '../components/profile/ProfileNotificationsTab'
-import { ProfileNumberSessionsTab } from '../components/profile/ProfileNumberSessionsTab'
-import { ProfileOrdersTab } from '../components/profile/ProfileOrdersTab'
 import { ProfileOverviewTab } from '../components/profile/ProfileOverviewTab'
-import { ProfilePersonalTab } from '../components/profile/ProfilePersonalTab'
-import { ProfileProductsTab } from '../components/profile/ProfileProductsTab'
-import { ProfileReferralTab } from '../components/profile/ProfileReferralTab'
-import { ProfileReviewsTab } from '../components/profile/ProfileReviewsTab'
-import { ProfileSecurityTab } from '../components/profile/ProfileSecurityTab'
-import { ProfileSettingsTab } from '../components/profile/ProfileSettingsTab'
-import { ProfileSupportTab } from '../components/profile/ProfileSupportTab'
-import { ProfileWalletTab } from '../components/profile/ProfileWalletTab'
-import { SidebarProfileAvatar } from '../components/profile/SidebarProfileAvatar'
 import { WalletTopupModal } from '../components/profile/WalletTopupModal'
 import { Button } from '../components/ui/button'
 import { LoadingState } from '../components/vibefarsi/LoadingState'
+import {
+  ProfileNavigation,
+  type ProfileTabId,
+  type TabDefinition,
+} from '../features/profile/ProfileNavigation'
 import { apiService } from '../services/api'
 import type { CustomerProfile, Order, VirtualNumberOrder } from '../types'
 import { getSiteBrandName } from '../utils/brand'
 import { toPersianDigits } from '../utils/formatters'
 
-type ProfileTabId =
-  | 'overview'
-  | 'loyalty'
-  | 'personal'
-  | 'favorites'
-  | 'security'
-  | 'orders'
-  | 'reviews'
-  | 'numbers'
-  | 'products'
-  | 'wallet'
-  | 'referral'
-  | 'support'
-  | 'notifications'
-  | 'settings'
-
-interface TabDefinition {
-  id: ProfileTabId
-  label: string
-  shortLabel: string
-  icon: React.ComponentType<{ className?: string }>
-  badge?: string | number
-  group: 'general' | 'services' | 'financial' | 'system'
-}
-
+const ProfileFavoritesTab = lazy(() =>
+  import('../components/profile/ProfileFavoritesTab').then((m) => ({
+    default: m.ProfileFavoritesTab,
+  })),
+)
+const ProfileLoyaltyTab = lazy(() =>
+  import('../components/profile/ProfileLoyaltyTab').then((m) => ({
+    default: m.ProfileLoyaltyTab,
+  })),
+)
+const ProfileNotificationsTab = lazy(() =>
+  import('../components/profile/ProfileNotificationsTab').then((m) => ({
+    default: m.ProfileNotificationsTab,
+  })),
+)
+const ProfileNumberSessionsTab = lazy(() =>
+  import('../components/profile/ProfileNumberSessionsTab').then((m) => ({
+    default: m.ProfileNumberSessionsTab,
+  })),
+)
+const ProfileOrdersTab = lazy(() =>
+  import('../components/profile/ProfileOrdersTab').then((m) => ({
+    default: m.ProfileOrdersTab,
+  })),
+)
+const ProfilePersonalTab = lazy(() =>
+  import('../components/profile/ProfilePersonalTab').then((m) => ({
+    default: m.ProfilePersonalTab,
+  })),
+)
+const ProfileProductsTab = lazy(() =>
+  import('../components/profile/ProfileProductsTab').then((m) => ({
+    default: m.ProfileProductsTab,
+  })),
+)
+const ProfileReferralTab = lazy(() =>
+  import('../components/profile/ProfileReferralTab').then((m) => ({
+    default: m.ProfileReferralTab,
+  })),
+)
+const ProfileReviewsTab = lazy(() =>
+  import('../components/profile/ProfileReviewsTab').then((m) => ({
+    default: m.ProfileReviewsTab,
+  })),
+)
+const ProfileSecurityTab = lazy(() =>
+  import('../components/profile/ProfileSecurityTab').then((m) => ({
+    default: m.ProfileSecurityTab,
+  })),
+)
+const ProfileSettingsTab = lazy(() =>
+  import('../components/profile/ProfileSettingsTab').then((m) => ({
+    default: m.ProfileSettingsTab,
+  })),
+)
+const ProfileSupportTab = lazy(() =>
+  import('../components/profile/ProfileSupportTab').then((m) => ({
+    default: m.ProfileSupportTab,
+  })),
+)
+const ProfileWalletTab = lazy(() =>
+  import('../components/profile/ProfileWalletTab').then((m) => ({
+    default: m.ProfileWalletTab,
+  })),
+)
 export const UserProfilePage: React.FC = () => {
   const navigate = useNavigate()
   const [searchParams, setSearchParams] = useSearchParams()
@@ -279,35 +310,35 @@ export const UserProfilePage: React.FC = () => {
     {
       id: 'overview',
       label: 'نمای کلی حساب',
-      shortLabel: 'نمای کلی',
+
       icon: LayoutDashboard,
       group: 'general',
     },
     {
       id: 'personal',
       label: 'اطلاعات کاربری',
-      shortLabel: 'اطلاعات',
+
       icon: UserCheck,
       group: 'general',
     },
     {
       id: 'favorites',
       label: 'نشان‌شده‌ها و علاقه‌مندی‌ها',
-      shortLabel: 'علاقه‌مندی‌ها',
+
       icon: Heart,
       group: 'general',
     },
     {
       id: 'security',
       label: 'امنیت و نشست‌ها',
-      shortLabel: 'امنیت',
+
       icon: Shield,
       group: 'general',
     },
     {
       id: 'orders',
       label: 'سفارش‌ها و تاریخچه',
-      shortLabel: 'سفارش‌ها',
+
       icon: Package,
       badge: pendingOrdersCount > 0 ? pendingOrdersCount : undefined,
       group: 'services',
@@ -315,14 +346,14 @@ export const UserProfilePage: React.FC = () => {
     {
       id: 'reviews',
       label: 'نظرات و بازخوردهای من',
-      shortLabel: 'نظرات من',
+
       icon: Star,
       group: 'services',
     },
     {
       id: 'numbers',
       label: 'شماره‌های مجازی من',
-      shortLabel: 'شماره مجازی',
+
       icon: Radio,
       badge: activeNumbersCount > 0 ? activeNumbersCount : undefined,
       group: 'services',
@@ -330,14 +361,14 @@ export const UserProfilePage: React.FC = () => {
     {
       id: 'products',
       label: 'اشتراک‌ها و لایسنس‌ها',
-      shortLabel: 'لایسنس‌ها',
+
       icon: Sparkles,
       group: 'services',
     },
     {
       id: 'wallet',
       label: 'کیف پول و موجودی',
-      shortLabel: 'کیف پول',
+
       icon: Wallet,
       group: 'financial',
     },
@@ -346,7 +377,7 @@ export const UserProfilePage: React.FC = () => {
           {
             id: 'loyalty' as const,
             label: 'باشگاه مشتریان و VIP',
-            shortLabel: 'باشگاه VIP',
+
             icon: Crown,
             badge:
               loyaltyStatus === 'coming_soon'
@@ -367,7 +398,7 @@ export const UserProfilePage: React.FC = () => {
           {
             id: 'referral' as const,
             label: 'همکاری در فروش و معرف',
-            shortLabel: 'معرف',
+
             icon: Gift,
             badge:
               referralStatus === 'coming_soon'
@@ -382,7 +413,7 @@ export const UserProfilePage: React.FC = () => {
     {
       id: 'support',
       label: 'پشتیبانی و تیکت‌ها',
-      shortLabel: 'پشتیبانی',
+
       icon: MessageSquare,
       badge: supportBadgeCount > 0 ? supportBadgeCount : undefined,
       group: 'system',
@@ -390,14 +421,14 @@ export const UserProfilePage: React.FC = () => {
     {
       id: 'notifications',
       label: 'اعلان‌ها و اطلاع‌رسانی',
-      shortLabel: 'اعلان‌ها',
+
       icon: Bell,
       group: 'system',
     },
     {
       id: 'settings',
       label: 'تنظیمات سامانه',
-      shortLabel: 'تنظیمات',
+
       icon: Settings,
       group: 'system',
     },
@@ -428,84 +459,14 @@ export const UserProfilePage: React.FC = () => {
 
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
         <div className="grid items-start gap-5 lg:grid-cols-[16rem_minmax(0,1fr)]">
-          <aside className="rounded-surface border border-border bg-card shadow-surface lg:sticky lg:top-4 lg:max-h-[calc(100dvh-2rem)] lg:overflow-y-auto">
-            {customer && (
-              <div className="p-4">
-                <SidebarProfileAvatar
-                  customer={customer}
-                  onProfileUpdated={setCustomer}
-                  onNavigateToPersonal={() => handleSelectTab('personal')}
-                />
-              </div>
-            )}
-            <nav aria-label="بخش‌های حساب" className="hidden lg:block px-3 pb-3">
-              {(['general', 'services', 'financial', 'system'] as const).map(
-                (group) => (
-                  <div key={group} className="border-t border-border py-2">
-                    <p className="px-3 py-2 text-xs font-medium text-muted-foreground">
-                      {
-                        {
-                          general: 'حساب من',
-                          services: 'خریدها',
-                          financial: 'امور مالی',
-                          system: 'ارتباط و تنظیمات',
-                        }[group]
-                      }
-                    </p>
-                    {tabs
-                      .filter((tab) => tab.group === group)
-                      .map(({ id, icon: Icon, label, badge }) => (
-                        <button
-                          type="button"
-                          key={id}
-                          onClick={() => handleSelectTab(id)}
-                          aria-current={activeTab === id ? 'page' : undefined}
-                          className="w-full flex items-center gap-2.5 rounded-control px-3 min-h-10 text-xs font-semibold hover:bg-muted aria-[current=page]:bg-primary aria-[current=page]:text-primary-foreground"
-                        >
-                          <Icon className="size-4" />
-                          {label}
-                          {badge && (
-                            <span className="ms-auto text-[11px]">
-                              {typeof badge === 'number'
-                                ? toPersianDigits(badge)
-                                : badge}
-                            </span>
-                          )}
-                        </button>
-                      ))}
-                  </div>
-                ),
-              )}
-              <button
-                type="button"
-                onClick={handleLogout}
-                className="text-xs px-3 h-10 text-destructive"
-              >
-                خروج از حساب
-              </button>
-            </nav>
-            <div className="lg:hidden border-t border-border p-2 flex gap-2">
-              <select
-                aria-label="انتخاب بخش حساب"
-                value={activeTab}
-                onChange={(event) => handleSelectTab(event.target.value)}
-                className="flex-1 min-w-0 rounded-control h-11 bg-muted text-foreground text-xs font-bold px-2"
-              >
-                {tabs.map((t) => (
-                  <option key={t.id} value={t.id}>
-                    {t.label}
-                  </option>
-                ))}
-              </select>
-              <button
-                type="button"
-                onClick={() => handleSelectTab('support')}
-                className="px-3 rounded-control bg-secondary text-xs"
-              >
-                پشتیبانی
-              </button>
-            </div>
-          </aside>
+          <ProfileNavigation
+            customer={customer}
+            setCustomer={setCustomer}
+            tabs={tabs}
+            activeTab={activeTab}
+            handleSelectTab={handleSelectTab}
+            handleLogout={handleLogout}
+          />
           <section className="min-w-0 space-y-5">
             <div className="flex items-center justify-between gap-2">
               <h1 className="text-lg sm:text-2xl font-black">
@@ -527,7 +488,11 @@ export const UserProfilePage: React.FC = () => {
                 />
               </div>
             ) : customer ? (
-              <>
+              <Suspense
+                fallback={
+                  <LoadingState message="در حال بارگذاری…" minHeight="14rem" />
+                }
+              >
                 {activeTab === 'overview' && (
                   <ProfileOverviewTab
                     customer={customer}
@@ -646,7 +611,7 @@ export const UserProfilePage: React.FC = () => {
                 {activeTab === 'settings' && (
                   <ProfileSettingsTab onLogout={handleLogout} />
                 )}
-              </>
+              </Suspense>
             ) : (
               /* If customer is null, show guest placeholder with call to action */
               <div className="rounded-2xl border border-border bg-card p-12 text-center space-y-4">

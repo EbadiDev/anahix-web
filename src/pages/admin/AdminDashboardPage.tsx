@@ -1,13 +1,12 @@
 import type React from 'react'
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
-
 import {
   AdminSidebar,
   type AdminTabType,
 } from '../../components/admin/AdminSidebar'
-
 import { Header } from '../../components/Header'
+import { type AdminIdentity, adminTabs } from '../../features/admin/navigation'
 import { apiService } from '../../services/api'
 
 const AdminAnnouncementsView = lazy(() =>
@@ -74,36 +73,14 @@ export const AdminDashboardPage: React.FC = () => {
   const navigate = useNavigate()
   const [params, updateParams] = useSearchParams()
   const requested = params.get('tab')
-  const allowed: AdminTabType[] = [
-    'bi-analytics',
-    'calendar',
-    'banners',
-    'announcements',
-    'coupons',
-    'loyalty-tiers',
-    'products',
-    'all-orders',
-    'users',
-    'support',
-    'content',
-    'settings',
-    'tickets',
-    'reviews',
-    'queue',
-    'delivery',
-    'virtual-numbers',
-    'billing',
-    'sms-gateway',
-    'system',
-    'audit-logs',
-  ]
-  const activeTab = allowed.find((tab) => tab === requested) ?? 'bi-analytics'
+
+  const activeTab = adminTabs.find((tab) => tab === requested) ?? 'bi-analytics'
   const setActiveTab = (tab: AdminTabType) => {
     updateParams({ tab })
     window.scrollTo({ top: 0, behavior: 'instant' })
   }
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false)
-  const [adminUser, setAdminUser] = useState<any>(null)
+  const [adminUser, setAdminUser] = useState<AdminIdentity | null>(null)
   const [reviewsPendingCount, setReviewsPendingCount] = useState<number>(0)
   const [ticketsPendingCount, setTicketsPendingCount] = useState<number>(0)
   const [queueCount, setQueueCount] = useState<number>(0)
