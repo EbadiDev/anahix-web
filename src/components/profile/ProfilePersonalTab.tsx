@@ -249,7 +249,7 @@ export const ProfilePersonalTab: React.FC<ProfilePersonalTabProps> = ({
               ) : customer.full_name ? (
                 customer.full_name.slice(0, 1)
               ) : (
-                customer.phone.slice(-2)
+                customer.phone?.slice(-2) || customer.email?.charAt(0) || 'ک'
               )}
             </div>
           </div>

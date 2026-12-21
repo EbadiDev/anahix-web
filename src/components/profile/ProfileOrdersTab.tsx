@@ -43,7 +43,7 @@ export const ProfileOrdersTab: React.FC<ProfileOrdersTabProps> = ({
   virtualOrders,
   customer,
 }) => {
-  const { success } = useNotification()
+  const { success, error } = useNotification()
   const [activeFilter, setActiveFilter] = useState<OrderFilterType>('all')
   const [searchQuery, setSearchQuery] = useState('')
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null)
@@ -166,10 +166,15 @@ export const ProfileOrdersTab: React.FC<ProfileOrdersTabProps> = ({
     return filteredItems.slice(start, start + pageSize)
   }, [filteredItems, currentPage, pageSize])
 
-  const copyToClipboard = (text: string, key: string, label?: string) => {
-    navigator.clipboard.writeText(text)
+  const copyToClipboard = async (text: string, key: string, label?: string) => {
+    try {
+      await navigator.clipboard.writeText(text)
+    } catch {
+      error('کپی انجام نشد', 'متن را انتخاب و دستی کپی کنید.')
+      return
+    }
     setCopiedKey(key)
-    success(`${label || 'اطلاعات'} کپی شد`, text)
+    success(`${label || 'اطلاعات'} کپی شد`, '')
     setTimeout(() => setCopiedKey(''), 2000)
   }
 

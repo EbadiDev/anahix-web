@@ -31,7 +31,10 @@ const paths = [
 const failures = []
 try {
   const page = await browser.newPage()
-  page.on('pageerror', (error) => failures.push(error.message))
+  page.on('pageerror', (error) => {
+    console.error(error.stack)
+    failures.push(error.message)
+  })
   await page.route('**/*', (route) => {
     const url = new URL(route.request().url())
     if (url.origin !== 'http://127.0.0.1:3001') return route.abort()
@@ -200,6 +203,31 @@ try {
     .waitFor({ timeout: 7000 })
   assert.equal(requests, 1)
   if (process.env.REVIEW_PATH === 'sms')
+    await page.screenshot({ path: 'node_modules/.cache/review.jpg' })
+  const customer = {
+    id: 1,
+    email: 'test@example.invalid',
+    balance_toman: 0,
+    is_admin: false,
+  }
+  await page.route('**/api/v1/auth/me', (route) =>
+    route.fulfill({ json: { code: 200, data: customer } }),
+  )
+  await page.evaluate((user) => {
+    localStorage.setItem('anahix_customer_token', 'fixture-only')
+    localStorage.setItem('anahix_customer_user', JSON.stringify(user))
+  }, customer)
+  await page.goto('http://127.0.0.1:3001/profile?tab=numbers')
+  await page
+    .getByText('123456', { exact: false })
+    .first()
+    .waitFor({ timeout: 4500 })
+  await page
+    .getByText('123456', { exact: false })
+    .first()
+    .scrollIntoViewIfNeeded()
+  await page.waitForTimeout(400)
+  if (process.env.REVIEW_PATH === 'profile')
     await page.screenshot({ path: 'node_modules/.cache/review.jpg' })
   assert.deepEqual(failures, [])
 } finally {

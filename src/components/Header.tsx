@@ -830,7 +830,9 @@ export const Header: React.FC<HeaderProps> = ({
                       <div className="w-5 h-5 rounded-full bg-primary text-primary-foreground flex items-center justify-center font-black text-[10px] shrink-0">
                         {customer.full_name
                           ? customer.full_name.charAt(0)
-                          : customer.phone.slice(-2)}
+                          : customer.phone?.slice(-2) ||
+                            customer.email?.charAt(0) ||
+                            'ک'}
                       </div>
                     )}
                     <span className="hidden sm:inline max-w-[85px] md:max-w-[110px] xl:max-w-[140px] truncate text-xs">

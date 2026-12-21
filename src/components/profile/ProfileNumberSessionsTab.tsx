@@ -25,41 +25,45 @@ export const ProfileNumberSessionsTab: React.FC<
 
   // Sync if prop updates
   useEffect(() => {
-    if (virtualOrders.length > 0) {
-      setSessions(virtualOrders)
-    }
+    setSessions(virtualOrders)
   }, [virtualOrders])
 
   // Periodic status poll for pending sessions
   useEffect(() => {
     const pending = sessions.filter((s) => s.status === 'PENDING')
-    if (pending.length === 0) return
-
-    const timer = setInterval(async () => {
-      try {
-        const updatedPromises = pending.map((p) =>
-          apiService.getVirtualOrderDetail(p.id),
-        )
-        const results = await Promise.all(updatedPromises)
-
-        setSessions((prev) =>
-          prev.map((s) => {
-            const found = results.find((r) => r.id === s.id)
-            return found || s
-          }),
-        )
-      } catch (e) {
-        console.error('Polling virtual orders error:', e)
+    if (!pending.length || actionLoading) return
+    let stopped = false
+    const timer = setTimeout(async () => {
+      const results = await Promise.allSettled(
+        pending.map((p) => apiService.getVirtualOrderDetail(p.id)),
+      )
+      if (stopped) return
+      const changes = new Map<string, VirtualNumberOrder>()
+      for (const result of results) {
+        if (result.status === 'fulfilled' && result.value?.id) {
+          changes.set(result.value.id, result.value)
+          apiService.updateCustomerVirtualOrder(result.value)
+        }
       }
+      setSessions((current) =>
+        current.map((item) => changes.get(item.id) ?? item),
+      )
     }, 4000)
+    return () => {
+      stopped = true
+      clearTimeout(timer)
+    }
+  }, [sessions, actionLoading])
 
-    return () => clearInterval(timer)
-  }, [sessions])
-
-  const copyToClipboard = (text: string, key: string, label: string) => {
-    navigator.clipboard.writeText(text)
+  const copyToClipboard = async (text: string, key: string, label: string) => {
+    try {
+      await navigator.clipboard.writeText(text)
+    } catch {
+      error('کپی انجام نشد', 'متن را انتخاب و دستی کپی کنید.')
+      return
+    }
     setCopiedKey(key)
-    success(`${label} کپی شد`, text)
+    success(`${label} کپی شد`, '')
     setTimeout(() => setCopiedKey(''), 2000)
   }
 
@@ -135,7 +139,7 @@ export const ProfileNumberSessionsTab: React.FC<
               <Radio className="w-4 h-4 text-brand" />
             </div>
             <h3 className="text-base font-bold text-foreground">
-              میزکار شماره‌های مجازی من (Virtual Numbers)
+              شماره‌های مجازی من
             </h3>
           </div>
           <p className="text-xs text-muted-foreground mt-0.5">
@@ -160,7 +164,7 @@ export const ProfileNumberSessionsTab: React.FC<
         <div className="flex items-center justify-between">
           <h4 className="text-sm font-bold text-foreground flex items-center gap-2">
             <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
-            نشست‌های فعال (در حال انتظار برای پیامک)
+            شماره‌های فعال
           </h4>
           <span className="text-xs text-muted-foreground font-mono">
             {toPersianDigits(activeSessions.length)} شماره فعال
@@ -249,7 +253,7 @@ export const ProfileNumberSessionsTab: React.FC<
                   >
                     {copiedKey === `phone_${session.id}` ? (
                       <>
-                        <Check className="w-3.5 h-3.5 text-emerald-400" />
+                        <Check className="w-3.5 h-3.5 text-emerald-800 dark:text-emerald-300" />
                         <span>کپی شد</span>
                       </>
                     ) : (
@@ -265,8 +269,8 @@ export const ProfileNumberSessionsTab: React.FC<
                 {session.sms_code ? (
                   <div className="p-4 rounded-control bg-emerald-500/10 border border-emerald-500/20 space-y-2.5 animate-in zoom-in-95">
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-bold text-emerald-400 flex items-center gap-1.5">
-                        <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+                      <span className="text-xs font-bold text-emerald-800 dark:text-emerald-300 flex items-center gap-1.5">
+                        <CheckCircle2 className="w-4 h-4 text-emerald-800 dark:text-emerald-300" />
                         پیامک تایید دریافت شد:
                       </span>
 
@@ -287,7 +291,7 @@ export const ProfileNumberSessionsTab: React.FC<
                       </button>
                     </div>
 
-                    <div className="text-center py-2 bg-card rounded-control border border-emerald-500/30 font-mono text-2xl font-black tracking-widest text-emerald-400 font-latin">
+                    <div className="text-center py-2 bg-card rounded-control border border-emerald-500/30 font-mono text-2xl font-black tracking-widest text-emerald-800 dark:text-emerald-300 font-latin">
                       {session.sms_code}
                     </div>
 
@@ -389,7 +393,7 @@ export const ProfileNumberSessionsTab: React.FC<
                   <span
                     className={`text-[10px] font-bold px-2 py-0.5 rounded-control border ${
                       hist.status === 'FINISHED'
-                        ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20'
+                        ? 'bg-emerald-500/10 text-emerald-800 dark:text-emerald-300 border-emerald-500/20'
                         : 'bg-muted text-muted-foreground border-border/40'
                     }`}
                   >

@@ -142,7 +142,7 @@ export const SidebarProfileAvatar: React.FC<SidebarProfileAvatarProps> = ({
             <div className="w-full h-full rounded-control bg-secondary text-secondary-foreground border border-border/60 flex items-center justify-center font-black text-2xl shadow-control group-hover:scale-105 transition-transform duration-motion">
               {customer.full_name
                 ? customer.full_name.charAt(0).toUpperCase()
-                : customer.phone.slice(-2)}
+                : customer.phone?.slice(-2) || customer.email?.charAt(0) || 'ک'}
             </div>
           )}
 

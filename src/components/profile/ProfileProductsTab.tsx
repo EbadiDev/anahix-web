@@ -1,3 +1,4 @@
+import { useNotification } from '../vibefarsi/NotificationContext'
 import {
   Clock,
   Key,
@@ -21,6 +22,7 @@ interface ProfileProductsTabProps {
 export const ProfileProductsTab: React.FC<ProfileProductsTabProps> = ({
   orders,
 }) => {
+  const { error } = useNotification()
   const [selectedProduct, setSelectedProduct] = useState<Order | null>(null)
   const [copiedKey, setCopiedKey] = useState('')
   const [searchQuery, setSearchQuery] = useState('')
@@ -43,8 +45,13 @@ export const ProfileProductsTab: React.FC<ProfileProductsTabProps> = ({
     )
   }, [digitalProducts, searchQuery])
 
-  const copyToClipboard = (text: string, key: string) => {
-    navigator.clipboard.writeText(text)
+  const copyToClipboard = async (text: string, key: string) => {
+    try {
+      await navigator.clipboard.writeText(text)
+    } catch {
+      error('کپی انجام نشد', 'متن را انتخاب و دستی کپی کنید.')
+      return
+    }
     setCopiedKey(key)
     setTimeout(() => setCopiedKey(''), 2000)
   }
