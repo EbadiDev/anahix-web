@@ -1,0 +1,69 @@
+import assert from 'node:assert/strict'
+import { chromium } from 'playwright-core'
+
+const browser = await chromium.launch({ channel: 'chrome' })
+const product = {
+  id: 1,
+  title: 'Demo',
+  title_fa: 'اشتراک آزمایشی',
+  slug: 'demo',
+  price_toman: 125000,
+  available_stock: 5,
+  stock_mode: 'always_in_stock',
+  features: [],
+}
+const paths = [
+  '/',
+  '/products/demo',
+  '/category/all',
+  '/offers',
+  '/best-sellers',
+  '/track',
+  '/virtual-numbers',
+  '/blog',
+  '/help',
+  '/missing',
+  '/profile',
+  '/admin/dashboard',
+]
+const failures = []
+try {
+  const page = await browser.newPage()
+  page.on('pageerror', (error) => failures.push(error.message))
+  await page.route('**/*', (route) => {
+    const url = new URL(route.request().url())
+    if (url.origin !== 'http://127.0.0.1:3001') return route.abort()
+    if (!url.pathname.startsWith('/api/')) return route.continue()
+    const data =
+      url.pathname === '/api/v1/products'
+        ? [product]
+        : url.pathname === '/api/v1/products/demo'
+          ? product
+          : url.pathname.endsWith('/theme')
+            ? { site_name_fa: 'آناهیکس', default_theme: 'graphite' }
+            : []
+    return route.fulfill({ json: { code: 200, msg: 'ok', data } })
+  })
+  for (const path of paths) {
+    await page.goto('http://127.0.0.1:3001' + path)
+    await page.waitForSelector('#root > *', { timeout: 6000 })
+    await page.waitForTimeout(300)
+    const overflow = []
+    for (const width of [320, 360, 390, 430, 768, 1024, 1366, 1440, 1920]) {
+      await page.setViewportSize({ width, height: 800 })
+      const extra = await page.evaluate(
+        () => document.documentElement.scrollWidth - innerWidth,
+      )
+      if (extra > 1) overflow.push([width, extra])
+    }
+    console.log(
+      path,
+      JSON.stringify(overflow),
+      (await page.locator('body').innerText()).slice(0, 35),
+    )
+    if (overflow.length) failures.push(path)
+  }
+  assert.deepEqual(failures, [])
+} finally {
+  await browser.close()
+}
