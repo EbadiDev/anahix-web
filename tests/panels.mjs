@@ -16,13 +16,36 @@ await page.route('**/*', (route) => {
   const url = new URL(route.request().url())
   if (url.origin !== base) return route.abort()
   if (!url.pathname.startsWith('/api/')) return route.continue()
-  const data = url.pathname.endsWith('/auth/me')
-    ? customer
-    : url.pathname.endsWith('/bi/overview')
-      ? report
-      : url.pathname.endsWith('/theme')
-        ? { site_name_fa: 'آناهیکس', auth_password_enabled: true }
-        : []
+  const data = url.pathname.endsWith('/auth/my-reviews')
+    ? [
+        {
+          id: 1,
+          product_title: 'نمونه',
+          product_slug: 'sample',
+          rating: 4,
+          status: 'approved',
+          comment: 'نمونه',
+          created_at: '2026-01-01',
+        },
+      ]
+    : url.pathname.endsWith('/admin/reviews')
+      ? {
+          items: [],
+          stats: {
+            average_rating: 5,
+            total_reviews: 0,
+            approved_reviews: 0,
+            pending_reviews: 0,
+            rejected_reviews: 0,
+          },
+        }
+      : url.pathname.endsWith('/auth/me')
+        ? customer
+        : url.pathname.endsWith('/bi/overview')
+          ? report
+          : url.pathname.endsWith('/theme')
+            ? { site_name_fa: 'آناهیکس', auth_password_enabled: true }
+            : []
   return route.fulfill({ json: { code: 200, data } })
 })
 const shot = async (name) => {
@@ -159,6 +182,8 @@ try {
         await tabs.selectOption(id)
         await page.waitForTimeout(270)
         if (['products', 'settings'].includes(id)) await shot(id)
+        if (id === 'reviews')
+          await page.getByRole('img', { name: 'امتیاز ۴ از ۵' }).waitFor()
         if (id === 'settings') await checkTheme(page)
         if (
           await page.evaluate(
@@ -170,6 +195,8 @@ try {
       console.log('profile tabs', options.length)
     }
   }
+  await page.goto(`${base}/admin/dashboard?tab=reviews`)
+  await page.getByText('بدون امتیاز', { exact: true }).waitFor()
   assert.deepEqual(errors, [])
 } finally {
   await browser.close()

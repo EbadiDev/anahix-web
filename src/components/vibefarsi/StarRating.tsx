@@ -30,6 +30,23 @@ export const StarRating: React.FC<StarRatingProps> = ({
     lg: 'h-5 w-5',
   }
 
+  if (!interactive)
+    return (
+      <span
+        role="img"
+        aria-label={`امتیاز ${toPersianDigits(rating)} از ${toPersianDigits(maxStars)}`}
+        className={`inline-flex items-center gap-1 text-brand ${className}`}
+      >
+        {Array.from({ length: maxStars }, (_, i) => i + 1).map((value) => (
+          <Star
+            aria-hidden="true"
+            key={value}
+            className={`${sizeClasses[size]} ${value <= rating ? 'fill-current' : 'text-muted-foreground/40'}`}
+          />
+        ))}
+        {showNumber && toPersianDigits(rating)}
+      </span>
+    )
   const effectiveRating = hoverRating !== null ? hoverRating : rating
 
   return (
@@ -52,15 +69,10 @@ export const StarRating: React.FC<StarRatingProps> = ({
             <button
               key={starKey}
               type="button"
-              disabled={!interactive}
-              onClick={() => interactive && onChange?.(starVal)}
-              onMouseEnter={() => interactive && setHoverRating(starVal)}
-              onMouseLeave={() => interactive && setHoverRating(null)}
-              className={`p-0.5 transition-transform ${
-                interactive
-                  ? 'cursor-pointer hover:scale-125 focus:outline-none'
-                  : 'cursor-default'
-              }`}
+              onClick={() => onChange?.(starVal)}
+              onMouseEnter={() => setHoverRating(starVal)}
+              onMouseLeave={() => setHoverRating(null)}
+              className={`p-0.5 transition-transform ${'cursor-pointer hover:scale-125'}`}
               title={`${toPersianDigits(starVal)} ستاره`}
               aria-label={`${toPersianDigits(starVal)} ستاره`}
             >
@@ -79,7 +91,7 @@ export const StarRating: React.FC<StarRatingProps> = ({
       </div>
 
       {showNumber && (
-        <span className="text-xs font-bold text-zinc-300 font-latin mr-1">
+        <span className="text-xs font-bold text-muted-foreground font-latin mr-1">
           {toPersianDigits(rating.toFixed(1))}
         </span>
       )}

@@ -110,7 +110,7 @@
 | ScrollingAnnouncement | 4 | StorefrontPage، Header، HolidayThemeBanner |
 | SearchInput | 31 | BestSellersPage، BlogListPage، CategoryDetailPage |
 | ShimmerButton | 0 | بدون استفاده مستقیم |
-| StarRating | 0 | بدون استفاده مستقیم |
+| StarRating | 3 | AdminReviewsView، ProfileReviewsTab، ProductReviewsSection |
 | Stepper | 1 | OrderProgress |
 | ToggleSwitch | 19 | ProductReviewsSection، ProfileSupportTab، AdminAnnouncementsView |
 | Tooltip | 0 | بدون استفاده مستقیم |

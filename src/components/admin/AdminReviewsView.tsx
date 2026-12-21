@@ -23,6 +23,7 @@ import type { AdminProduct, AdminReviewStats, ReviewItem } from '../../types'
 import { ConfirmModal } from '../vibefarsi/ConfirmModal'
 import { useNotification } from '../vibefarsi/NotificationContext'
 import { SearchInput } from '../vibefarsi/SearchInput'
+import { StarRating } from '../vibefarsi/StarRating'
 
 interface AdminReviewsViewProps {
   onStatsUpdated?: (stats: AdminReviewStats) => void
@@ -40,7 +41,7 @@ export const AdminReviewsView: React.FC<AdminReviewsViewProps> = ({
     pending_reviews: 0,
     approved_reviews: 0,
     rejected_reviews: 0,
-    average_rating: 5.0,
+    average_rating: 0,
   })
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -277,10 +278,16 @@ export const AdminReviewsView: React.FC<AdminReviewsViewProps> = ({
             <Star className="h-4 w-4 text-amber-500 fill-amber-500" />
           </div>
           <div className="text-2xl font-black text-foreground font-mono font-latin">
-            {stats.average_rating > 0 ? stats.average_rating.toFixed(1) : '۵.۰'}
-            <span className="text-xs font-normal text-muted-foreground mr-1 font-sans">
-              از ۵
-            </span>
+            {stats.total_reviews > 0 && stats.average_rating > 0 ? (
+              <>
+                {stats.average_rating.toLocaleString('fa-IR', {
+                  maximumFractionDigits: 1,
+                })}{' '}
+                از ۵
+              </>
+            ) : (
+              <span className="text-xs font-sans">بدون امتیاز</span>
+            )}
           </div>
           <p className="text-[10px] text-muted-foreground">امتیاز کلی پلتفرم</p>
         </div>
@@ -513,18 +520,7 @@ export const AdminReviewsView: React.FC<AdminReviewsViewProps> = ({
 
                   {/* Status & Rating */}
                   <div className="flex items-center gap-3 shrink-0">
-                    <div className="flex items-center gap-1 text-amber-400">
-                      {[1, 2, 3, 4, 5].map((s) => (
-                        <Star
-                          key={s}
-                          className={`h-4 w-4 ${
-                            s <= rev.rating
-                              ? 'fill-amber-400 text-amber-400'
-                              : 'text-muted-foreground/20'
-                          }`}
-                        />
-                      ))}
-                    </div>
+                    <StarRating rating={rev.rating} />
 
                     <div>
                       {rev.status === 'pending' && (

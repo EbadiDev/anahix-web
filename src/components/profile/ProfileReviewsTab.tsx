@@ -7,7 +7,6 @@ import {
   Headphones,
   MessageSquare,
   RefreshCw,
-  Star,
   XCircle,
 } from 'lucide-react'
 import type React from 'react'
@@ -18,6 +17,7 @@ import type { ReviewItem } from '../../types'
 import { toPersianDigits } from '../../utils/formatters'
 import { LoadingState } from '../vibefarsi/LoadingState'
 import { SearchInput } from '../vibefarsi/SearchInput'
+import { StarRating } from '../vibefarsi/StarRating'
 
 export const ProfileReviewsTab: React.FC = () => {
   const [reviews, setReviews] = useState<ReviewItem[]>([])
@@ -182,18 +182,7 @@ export const ProfileReviewsTab: React.FC = () => {
 
                   <div className="flex items-center gap-3">
                     {/* Rating Stars */}
-                    <div className="flex items-center gap-1 text-brand">
-                      {[1, 2, 3, 4, 5].map((s) => (
-                        <Star
-                          key={s}
-                          className={`h-4 w-4 ${
-                            s <= rev.rating
-                              ? 'fill-brand text-brand'
-                              : 'text-muted-foreground/20'
-                          }`}
-                        />
-                      ))}
-                    </div>
+                    <StarRating rating={rev.rating} />
 
                     {/* Status Badge */}
                     <div>

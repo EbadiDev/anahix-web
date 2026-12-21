@@ -23,6 +23,7 @@ import type {
 import { formatNumber, toPersianDigits } from '../../utils/formatters'
 import { AuthModal } from '../AuthModal'
 import { useNotification } from '../vibefarsi/NotificationContext'
+import { StarRating } from '../vibefarsi/StarRating'
 import { ToggleSwitch } from '../vibefarsi/ToggleSwitch'
 import { SubmitReviewModal } from './SubmitReviewModal'
 
@@ -489,18 +490,7 @@ export const ProductReviewsSection: React.FC<ProductReviewsSectionProps> = ({
                     </div>
 
                     {/* Stars Rating */}
-                    <div className="flex items-center gap-1 text-brand">
-                      {[1, 2, 3, 4, 5].map((s) => (
-                        <Star
-                          key={s}
-                          className={`h-4 w-4 ${
-                            s <= rev.rating
-                              ? 'fill-brand text-brand'
-                              : 'text-muted-foreground/20'
-                          }`}
-                        />
-                      ))}
-                    </div>
+                    <StarRating rating={rev.rating} />
                   </div>
 
                   {/* Experience Tags Chosen by Customer */}
