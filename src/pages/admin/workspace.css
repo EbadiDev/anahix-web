@@ -29,7 +29,8 @@
     textarea,
     select
   ) {
-  @apply min-w-0 max-w-full rounded-field;
+  @apply min-w-0 max-w-full;
+  border-radius: var(--shape-field);
 }
 :is(.admin-workspace, .admin-overlay)
   :is(a, button, input, textarea, select):focus-visible {
@@ -37,7 +38,7 @@
 }
 @media (max-width: 639px) {
   .admin-overlay {
-    padding: 0.625rem;
+    padding: calc(var(--padding-unit) * 2.5);
   }
   .admin-overlay :is(h2, h3, p, label) {
     overflow-wrap: anywhere;

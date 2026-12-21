@@ -26,6 +26,7 @@ import { CartDrawer } from '../components/CartDrawer'
 import { Header } from '../components/Header'
 import { ProfileOverviewTab } from '../components/profile/ProfileOverviewTab'
 import { WalletTopupModal } from '../components/profile/WalletTopupModal'
+import { Tribute } from '../components/Tribute'
 import { Button } from '../components/ui/button'
 import { LoadingState } from '../components/vibefarsi/LoadingState'
 import {
@@ -644,9 +645,7 @@ export const UserProfilePage: React.FC = () => {
               </div>
             )}
             {customer && activeTab === 'overview' && (
-              <p className="mx-auto w-fit rounded-full px-4 py-2 bg-white border border-pink-200 text-pink-800 text-center text-xs leading-6">
-                برای کسی که دنیا را کمی صورتی‌تر کرد 🤍🎀
-              </p>
+              <Tribute placement="profile" />
             )}
           </section>
         </div>

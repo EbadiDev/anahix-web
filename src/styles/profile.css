@@ -1,0 +1,15 @@
+/* Shared keyboard and narrow-screen behavior for the RTL workspace. */
+.profile-workspace :is(button, a, input, textarea, select):focus-visible {
+  @apply outline outline-2 outline-offset-2 outline-ring;
+}
+.profile-workspace :is(h2, h3, h4, p, dd) {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 639px) {
+  .profile-workspace :is(button, a).rounded-control {
+    min-height: 2.75rem;
+  }
+  .profile-workspace .rounded-surface {
+    min-width: 0;
+  }
+}

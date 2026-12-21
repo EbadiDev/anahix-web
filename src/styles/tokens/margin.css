@@ -1,0 +1,4 @@
+:root {
+  --margin-unit: var(--spacing);
+  --margin-stack: calc(var(--margin-unit) * 4);
+}

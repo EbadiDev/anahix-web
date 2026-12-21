@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { chromium } from 'playwright-core'
+import { checkTheme } from './assert-theme.mjs'
 import { customer, report } from './panel-data.mjs'
 
 const base = 'http://127.0.0.1:3001'
@@ -30,6 +31,7 @@ const shot = async (name) => {
 }
 try {
   await page.goto(base)
+  await checkTheme(page, 'footer')
   await page.getByRole('button', { name: 'تغییر تم' }).first().click()
   await page.getByRole('button', { name: 'ورود', exact: true }).first().click()
   const dialog = page.getByRole('dialog').first()
@@ -145,6 +147,9 @@ try {
       await page
         .getByText('برای کسی که دنیا را کمی صورتی‌تر کرد', { exact: false })
         .waitFor()
+      await page.setViewportSize({ width: 480, height: 780 })
+      await checkTheme(page, 'profile')
+      await page.setViewportSize({ width: 390, height: 800 })
       const tabs = page.getByLabel('انتخاب بخش حساب')
       const options = await tabs
         .locator('option')
@@ -154,6 +159,7 @@ try {
         await tabs.selectOption(id)
         await page.waitForTimeout(270)
         if (['products', 'settings'].includes(id)) await shot(id)
+        if (id === 'settings') await checkTheme(page)
         if (
           await page.evaluate(
             () => document.documentElement.scrollWidth > innerWidth + 1,

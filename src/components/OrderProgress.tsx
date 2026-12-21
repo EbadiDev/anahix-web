@@ -1,4 +1,5 @@
 import type { Order, OrderStatus } from '../types'
+import { Tribute } from './Tribute'
 import { type StepItem, Stepper } from './vibefarsi/Stepper'
 export const paid = (s: OrderStatus) =>
   [
@@ -10,17 +11,7 @@ export const paid = (s: OrderStatus) =>
     'COMPLETED',
   ].includes(s)
 export function ThankYou({ status }: { status: OrderStatus }) {
-  return paid(status) ? (
-    <p className="flex items-center gap-2 text-xs text-foreground">
-      <span
-        aria-hidden="true"
-        className="rounded-full bg-pink-50 text-pink-700 px-2 py-1"
-      >
-        🎀
-      </span>
-      از خریدتان ممنونیم
-    </p>
-  ) : null
+  return paid(status) ? <Tribute placement="receipt" /> : null
 }
 export function orderDelivery(o: Order) {
   if (o.delivered_link) return 'لینک فعال‌سازی'

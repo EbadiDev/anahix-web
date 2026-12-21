@@ -1,30 +1,11 @@
 import { Moon, Sun } from 'lucide-react'
 import type React from 'react'
-import { useEffect, useState } from 'react'
-import { THEME_STORAGE_KEY, type ThemeMode } from '../constants/theme'
+import { useTheme } from '../hooks/useTheme'
 
 export const ThemeToggle: React.FC<{ className?: string }> = ({
   className = '',
 }) => {
-  const [theme, setTheme] = useState<ThemeMode>(() =>
-    document.documentElement.classList.contains('dark') ? 'dark' : 'light',
-  )
-  useEffect(() => {
-    const root = document.documentElement
-    if (theme === 'dark') {
-      root.classList.add('dark')
-    } else {
-      root.classList.remove('dark')
-    }
-    try {
-      localStorage.setItem(THEME_STORAGE_KEY, theme)
-    } catch {}
-  }, [theme])
-
-  const toggleTheme = () => {
-    setTheme((prev) => (prev === 'light' ? 'dark' : 'light'))
-  }
-
+  const { theme, toggleTheme } = useTheme()
   return (
     <button
       type="button"
@@ -35,9 +16,9 @@ export const ThemeToggle: React.FC<{ className?: string }> = ({
       aria-pressed={theme === 'light'}
     >
       {theme === 'dark' ? (
-        <Sun className="h-4 w-4 text-brand transition-all" />
+        <Sun className="theme-icon h-4 w-4 text-brand transition-all" />
       ) : (
-        <Moon className="h-4 w-4 text-foreground transition-all" />
+        <Moon className="theme-icon h-4 w-4 text-foreground transition-all" />
       )}
       <span className="sr-only">تغییر تم</span>
     </button>

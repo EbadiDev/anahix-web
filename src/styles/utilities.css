@@ -1,0 +1,109 @@
+/* Vibe Farsi Graphite Design System Utility Classes */
+@layer utilities {
+  .bg-grid-pattern {
+    background-size: 32px 32px;
+    background-image:
+      linear-gradient(to right, oklch(1 0 0 / 4%) 1px, transparent 1px),
+      linear-gradient(to bottom, oklch(1 0 0 / 4%) 1px, transparent 1px);
+  }
+
+  html:not(.dark) .bg-grid-pattern {
+    background-size: 32px 32px;
+    background-image:
+      linear-gradient(to right, oklch(0 0 0 / 4%) 1px, transparent 1px),
+      linear-gradient(to bottom, oklch(0 0 0 / 4%) 1px, transparent 1px);
+  }
+
+  .bg-dot-pattern {
+    background-size: 20px 20px;
+    background-image: radial-gradient(oklch(1 0 0 / 8%) 1px, transparent 1px);
+  }
+
+  html:not(.dark) .bg-dot-pattern {
+    background-size: 20px 20px;
+    background-image: radial-gradient(oklch(0 0 0 / 8%) 1px, transparent 1px);
+  }
+
+  /* کارت و پنل گرافیت: بدون سایه سنگین، با خط روشن ملایم در بالای کارت */
+  .graphite-card {
+    background-color: var(--card);
+    border: var(--line) var(--line-style) var(--border);
+    box-shadow: var(--depth-surface);
+    border-radius: var(--shape-surface);
+    transition:
+      transform var(--motion) var(--motion-ease),
+      border-color var(--motion) var(--motion-ease);
+  }
+
+  /* توکن‌های نگاشت فرم و ساختار سیستم گرافیت */
+  .rounded-control {
+    border-radius: var(--shape-control);
+  }
+  .rounded-field {
+    border-radius: var(--shape-field);
+  }
+  .rounded-surface {
+    border-radius: var(--shape-surface);
+  }
+  .rounded-overlay {
+    border-radius: var(--shape-overlay);
+  }
+  .border-line {
+    border-width: var(--line);
+    border-style: var(--line-style);
+    border-color: var(--border);
+  }
+  .border-line-field {
+    border-width: var(--line-field);
+    border-style: var(--line-style);
+    border-color: var(--input);
+  }
+  .shadow-control {
+    box-shadow: var(--depth-control);
+  }
+  .shadow-surface {
+    box-shadow: var(--depth-surface);
+  }
+  .shadow-overlay {
+    box-shadow: var(--depth-overlay);
+  }
+  .shadow-press {
+    box-shadow: var(--depth-press);
+  }
+  .duration-motion {
+    transition-duration: var(--motion);
+  }
+  .ease-motion {
+    transition-timing-function: var(--motion-ease);
+  }
+  .font-display {
+    font-weight: var(--type-display-weight);
+  }
+
+  .glass-panel {
+    background: color-mix(in oklch, var(--card) 85%, transparent);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--border);
+    box-shadow: var(--depth-surface);
+  }
+
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
+  }
+  .scrollbar-none {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .shimmer-bg {
+    background: linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0) 0%,
+      rgba(255, 255, 255, 0.12) 50%,
+      rgba(255, 255, 255, 0) 100%
+    );
+    background-size: 200% 100%;
+    animation: shimmer 2.5s infinite;
+  }
+}

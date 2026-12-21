@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { chromium } from 'playwright-core'
+import { checkTheme } from './assert-theme.mjs'
 
 const browser = await chromium.launch({ channel: 'chrome' })
 const product = {
@@ -343,6 +344,8 @@ try {
     .getByRole('region', { name: 'مراحل سفارش' })
     .waitFor({ timeout: 5000 })
   await page.screenshot({ path: 'node_modules/.cache/paid.jpg' })
+  await page.setViewportSize({ width: 480, height: 780 })
+  await checkTheme(page, 'receipt')
   const saved = await page.evaluate(() =>
     JSON.parse(localStorage.getItem('anahix_customer_orders')),
   )

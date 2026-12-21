@@ -1,0 +1,117 @@
+# راهنمای گرافیت و وایب فارسی
+
+## تغییر ظاهر
+
+ورودی اصلی `src/index.css` است. برای تغییر پالت، از `src/styles/themes/graphite.css` نسخه بگیرید، رنگ‌های هر دو حالت را عوض کنید و مسیر import را در ورودی جایگزین کنید. کلاس dark روی html و کلید ذخیره‌سازی در `src/constants/theme.ts` مشترک‌اند. `src/hooks/useTheme.ts` کلیدهای هدر و تنظیمات را همگام می‌کند.
+
+| فایل زیر src/styles | مسئولیت |
+|---|---|
+| themes/graphite.css | رنگ‌ها، وضعیت‌ها، سایه روشن و چهار رنگ یادبود |
+| tokens/layout.css | واحد پایه فاصله و وزن عنوان |
+| tokens/padding.css | فاصله داخلی و فضای دور متن یادبود |
+| tokens/margin.css | فاصله بیرونی و فاصله عمودی بین بخش‌ها |
+| tokens/border.css | شعاع، ضخامت و نوع خط |
+| tokens/depth.css | عمق و سایه‌ها |
+| tokens/motion.css | حرکت، تغییر آیکون تم و کاهش حرکت |
+| components/tribute.css | چیدمان یادبود فوتر، نمای کلی و تشکر پس از پرداخت |
+| base.css و utilities.css | تایپوگرافی، فوکوس و کلاس‌های مشترک |
+| profile.css و ../pages/admin/workspace.css | قواعد مختص هر پنل |
+
+با تغییر --padding-unit یا --margin-unit در :root، مقیاس عددی متناظر در tailwind.config.js عوض می‌شود. مثلاً با ۰٫۳rem فاصله p-4 به ۱٫۲rem می‌رسد. اندازه‌های دلخواه داخل کروشه، عرض و ارتفاع ثابت و فاصله‌های صریح مستقل‌اند. متن هر سه جایگاه در src/components/Tribute.tsx است. رنگ پیام پرداخت از رنگ تزئینی مستقل است.
+
+## فهرست وایب فارسی
+
+این فهرست برای تطبیق کاربردها با [راهنمای وایب فارسی](https://vibefarsi.ir/skills) است. نام‌ها شناسه‌های کاتالوگ‌اند. وجود یک الگو به معنی نصب بسته رسمی یا اجرای همه انواع آن نیست. در بخش‌های حساس مثل پرداخت و رمز، حرکت تزئینی و نمایش داده غیرواقعی جایی ندارد.
+
+### [کامپوننت‌ها](https://vibefarsi.ir/components) (108)
+
+**فرم و ورود**
+
+`button`، `input`، `textarea`، `select`، `combobox`، `otp-field`، `number-field`، `checkbox-group`، `radio-group`، `switch`، `file-upload`، `password-input`، `phone-input`، `form`، `amount-input`، `search-input`، `toggle`، `spinner`
+
+**فروشگاه و خرید**
+
+`range-slider`، `rating`، `breadcrumb`، `stepper`، `price`، `accordion`، `card`، `carousel`، `countdown`، `payment-methods`، `copy-button`، `drawer`
+
+**پنل و ناوبری**
+
+`dialog`، `alert-dialog`، `dropdown-menu`، `tooltip`، `sheet`، `tabs`، `pagination`، `sidebar`، `toast`، `alert`، `progress`، `skeleton`، `empty-state`، `badge`، `avatar`، `table`، `stat`، `timeline`، `data-table`، `chart`، `calendar`، `notification-inbox`، `separator`، `collapsible`، `scroll-area`، `navigation-menu`
+
+**گزینه توسعه با نیاز مشخص**
+
+`slider`، `command`، `kbd`، `popover`، `context-menu`، `hover-card`، `combobox-async`، `date-picker`، `date-range-picker`، `time-picker`، `tags-input`، `multi-select`، `segmented-control`، `chat-message`، `markdown`، `code-block`، `relative-time`، `bottom-nav`، `tree-view`، `sortable-list`، `resizable`، `image-cropper`، `qr-code`، `product-tour`، `menubar`
+
+**فعلاً خارج از نیاز فروشگاه یا تکراری**
+
+`prompt-input`، `iban-input`، `national-id-input`، `card-number-input`، `card-to-card`، `plate-input`، `address-picker`، `postal-code-input`، `video-player`، `course-outline`، `lesson-note`، `function-plot`، `hotspot-figure`، `quiz`، `tool-call`، `sources`، `model-picker`، `wheel-date-picker`، `birthday-picker`، `bill-input`، `legal-id-input`، `installment-calculator`، `currency-toggle`، `shipping-methods`، `color-picker`، `signature-pad`، `mention-input`
+
+### [بلاک‌ها](https://vibefarsi.ir/blocks) (46)
+
+**صفحات فروشگاه**
+
+`hero`، `features`، `faq`، `cta`، `banner`، `navbar`، `steps`، `product-grid`، `blog-grid`، `comparison`، `footer`، `trust-badges`، `navbar-shop`، `cart-drawer`، `product-detail`، `order-tracking`، `reviews`
+
+**ورود و پنل**
+
+`auth-card`، `dashboard-stats`، `signup-card`
+
+**گزینه جایگزین در بازطراحی بعدی**
+
+`pricing`، `stats`، `testimonials`، `logo-cloud`، `feature-split`، `bento`، `team`، `contact`، `hero-split`، `hero-search`، `footer-minimal`، `footer-mega`، `footer-centered`، `pricing-single`، `pricing-rows`، `testimonial-spotlight`، `navbar-floating`، `navbar-mega`، `login-split`، `social-links`
+
+**فعلاً خارج از نیاز فروشگاه یا تکراری**
+
+`newsletter`، `hero-app`، `pricing-usage`، `testimonials-wall`، `testimonials-marquee`، `app-download`
+
+### [انیمیشن‌ها](https://vibefarsi.ir/animations) (75)
+
+**معادل محلی در رابط**
+
+`typewriter`، `marquee`، `reveal`، `flip-card`، `icon-swap`، `like-button`، `arrow-link`
+
+**گزینه سبک برای بازخورد کاربر در صورت نیاز**
+
+`counter`، `animated-tabs`، `animated-list`، `loading-dots`، `progress-ring`، `success-check`، `scroll-progress`، `number-pop`، `notification-badge`، `panel-reveal`، `error-shake`، `clear-input`، `skeleton-reveal`، `image-reveal`
+
+**فعلاً خارج از نیاز فروشگاه یا تکراری**
+
+`text-shimmer`، `blur-text`، `border-beam`، `shine-button`، `dock`، `orbit`، `tilt-card`، `word-rotate`، `text-scramble`، `odometer`، `ripple-button`، `magnetic-button`، `meteors`، `spotlight-card`، `grid-reveal`، `text-reveal`، `highlight-text`، `gradient-text`، `animated-beam`، `confetti`، `swipe-to-confirm`، `terminal`، `card-stack`، `morph-button`، `compare-slider`، `scratch-card`، `sparkles`، `pulse-button`، `cursor-follow`، `number-wheel`، `pin-list`، `radial-intro`، `text-loop`، `curved-loop`، `text-swap`، `page-slide`، `avatar-hover`، `fab-morph`، `thinking-states`، `reasoning-stream`، `streaming-text`، `matrix-loader`، `banner-stack`، `line-rise`، `scroll-fill-text`، `glitch-text`، `ken-burns`، `image-trail`، `image-lens`، `fill-button`، `roll-button`، `cursor-ring`، `hero-intro`، `hero-parallax`
+
+## مصرف واقعی اجزای محلی
+
+نمونه‌های زیر از import مستقیم فایل‌های src/components/vibefarsi استخراج شده‌اند. فعال بودن هر صفحه به تنظیمات و داده‌ها نیز بستگی دارد.
+
+| جزء | تعداد فایل مصرف‌کننده | نمونه |
+|---|---|---|
+| Accordion | 2 | ProductDetailPage، StorefrontPage |
+| Alert | 2 | AuthModal، ProfilePersonalTab |
+| ArrowLink | 1 | StorefrontPage |
+| BannerCarousel | 2 | StorefrontPage، AdminBannersView |
+| BorderBeam | 0 | بدون استفاده مستقیم |
+| Breadcrumb | 5 | BestSellersPage، CategoryDetailPage، NotFoundPage |
+| ConfirmModal | 16 | ProfileSupportTab، RichContentEditor، AdminAnnouncementsView |
+| FlashSaleCountdown | 0 | بدون استفاده مستقیم |
+| FlipCard3D | 1 | ProfileLoyaltyTab |
+| GridPattern | 1 | StorefrontPage |
+| HolidayThemeBanner | 1 | Header |
+| LikeButton | 3 | BlogDetailPage، BlogListPage، StorefrontPage |
+| LoadingState | 27 | BestSellersPage، CategoryDetailPage، OffersPage |
+| ModalCloseButton | 31 | AnnouncementPopupModal، AuthModal، CartDrawer |
+| NotificationContext | 45 | App، BlogDetailPage، HelpDetailPage |
+| OtpField | 1 | AuthModal |
+| PasswordInput | 2 | AuthModal، ProfileSecurityTab |
+| PersianCharts | 1 | AdminBIAnalyticsView |
+| PersianJalaliCalendar | 2 | AdminBIAnalyticsView، AdminCalendarView |
+| ProgressRing | 0 | بدون استفاده مستقیم |
+| QuantitySelector | 4 | ProductDetailPage، VirtualNumbersPage، ProductCard |
+| QuickServicesGrid | 0 | بدون استفاده مستقیم |
+| RangeSlider | 1 | CategoryDetailPage |
+| ScrollReveal | 3 | NotFoundPage، ProductDetailPage، StorefrontPage |
+| ScrollingAnnouncement | 4 | StorefrontPage، Header، HolidayThemeBanner |
+| SearchInput | 31 | BestSellersPage، BlogListPage، CategoryDetailPage |
+| ShimmerButton | 0 | بدون استفاده مستقیم |
+| StarRating | 0 | بدون استفاده مستقیم |
+| Stepper | 1 | OrderProgress |
+| ToggleSwitch | 19 | ProductReviewsSection، ProfileSupportTab، AdminAnnouncementsView |
+| Tooltip | 0 | بدون استفاده مستقیم |
+| TypewriterText | 1 | StorefrontPage |

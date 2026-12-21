@@ -28,6 +28,7 @@ import { CartDrawer } from '../components/CartDrawer'
 import { Header } from '../components/Header'
 import { OrderSuccessModal } from '../components/OrderSuccessModal'
 import { ProductCard } from '../components/ProductCard'
+import { Tribute } from '../components/Tribute'
 import { Accordion } from '../components/vibefarsi/Accordion'
 import { ArrowLink } from '../components/vibefarsi/ArrowLink'
 import {
@@ -1617,13 +1618,7 @@ export const StorefrontPage: React.FC<StorefrontPageProps> = ({
 
           {/* Bottom Copyright Strip */}
           <div className="border-t border-border/60 pt-6 text-center text-xs text-muted-foreground">
-            <p className="mb-3 inline-flex flex-wrap items-center justify-center gap-1 rounded-full bg-zinc-900 px-4 py-2 leading-6 text-white">
-              ساخته‌شده با مهر توسط
-              <strong className="text-pink-200">تیم آناهیکس</strong>
-              <span aria-hidden="true" className="text-base">
-                🎀
-              </span>
-            </p>
+            <Tribute placement="footer" />
             <p>
               © ۱۴۰۵ تمامی حقوق محفوظ است {brandName ? `| ${brandName}` : ''}{' '}
               {brandNameEn ? `(${brandNameEn})` : ''}

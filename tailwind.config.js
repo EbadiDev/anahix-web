@@ -1,3 +1,12 @@
+// Use independent scales without affecting fixed dimensions or arbitrary values.
+function spacingScale(variable) {
+  return ({ theme }) =>
+    Object.fromEntries(
+      Object.keys(theme('spacing'))
+        .filter((key) => Number(key) > 0)
+        .map((key) => [key, `calc(var(--${variable}-unit) * ${key})`]),
+    )
+}
 // Tailwind 3 needs an explicit opacity adapter for VibeFarsi OKLCH tokens.
 const token =
   (name) =>
@@ -19,6 +28,9 @@ export default {
       },
     },
     extend: {
+      padding: spacingScale('padding'),
+      margin: spacingScale('margin'),
+      borderWidth: { DEFAULT: 'var(--line)' },
       fontFamily: {
         sans: [
           'Vazirmatn Variable',

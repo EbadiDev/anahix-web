@@ -1,0 +1,4 @@
+:root {
+  --padding-unit: var(--spacing);
+  --padding-pill: calc(var(--padding-unit) * 2) calc(var(--padding-unit) * 4);
+}
