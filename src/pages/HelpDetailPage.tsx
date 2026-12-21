@@ -1,3 +1,4 @@
+import { writeMetadata } from '../lib/seo'
 import {
   Check,
   Clock,
@@ -94,20 +95,38 @@ export const HelpDetailPage: React.FC = () => {
 
   useEffect(() => {
     if (!slug) return
+    let active = true
     setIsLoading(true)
     api
       .getHelpGuideDetail(slug)
       .then((data) => {
+        if (!active) return
         setGuide(data)
-        document.title =
-          data.meta_title ||
-          `${data.title} | مرکز راهنمای ${getSiteBrandName('پلی شاپ')}`
+        writeMetadata({
+          title:
+            data.meta_title ||
+            [data.title, getSiteBrandName('آناهیکس')].join(' | '),
+          description: data.meta_description || data.excerpt || data.title,
+          type: 'article',
+          schema: {
+            '@type': 'Article',
+            headline: data.title,
+            datePublished: data.published_at,
+            dateModified: data.updated_at,
+          },
+        })
       })
       .catch((err) => {
+        if (!active) return
         console.error(err)
         navigate('/help')
       })
-      .finally(() => setIsLoading(false))
+      .finally(() => {
+        if (active) setIsLoading(false)
+      })
+    return () => {
+      active = false
+    }
   }, [slug, navigate])
 
   const handleCopyLink = () => {
@@ -241,7 +260,7 @@ export const HelpDetailPage: React.FC = () => {
               ) : siteLogoUrl ? (
                 <img
                   src={siteLogoUrl}
-                  alt={`لوگوی ${getSiteBrandName('پلی شاپ')}`}
+                  alt={`لوگوی ${getSiteBrandName('آناهیکس')}`}
                   className="w-6 h-6 rounded-full object-contain p-0.5 border border-border/80 bg-muted/20"
                 />
               ) : (
@@ -251,7 +270,7 @@ export const HelpDetailPage: React.FC = () => {
               )}
               <span className="font-bold text-foreground text-xs">
                 {guide.author_name ||
-                  `تیم پشتیبانی و فنی ${getSiteBrandName('پلی شاپ')}`}
+                  `تیم پشتیبانی و فنی ${getSiteBrandName('آناهیکس')}`}
               </span>
             </div>
             <span className="flex items-center gap-1 text-muted-foreground">
@@ -454,7 +473,7 @@ export const HelpDetailPage: React.FC = () => {
                       {guide.related_product_title}
                     </h3>
                     <p className="text-xs text-muted-foreground leading-relaxed">
-                      اکانت‌های قانونی {getSiteBrandName('پلی شاپ')} همراه با
+                      اکانت‌های قانونی {getSiteBrandName('آناهیکس')} همراه با
                       گارانتی تعویض و سرورهای اختصاصی بدون ریسک بلاک شدن تحویل
                       داده می‌شوند.
                     </p>
@@ -582,7 +601,7 @@ export const HelpDetailPage: React.FC = () => {
                   هنوز موفق به حل مشکل نشده‌اید؟
                 </h4>
                 <p className="text-[11px] text-muted-foreground leading-relaxed">
-                  اپراتورهای پشتیبانی فنی {getSiteBrandName('پلی شاپ')} آماده‌اند
+                  اپراتورهای پشتیبانی فنی {getSiteBrandName('آناهیکس')} آماده‌اند
                   خطای شما را به صورت دستی و اختصاصی بررسی نمایند.
                 </p>
                 <div className="space-y-2 pt-1">

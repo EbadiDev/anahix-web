@@ -1,3 +1,4 @@
+import { RouteMetadata, setHomeMetadata } from './lib/seo'
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { AnnouncementPopupModal } from './components/AnnouncementPopupModal'
@@ -133,14 +134,17 @@ export function App() {
         } catch {}
       }
 
-      // 1. Meta Title & Document Title
-      if (settings.meta_title) {
-        document.title = settings.meta_title
-      } else if (settings.site_name_fa) {
-        const en = settings.site_name_en ? ` (${settings.site_name_en})` : ''
-        document.title = `${settings.site_name_fa}${en} | پلتفرم تحویل فوری اشتراک‌های هوش مصنوعی`
-      }
-
+      setHomeMetadata({
+        title:
+          settings.meta_title ||
+          [
+            settings.site_name_fa || 'آناهیکس',
+            'خرید اشتراک و خدمات دیجیتال',
+          ].join(' | '),
+        description:
+          settings.meta_description ||
+          'اشتراک ابزارهای هوش مصنوعی، خدمات دیجیتال و شمارهٔ مجازی را در آناهیکس بررسی کنید.',
+      })
       // 2. FavIcon
       if (settings.site_favicon_url) {
         let link: HTMLLinkElement | null =
@@ -151,14 +155,6 @@ export function App() {
           document.head.appendChild(link)
         }
         link.href = cleanMediaUrl(settings.site_favicon_url)
-      }
-
-      // 3. Meta Description
-      if (settings.meta_description) {
-        const metaDesc = document.querySelector("meta[name='description']")
-        if (metaDesc) {
-          metaDesc.setAttribute('content', settings.meta_description)
-        }
       }
 
       // 4. Meta Keywords
@@ -206,6 +202,7 @@ export function App() {
   return (
     <NotificationProvider>
       <BrowserRouter>
+        <RouteMetadata />
         <Suspense fallback={PageLoadingFallback}>
           <Routes>
             {/* Public Storefront */}

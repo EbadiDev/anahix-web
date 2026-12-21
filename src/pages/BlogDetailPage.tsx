@@ -1,3 +1,4 @@
+import { writeMetadata } from '../lib/seo'
 import {
   BookOpen,
   Check,
@@ -89,20 +90,41 @@ export const BlogDetailPage: React.FC = () => {
 
   useEffect(() => {
     if (!slug) return
+    let active = true
     setIsLoading(true)
     api
       .getArticleDetail(slug)
       .then((data) => {
+        if (!active) return
         setArticle(data)
         // Set SEO Meta Title and Description
-        document.title =
-          data.meta_title || `${data.title} | ${getSiteBrandName('پلی شاپ')}`
+        writeMetadata({
+          title:
+            data.meta_title ||
+            [data.title, getSiteBrandName('آناهیکس')].join(' | '),
+          description: data.meta_description || data.excerpt || data.title,
+          type: 'article',
+          canonical: data.canonical_url,
+          image: data.cover_image,
+          schema: {
+            '@type': 'Article',
+            headline: data.title,
+            datePublished: data.published_at,
+            dateModified: data.updated_at,
+          },
+        })
       })
       .catch((err) => {
+        if (!active) return
         console.error(err)
         navigate('/blog')
       })
-      .finally(() => setIsLoading(false))
+      .finally(() => {
+        if (active) setIsLoading(false)
+      })
+    return () => {
+      active = false
+    }
   }, [slug, navigate])
 
   const handleCopyLink = () => {
@@ -258,7 +280,7 @@ export const BlogDetailPage: React.FC = () => {
                 ) : siteLogoUrl ? (
                   <img
                     src={siteLogoUrl}
-                    alt={`لوگوی ${getSiteBrandName('پلی شاپ')}`}
+                    alt={`لوگوی ${getSiteBrandName('آناهیکس')}`}
                     className="w-10 h-10 rounded-full object-contain p-1 border border-border/80 bg-muted/20 shadow-xs"
                   />
                 ) : (
@@ -407,7 +429,7 @@ export const BlogDetailPage: React.FC = () => {
                   </h4>
                   <p className="text-xs text-muted-foreground">
                     با پسندیدن این مطلب به ارتقای محتوای آموزشی{' '}
-                    {getSiteBrandName('پلی شاپ')} کمک می‌کنید.
+                    {getSiteBrandName('آناهیکس')} کمک می‌کنید.
                   </p>
                 </div>
                 <div className="flex items-center gap-3 shrink-0">
@@ -431,7 +453,7 @@ export const BlogDetailPage: React.FC = () => {
                     </h3>
                     <p className="text-xs text-muted-foreground leading-relaxed">
                       تحویل آنی اکانت قانونی، گارانتی تعویض تا آخرین روز اشتراک
-                      و پشتیبانی اختصاصی در {getSiteBrandName('پلی شاپ')}.
+                      و پشتیبانی اختصاصی در {getSiteBrandName('آناهیکس')}.
                     </p>
                     {article.related_product_price &&
                       article.related_product_price > 0 && (
@@ -591,7 +613,7 @@ export const BlogDetailPage: React.FC = () => {
                             {c.admin_reply && (
                               <div className="mr-3 p-3 rounded-xl bg-primary/60 dark:bg-primary/30 border-r-2 border-primary mt-2">
                                 <span className="font-bold text-primary block mb-0.5">
-                                  پاسخ تحریریه {getSiteBrandName('پلی شاپ')}:
+                                  پاسخ تحریریه {getSiteBrandName('آناهیکس')}:
                                 </span>
                                 <p className="text-slate-600 dark:text-slate-300">
                                   {c.admin_reply}
@@ -681,7 +703,7 @@ export const BlogDetailPage: React.FC = () => {
                     هنوز موفق به حل مشکل نشده‌اید؟
                   </h4>
                   <p className="text-xs text-muted-foreground leading-relaxed max-w-xs mx-auto">
-                    اپراتورهای پشتیبانی فنی {getSiteBrandName('پلی شاپ')}{' '}
+                    اپراتورهای پشتیبانی فنی {getSiteBrandName('آناهیکس')}{' '}
                     آماده‌اند خطای شما را به صورت دستی و اختصاصی بررسی نمایند.
                   </p>
                 </div>

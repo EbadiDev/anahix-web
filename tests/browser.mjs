@@ -53,6 +53,30 @@ try {
     await page.goto('http://127.0.0.1:3001' + path)
     await page.waitForSelector('#root > *', { timeout: 6000 })
     await page.waitForTimeout(300)
+    if (path === '/products/demo') {
+      await page.waitForSelector('#route-schema', {
+        state: 'attached',
+        timeout: 4000,
+      })
+      assert.equal(
+        JSON.parse(await page.locator('#route-schema').textContent()).offers
+          .price,
+        950000,
+      )
+      assert.equal(
+        await page.locator('meta[property="og:title"]').getAttribute('content'),
+        await page.title(),
+      )
+      assert.equal(
+        await page.locator('link[rel=canonical]').getAttribute('href'),
+        page.url(),
+      )
+    }
+    if (path === '/profile' || path === '/admin/dashboard')
+      assert.match(
+        await page.locator('meta[name=robots]').getAttribute('content'),
+        /noindex/,
+      )
     const overflow = []
     for (const width of [320, 360, 390, 430, 768, 1024, 1366, 1440, 1920]) {
       await page.setViewportSize({ width, height: 800 })

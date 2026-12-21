@@ -1,3 +1,4 @@
+import { absolute, writeMetadata } from '../lib/seo'
 import { offer, unavailable } from '../lib/catalog'
 import {
   AlertCircle,
@@ -127,38 +128,40 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
           plans.find((p: ProductPlan) => p.is_default) || plans[0] || null
         setSelectedPlan(def)
 
-        // Dynamic SEO Head injection
-        const brand = getSiteBrandName()
-        const seoTitle =
+        const title =
           prodData.seo?.meta_title ||
           prodData.meta_title ||
-          `خرید ${prodData.title_fa} (${prodData.title_en}) | تحویل قانونی و آنی - ${brand}`
-        const seoDesc =
+          [prodData.title_fa, getSiteBrandName('آناهیکس')].join(' | ')
+        const description =
           prodData.seo?.meta_description ||
           prodData.meta_description ||
           prodData.description_fa ||
-          `خرید اشتراک قانونی ${prodData.title_fa} با بهترین قیمت، فعال‌سازی فوری، ضمانت عدم قطعی و پشتیبانی شبانه‌روزی در ${brand}.`
-
-        document.title = seoTitle
-
-        // Update meta description
-        let metaDescEl = document.querySelector(
-          'meta[name="description"]',
-        ) as HTMLMetaElement | null
-        if (!metaDescEl) {
-          metaDescEl = document.createElement('meta')
-          metaDescEl.name = 'description'
-          document.head.appendChild(metaDescEl)
-        }
-        metaDescEl.content = seoDesc
-
-        // Update OpenGraph
-        const ogTitleEl = document.querySelector('meta[property="og:title"]')
-        if (ogTitleEl) ogTitleEl.setAttribute('content', seoTitle)
-        const ogDescEl = document.querySelector(
-          'meta[property="og:description"]',
-        )
-        if (ogDescEl) ogDescEl.setAttribute('content', seoDesc)
+          prodData.title_fa
+        const image = prodData.og_image_url || prodData.image_url
+        const price = offer(prodData, def).effectivePrice
+        writeMetadata({
+          title,
+          description,
+          image,
+          type: 'product',
+          schema: {
+            '@type': 'Product',
+            name: prodData.title_fa,
+            description,
+            image: absolute(image),
+            offers:
+              price > 0
+                ? {
+                    '@type': 'Offer',
+                    price: Math.round(price * 10),
+                    priceCurrency: 'IRR',
+                    availability: unavailable(prodData)
+                      ? 'https://schema.org/OutOfStock'
+                      : 'https://schema.org/InStock',
+                  }
+                : undefined,
+          },
+        })
       } catch (err: any) {
         if (isMounted) {
           setError(err.message || 'خطا در بارگذاری مشخصات محصول')
@@ -174,13 +177,6 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
       isMounted = false
     }
   }, [slug])
-
-  // Reset document title on unmount
-  useEffect(() => {
-    return () => {
-      document.title = `${getSiteBrandName()} | مرجع رسمی اشتراک‌های قانونی و شماره مجازی`
-    }
-  }, [])
 
   // Brand Icon helper
   const getBrandDetails = () => {

@@ -10,7 +10,8 @@
     "format": "biome format --write src",
     "check": "biome check --write src",
     "preview": "vite preview",
-    "test:browser": "node tests/browser.mjs"
+    "test:browser": "node tests/browser.mjs",
+    "sitemap": "bun scripts/sitemap.ts"
   },
   "dependencies": {
     "@fontsource-variable/outfit": "^5.3.1",
