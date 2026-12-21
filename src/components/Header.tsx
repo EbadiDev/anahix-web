@@ -506,7 +506,7 @@ export const Header: React.FC<HeaderProps> = ({
                     getSiteBrandName('') ||
                     'Logo'
                   }
-                  className="h-9 w-auto max-w-[120px] object-contain group-hover:scale-105 transition-transform"
+                  className="h-9 w-auto max-w-[120px] max-[479px]:max-w-[72px] object-contain group-hover:scale-105 transition-transform"
                 />
               ) : (
                 <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-primary-foreground font-black text-lg group-hover:scale-105 transition-transform font-latin">
@@ -812,9 +812,11 @@ export const Header: React.FC<HeaderProps> = ({
           <div className="flex items-center gap-2 sm:gap-2.5 shrink-0 whitespace-nowrap">
             {/* Authenticated Customer & Wallet Profile */}
             {customer ? (
-              <div className="relative shrink-0" ref={dropdownRef}>
+              <div className="min-[480px]:relative shrink-0" ref={dropdownRef}>
                 <button
                   type="button"
+                  aria-label="منوی حساب کاربری"
+                  aria-expanded={userDropdownOpen}
                   onClick={() => setUserDropdownOpen(!userDropdownOpen)}
                   className="flex items-center gap-1.5 sm:gap-2 rounded-control border border-border/60 bg-card hover:bg-muted/50 p-1 sm:px-2.5 text-xs transition-all shadow-control group cursor-pointer shrink-0"
                 >
@@ -863,7 +865,10 @@ export const Header: React.FC<HeaderProps> = ({
                 </button>
 
                 {userDropdownOpen && (
-                  <div className="absolute left-0 mt-2 w-64 rounded-surface border border-border bg-popover text-popover-foreground p-2 shadow-2xl z-50 animate-in fade-in zoom-in-95">
+                  <div
+                    data-account-menu
+                    className="absolute left-0 max-[479px]:left-2 max-[479px]:top-full max-[479px]:max-w-[calc(100vw-1rem)] max-h-[calc(100dvh-6rem)] overflow-y-auto mt-2 w-64 rounded-surface border border-border bg-popover text-popover-foreground p-2 shadow-2xl z-50 animate-in fade-in zoom-in-95"
+                  >
                     <div className="px-3 py-2 border-b border-border/60 text-right space-y-0.5">
                       <p className="text-xs font-black text-foreground">
                         {customer.full_name || 'کاربر گرامی'}
@@ -956,7 +961,7 @@ export const Header: React.FC<HeaderProps> = ({
                         )}
                       </Link>
 
-                      {/* Small Mobile ONLY: Notifications & Theme Switcher (< 425px) */}
+                      {/* Small Mobile ONLY: Notifications (< 425px) */}
                       <div className="min-[425px]:hidden pt-1 mt-1 border-t border-border/40 space-y-1">
                         <Link
                           to="/profile?tab=notifications"
@@ -977,13 +982,6 @@ export const Header: React.FC<HeaderProps> = ({
                             </span>
                           )}
                         </Link>
-
-                        <div className="flex items-center justify-between px-2.5 py-1.5 rounded-control text-xs font-bold text-foreground">
-                          <span className="text-muted-foreground text-[11px]">
-                            حالت شب / روز:
-                          </span>
-                          <ThemeToggle className="h-7 w-7" />
-                        </div>
                       </div>
 
                       {/* Admin Portal Link - STRICTLY ONLY for Admin from DB (Never shown to normal users) */}
@@ -1060,7 +1058,7 @@ export const Header: React.FC<HeaderProps> = ({
                 {notifDropdownOpen && (
                   <div
                     dir="rtl"
-                    className="absolute left-0 mt-2 w-80 sm:w-96 rounded-surface border border-border bg-popover text-popover-foreground shadow-2xl z-[100] p-3 space-y-2 animate-in fade-in zoom-in-95 duration-motion ease-motion"
+                    className="absolute left-0 mt-2 w-80 max-w-[calc(100vw-7rem)] sm:w-96 rounded-surface border border-border bg-popover text-popover-foreground shadow-2xl z-[100] p-3 space-y-2 animate-in fade-in zoom-in-95 duration-motion ease-motion"
                   >
                     {/* Header */}
                     <div className="flex items-center justify-between pb-2 border-b border-border/60 px-1">
@@ -1268,8 +1266,7 @@ export const Header: React.FC<HeaderProps> = ({
               </button>
             )}
 
-            {/* Dark / Light Mode Toggle (Header & Admin Panel) - (Hidden on < 425px, shown inside user dropdown) */}
-            <ThemeToggle className="h-8 w-8 sm:h-9 sm:w-9 shrink-0 max-[424px]:hidden" />
+            <ThemeToggle className="h-8 w-8 sm:h-9 sm:w-9 shrink-0" />
           </div>
         </div>
 

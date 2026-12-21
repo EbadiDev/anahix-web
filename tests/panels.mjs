@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { chromium } from 'playwright-core'
-import { checkTheme } from './assert-theme.mjs'
+import { checkHeader, checkTheme } from './assert-theme.mjs'
 import { customer, report } from './panel-data.mjs'
 
 const base = 'http://127.0.0.1:3001'
@@ -55,6 +55,7 @@ const shot = async (name) => {
 try {
   await page.goto(base)
   await checkTheme(page, 'footer')
+  await checkHeader(page, false)
   await page.getByRole('button', { name: 'تغییر تم' }).first().click()
   await page.getByRole('button', { name: 'ورود', exact: true }).first().click()
   const dialog = page.getByRole('dialog').first()
@@ -92,6 +93,8 @@ try {
     }
 
     if (name === 'admin') {
+      await checkHeader(page, true)
+      await checkTheme(page)
       const toggle = page.getByRole('button', { name: 'باز کردن منوی مدیریت' })
       await toggle.click()
       const menu = page.getByRole('dialog', { name: 'منوی مدیریت' })
@@ -184,7 +187,13 @@ try {
         if (['products', 'settings'].includes(id)) await shot(id)
         if (id === 'reviews')
           await page.getByRole('img', { name: 'امتیاز ۴ از ۵' }).waitFor()
-        if (id === 'settings') await checkTheme(page)
+        if (id === 'settings') {
+          await checkHeader(page, true)
+          await checkTheme(page)
+          await page.setViewportSize({ width: 1280, height: 800 })
+          await shot('settingsWide')
+          await page.setViewportSize({ width: 390, height: 800 })
+        }
         if (
           await page.evaluate(
             () => document.documentElement.scrollWidth > innerWidth + 1,

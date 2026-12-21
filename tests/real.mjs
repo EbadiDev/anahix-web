@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { chromium } from 'playwright-core'
+import { checkHeader, checkTheme } from './assert-theme.mjs'
 
 const base = 'http://127.0.0.1:3001'
 const email = process.env.PANEL_EMAIL,
@@ -87,12 +88,21 @@ try {
     )
   async function inspect(name) {
     await page.waitForTimeout(300)
+    const toggle = page.getByRole('button', { name: 'تغییر تم', exact: true })
+    if ((await toggle.count()) !== 1)
+      failures.push([name, 'desktop theme count', await toggle.count()])
+    if (name === 'profile/settings' || name === 'admin/dashboard/settings') {
+      await checkHeader(page, true)
+      await checkTheme(page)
+    }
     const result = await page.evaluate(() => {
       const root = document.querySelector('.admin-workspace,.profile-workspace')
       return { inputs: root?.querySelectorAll('input,textarea,select').length }
     })
     await page.setViewportSize({ width: 360, height: 740 })
     await page.waitForTimeout(170)
+    if ((await toggle.count()) !== 1)
+      failures.push([name, 'mobile theme count', await toggle.count()])
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth - innerWidth,
     )

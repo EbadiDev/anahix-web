@@ -1,17 +1,9 @@
-import { Bell, LogOut, MessagesSquare, Moon, Shield } from 'lucide-react'
+import { Bell, ChevronLeft, LogOut, MessagesSquare, Shield } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import { ThemeToggle } from '../ThemeToggle'
 export function ProfileSettingsTab({ onLogout }: { onLogout: () => void }) {
   return (
     <div className="space-y-4">
       <div className="rounded-surface bg-card border border-border shadow-surface divide-y divide-border">
-        <div className="flex items-center gap-3 p-4 text-sm">
-          <Moon className="size-4" />
-          ظاهر فروشگاه
-          <div className="ms-auto">
-            <ThemeToggle />
-          </div>
-        </div>
         {[
           {
             id: 'notifications',
@@ -44,6 +36,10 @@ export function ProfileSettingsTab({ onLogout }: { onLogout: () => void }) {
                 {detail}
               </p>
             </div>
+            <ChevronLeft
+              aria-hidden="true"
+              className="size-4 shrink-0 ms-auto self-center text-muted-foreground"
+            />
           </Link>
         ))}
       </div>
