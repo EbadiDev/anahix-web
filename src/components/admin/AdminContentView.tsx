@@ -26,6 +26,7 @@ import {
 import type React from 'react'
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
+import { prepareImage } from '../../lib/media'
 import { api } from '../../services/api'
 import type {
   ArticleComment,
@@ -235,7 +236,7 @@ export const AdminContentView: React.FC<AdminContentViewProps> = ({
   const handleUploadCoverImage = async (file: File) => {
     setIsUploadingCoverImage(true)
     try {
-      const resp = await api.uploadMedia(file)
+      const resp = await api.uploadMedia(await prepareImage(file, 'article'))
       if (resp?.file_url) {
         setArticleForm((prev) => ({ ...prev, cover_image: resp.file_url }))
         notifySuccess('آپلود موفق تصویر', 'تصویر شاخص با موفقیت بارگذاری شد')
@@ -1101,7 +1102,7 @@ export const AdminContentView: React.FC<AdminContentViewProps> = ({
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between">
                     <label className="text-xs font-semibold text-foreground block">
-                      تصویر شاخص مقاله (Cover Image)
+                      تصویر شاخص مقاله (۱۲۰۰ × ۶۳۰ پیکسل، WebP)
                     </label>
                     <label className="text-[11px] font-bold text-brand hover:underline cursor-pointer flex items-center gap-1">
                       <Upload className="w-3 h-3" />

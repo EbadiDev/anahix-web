@@ -354,8 +354,11 @@ export const BlogDetailPage: React.FC = () => {
 
           {/* Featured Cover Image */}
           {article.cover_image && (
-            <div className="rounded-3xl overflow-hidden border border-border shadow-md max-h-[460px] bg-muted">
+            <div className="rounded-surface overflow-hidden border border-border shadow-surface aspect-[40/21] bg-muted">
               <img
+                width={1200}
+                height={630}
+                decoding="async"
                 src={article.cover_image}
                 alt={article.title}
                 className="w-full h-full object-cover"

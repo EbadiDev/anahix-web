@@ -96,10 +96,14 @@ export const BannerCarousel: React.FC<BannerCarouselProps> = ({
       onTouchMove={onTouchMove}
       onTouchEnd={onTouchEnd}
     >
-      <div className="relative w-full h-[270px] sm:h-[310px] md:h-[330px] overflow-hidden">
+      <div className="relative w-full aspect-[10/9] min-h-[270px] sm:aspect-[5/3] sm:max-h-[330px] overflow-hidden">
         {/* Full-bleed Background Image with smooth scale on hover */}
         {current.image_url ? (
           <img
+            width={1500}
+            height={900}
+            fetchPriority="high"
+            decoding="async"
             src={current.image_url}
             alt={current.title}
             className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"

@@ -37,6 +37,7 @@ import type React from 'react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { methods, modeFor } from '../../lib/delivery'
+import { prepareImage } from '../../lib/media'
 import { apiService } from '../../services/api'
 import type {
   AdminProduct,
@@ -736,7 +737,9 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({
     if (!file) return
     setUploadingProductImage(true)
     try {
-      const resp = await apiService.uploadMedia(file)
+      const resp = await apiService.uploadMedia(
+        await prepareImage(file, 'product'),
+      )
       setPImageURL(resp.file_url)
     } catch (err: any) {
       setProductFormError(err.message || 'خطا در بارگذاری عکس محصول')
@@ -752,7 +755,9 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({
     if (!file) return
     setUploadingProductIcon(true)
     try {
-      const resp = await apiService.uploadMedia(file)
+      const resp = await apiService.uploadMedia(
+        await prepareImage(file, 'icon'),
+      )
       setPIconURL(resp.file_url)
     } catch (err: any) {
       setProductFormError(err.message || 'خطا در بارگذاری آیکون محصول')
@@ -2596,8 +2601,9 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({
                       پیش‌نمایش کارت محصول
                     </summary>
                     <p className="my-2 leading-6">
-                      تصویر ۱۲۰۰ × ۷۲۰ و لوگوی شفاف ۲۵۶ × ۲۵۶ پیکسل. خرید در این
-                      پیش‌نمایش غیرفعال است.
+                      تصویر ۱۲۰۰ × ۷۲۰ و لوگوی شفاف ۲۵۶ × ۲۵۶ پیکسل. فایل‌های
+                      بزرگ JPEG و PNG به WebP تبدیل می‌شوند. خرید در این پیش‌نمایش
+                      غیرفعال است.
                     </p>
                     <div inert className="max-w-[330px] mx-auto">
                       <ProductCard
@@ -4379,7 +4385,7 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({
                           htmlFor="p-og-img"
                           className="font-bold text-foreground block mb-1"
                         >
-                          تصویر اشتراک‌گذاری اجتماعی (OG Image URL)
+                          تصویر اشتراک‌گذاری (۱۲۰۰ × ۶۳۰ پیکسل، JPEG یا PNG)
                         </label>
                         <input
                           id="p-og-img"

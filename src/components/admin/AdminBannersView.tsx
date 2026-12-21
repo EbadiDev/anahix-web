@@ -23,6 +23,7 @@ import {
 import type React from 'react'
 import { useEffect, useMemo, useState } from 'react'
 import { createPortal } from 'react-dom'
+import { prepareImage } from '../../lib/media'
 import { api } from '../../services/api'
 import type { BannerItem, ThemeSettings } from '../../types'
 import { toPersianDigits } from '../../utils/formatters'
@@ -410,7 +411,7 @@ export const AdminBannersView: React.FC = () => {
     if (!file) return
     setUploadingImage(true)
     try {
-      const resp = await api.uploadMedia(file)
+      const resp = await api.uploadMedia(await prepareImage(file, 'banner'))
       setEditingBanner((prev) => ({
         ...prev,
         image_url: resp.file_url,
@@ -1543,7 +1544,9 @@ export const AdminBannersView: React.FC = () => {
                   {/* Image URL & Upload button with live compact thumbnail preview */}
                   <div className="space-y-1.5 text-right">
                     <div className="flex items-center justify-between text-xs font-bold text-foreground">
-                      <span>آدرس تصویر بنر و پیش‌نمایش *</span>
+                      <span>
+                        تصویر بنر * (اسلایدر ۱۵۰۰ × ۹۰۰، با محتوای اصلی در مرکز)
+                      </span>
                       <label className="text-brand hover:underline cursor-pointer flex items-center gap-1 font-bold text-xs">
                         <Upload className="h-3.5 w-3.5" />
                         <span>آپلود تصویر جدید</span>

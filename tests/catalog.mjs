@@ -15,11 +15,11 @@ try {
       : route.abort()
   })
   const { data } = await (
-    await page.request.get(origin + '/api/v1/products')
+    await page.request.get(`${origin}/api/v1/products`)
   ).json()
   assert.ok(data.length)
   for (const p of data.slice(0, 3)) {
-    await page.goto(origin + '/products/' + p.slug)
+    await page.goto(`${origin}/products/${p.slug}`)
     await page
       .getByRole('heading', { name: p.title_fa, exact: true })
       .first()
@@ -49,7 +49,7 @@ try {
   await page.route('**/api/v1/products/sample', (route) =>
     route.fulfill({ json: { code: 200, data: demo } }),
   )
-  await page.goto(origin + '/products/sample')
+  await page.goto(`${origin}/products/sample`)
   const guide = page.getByRole('region', { name: 'راهنمای انتخاب' })
   const annual = guide.getByRole('button', { name: 'سالانه' })
   await annual.click()
@@ -77,7 +77,7 @@ try {
       },
     }),
   )
-  await page.goto(origin + '/category/all')
+  await page.goto(`${origin}/category/all`)
   await page.getByLabel('شیوه تحویل').selectOption('activation')
   await page
     .locator('span')
@@ -85,6 +85,25 @@ try {
     .first()
     .waitFor()
   assert.equal(await page.locator('a[href="/products/family"]').count(), 0)
+  await page
+    .locator('span')
+    .filter({ hasText: 'لینک تبدیل حساب' })
+    .first()
+    .scrollIntoViewIfNeeded()
+  const resized = await page.evaluate(async () => {
+    const { prepareImage } = await import('/src/lib/media.ts')
+    const canvas = document.createElement('canvas')
+    canvas.width = 512
+    canvas.height = 512
+    const png = await new Promise((resolve) => canvas.toBlob(resolve))
+    const file = await prepareImage(
+      new File([png], 'logo.png', { type: 'image/png' }),
+      'icon',
+    )
+    const bitmap = await createImageBitmap(file)
+    return [bitmap.width, bitmap.height, file.type]
+  })
+  assert.deepEqual(resized, [256, 256, 'image/webp'])
   await page.waitForTimeout(420)
   await page.screenshot({ path: 'node_modules/.cache/catalog.jpg' })
   assert.deepEqual(errors, [])

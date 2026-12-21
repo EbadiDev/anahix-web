@@ -136,7 +136,12 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
           prodData.meta_description ||
           prodData.description_fa ||
           prodData.title_fa
-        const image = prodData.og_image_url || prodData.image_url
+        const image =
+          prodData.seo?.og_image_url ||
+          prodData.og_image_url ||
+          prodData.image_url ||
+          prodData.banner_url ||
+          prodData.icon_url
         const price = offer(prodData, def).effectivePrice
         writeMetadata({
           title,

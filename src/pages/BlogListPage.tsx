@@ -232,6 +232,9 @@ export const BlogListPage: React.FC = () => {
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-0">
                   <div className="lg:col-span-7 relative h-64 sm:h-80 lg:h-auto overflow-hidden bg-muted">
                     <img
+                      width={1200}
+                      height={630}
+                      decoding="async"
                       src={featuredArticle.cover_image}
                       alt={featuredArticle.title}
                       className="w-full h-full object-cover group-hover:scale-105 duration-motion ease-motion transition-transform"
@@ -370,9 +373,12 @@ export const BlogListPage: React.FC = () => {
                       {/* Image */}
                       <Link
                         to={`/blog/${art.slug}`}
-                        className="block relative h-48 overflow-hidden bg-muted"
+                        className="block relative aspect-[40/21] overflow-hidden bg-muted"
                       >
                         <img
+                          width={1200}
+                          height={630}
+                          decoding="async"
                           src={art.cover_image}
                           alt={art.title}
                           loading="lazy"
