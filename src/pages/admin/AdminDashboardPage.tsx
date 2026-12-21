@@ -1,25 +1,75 @@
 import type React from 'react'
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { AdminAnnouncementsView } from '../../components/admin/AdminAnnouncementsView'
-import { AdminBannersView } from '../../components/admin/AdminBannersView'
-import { AdminBIAnalyticsView } from '../../components/admin/AdminBIAnalyticsView'
-import { AdminCalendarView } from '../../components/admin/AdminCalendarView'
-import { AdminContentView } from '../../components/admin/AdminContentView'
-import { AdminCoreSettingsView } from '../../components/admin/AdminCoreSettingsView'
-import { AdminCouponsView } from '../../components/admin/AdminCouponsView'
-import { AdminLoyaltyTiersView } from '../../components/admin/AdminLoyaltyTiersView'
-import { AdminOperationsCenterView } from '../../components/admin/AdminOperationsCenterView'
-import { AdminOrdersTableView } from '../../components/admin/AdminOrdersTableView'
+
 import {
   AdminSidebar,
   type AdminTabType,
 } from '../../components/admin/AdminSidebar'
-import { AdminSupportAndReviewsView } from '../../components/admin/AdminSupportAndReviewsView'
-import { AdminUsersView } from '../../components/admin/AdminUsersView'
+
 import { Header } from '../../components/Header'
 import { apiService } from '../../services/api'
 
+const AdminAnnouncementsView = lazy(() =>
+  import('../../components/admin/AdminAnnouncementsView').then((module) => ({
+    default: module.AdminAnnouncementsView,
+  })),
+)
+const AdminBannersView = lazy(() =>
+  import('../../components/admin/AdminBannersView').then((module) => ({
+    default: module.AdminBannersView,
+  })),
+)
+const AdminBIAnalyticsView = lazy(() =>
+  import('../../components/admin/AdminBIAnalyticsView').then((module) => ({
+    default: module.AdminBIAnalyticsView,
+  })),
+)
+const AdminCalendarView = lazy(() =>
+  import('../../components/admin/AdminCalendarView').then((module) => ({
+    default: module.AdminCalendarView,
+  })),
+)
+const AdminContentView = lazy(() =>
+  import('../../components/admin/AdminContentView').then((module) => ({
+    default: module.AdminContentView,
+  })),
+)
+const AdminCoreSettingsView = lazy(() =>
+  import('../../components/admin/AdminCoreSettingsView').then((module) => ({
+    default: module.AdminCoreSettingsView,
+  })),
+)
+const AdminCouponsView = lazy(() =>
+  import('../../components/admin/AdminCouponsView').then((module) => ({
+    default: module.AdminCouponsView,
+  })),
+)
+const AdminLoyaltyTiersView = lazy(() =>
+  import('../../components/admin/AdminLoyaltyTiersView').then((module) => ({
+    default: module.AdminLoyaltyTiersView,
+  })),
+)
+const AdminOperationsCenterView = lazy(() =>
+  import('../../components/admin/AdminOperationsCenterView').then((module) => ({
+    default: module.AdminOperationsCenterView,
+  })),
+)
+const AdminOrdersTableView = lazy(() =>
+  import('../../components/admin/AdminOrdersTableView').then((module) => ({
+    default: module.AdminOrdersTableView,
+  })),
+)
+const AdminSupportAndReviewsView = lazy(() =>
+  import('../../components/admin/AdminSupportAndReviewsView').then(
+    (module) => ({ default: module.AdminSupportAndReviewsView }),
+  ),
+)
+const AdminUsersView = lazy(() =>
+  import('../../components/admin/AdminUsersView').then((module) => ({
+    default: module.AdminUsersView,
+  })),
+)
 export const AdminDashboardPage: React.FC = () => {
   const navigate = useNavigate()
   const [activeTab, setActiveTab] = useState<AdminTabType>('bi-analytics')
@@ -91,80 +141,90 @@ export const AdminDashboardPage: React.FC = () => {
 
         {/* View Content Container */}
         <div className="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 flex-1">
-          {/* TAB: BI & ANALYTICS DASHBOARD */}
-          {activeTab === 'bi-analytics' && <AdminBIAnalyticsView />}
+          <Suspense
+            fallback={
+              <p
+                role="status"
+                className="p-6 text-center text-muted-foreground"
+              >
+                در حال بارگذاری بخش مدیریت…
+              </p>
+            }
+          >
+            {activeTab === 'bi-analytics' && <AdminBIAnalyticsView />}
 
-          {/* TAB: JALALI CALENDAR & HOLIDAYS */}
-          {activeTab === 'calendar' && <AdminCalendarView />}
+            {/* TAB: JALALI CALENDAR & HOLIDAYS */}
+            {activeTab === 'calendar' && <AdminCalendarView />}
 
-          {/* TAB: BANNERS & PROMOTIONS MANAGEMENT */}
-          {activeTab === 'banners' && <AdminBannersView />}
+            {/* TAB: BANNERS & PROMOTIONS MANAGEMENT */}
+            {activeTab === 'banners' && <AdminBannersView />}
 
-          {/* TAB: ANNOUNCEMENTS & POPUP BROADCAST ENGINE (STANDALONE DESK) */}
-          {activeTab === 'announcements' && <AdminAnnouncementsView />}
+            {/* TAB: ANNOUNCEMENTS & POPUP BROADCAST ENGINE (STANDALONE DESK) */}
+            {activeTab === 'announcements' && <AdminAnnouncementsView />}
 
-          {/* TAB: COUPONS & DISCOUNT ENGINE */}
-          {activeTab === 'coupons' && <AdminCouponsView />}
+            {/* TAB: COUPONS & DISCOUNT ENGINE */}
+            {activeTab === 'coupons' && <AdminCouponsView />}
 
-          {/* TAB: VIP CLUB & LOYALTY TIERS */}
-          {activeTab === 'loyalty-tiers' && <AdminLoyaltyTiersView />}
+            {/* TAB: VIP CLUB & LOYALTY TIERS */}
+            {activeTab === 'loyalty-tiers' && <AdminLoyaltyTiersView />}
 
-          {/* TAB: 360-DEGREE USER MANAGEMENT */}
-          {activeTab === 'users' && <AdminUsersView />}
+            {/* TAB: 360-DEGREE USER MANAGEMENT */}
+            {activeTab === 'users' && <AdminUsersView />}
 
-          {/* TAB: ENHANCED ALL-ORDERS MANAGEMENT TABLE */}
-          {activeTab === 'all-orders' && <AdminOrdersTableView />}
+            {/* TAB: ENHANCED ALL-ORDERS MANAGEMENT TABLE */}
+            {activeTab === 'all-orders' && <AdminOrdersTableView />}
 
-          {/* TAB: BLOG & KNOWLEDGE BASE SEO ENGINE */}
-          {activeTab === 'content' && <AdminContentView />}
+            {/* TAB: BLOG & KNOWLEDGE BASE SEO ENGINE */}
+            {activeTab === 'content' && <AdminContentView />}
 
-          {/* UNIFIED OPERATIONS, PRODUCTS & DELIVERY DESK */}
-          {(activeTab === 'products' ||
-            activeTab === 'delivery' ||
-            activeTab === 'queue' ||
-            activeTab === 'virtual-numbers') && (
-            <AdminOperationsCenterView
-              initialTab={
-                activeTab === 'delivery'
-                  ? 'bot-settings'
-                  : activeTab === 'queue'
-                    ? 'queue'
-                    : activeTab === 'virtual-numbers'
-                      ? 'virtual-numbers'
-                      : 'products'
-              }
-              onQueueCountUpdated={setQueueCount}
-            />
-          )}
+            {/* UNIFIED OPERATIONS, PRODUCTS & DELIVERY DESK */}
+            {(activeTab === 'products' ||
+              activeTab === 'delivery' ||
+              activeTab === 'queue' ||
+              activeTab === 'virtual-numbers') && (
+              <AdminOperationsCenterView
+                initialTab={
+                  activeTab === 'delivery'
+                    ? 'bot-settings'
+                    : activeTab === 'queue'
+                      ? 'queue'
+                      : activeTab === 'virtual-numbers'
+                        ? 'virtual-numbers'
+                        : 'products'
+                }
+                onQueueCountUpdated={setQueueCount}
+              />
+            )}
 
-          {/* TAB: SUPPORT, TICKETS & REVIEWS (UNIFIED CUSTOMER RELATIONS DESK) */}
-          {(activeTab === 'support' ||
-            activeTab === 'tickets' ||
-            activeTab === 'reviews') && (
-            <AdminSupportAndReviewsView
-              adminUser={adminUser}
-              initialTab={activeTab === 'reviews' ? 'reviews' : 'tickets'}
-              onTicketsCountUpdated={setTicketsPendingCount}
-              onReviewsStatsUpdated={(stats) =>
-                setReviewsPendingCount(stats.pending_reviews)
-              }
-            />
-          )}
+            {/* TAB: SUPPORT, TICKETS & REVIEWS (UNIFIED CUSTOMER RELATIONS DESK) */}
+            {(activeTab === 'support' ||
+              activeTab === 'tickets' ||
+              activeTab === 'reviews') && (
+              <AdminSupportAndReviewsView
+                adminUser={adminUser}
+                initialTab={activeTab === 'reviews' ? 'reviews' : 'tickets'}
+                onTicketsCountUpdated={setTicketsPendingCount}
+                onReviewsStatsUpdated={(stats) =>
+                  setReviewsPendingCount(stats.pending_reviews)
+                }
+              />
+            )}
 
-          {/* TAB: SYSTEM & CORE CONFIGURATION (UNIFIED SETTINGS DESK) */}
-          {activeTab === 'settings' && <AdminCoreSettingsView />}
-          {activeTab === ('billing' as any) && (
-            <AdminCoreSettingsView initialSubTab="billing" />
-          )}
-          {activeTab === ('sms-gateway' as any) && (
-            <AdminCoreSettingsView initialSubTab="sms" />
-          )}
-          {activeTab === ('system' as any) && (
-            <AdminCoreSettingsView initialSubTab="gateways" />
-          )}
-          {activeTab === ('audit-logs' as any) && (
-            <AdminCoreSettingsView initialSubTab="audit-logs" />
-          )}
+            {/* TAB: SYSTEM & CORE CONFIGURATION (UNIFIED SETTINGS DESK) */}
+            {activeTab === 'settings' && <AdminCoreSettingsView />}
+            {activeTab === ('billing' as any) && (
+              <AdminCoreSettingsView initialSubTab="billing" />
+            )}
+            {activeTab === ('sms-gateway' as any) && (
+              <AdminCoreSettingsView initialSubTab="sms" />
+            )}
+            {activeTab === ('system' as any) && (
+              <AdminCoreSettingsView initialSubTab="gateways" />
+            )}
+            {activeTab === ('audit-logs' as any) && (
+              <AdminCoreSettingsView initialSubTab="audit-logs" />
+            )}
+          </Suspense>
         </div>
       </div>
     </div>

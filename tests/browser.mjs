@@ -229,6 +229,27 @@ try {
   await page.waitForTimeout(400)
   if (process.env.REVIEW_PATH === 'profile')
     await page.screenshot({ path: 'node_modules/.cache/review.jpg' })
+
+  customer.is_admin = true
+  await page.evaluate(
+    (user) =>
+      localStorage.setItem('anahix_customer_user', JSON.stringify(user)),
+    customer,
+  )
+  await page.route('**/admin/bi/overview*', (route) =>
+    route.fulfill({
+      status: 503,
+      json: { code: 503, msg: 'خطای آزمایشی گزارش' },
+    }),
+  )
+  await page.goto('http://127.0.0.1:3001/admin/dashboard')
+  await page
+    .getByText('خطای آزمایشی گزارش', { exact: false })
+    .first()
+    .waitFor({ timeout: 6000 })
+  await page.waitForTimeout(300)
+  if (process.env.REVIEW_PATH === 'admin')
+    await page.screenshot({ path: 'node_modules/.cache/review.jpg' })
   assert.deepEqual(failures, [])
 } finally {
   await browser.close()
