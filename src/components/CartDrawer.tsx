@@ -1,3 +1,4 @@
+import { useDialogFocus } from '../lib/useDialogFocus'
 import {
   AlertCircle,
   ArrowLeft,
@@ -203,6 +204,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
     }, 6000)
   }
 
+  const dialogRef = useDialogFocus(isOpen)
   useEffect(() => {
     return () => {
       if (errorTimerRef.current) clearTimeout(errorTimerRef.current)
@@ -389,7 +391,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
   // Close on Escape key press
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
+      if (e.key === 'Escape' && !isAuthModalOpen && !isTopupModalOpen) {
         onClose()
       }
     }
@@ -397,7 +399,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
       window.addEventListener('keydown', handleKeyDown)
     }
     return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [isOpen, onClose])
+  }, [isOpen, onClose, isAuthModalOpen, isTopupModalOpen])
 
   const handleApplyCoupon = async (codeToApply?: string) => {
     const code = (codeToApply || couponCodeInput).trim().toUpperCase()
@@ -543,6 +545,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
 
   // Submit Handler
   const handleFinalSubmit = async () => {
+    if (isSubmitting || isCheckingStock) return
     setSubmitError(null)
 
     if (hasOutOfStockItems) {
@@ -690,6 +693,11 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
 
   return createPortal(
     <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="سبد خرید"
+      tabIndex={-1}
+      ref={dialogRef}
       className="fixed inset-0 flex items-center justify-center sm:p-4 md:p-6 overflow-hidden"
       style={{
         position: 'fixed',
@@ -698,7 +706,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
         right: 0,
         bottom: 0,
         width: '100vw',
-        height: '100vh',
+        height: '100dvh',
         zIndex: 2147483600,
       }}
       dir="rtl"

@@ -1,3 +1,4 @@
+import { useDialogFocus } from '../lib/useDialogFocus'
 import {
   AlertCircle,
   Coins,
@@ -71,6 +72,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
   const [loyaltyProfile, setLoyaltyProfile] =
     useState<CustomerLoyaltyProfile | null>(null)
 
+  const dialogRef = useDialogFocus(true)
   useEffect(() => {
     if (customer?.phone) {
       apiService
@@ -134,6 +136,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
+    if (loading) return
     setErrorMsg('')
 
     const mobCheck = validateIranianMobile(phone)
@@ -208,9 +211,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
         )
       case 'credit-card':
       case 'zarinpal':
-        return (
-          <CreditCard className="h-5 w-5 text-primary" />
-        )
+        return <CreditCard className="h-5 w-5 text-primary" />
       case 'bank':
         return <Landmark className="h-5 w-5 text-primary" />
       case 'bitcoin':
@@ -223,6 +224,11 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
 
   return createPortal(
     <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="پرداخت"
+      tabIndex={-1}
+      ref={dialogRef}
       className="fixed inset-0 z-[99999] flex items-center justify-center bg-black/75 p-4 backdrop-blur-md animate-in fade-in-0"
       style={{ top: 0, left: 0, right: 0, bottom: 0 }}
       onClick={onClose}

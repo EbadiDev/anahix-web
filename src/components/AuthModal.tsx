@@ -1,3 +1,4 @@
+import { useDialogFocus } from '../lib/useDialogFocus'
 import {
   ArrowRight,
   KeyRound,
@@ -100,6 +101,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   const [timerSeconds, setTimerSeconds] = useState(120)
   const [canResend, setCanResend] = useState(false)
 
+  const dialogRef = useDialogFocus(isOpen)
   useEffect(() => {
     if (isOpen) {
       setAuthMode(initialMode)
@@ -583,6 +585,11 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
   return createPortal(
     <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="ورود و ثبت‌نام"
+      tabIndex={-1}
+      ref={dialogRef}
       dir="rtl"
       className="fixed inset-0 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-fade-in-up"
       style={{
@@ -592,11 +599,11 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         right: 0,
         bottom: 0,
         width: '100vw',
-        height: '100vh',
+        height: '100dvh',
         zIndex: 2147483647,
       }}
     >
-      <div className="relative w-full max-w-md overflow-hidden rounded-surface border border-border/80 bg-card p-6 sm:p-8 shadow-overlay text-card-foreground">
+      <div className="relative w-full max-w-md max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain rounded-surface border border-border/80 bg-card p-6 sm:p-8 shadow-overlay text-card-foreground">
         {/* Glow ambient background in Graphite style */}
         <div className="pointer-events-none absolute -top-20 -right-20 h-44 w-44 rounded-full bg-brand/10 blur-3xl" />
         <div className="pointer-events-none absolute -bottom-20 -left-20 h-44 w-44 rounded-full bg-foreground/5 blur-3xl" />
