@@ -1,8 +1,8 @@
 import type React from 'react'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { LoadingState } from '../components/vibefarsi/LoadingState'
-import { apiService } from '../services/api'
+import { apiService, normalizeOrderDetail } from '../services/api'
 import type { Order } from '../types'
 
 interface PaymentCallbackPageProps {
@@ -16,7 +16,14 @@ export const PaymentCallbackPage: React.FC<PaymentCallbackPageProps> = ({
   const navigate = useNavigate()
   const [error, setError] = useState<string | null>(null)
 
+  const callback = useRef(onOrderUpdated)
   useEffect(() => {
+    callback.current = onOrderUpdated
+  }, [onOrderUpdated])
+  const [attempt, retry] = useState(0)
+  useEffect(() => {
+    let active = true
+    setError(null)
     const code =
       searchParams.get('paymentCode') || searchParams.get('code') || ''
     const refid =
@@ -54,11 +61,14 @@ export const PaymentCallbackPage: React.FC<PaymentCallbackPageProps> = ({
           },
         )
         const json = await res.json()
-        if (res.ok && json.code === 200 && json.data) {
-          if (onOrderUpdated) {
-            onOrderUpdated(json.data)
-          }
-          apiService.saveCustomerOrder(json.data)
+        if (!active) return
+        if (res.ok && json.code === 200 && json.data?.order_number) {
+          const previous = apiService
+            .getCustomerOrders()
+            .find((item) => item.order_no === json.data.order_number)
+          const order = normalizeOrderDetail(json.data, previous?.token)
+          apiService.saveCustomerOrder(order)
+          callback.current?.(order)
           navigate(
             `/track?order_no=${encodeURIComponent(json.data.order_number)}&payment_status=success`,
             { replace: true },
@@ -72,12 +82,17 @@ export const PaymentCallbackPage: React.FC<PaymentCallbackPageProps> = ({
           { replace: true },
         )
       } catch (err: any) {
-        setError(err.message || 'خطا در ارتباط با سرور تایید پرداخت')
+        if (active)
+          setError(err.message || 'خطا در ارتباط با سرور تایید پرداخت')
       }
     }
 
-    verify()
-  }, [searchParams, navigate, onOrderUpdated])
+    const timer = setTimeout(verify, 0)
+    return () => {
+      active = false
+      clearTimeout(timer)
+    }
+  }, [searchParams, navigate, attempt])
 
   return (
     <div
@@ -90,7 +105,16 @@ export const PaymentCallbackPage: React.FC<PaymentCallbackPageProps> = ({
             <span className="text-sm font-bold text-rose-500 block">
               خطا در فرآیند تایید پرداخت
             </span>
-            <p className="text-xs text-muted-foreground">{error}</p>
+            <p role="alert" className="text-xs text-muted-foreground">
+              {error}
+            </p>
+            <button
+              type="button"
+              onClick={() => retry((v) => v + 1)}
+              className="rounded-control bg-primary text-primary-foreground h-11 px-5 text-sm"
+            >
+              تلاش دوباره
+            </button>
           </div>
         ) : (
           <LoadingState

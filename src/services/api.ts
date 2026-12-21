@@ -273,6 +273,81 @@ function takeTurnstileToken(): string | undefined {
 
 let pendingTheme: Promise<ThemeSettings> | undefined
 
+export function normalizeOrderDetail(
+  d: Record<string, any>,
+  token?: string,
+): Order {
+  let status: OrderStatus = 'PAID'
+  const s = (d.status || '').toLowerCase()
+  if (s === 'completed') status = 'COMPLETED'
+  else if (
+    d.two_factor_status === 'requested' ||
+    s === 'awaiting_customer_action'
+  )
+    status = 'WAITING_CUSTOMER_2FA'
+  else if (s === 'processing' || d.two_factor_status === 'submitted')
+    status = 'PROCESSING'
+  else if (s === 'in_queue' || s === 'operator_queue') status = 'OPERATOR_QUEUE'
+  else if (s === 'pending_payment') status = 'PENDING_PAYMENT'
+  else if (s === 'failed') status = 'FAILED'
+  else if (s === 'refunded') status = 'REFUNDED'
+  else status = 'PAID'
+
+  let mode: DeliveryMode = 'INSTANT_LINK'
+  if (
+    d.delivery_type === 'manual_timed' ||
+    d.delivery_type === 'upgrade_existing'
+  ) {
+    mode = 'UPGRADE_EXISTING'
+  } else if (d.delivery_type === 'instant_account') {
+    mode = 'INSTANT_ACCOUNT'
+  }
+
+  let deliveredLink: string | undefined
+  let deliveredCreds: Order['delivered_credentials'] | undefined
+  if (
+    d.delivered_items &&
+    Array.isArray(d.delivered_items) &&
+    d.delivered_items.length > 0
+  ) {
+    const first = d.delivered_items[0]
+    if (first.payload?.startsWith('http')) {
+      deliveredLink = first.payload
+    } else if (first.payload) {
+      deliveredCreds = {
+        email: d.customer_email || 'اکانت اختصاصی',
+        password: first.payload,
+        notes: first.instructions,
+      }
+    }
+  }
+
+  return {
+    id: d.order_id,
+    order_no: d.order_number,
+    token: token,
+    product_id: d.order_id,
+    product_title:
+      d.delivered_items?.[0]?.product_title ||
+      (mode === 'UPGRADE_EXISTING'
+        ? 'ارتقای اشتراک روی اکانت شخصی'
+        : 'لایسنس آنی هوش مصنوعی'),
+    delivery_mode: mode,
+    amount_toman: Number(d.total_amount_toman || 0),
+    status: status,
+    payment_platform: d.payment_method || 'balance',
+    customer_phone: d.customer_phone || '',
+    account_email: d.customer_account_email || d.customer_email,
+    two_factor_prompt: d.two_factor_prompt,
+    two_factor_status: d.two_factor_status,
+    two_factor_requested_at: d.two_factor_requested_at,
+    delivered_link: deliveredLink,
+    delivered_credentials: deliveredCreds,
+    delivered_items: d.delivered_items,
+    created_at: d.created_at || new Date().toISOString(),
+  }
+}
+
 export const apiService = {
   async getProducts(search?: string, signal?: AbortSignal): Promise<Product[]> {
     const q = search?.trim()
@@ -540,12 +615,18 @@ export const apiService = {
     if (raw) {
       try {
         const parsed = JSON.parse(raw)
-        if (Array.isArray(parsed)) return parsed
+        if (Array.isArray(parsed))
+          return parsed.flatMap((item) =>
+            item?.order_no
+              ? [item]
+              : item?.order_number
+                ? [normalizeOrderDetail(item)]
+                : [],
+          )
       } catch {}
     }
     return []
   },
-
   saveCustomerOrder(order: Order) {
     const current = this.getCustomerOrders()
     const filtered = current.filter((o) => o.order_no !== order.order_no)
@@ -684,77 +765,7 @@ export const apiService = {
       throw new Error(json.msg || 'سفارش یافت نشد')
     }
 
-    const d = json.data
-    let status: OrderStatus = 'PAID'
-    const s = (d.status || '').toLowerCase()
-    if (s === 'completed') status = 'COMPLETED'
-    else if (
-      d.two_factor_status === 'requested' ||
-      s === 'awaiting_customer_action'
-    )
-      status = 'WAITING_CUSTOMER_2FA'
-    else if (s === 'processing' || d.two_factor_status === 'submitted')
-      status = 'PROCESSING'
-    else if (s === 'in_queue' || s === 'operator_queue')
-      status = 'OPERATOR_QUEUE'
-    else if (s === 'pending_payment') status = 'PENDING_PAYMENT'
-    else if (s === 'failed') status = 'FAILED'
-    else if (s === 'refunded') status = 'REFUNDED'
-    else status = 'PAID'
-
-    let mode: DeliveryMode = 'INSTANT_LINK'
-    if (
-      d.delivery_type === 'manual_timed' ||
-      d.delivery_type === 'upgrade_existing'
-    ) {
-      mode = 'UPGRADE_EXISTING'
-    } else if (d.delivery_type === 'instant_account') {
-      mode = 'INSTANT_ACCOUNT'
-    }
-
-    let deliveredLink: string | undefined
-    let deliveredCreds: Order['delivered_credentials'] | undefined
-    if (
-      d.delivered_items &&
-      Array.isArray(d.delivered_items) &&
-      d.delivered_items.length > 0
-    ) {
-      const first = d.delivered_items[0]
-      if (first.payload?.startsWith('http')) {
-        deliveredLink = first.payload
-      } else if (first.payload) {
-        deliveredCreds = {
-          email: d.customer_email || 'اکانت اختصاصی',
-          password: first.payload,
-          notes: first.instructions,
-        }
-      }
-    }
-
-    return {
-      id: d.order_id,
-      order_no: d.order_number,
-      token: token,
-      product_id: d.order_id,
-      product_title:
-        d.delivered_items?.[0]?.product_title ||
-        (mode === 'UPGRADE_EXISTING'
-          ? 'ارتقای اشتراک روی اکانت شخصی'
-          : 'لایسنس آنی هوش مصنوعی'),
-      delivery_mode: mode,
-      amount_toman: Number(d.total_amount_toman || 0),
-      status: status,
-      payment_platform: d.payment_method || 'balance',
-      customer_phone: d.customer_phone || '',
-      account_email: d.customer_account_email || d.customer_email,
-      two_factor_prompt: d.two_factor_prompt,
-      two_factor_status: d.two_factor_status,
-      two_factor_requested_at: d.two_factor_requested_at,
-      delivered_link: deliveredLink,
-      delivered_credentials: deliveredCreds,
-      delivered_items: d.delivered_items,
-      created_at: d.created_at || new Date().toISOString(),
-    }
+    return normalizeOrderDetail(json.data, token)
   },
 
   async submitOrderTwoFactor(

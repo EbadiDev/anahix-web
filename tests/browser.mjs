@@ -295,6 +295,52 @@ try {
   await page.waitForTimeout(400)
   if (process.env.REVIEW_PATH === 'stock')
     await page.screenshot({ path: 'node_modules/.cache/review.jpg' })
+
+  await page.unroute('**/orders/check-stock')
+  await page.route('**/orders/check-stock', (route) =>
+    route.fulfill({
+      json: { code: 200, data: { all_in_stock: true, out_of_stock_items: [] } },
+    }),
+  )
+  await page.unroute('**/api/v1/orders')
+  const receipt = {
+    order_id: 'fixture',
+    order_number: 'TEST123',
+    total_amount_toman: 95000,
+    payment_method: 'fixture',
+    status: 'completed',
+  }
+  let callbacks = 0
+  await page.route('**/api/v1/orders', (route) => {
+    if (route.request().method() === 'POST') submissions++
+    return route.fulfill({
+      json: {
+        code: 200,
+        data: {
+          order_number: receipt.order_number,
+          access_token: 'test-only',
+          payment_url: '/payment/callback/payping?clientRefId=TEST123',
+        },
+      },
+    })
+  })
+  await page.route('**/api/v1/orders/TEST123*', (route) =>
+    route.fulfill({ json: { code: 200, data: receipt } }),
+  )
+  await page.route('**/payments/verify/payping*', (route) => {
+    callbacks++
+    return route.fulfill({ json: { code: 200, data: receipt } })
+  })
+  await submit.click({ timeout: 5000 })
+  await page.waitForURL('**/track?**', { timeout: 8000 })
+  assert.equal(submissions, 1)
+  assert.equal(callbacks, 1)
+  const saved = await page.evaluate(() =>
+    JSON.parse(localStorage.getItem('anahix_customer_orders')),
+  )
+  assert.equal(saved.length, 1)
+  assert.equal(saved[0].order_no, 'TEST123')
+  assert.equal(saved[0].token, 'test-only')
   await page.unroute('**/api/v1/auth/me')
   await page.route('**/api/v1/auth/me', (route) =>
     route.fulfill({ json: { code: 200, data: customer } }),
