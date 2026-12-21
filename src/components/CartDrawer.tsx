@@ -172,20 +172,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
   )
 
   // Payment method & customer phone state
-  const defaultGateway = payments.find((p) => p.is_default) ||
-    payments[0] || {
-      id: -1,
-      name: 'موجودی کیف پول (آنی)',
-      platform: 'balance',
-      is_default: true,
-      icon_type: 'wallet',
-      fee_percentage: 0,
-      description_fa: 'کسر مستقیم از موجودی حساب',
-    }
-
-  const [selectedPlatform, setSelectedPlatform] = useState<string>(
-    defaultGateway.platform || 'balance',
-  )
+  const [chosenPlatform, setSelectedPlatform] = useState('')
   const [phone, setPhone] = useState(() => {
     if (customer?.phone && !/^098[0-9a-f]{8}$/i.test(customer.phone)) {
       return customer.phone
@@ -224,6 +211,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
 
   // Auto-resolve customer profile, gateways, and public coupons from apiService
   useEffect(() => {
+    if (!isOpen) return
     if (customer) {
       setInternalCustomer(customer)
       if (customer.email && !emailAddress) setEmailAddress(customer.email)
@@ -516,32 +504,18 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
       return true
     })
 
-    if (filtered.length > 0) return filtered
-
-    return [
-      {
-        id: -1,
-        name: 'کیف پول / موجودی حساب',
-        name_fa: 'کیف پول / موجودی حساب',
-        platform: 'balance',
-        is_default: true,
-        fee_percentage: 0,
-        icon_type: 'wallet',
-        description_fa: 'پرداخت مستقیم و آنی از طریق شارژ کیف پول حساب کاربری',
-      },
-      {
-        id: 1,
-        name: 'درگاه پرداخت زرین‌پال (کارت‌های شتاب)',
-        name_fa: 'درگاه پرداخت زرین‌پال (کارت‌های شتاب)',
-        platform: 'zarinpal',
-        is_default: false,
-        fee_percentage: 0,
-        icon_type: 'credit-card',
-        description_fa:
-          'پرداخت امن اینترنتی با تمامی کارت‌های بانکی عضو شبکه شتاب',
-      },
-    ]
+    return filtered
   }, [payments, dbPayments])
+  const enabled = availableGateways.filter(
+    (g) => g.display_mode !== 'disabled_visible' && g.enable !== false,
+  )
+  const online = enabled.find((g) => g.platform !== 'balance')
+  const selectedPlatform =
+    (
+      enabled.find((g) => g.platform === chosenPlatform) ??
+      enabled.find((g) => g.is_default) ??
+      enabled[0]
+    )?.platform ?? ''
 
   // Submit Handler
   const handleFinalSubmit = async () => {
@@ -580,6 +554,10 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
     }
 
     // Balance check
+    if (!selectedPlatform) {
+      triggerError('روش پرداخت در دسترس نیست. دوباره تلاش کنید.')
+      return
+    }
     if (selectedPlatform === 'balance') {
       if (!isUserLoggedIn) {
         triggerError('جهت پرداخت از کیف پول ابتدا باید وارد حساب کاربری شوید.')
@@ -1237,6 +1215,14 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                     انتخاب روش پرداخت:
                   </label>
                   <div className="space-y-1.5">
+                    {!enabled.length && (
+                      <p
+                        role="status"
+                        className="text-xs text-muted-foreground"
+                      >
+                        در حال حاضر روش پرداختی در دسترس نیست.
+                      </p>
+                    )}
                     {availableGateways.map((p: PaymentGateway) => {
                       const isDisabled = p.display_mode === 'disabled_visible'
                       const isSelected =
@@ -1471,23 +1457,13 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                       <div className="flex items-center gap-2 pt-1">
                         <button
                           type="button"
+                          disabled={!online}
                           onClick={() => {
-                            const onlineGateway =
-                              availableGateways.find(
-                                (g) =>
-                                  g.platform !== 'balance' &&
-                                  g.display_mode !== 'disabled_visible',
-                              ) ||
-                              availableGateways.find(
-                                (g) => g.platform !== 'balance',
-                              )
-                            setSelectedPlatform(
-                              onlineGateway?.platform || 'zarinpal',
-                            )
+                            if (online) setSelectedPlatform(online.platform)
                           }}
                           className="px-3 py-1.5 rounded-control bg-primary hover:bg-primary-hover text-primary-foreground font-black text-xs duration-motion active:scale-95 shadow-control cursor-pointer"
                         >
-                          سوییچ به درگاه شاپرک
+                          انتخاب درگاه دیگر
                         </button>
                         <button
                           type="button"

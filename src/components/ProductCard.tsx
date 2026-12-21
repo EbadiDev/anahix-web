@@ -56,6 +56,8 @@ export const ProductCard: React.FC<ProductCardProps> = memo(
         return {
           icon: (
             <img
+              loading="lazy"
+              decoding="async"
               src={product.icon_url}
               alt={product.title_fa}
               className="h-7 w-7 object-contain group-hover:scale-110 transition-transform duration-200"
@@ -233,6 +235,8 @@ export const ProductCard: React.FC<ProductCardProps> = memo(
           <div className="relative h-44 sm:h-48 w-full overflow-hidden bg-zinc-950">
             {product.image_url ? (
               <img
+                loading="lazy"
+                decoding="async"
                 src={product.image_url}
                 alt={product.title_fa}
                 className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"

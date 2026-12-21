@@ -49,6 +49,10 @@ try {
             : []
     return route.fulfill({ json: { code: 200, msg: 'ok', data } })
   })
+  let paymentRequests = 0
+  page.on('request', (req) => {
+    if (new URL(req.url()).pathname === '/api/v1/payments') paymentRequests++
+  })
   for (const path of paths) {
     await page.goto('http://127.0.0.1:3001' + path)
     await page.waitForSelector('#root > *', { timeout: 6000 })
@@ -77,6 +81,7 @@ try {
         await page.locator('meta[name=robots]').getAttribute('content'),
         /noindex/,
       )
+    if (path === '/') assert.equal(paymentRequests, 0)
     const overflow = []
     for (const width of [320, 360, 390, 430, 768, 1024, 1366, 1440, 1920]) {
       await page.setViewportSize({ width, height: 800 })

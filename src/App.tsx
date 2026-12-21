@@ -6,13 +6,17 @@ import { AdminProtectedRoute } from './components/auth/AdminProtectedRoute'
 import { ProtectedRoute } from './components/auth/ProtectedRoute'
 import { NotificationProvider } from './components/vibefarsi/NotificationContext'
 import { NotFoundPage } from './pages/NotFoundPage'
-import { ProductDetailPage } from './pages/ProductDetailPage'
 import { StorefrontPage } from './pages/StorefrontPage'
 import { api, apiService } from './services/api'
 import type { Order, ThemeSettings } from './types'
 import { cleanMediaUrl } from './utils/brand'
 
 // Lazy-loaded route components for optimized bundle size & code-splitting
+const ProductDetailPage = lazy(() =>
+  import('./pages/ProductDetailPage').then((m) => ({
+    default: m.ProductDetailPage,
+  })),
+)
 const SetupPage = lazy(() =>
   import('./pages/SetupPage').then((m) => ({
     default: m.SetupPage,

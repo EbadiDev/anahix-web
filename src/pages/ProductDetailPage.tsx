@@ -50,7 +50,6 @@ import { apiService } from '../services/api'
 import type {
   CustomerProfile,
   Order,
-  PaymentGateway,
   ProductDetail,
   ProductPlan,
 } from '../types'
@@ -72,7 +71,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
   const cart = useCart()
 
   const [product, setProduct] = useState<ProductDetail | null>(null)
-  const [payments, setPayments] = useState<PaymentGateway[]>([])
+
   const [customer, setCustomer] = useState<CustomerProfile | null>(null)
   const [themeSettings, setThemeSettings] = useState<any>(null)
   const [loading, setLoading] = useState(true)
@@ -102,9 +101,9 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
       setLoading(true)
       setError(null)
       try {
-        const [prodData, paysData, custData, theme] = await Promise.all([
+        const [prodData, custData, theme] = await Promise.all([
           apiService.getProductBySlug(slug),
-          apiService.getPayments(),
+
           apiService.getCustomerProfile(),
           apiService.getThemeSettings().catch(() => null),
         ])
@@ -118,7 +117,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
         }
 
         setProduct(prodData)
-        setPayments(paysData)
+
         if (custData) setCustomer(custData)
         if (theme) setThemeSettings(theme)
 
@@ -184,6 +183,8 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
       return {
         icon: (
           <img
+            loading="lazy"
+            decoding="async"
             src={product.icon_url}
             alt={product.title_fa}
             className="h-8 w-8 object-contain"
@@ -1370,7 +1371,6 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
         isOpen={isCartOpen}
         onClose={() => setIsCartOpen(false)}
         customer={customer}
-        payments={payments}
         onSubmit={handleCartCheckoutSubmit}
       />
 

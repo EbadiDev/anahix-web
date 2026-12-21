@@ -49,7 +49,6 @@ import type {
   CustomerProfile,
   FooterTrustBadge,
   Order,
-  PaymentGateway,
   Product,
   ThemeSettings,
 } from '../types'
@@ -94,7 +93,7 @@ export const StorefrontPage: React.FC<StorefrontPageProps> = ({
   const [heroSideBanners, setHeroSideBanners] = useState<BannerData[]>([])
   const [flashSaleBanners, setFlashSaleBanners] = useState<BannerData[]>([])
   const [articles, setArticles] = useState<ArticleListItem[]>([])
-  const [payments, setPayments] = useState<PaymentGateway[]>([])
+
   const [isCartOpen, setIsCartOpen] = useState(false)
   const [scrolledPastHeader, setScrolledPastHeader] = useState(false)
   const footerRef = useRef<HTMLElement>(null)
@@ -234,7 +233,7 @@ export const StorefrontPage: React.FC<StorefrontPageProps> = ({
         })
         .catch((error) => console.warn('Storefront section unavailable', error))
     }
-    load(api.getPayments(), setPayments)
+
     load(api.getCustomerProfile(), setCustomer)
     load(api.getThemeSettings(), setThemeSettings)
     load(api.getBanners('main_slider'), setBanners)
@@ -753,6 +752,8 @@ export const StorefrontPage: React.FC<StorefrontPageProps> = ({
 
                         {sb.image_url && (
                           <img
+                            loading="lazy"
+                            decoding="async"
                             src={sb.image_url}
                             alt={sb.title}
                             className="w-12 h-12 rounded-control object-cover shrink-0 border border-border/60 group-hover:scale-105 transition-transform shadow-xs"
@@ -838,6 +839,8 @@ export const StorefrontPage: React.FC<StorefrontPageProps> = ({
                           }`}
                         >
                           <img
+                            loading="lazy"
+                            decoding="async"
                             src={fb.image_url}
                             alt={fb.title}
                             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
@@ -1122,6 +1125,8 @@ export const StorefrontPage: React.FC<StorefrontPageProps> = ({
                     >
                       <div className="relative h-44 sm:h-52 w-full overflow-hidden">
                         <img
+                          loading="lazy"
+                          decoding="async"
                           src={mb.image_url}
                           alt={mb.title}
                           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
@@ -1218,6 +1223,8 @@ export const StorefrontPage: React.FC<StorefrontPageProps> = ({
                         {art.cover_image && (
                           <div className="relative h-44 w-full overflow-hidden bg-muted">
                             <img
+                              loading="lazy"
+                              decoding="async"
                               src={art.cover_image}
                               alt={art.title}
                               className="h-full w-full object-cover group-hover:scale-105 duration-motion ease-motion transition-transform"
@@ -1343,6 +1350,8 @@ export const StorefrontPage: React.FC<StorefrontPageProps> = ({
               <div className="flex items-center gap-2.5">
                 {themeSettings?.site_logo_url ? (
                   <img
+                    loading="lazy"
+                    decoding="async"
                     src={cleanMediaUrl(themeSettings.site_logo_url)}
                     alt={brandName || 'Logo'}
                     className="h-9 w-auto max-w-[130px] object-contain"
@@ -1690,7 +1699,6 @@ export const StorefrontPage: React.FC<StorefrontPageProps> = ({
         isOpen={isCartOpen}
         onClose={() => setIsCartOpen(false)}
         customer={customer}
-        payments={payments}
         onSubmit={handleCartCheckoutSubmit}
       />
 
