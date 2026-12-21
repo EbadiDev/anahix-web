@@ -2141,7 +2141,7 @@ export const AdminCoreSettingsView: React.FC<AdminCoreSettingsViewProps> = ({
                                 <ShieldCheck className="w-6 h-6 text-emerald-600" />
                               </div>
                             </div>
-                            <span className="text-[9px] font-bold text-slate-800 text-center truncate w-full pt-1">
+                            <span className="text-[11px] font-bold text-slate-800 text-center truncate w-full pt-1">
                               {badge.title}
                             </span>
                           </div>
@@ -2301,7 +2301,7 @@ export const AdminCoreSettingsView: React.FC<AdminCoreSettingsViewProps> = ({
                     <Smartphone className="w-4 h-4 text-brand" />
                     <span>کلید وب‌سرویس سامانه پیامک (SMS.ir API Key):</span>
                   </span>
-                  <span className="px-1.5 py-0.5 rounded-control text-[9px] font-bold bg-brand/10 text-brand font-latin">
+                  <span className="px-1.5 py-0.5 rounded-control text-[11px] font-bold bg-brand/10 text-brand font-latin">
                     SMS Gateway
                   </span>
                 </div>
@@ -2377,7 +2377,7 @@ export const AdminCoreSettingsView: React.FC<AdminCoreSettingsViewProps> = ({
                     <CreditCard className="w-4 h-4 text-emerald-500" />
                     <span>مرچنت کد درگاه زرین‌پال / شاپرک:</span>
                   </span>
-                  <span className="px-1.5 py-0.5 rounded-control text-[9px] font-bold bg-emerald-500/10 text-emerald-500 font-latin">
+                  <span className="px-1.5 py-0.5 rounded-control text-[11px] font-bold bg-emerald-500/10 text-emerald-500 font-latin">
                     Payment Gateway
                   </span>
                 </div>
@@ -2437,7 +2437,7 @@ export const AdminCoreSettingsView: React.FC<AdminCoreSettingsViewProps> = ({
                     <Smartphone className="w-4 h-4 text-purple-500" />
                     <span>کلید وب‌سرویس سامانه شماره مجازی ۵SIM:</span>
                   </span>
-                  <span className="px-1.5 py-0.5 rounded-control text-[9px] font-bold bg-purple-500/10 text-purple-500 font-latin">
+                  <span className="px-1.5 py-0.5 rounded-control text-[11px] font-bold bg-purple-500/10 text-purple-500 font-latin">
                     5SIM.net API
                   </span>
                 </div>
@@ -2497,7 +2497,7 @@ export const AdminCoreSettingsView: React.FC<AdminCoreSettingsViewProps> = ({
                     <KeyRound className="w-4 h-4 text-primary" />
                     <span>شناسه کلاینت Google OAuth Client ID:</span>
                   </span>
-                  <span className="px-1.5 py-0.5 rounded-control text-[9px] font-bold bg-primary/10 text-primary font-latin">
+                  <span className="px-1.5 py-0.5 rounded-control text-[11px] font-bold bg-primary/10 text-primary font-latin">
                     Google Sign-In
                   </span>
                 </div>
@@ -3518,7 +3518,7 @@ export const AdminCoreSettingsView: React.FC<AdminCoreSettingsViewProps> = ({
       {/* CREATE / EDIT ANNOUNCEMENT MODAL */}
       {isAnnounceModalOpen &&
         createPortal(
-          <div className="fixed inset-0 z-[250] flex items-center justify-center p-3 sm:p-5 overflow-y-auto bg-background/85 backdrop-blur-md animate-in fade-in duration-200">
+          <div className="admin-overlay fixed inset-0 z-[250] flex items-center justify-center p-3 sm:p-5 overflow-y-auto bg-background/85 backdrop-blur-md animate-in fade-in duration-200">
             <div
               dir="rtl"
               className="w-full max-w-2xl bg-card rounded-surface border border-border/80 shadow-surface p-5 sm:p-6 space-y-4 text-right animate-in zoom-in-95 duration-200 text-foreground my-auto"

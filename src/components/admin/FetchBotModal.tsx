@@ -560,10 +560,10 @@ export const FetchBotModal: React.FC<FetchBotModalProps> = ({
   })
 
   return createPortal(
-    <div className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-5 overflow-y-auto bg-background/80 backdrop-blur-md animate-in fade-in duration-200">
+    <div className="admin-overlay fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-5 overflow-y-auto bg-background/80 backdrop-blur-md animate-in fade-in duration-200">
       <div
         dir="rtl"
-        className="relative w-full max-w-6xl bg-card rounded-surface border border-border/80 shadow-surface overflow-hidden flex flex-col max-h-[92vh] my-auto text-foreground"
+        className="relative w-full max-w-6xl bg-card rounded-surface border border-border/80 shadow-surface overflow-hidden flex flex-col max-h-[92dvh] my-auto text-foreground"
       >
         {/* Header */}
         <div className="p-4 sm:p-6 border-b border-border/60 flex items-center justify-between bg-muted/20">
@@ -894,10 +894,10 @@ export const FetchBotModal: React.FC<FetchBotModalProps> = ({
 
       {/* Pricing & Merchandising Drawer Modal */}
       {isConfigureOpen && selectedBotProduct && (
-        <div className="fixed inset-0 z-[110] flex items-center justify-center p-3 sm:p-5 overflow-y-auto bg-background/85 backdrop-blur-md animate-in fade-in duration-200">
+        <div className="admin-overlay fixed inset-0 z-[110] flex items-center justify-center p-3 sm:p-5 overflow-y-auto bg-background/85 backdrop-blur-md animate-in fade-in duration-200">
           <div
             dir="rtl"
-            className="relative w-full max-w-4xl bg-card rounded-surface border border-border/80 shadow-surface overflow-hidden flex flex-col max-h-[92vh] my-auto text-foreground"
+            className="relative w-full max-w-4xl bg-card rounded-surface border border-border/80 shadow-surface overflow-hidden flex flex-col max-h-[92dvh] my-auto text-foreground"
           >
             <div className="p-4 sm:p-6 border-b border-border/60 flex items-center justify-between bg-muted/20">
               <div className="flex items-center gap-2.5">
@@ -1314,7 +1314,7 @@ export const FetchBotModal: React.FC<FetchBotModalProps> = ({
 
       {/* Provider API Key / BaseURL Settings Modal */}
       {isSettingsModalOpen && (
-        <div className="fixed inset-0 z-[120] flex items-center justify-center p-3 sm:p-5 overflow-y-auto bg-background/85 backdrop-blur-md animate-in fade-in duration-200">
+        <div className="admin-overlay fixed inset-0 z-[120] flex items-center justify-center p-3 sm:p-5 overflow-y-auto bg-background/85 backdrop-blur-md animate-in fade-in duration-200">
           <div
             dir="rtl"
             className="relative w-full max-w-lg bg-card rounded-surface border border-border/80 shadow-surface overflow-hidden flex flex-col my-auto text-foreground"

@@ -1056,10 +1056,10 @@ export const AdminAnnouncementsView: React.FC = () => {
       {/* Create / Edit Announcement Modal */}
       {isAnnounceModalOpen &&
         createPortal(
-          <div className="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-background/80 backdrop-blur-sm animate-in fade-in duration-200">
+          <div className="admin-overlay fixed inset-0 z-[200] flex items-center justify-center p-4 bg-background/80 backdrop-blur-sm animate-in fade-in duration-200">
             <div
               dir="rtl"
-              className="w-full max-w-2xl bg-card rounded-surface border border-border/80 shadow-surface p-6 space-y-4 text-right animate-in zoom-in-95 duration-200 max-h-[92vh] overflow-y-auto"
+              className="w-full max-w-2xl bg-card rounded-surface border border-border/80 shadow-surface p-6 space-y-4 text-right animate-in zoom-in-95 duration-200 max-h-[92dvh] overflow-y-auto"
             >
               <div className="flex items-center justify-between border-b border-border/60 pb-3">
                 <h4 className="text-sm font-black text-foreground flex items-center gap-2">
@@ -1317,7 +1317,7 @@ export const AdminAnnouncementsView: React.FC = () => {
       {/* SEND CUSTOMER NOTIFICATION MODAL */}
       {isSendCustModalOpen &&
         createPortal(
-          <div className="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-background/80 backdrop-blur-sm animate-in fade-in duration-200">
+          <div className="admin-overlay fixed inset-0 z-[200] flex items-center justify-center p-4 bg-background/80 backdrop-blur-sm animate-in fade-in duration-200">
             <div
               dir="rtl"
               className="w-full max-w-lg bg-card rounded-surface border border-border/80 shadow-surface p-6 space-y-4 text-right animate-in zoom-in-95 duration-200 max-h-[90vh] overflow-y-auto"
@@ -1479,7 +1479,7 @@ export const AdminAnnouncementsView: React.FC = () => {
       {previewAnnounce &&
         createPortal(
           <div
-            className="fixed inset-0 z-[2147483600] flex items-center justify-center p-4 bg-background/85 backdrop-blur-md animate-in fade-in duration-200"
+            className="admin-overlay fixed inset-0 z-[2147483600] flex items-center justify-center p-4 bg-background/85 backdrop-blur-md animate-in fade-in duration-200"
             dir="rtl"
           >
             <div className="w-full max-w-lg bg-card rounded-surface border border-border/80 shadow-surface overflow-hidden space-y-4 text-right animate-in zoom-in-95 duration-200 text-foreground">

@@ -105,6 +105,25 @@ try {
         )
         if (overflow > 1) errors.push({ title, overflow })
         await page.setViewportSize({ width: 1280, height: 800 })
+        if (page.url().includes('tab=products')) {
+          await page
+            .getByText('ایجاد محصول دستی', { exact: true })
+            .first()
+            .click()
+          const editor = page.getByRole('dialog', { name: /ایجاد محصول جدید/ })
+          await editor.waitFor()
+          await page.setViewportSize({ width: 390, height: 780 })
+          await shot('editor')
+          assert.ok(
+            await editor.evaluate(
+              (el) =>
+                el.getBoundingClientRect().left >= 0 &&
+                el.getBoundingClientRect().right <= innerWidth,
+            ),
+          )
+          await page.setViewportSize({ width: 1280, height: 800 })
+          await page.reload()
+        }
         console.log(title, page.url().split('?').pop())
       }
     }

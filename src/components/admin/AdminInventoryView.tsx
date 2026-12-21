@@ -1512,7 +1512,7 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({
             >
               <span>{pl.title}</span>
               {pl.badge && (
-                <span className="text-[9px] px-1 rounded-control bg-brand/15 text-brand font-black">
+                <span className="text-[11px] px-1 rounded-control bg-brand/15 text-brand font-black">
                   {pl.badge}
                 </span>
               )}
@@ -2365,7 +2365,7 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({
       {isProductModalOpen &&
         createPortal(
           <div
-            className="fixed inset-0 overflow-y-auto bg-black/80 backdrop-blur-md p-3 sm:p-6 animate-in fade-in"
+            className="admin-overlay fixed inset-0 overflow-y-auto bg-black/80 backdrop-blur-md p-3 sm:p-6 animate-in fade-in"
             style={{
               position: 'fixed',
               top: 0,
@@ -2379,16 +2379,23 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({
             dir="rtl"
           >
             <div className="min-h-full w-full flex items-start sm:items-center justify-center">
-              <div className="max-w-5xl w-full bg-card rounded-surface border border-border/80 shadow-overlay overflow-hidden my-auto animate-in zoom-in-95 duration-200 text-foreground flex flex-col max-h-[92vh]">
+              <div
+                role="dialog"
+                aria-labelledby="product-editor-heading"
+                className="max-w-5xl min-w-0 w-full bg-card rounded-surface border border-border/80 shadow-overlay overflow-hidden my-auto animate-in zoom-in-95 duration-200 text-foreground flex flex-col max-h-[92dvh]"
+              >
                 {/* Modal Header */}
-                <div className="p-5 border-b border-border bg-muted/30">
-                  <div className="flex items-center justify-between mb-3">
+                <div className="p-3 sm:p-5 border-b border-border bg-muted/30">
+                  <div className="flex flex-wrap items-center justify-between mb-3">
                     <div className="flex items-center gap-2.5">
                       <div className="h-9 w-9 rounded-xl bg-primary/10 text-primary flex items-center justify-center">
                         <Package className="h-5 w-5" />
                       </div>
                       <div>
-                        <h3 className="text-sm font-black text-foreground">
+                        <h3
+                          id="product-editor-heading"
+                          className="text-sm font-black text-foreground"
+                        >
                           {editingProduct
                             ? `ویرایش محصول: ${pTitleFA || editingProduct.title_fa}`
                             : 'ایجاد محصول جدید در کاتالوگ فروشگاه'}
@@ -2646,7 +2653,7 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({
                               >
                                 <span>{pl.title}</span>
                                 {pl.badge && (
-                                  <span className="text-[9px] px-1 rounded-control bg-brand/15 text-brand font-black">
+                                  <span className="text-[11px] px-1 rounded-control bg-brand/15 text-brand font-black">
                                     {pl.badge}
                                   </span>
                                 )}
@@ -4343,7 +4350,7 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({
                           dir="rtl"
                         >
                           <div className="flex items-center gap-2 text-[11px] text-muted-foreground">
-                            <div className="h-4 w-4 rounded-full bg-zinc-600 flex items-center justify-center text-[9px] text-white font-bold">
+                            <div className="h-4 w-4 rounded-full bg-zinc-600 flex items-center justify-center text-[11px] text-white font-bold">
                               S
                             </div>
                             <span className="font-medium text-foreground">
@@ -5187,7 +5194,7 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({
       {/* QUICK CREATE CATEGORY MODAL */}
       {isQuickCatModalOpen &&
         createPortal(
-          <div className="fixed inset-0 z-[2147483647] flex items-center justify-center p-4 bg-background/80 backdrop-blur-sm animate-in fade-in duration-200">
+          <div className="admin-overlay fixed inset-0 z-[2147483647] flex items-center justify-center p-4 bg-background/80 backdrop-blur-sm animate-in fade-in duration-200">
             <div
               dir="rtl"
               className="w-full max-w-md bg-card rounded-surface border border-border/80 shadow-overlay p-6 space-y-4 text-right animate-in zoom-in-95 duration-200 text-foreground"
@@ -5293,7 +5300,7 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({
       {/* QUICK CREATE GROUP / BRAND MODAL */}
       {isQuickGroupModalOpen &&
         createPortal(
-          <div className="fixed inset-0 z-[2147483647] flex items-center justify-center p-4 bg-background/80 backdrop-blur-sm animate-in fade-in duration-200">
+          <div className="admin-overlay fixed inset-0 z-[2147483647] flex items-center justify-center p-4 bg-background/80 backdrop-blur-sm animate-in fade-in duration-200">
             <div
               dir="rtl"
               className="w-full max-w-md bg-card rounded-surface border border-border/80 shadow-overlay p-6 space-y-4 text-right animate-in zoom-in-95 duration-200 text-foreground"
@@ -5385,7 +5392,7 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({
       {isExportOpen &&
         createPortal(
           <div
-            className="fixed inset-0 overflow-y-auto bg-black/80 backdrop-blur-md p-3 sm:p-6 animate-in fade-in"
+            className="admin-overlay fixed inset-0 overflow-y-auto bg-black/80 backdrop-blur-md p-3 sm:p-6 animate-in fade-in"
             style={{
               position: 'fixed',
               top: 0,
@@ -5465,7 +5472,7 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({
       {isReplaceOpen &&
         createPortal(
           <div
-            className="fixed inset-0 overflow-y-auto bg-black/80 backdrop-blur-md p-3 sm:p-6 animate-in fade-in"
+            className="admin-overlay fixed inset-0 overflow-y-auto bg-black/80 backdrop-blur-md p-3 sm:p-6 animate-in fade-in"
             style={{
               position: 'fixed',
               top: 0,
@@ -5593,7 +5600,7 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({
       {isBulkImportOpen &&
         createPortal(
           <div
-            className="fixed inset-0 overflow-y-auto bg-black/80 backdrop-blur-md p-3 sm:p-6 animate-in fade-in"
+            className="admin-overlay fixed inset-0 overflow-y-auto bg-black/80 backdrop-blur-md p-3 sm:p-6 animate-in fade-in"
             style={{
               position: 'fixed',
               top: 0,

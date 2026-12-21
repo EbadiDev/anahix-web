@@ -1183,7 +1183,7 @@ export const AdminCalendarView: React.FC = () => {
                                             matchedDbCoupon.code,
                                           )
                                         }
-                                        className={`px-1.5 py-0.2 rounded-control text-[9px] font-bold border cursor-pointer ${
+                                        className={`px-1.5 py-0.2 rounded-control text-[11px] font-bold border cursor-pointer ${
                                           matchedDbCoupon.is_active
                                             ? 'bg-emerald-500/10 text-emerald-500 border-emerald-500/20'
                                             : 'bg-rose-500/10 text-rose-500 border-rose-500/20'
@@ -1557,7 +1557,7 @@ export const AdminCalendarView: React.FC = () => {
       {showAddModal &&
         createPortal(
           <div
-            className="fixed inset-0 overflow-y-auto bg-black/80 backdrop-blur-md p-3 sm:p-6 animate-in fade-in"
+            className="admin-overlay fixed inset-0 overflow-y-auto bg-black/80 backdrop-blur-md p-3 sm:p-6 animate-in fade-in"
             style={{
               position: 'fixed',
               top: 0,

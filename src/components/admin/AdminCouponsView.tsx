@@ -727,7 +727,7 @@ export const AdminCouponsView: React.FC = () => {
                           >
                             {new Date(c.expires_at).toLocaleDateString('fa-IR')}
                             {isExpired && (
-                              <span className="block text-[9px] text-destructive">
+                              <span className="block text-[11px] text-destructive">
                                 منقضی‌شده
                               </span>
                             )}
@@ -795,7 +795,7 @@ export const AdminCouponsView: React.FC = () => {
       {isModalOpen &&
         createPortal(
           <div
-            className="fixed inset-0 overflow-y-auto bg-black/80 backdrop-blur-md p-3 sm:p-6 animate-in fade-in z-[99999]"
+            className="admin-overlay fixed inset-0 overflow-y-auto bg-black/80 backdrop-blur-md p-3 sm:p-6 animate-in fade-in z-[99999]"
             dir="rtl"
           >
             <div className="min-h-full w-full flex items-center justify-center">

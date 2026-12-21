@@ -717,11 +717,11 @@ export const AdminUsersView: React.FC = () => {
                                 </span>
                               )}
                               {user.full_name && user.email ? (
-                                <span className="px-1.5 py-0.2 rounded-control text-[9px] font-bold bg-emerald-500/10 text-emerald-500 border border-emerald-500/20">
+                                <span className="px-1.5 py-0.2 rounded-control text-[11px] font-bold bg-emerald-500/10 text-emerald-500 border border-emerald-500/20">
                                   پروفایل کامل ✓
                                 </span>
                               ) : (
-                                <span className="px-1.5 py-0.2 rounded-control text-[9px] font-bold bg-muted text-muted-foreground border border-border/40">
+                                <span className="px-1.5 py-0.2 rounded-control text-[11px] font-bold bg-muted text-muted-foreground border border-border/40">
                                   شماره خام
                                 </span>
                               )}
@@ -877,7 +877,7 @@ export const AdminUsersView: React.FC = () => {
       {selectedCustomerId &&
         createPortal(
           <div
-            className="fixed inset-0 overflow-y-auto bg-black/80 backdrop-blur-md p-3 sm:p-6 animate-in fade-in duration-200"
+            className="admin-overlay fixed inset-0 overflow-y-auto bg-black/80 backdrop-blur-md p-3 sm:p-6 animate-in fade-in duration-200"
             style={{
               position: 'fixed',
               top: 0,
@@ -1937,7 +1937,7 @@ export const AdminUsersView: React.FC = () => {
         walletTargetUser &&
         createPortal(
           <div
-            className="fixed inset-0 overflow-y-auto bg-black/80 backdrop-blur-md p-3 sm:p-6 animate-in fade-in"
+            className="admin-overlay fixed inset-0 overflow-y-auto bg-black/80 backdrop-blur-md p-3 sm:p-6 animate-in fade-in"
             style={{
               position: 'fixed',
               top: 0,
@@ -2097,7 +2097,7 @@ export const AdminUsersView: React.FC = () => {
         replaceTargetOrder &&
         createPortal(
           <div
-            className="fixed inset-0 overflow-y-auto bg-black/80 backdrop-blur-md p-3 sm:p-6 animate-in fade-in"
+            className="admin-overlay fixed inset-0 overflow-y-auto bg-black/80 backdrop-blur-md p-3 sm:p-6 animate-in fade-in"
             style={{
               position: 'fixed',
               top: 0,

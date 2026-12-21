@@ -707,7 +707,7 @@ export const AdminOperationsCenterView: React.FC<
           {/* Clean 2FA Prompt Modal via createPortal */}
           {promptOrderId &&
             createPortal(
-              <div className="fixed inset-0 z-[250] w-screen h-screen flex items-center justify-center p-4 bg-background/85 backdrop-blur-md animate-in fade-in duration-200">
+              <div className="admin-overlay fixed inset-0 z-[250] w-screen h-screen flex items-center justify-center p-4 bg-background/85 backdrop-blur-md animate-in fade-in duration-200">
                 <div
                   dir="rtl"
                   className="w-full max-w-md bg-card rounded-surface border border-border/80 shadow-surface p-5 space-y-4 text-right animate-in zoom-in-95 duration-200 text-foreground"

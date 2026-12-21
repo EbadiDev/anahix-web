@@ -774,7 +774,7 @@ export const AdminCategoriesView: React.FC = () => {
       {/* Add / Edit Category Modal */}
       {isModalOpen &&
         createPortal(
-          <div className="fixed inset-0 z-[250] w-screen h-screen min-h-screen flex items-center justify-center p-3 sm:p-5 overflow-y-auto bg-background/85 backdrop-blur-md animate-in fade-in duration-200">
+          <div className="admin-overlay fixed inset-0 z-[250] w-screen h-screen min-h-screen flex items-center justify-center p-3 sm:p-5 overflow-y-auto bg-background/85 backdrop-blur-md animate-in fade-in duration-200">
             <div
               dir="rtl"
               className="relative w-full max-w-lg bg-card rounded-surface border border-border/80 shadow-surface overflow-hidden flex flex-col my-auto text-foreground animate-in zoom-in-95 duration-200"
@@ -936,7 +936,7 @@ export const AdminCategoriesView: React.FC = () => {
       {/* Add / Edit Brand Group Modal */}
       {isGroupModalOpen &&
         createPortal(
-          <div className="fixed inset-0 z-[250] w-screen h-screen min-h-screen flex items-center justify-center p-3 sm:p-5 overflow-y-auto bg-background/85 backdrop-blur-md animate-in fade-in duration-200">
+          <div className="admin-overlay fixed inset-0 z-[250] w-screen h-screen min-h-screen flex items-center justify-center p-3 sm:p-5 overflow-y-auto bg-background/85 backdrop-blur-md animate-in fade-in duration-200">
             <div
               dir="rtl"
               className="relative w-full max-w-lg bg-card rounded-surface border border-border/80 shadow-surface overflow-hidden flex flex-col my-auto text-foreground animate-in zoom-in-95 duration-200"

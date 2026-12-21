@@ -1,3 +1,4 @@
+import './workspace.css'
 import type React from 'react'
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
@@ -145,7 +146,7 @@ export const AdminDashboardPage: React.FC = () => {
         />
 
         {/* View Content Container */}
-        <main className="max-w-[1440px] w-full mx-auto px-3 sm:px-6 lg:px-7 py-5 flex-1 min-w-0">
+        <main className="admin-workspace max-w-[1440px] w-full mx-auto px-3 sm:px-6 lg:px-7 py-5 flex-1 min-w-0">
           <nav
             aria-label="دسترسی سریع مدیریت"
             className="mb-5 flex items-center gap-1 border-b border-border overflow-x-auto"

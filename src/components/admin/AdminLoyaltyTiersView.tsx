@@ -782,7 +782,7 @@ export const AdminLoyaltyTiersView: React.FC = () => {
       {isModalOpen &&
         createPortal(
           <div
-            className="fixed inset-0 overflow-y-auto bg-black/80 backdrop-blur-md p-3 sm:p-6 animate-in fade-in duration-200"
+            className="admin-overlay fixed inset-0 overflow-y-auto bg-black/80 backdrop-blur-md p-3 sm:p-6 animate-in fade-in duration-200"
             style={{
               position: 'fixed',
               top: 0,

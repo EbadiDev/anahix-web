@@ -1,0 +1,28 @@
+/* Portal dialogs live outside main. Keep their controls on the same scale. */
+.admin-overlay {
+  @apply overscroll-contain bg-background/80 backdrop-blur-sm;
+  max-block-size: 100dvh;
+  overflow-y: auto;
+}
+.admin-overlay > .bg-card { margin-block:auto; }
+:is(.admin-workspace, .admin-overlay) table {
+  @apply text-xs leading-6 tabular-nums;
+}
+:is(.admin-workspace, .admin-overlay) th {
+  @apply bg-muted text-foreground font-semibold py-3;
+}
+:is(.admin-workspace, .admin-overlay) tbody tr:focus-within {
+  @apply bg-muted/50;
+}
+:is(.admin-workspace, .admin-overlay) :is(input:not([type=checkbox],[type=radio],[type=file],[type=color],[type=range],[type=hidden]),textarea,select) {
+  @apply min-w-0 max-w-full rounded-field;
+}
+:is(.admin-workspace, .admin-overlay) :is(a,button,input,textarea,select):focus-visible {
+  @apply outline outline-2 outline-offset-2 outline-ring;
+}
+@media(max-width:639px){
+  .admin-overlay { padding: .625rem; }
+  .admin-overlay :is(h2,h3,p,label) {overflow-wrap:anywhere;}
+  .admin-overlay button.rounded-control, .admin-workspace button.rounded-control {min-block-size:2.5rem;}
+  .admin-overlay button[type=submit] {min-block-size:2.75rem;width:100%;}
+}

@@ -552,7 +552,7 @@ export const TransactionsLogView: React.FC<TransactionsLogViewProps> = ({
                       <div className="flex flex-col items-center justify-center gap-1">
                         {getTypeBadge(tx.order_type)}
                         {tx.external_provider && (
-                          <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-control bg-primary/10 text-primary border border-primary/20 text-[9px] font-black font-latin">
+                          <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-control bg-primary/10 text-primary border border-primary/20 text-[11px] font-black font-latin">
                             🤖 {getBotDisplayName(tx.external_provider)}
                           </span>
                         )}
@@ -742,7 +742,7 @@ export const TransactionsLogView: React.FC<TransactionsLogViewProps> = ({
       {selectedTx &&
         createPortal(
           <div
-            className="fixed inset-0 overflow-y-auto bg-black/80 backdrop-blur-md p-3 sm:p-6 animate-in fade-in z-[99999]"
+            className="admin-overlay fixed inset-0 overflow-y-auto bg-black/80 backdrop-blur-md p-3 sm:p-6 animate-in fade-in z-[99999]"
             dir="rtl"
           >
             <div className="min-h-full w-full flex items-center justify-center">

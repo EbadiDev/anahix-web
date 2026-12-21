@@ -712,7 +712,7 @@ export const AdminBotExplorerView: React.FC<AdminBotExplorerViewProps> = ({
                                           </div>
                                           <div className="mt-1">
                                             <span
-                                              className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-control text-[9px] font-bold ${
+                                              className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-control text-[11px] font-bold ${
                                                 pSub.in_stock ||
                                                 pSub.stock > 0 ||
                                                 pSub.unlimited

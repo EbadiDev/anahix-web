@@ -2660,7 +2660,7 @@ export const AdminContentView: React.FC<AdminContentViewProps> = ({
       {isCategoryModalOpen &&
         createPortal(
           <div
-            className="fixed inset-0 overflow-y-auto bg-black/80 backdrop-blur-md p-3 sm:p-6 animate-in fade-in"
+            className="admin-overlay fixed inset-0 overflow-y-auto bg-black/80 backdrop-blur-md p-3 sm:p-6 animate-in fade-in"
             style={{
               position: 'fixed',
               top: 0,
@@ -2801,7 +2801,7 @@ export const AdminContentView: React.FC<AdminContentViewProps> = ({
       {isTemplateModalOpen &&
         createPortal(
           <div
-            className="fixed inset-0 overflow-y-auto bg-black/80 backdrop-blur-md p-3 sm:p-6 animate-in fade-in"
+            className="admin-overlay fixed inset-0 overflow-y-auto bg-black/80 backdrop-blur-md p-3 sm:p-6 animate-in fade-in"
             style={{
               position: 'fixed',
               top: 0,

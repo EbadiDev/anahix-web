@@ -867,7 +867,7 @@ export const AdminTicketsView: React.FC<AdminTicketsViewProps> = ({
         ticketDetail &&
         createPortal(
           <div
-            className="fixed inset-0 overflow-y-auto bg-black/80 backdrop-blur-md p-2 sm:p-4 animate-in fade-in"
+            className="admin-overlay fixed inset-0 overflow-y-auto bg-black/80 backdrop-blur-md p-2 sm:p-4 animate-in fade-in"
             style={{
               position: 'fixed',
               top: 0,
@@ -1342,7 +1342,7 @@ export const AdminTicketsView: React.FC<AdminTicketsViewProps> = ({
         createPortal(
           <div
             onClick={() => setZoomImage(null)}
-            className="fixed inset-0 bg-black/90 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in"
+            className="admin-overlay fixed inset-0 bg-black/90 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in"
             style={{
               position: 'fixed',
               top: 0,
@@ -1394,7 +1394,7 @@ export const AdminTicketsView: React.FC<AdminTicketsViewProps> = ({
       {isCannedModalOpen &&
         createPortal(
           <div
-            className="fixed inset-0 z-[2147483645] overflow-y-auto bg-black/80 backdrop-blur-md p-3 sm:p-6 animate-in fade-in"
+            className="admin-overlay fixed inset-0 z-[2147483645] overflow-y-auto bg-black/80 backdrop-blur-md p-3 sm:p-6 animate-in fade-in"
             dir="rtl"
           >
             <div className="min-h-full w-full flex items-center justify-center">

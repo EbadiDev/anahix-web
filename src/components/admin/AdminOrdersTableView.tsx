@@ -528,13 +528,13 @@ export const AdminOrdersTableView: React.FC = () => {
                                 }
                                 if (ord.delivery_type === 'instant') {
                                   return (
-                                    <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-control bg-emerald-500/10 text-emerald-400 font-bold text-[9px]">
+                                    <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-control bg-emerald-500/10 text-emerald-400 font-bold text-[11px]">
                                       ⚡ تحویل آنی
                                     </span>
                                   )
                                 }
                                 return (
-                                  <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-control bg-amber-500/10 text-amber-500 font-bold text-[9px]">
+                                  <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-control bg-amber-500/10 text-amber-500 font-bold text-[11px]">
                                     🔷 اپراتور
                                   </span>
                                 )
@@ -696,7 +696,7 @@ export const AdminOrdersTableView: React.FC = () => {
         selectedOrder &&
         createPortal(
           <div
-            className="fixed inset-0 overflow-y-auto bg-black/80 backdrop-blur-md p-3 sm:p-6 animate-in fade-in"
+            className="admin-overlay fixed inset-0 overflow-y-auto bg-black/80 backdrop-blur-md p-3 sm:p-6 animate-in fade-in"
             style={{
               position: 'fixed',
               top: 0,
@@ -828,7 +828,7 @@ export const AdminOrdersTableView: React.FC = () => {
       {promptOrderId &&
         createPortal(
           <div
-            className="fixed inset-0 overflow-y-auto bg-black/80 backdrop-blur-md p-3 sm:p-6 animate-in fade-in"
+            className="admin-overlay fixed inset-0 overflow-y-auto bg-black/80 backdrop-blur-md p-3 sm:p-6 animate-in fade-in"
             style={{
               position: 'fixed',
               top: 0,
