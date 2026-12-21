@@ -13,7 +13,9 @@
     "test:browser": "node tests/browser.mjs",
     "sitemap": "bun scripts/sitemap.ts",
     "test:panels": "node tests/panels.mjs",
-    "preview:panels": "node tests/preview-panels.mjs"
+    "preview:panels": "node tests/preview-panels.mjs",
+    "build:public": "bun run build && bun scripts/prerender.tsx",
+    "test:public": "bun scripts/prerender.tsx --fixture && node tests/public.mjs"
   },
   "dependencies": {
     "@fontsource-variable/outfit": "^5.3.1",

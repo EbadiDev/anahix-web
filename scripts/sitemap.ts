@@ -1,4 +1,20 @@
-export async function sitemap(site: string, request: typeof fetch = fetch) {
+export type PublicEntry = {
+  slug: string
+  title?: string
+  title_fa?: string
+  description_fa?: string
+  excerpt?: string
+  meta_title?: string
+  meta_description?: string
+  is_active?: boolean
+  is_published?: boolean
+}
+export type PublicRequest = (url: URL, init: RequestInit) => Promise<Response>
+export async function sitemap(
+  site: string,
+  request: PublicRequest = fetch,
+  entries?: Map<string, PublicEntry>,
+) {
   const base = new URL(site)
   if (
     !['http:', 'https:'].includes(base.protocol) ||
@@ -41,11 +57,15 @@ export async function sitemap(site: string, request: typeof fetch = fetch) {
         throw Error(`Invalid ${api} data`)
       for (const item of items)
         if (
-          item.slug &&
+          typeof item?.slug === 'string' &&
+          /^[\p{L}\p{M}\p{N}_\u200c-]+$/u.test(item.slug) &&
           item.is_active !== false &&
           item.is_published !== false
-        )
-          paths.add(`/${prefix}/${encodeURIComponent(item.slug)}`)
+        ) {
+          const path = `/${prefix}/${encodeURIComponent(item.slug)}`
+          paths.add(path)
+          entries?.set(path, item)
+        }
       if (api === 'products' || page >= Number(data.total_pages || 1)) break
       page++
     } while (page <= 50000)
