@@ -112,7 +112,8 @@ try {
         await inspect(section)
       }
   const nested = {
-    'profile/personal': [['تغییر آدرس ایمیل'], ['تغییر شماره همراه']],
+    'profile/personal': [['درخواست پشتیبانی ثبت کنید']],
+    'profile/security': [['رمز فعلی']],
     'profile/wallet': [['افزایش موجودی (شارژ آنلاین)']],
     'profile/support': [['ارسال تیکت جدید']],
     calendar: [['تنظیمات نوار اعلان جشنواره'], ['ثبت برای این روز']],
@@ -187,15 +188,21 @@ try {
       for (const label of group) {
         section = `${key} ${label}`
         try {
-          const button = page
-            .getByRole('button', {
-              name:
-                label === 'تغییر آدرس ایمیل'
-                  ? /تغییر آدرس ایمیل|ثبت و تایید ایمیل/
-                  : label,
-            })
-            .first()
-          await button.click({ timeout: 4500 })
+          if (key === 'profile/personal') {
+            await page.getByRole('link', { name: label }).click()
+            await page.getByText('ارسال تیکت جدید').first().waitFor()
+          } else if (key === 'profile/security') {
+            await page.locator('#current-password').waitFor()
+            assert.ok(
+              await page
+                .getByRole('button', { name: 'ثبت نهایی کلمه عبور جدید' })
+                .isDisabled(),
+            )
+          } else
+            await page
+              .getByRole('button', { name: label })
+              .first()
+              .click({ timeout: 4500 })
           await page.waitForTimeout(280)
           await page.setViewportSize({ width: 320, height: 660 })
           await page.waitForTimeout(180)
