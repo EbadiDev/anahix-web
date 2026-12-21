@@ -63,6 +63,24 @@ try {
     )
     if (overflow.length) failures.push(path)
   }
+  await page.route('**/api/v1/products', (route) =>
+    route.fulfill({ status: 503, json: { code: 503 } }),
+  )
+  await page.goto('http://127.0.0.1:3001/')
+  await page
+    .locator('#products-catalog button')
+    .last()
+    .scrollIntoViewIfNeeded({ timeout: 5000 })
+  await page.getByText('فهرست محصولات بارگذاری نشد.').waitFor({ timeout: 5000 })
+  await page.unroute('**/api/v1/products')
+  await page
+    .getByRole('button', { name: 'تلاش دوباره', exact: true })
+    .click({ timeout: 5000 })
+  await page
+    .getByText(product.title_fa, { exact: false })
+    .first()
+    .waitFor({ timeout: 5000 })
+  assert.equal(await page.getByText('فهرست محصولات بارگذاری نشد.').count(), 0)
   assert.deepEqual(failures, [])
 } finally {
   await browser.close()

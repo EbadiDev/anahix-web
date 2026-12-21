@@ -106,37 +106,10 @@ export const StorefrontPage: React.FC<StorefrontPageProps> = ({
         }
       } catch {}
     }
-    return [
-      {
-        id: 'enamad',
-        title: 'نماد اعتماد الکترونیکی (اینماد)',
-        image_url: '/images/enamad.svg',
-        link_url: 'https://enamad.ir',
-        is_active: true,
-      },
-      {
-        id: 'torob',
-        title: 'فروشگاه تاییدشده ترب (Torob)',
-        image_url: '/images/torob.svg',
-        link_url: 'https://torob.com',
-        is_active: true,
-      },
-      {
-        id: 'samandehi',
-        title: 'نشان ساماندهی رسانه‌های دیجیتال',
-        image_url: '/images/samandehi.svg',
-        link_url: 'https://samandehi.ir',
-        is_active: true,
-      },
-      {
-        id: 'union',
-        title: 'عضو اتحادیه کسب‌وکارهای مجازی',
-        image_url: '/images/union.svg',
-        link_url: 'https://ecunion.ir',
-        is_active: true,
-      },
-    ]
+    return []
   }, [themeSettings?.footer_badges_json])
+  const [attempt, retry] = useState(0)
+  const [catalogError, setCatalogError] = useState(false)
   const [loading, setLoading] = useState(true)
 
   const [favoritedBlogSlugs, setFavoritedBlogSlugs] = useState<Set<string>>(
@@ -232,50 +205,42 @@ export const StorefrontPage: React.FC<StorefrontPageProps> = ({
   }
 
   useEffect(() => {
-    async function init() {
-      setLoading(true)
-      try {
-        const [prods, pays, cust, bns, midBns, sideBns, flashBns, arts, theme] =
-          await Promise.all([
-            apiService.getProducts(),
-            apiService.getPayments(),
-            apiService.getCustomerProfile(),
-            api.getBanners('main_slider').catch(() => []),
-            api.getBanners('middle_strip').catch(() => []),
-            api.getBanners('hero_side').catch(() => []),
-            api.getBanners('flash_sale').catch(() => []),
-            api
-              .getArticles({ page: 1, page_size: 3 })
-              .then((r: any) => r?.items || [])
-              .catch(() => []),
-            api.getThemeSettings().catch(() => null),
-          ])
-        setProducts(prods)
-        setPayments(pays)
-        if (cust) setCustomer(cust)
-        if (theme) setThemeSettings(theme)
-        if (bns && bns.length > 0) {
-          setBanners(bns)
-        }
-        if (midBns && midBns.length > 0) {
-          setMiddleBanners(midBns)
-        }
-        if (sideBns && sideBns.length > 0) {
-          setHeroSideBanners(sideBns)
-        }
-        if (flashBns && flashBns.length > 0) {
-          setFlashSaleBanners(flashBns)
-        }
-        if (arts && arts.length > 0) {
-          setArticles(arts)
-        }
-      } catch (e) {
-        console.error('Failed to load initial storefront data', e)
-      } finally {
-        setLoading(false)
-      }
+    const controller = new AbortController()
+    const { signal } = controller
+    setLoading(true)
+    setCatalogError(false)
+    api
+      .getProducts(undefined, signal)
+      .then((data) => {
+        if (!signal.aborted) setProducts(data)
+      })
+      .catch(() => {
+        if (!signal.aborted) setCatalogError(true)
+      })
+      .finally(() => {
+        if (!signal.aborted) setLoading(false)
+      })
+    return () => controller.abort()
+  }, [attempt])
+  useEffect(() => {
+    let active = true
+    function load<T>(task: Promise<T>, apply: (data: T) => void) {
+      task
+        .then((data) => {
+          if (active) apply(data)
+        })
+        .catch((error) => console.warn('Storefront section unavailable', error))
     }
-    init()
+    load(api.getPayments(), setPayments)
+    load(api.getCustomerProfile(), setCustomer)
+    load(api.getThemeSettings(), setThemeSettings)
+    load(api.getBanners('main_slider'), setBanners)
+    load(api.getBanners('middle_strip'), setMiddleBanners)
+    load(api.getBanners('hero_side'), setHeroSideBanners)
+    load(api.getBanners('flash_sale'), setFlashSaleBanners)
+    load(api.getArticles({ page: 1, page_size: 3 }), (data) =>
+      setArticles(data?.items ?? []),
+    )
 
     const handleThemeSync = (e: any) => {
       if (e.detail) {
@@ -283,8 +248,10 @@ export const StorefrontPage: React.FC<StorefrontPageProps> = ({
       }
     }
     window.addEventListener('anahix:theme:updated', handleThemeSync)
-    return () =>
+    return () => {
+      active = false
       window.removeEventListener('anahix:theme:updated', handleThemeSync)
+    }
   }, [])
 
   useEffect(() => {
@@ -693,40 +660,38 @@ export const StorefrontPage: React.FC<StorefrontPageProps> = ({
         {/* ========================================================================= */}
         {/* SECTION 3: SCROLLING FESTIVAL & LIVE SALES ANNOUNCEMENT TICKER            */}
         {/* ========================================================================= */}
-        {Boolean(themeSettings?.scrolling_announcement_enabled) && (
-          <ScrollReveal>
-            <div className="rounded-surface border border-brand/30 bg-brand/5 p-2.5 shadow-xs">
-              <ScrollingAnnouncement
-                text={
-                  themeSettings?.scrolling_announcement_text ||
-                  '🔥 جشنواره تخفیف ویژه هوش مصنوعی: تا ۴۰٪ تخفیف روی اکانت‌های قانونی ChatGPT Plus و Claude با تحویل فوری ⚡ تمامی سرویس‌ها فعال و تحویل خودکار ۰ ثانیه‌ای برقرار است • بیش از ۱۲,۰۰۰ سفارش موفق در سامانه'
-                }
-                icon={
-                  themeSettings?.scrolling_announcement_icon === 'zap' ? (
-                    <Zap className="h-4 w-4 text-emerald-400 shrink-0" />
-                  ) : themeSettings?.scrolling_announcement_icon ===
-                    'sparkles' ? (
-                    <Sparkles className="h-4 w-4 text-amber-400 shrink-0" />
-                  ) : themeSettings?.scrolling_announcement_icon ===
-                    'megaphone' ? (
-                    <Megaphone className="h-4 w-4 text-brand shrink-0" />
-                  ) : themeSettings?.scrolling_announcement_icon === 'tag' ? (
-                    <Tag className="h-4 w-4 text-rose-400 shrink-0" />
-                  ) : (
-                    <Flame className="h-4 w-4 text-rose-500 shrink-0 animate-pulse" />
-                  )
-                }
-                prefix={
-                  <span className="text-[10px] font-black px-2 py-0.5 rounded-control bg-brand text-brand-foreground shadow-xs shrink-0 font-sans">
-                    {themeSettings?.scrolling_announcement_badge ||
-                      'رویداد زنده'}
-                  </span>
-                }
-                className="text-xs font-bold text-foreground"
-              />
-            </div>
-          </ScrollReveal>
-        )}
+        {themeSettings?.scrolling_announcement_enabled &&
+          themeSettings.scrolling_announcement_text?.trim() && (
+            <ScrollReveal>
+              <div className="rounded-surface border border-brand/30 bg-brand/5 p-2.5 shadow-xs">
+                <ScrollingAnnouncement
+                  text={themeSettings.scrolling_announcement_text}
+                  icon={
+                    themeSettings?.scrolling_announcement_icon === 'zap' ? (
+                      <Zap className="h-4 w-4 text-emerald-400 shrink-0" />
+                    ) : themeSettings?.scrolling_announcement_icon ===
+                      'sparkles' ? (
+                      <Sparkles className="h-4 w-4 text-amber-400 shrink-0" />
+                    ) : themeSettings?.scrolling_announcement_icon ===
+                      'megaphone' ? (
+                      <Megaphone className="h-4 w-4 text-brand shrink-0" />
+                    ) : themeSettings?.scrolling_announcement_icon === 'tag' ? (
+                      <Tag className="h-4 w-4 text-rose-400 shrink-0" />
+                    ) : (
+                      <Flame className="h-4 w-4 text-rose-500 shrink-0 animate-pulse" />
+                    )
+                  }
+                  prefix={
+                    <span className="text-[10px] font-black px-2 py-0.5 rounded-control bg-brand text-brand-foreground shadow-xs shrink-0 font-sans">
+                      {themeSettings?.scrolling_announcement_badge ||
+                        'رویداد زنده'}
+                    </span>
+                  }
+                  className="text-xs font-bold text-foreground"
+                />
+              </div>
+            </ScrollReveal>
+          )}
 
         {/* HERO SECTION WITH TYPEWRITER & VIBE FARSI GRID */}
         <ScrollReveal>
@@ -1158,6 +1123,20 @@ export const StorefrontPage: React.FC<StorefrontPageProps> = ({
             <div>
               {loading ? (
                 <LoadingState message="در حال بارگذاری اشتراک‌ها و موجودی لایسنس‌ها..." />
+              ) : catalogError ? (
+                <div
+                  role="alert"
+                  className="rounded-surface bg-card border p-6 text-center"
+                >
+                  <p>فهرست محصولات بارگذاری نشد.</p>
+                  <button
+                    type="button"
+                    onClick={() => retry((n) => n + 1)}
+                    className="mt-3 h-11 px-5 rounded-control bg-primary text-primary-foreground"
+                  >
+                    تلاش دوباره
+                  </button>
+                </div>
               ) : filteredProducts.length === 0 ? (
                 <div className="rounded-surface border border-border/80 bg-card p-8 sm:p-10 text-center space-y-3 shadow-surface max-w-md mx-auto">
                   <div className="w-12 h-12 rounded-control bg-secondary text-brand border border-border/60 flex items-center justify-center mx-auto shadow-xs">
@@ -1772,68 +1751,67 @@ export const StorefrontPage: React.FC<StorefrontPageProps> = ({
               </ul>
             </div>
 
-            {/* Column 4: Trust Badges, E-Namad, Torob & Certifications (Authentic Standard Dimensions) */}
-            <div className="space-y-3">
-              <h5 className="font-black text-foreground text-xs flex items-center gap-1.5 pb-1 border-b border-border/40">
-                <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
-                <span>نمادهای رسمی و مجوزها</span>
-              </h5>
-              <p className="text-[11px] text-muted-foreground leading-relaxed">
-                دارای مجوزهای قانونی، گواهی اصالت خدمات و درگاه‌های پرداخت تحت
-                نظارت شبکه شاپرک:
-              </p>
+            {footerTrustBadges.length > 0 && (
+              <div className="space-y-3">
+                <h5 className="font-black text-foreground text-xs flex items-center gap-1.5 pb-1 border-b border-border/40">
+                  <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
+                  <span>نمادهای رسمی و مجوزها</span>
+                </h5>
 
-              {/* Trust Badges Grid - Authentic Standard Proportions */}
-              <div className="flex items-center gap-2.5 flex-wrap pt-1">
-                {footerTrustBadges.map((badge) => {
-                  const content = (
-                    <div className="w-[88px] sm:w-[94px] h-[102px] sm:h-[108px] rounded-xl bg-white text-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs hover:shadow-lg hover:border-brand/60 transition-all flex flex-col items-center justify-between p-2 text-center group cursor-pointer overflow-hidden">
-                      <div className="w-full flex-1 flex items-center justify-center">
-                        {badge.image_url ? (
-                          <img
-                            key={badge.image_url}
-                            src={cleanMediaUrl(badge.image_url)}
-                            alt={badge.title}
-                            className="w-14 h-14 object-contain group-hover:scale-105 transition-transform"
-                            onError={(e) => {
-                              e.currentTarget.style.display = 'none'
-                              const next = e.currentTarget
-                                .nextElementSibling as HTMLElement
-                              if (next) next.style.display = 'flex'
+                {/* Trust Badges Grid - Authentic Standard Proportions */}
+                <div className="flex items-center gap-2.5 flex-wrap pt-1">
+                  {footerTrustBadges.map((badge) => {
+                    const content = (
+                      <div className="w-[88px] sm:w-[94px] h-[102px] sm:h-[108px] rounded-xl bg-white text-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs hover:shadow-lg hover:border-brand/60 transition-all flex flex-col items-center justify-between p-2 text-center group cursor-pointer overflow-hidden">
+                        <div className="w-full flex-1 flex items-center justify-center">
+                          {badge.image_url ? (
+                            <img
+                              key={badge.image_url}
+                              src={cleanMediaUrl(badge.image_url)}
+                              alt={badge.title}
+                              className="w-14 h-14 object-contain group-hover:scale-105 transition-transform"
+                              onError={(e) => {
+                                e.currentTarget.style.display = 'none'
+                                const next = e.currentTarget
+                                  .nextElementSibling as HTMLElement
+                                if (next) next.style.display = 'flex'
+                              }}
+                            />
+                          ) : null}
+                          <div
+                            style={{
+                              display: badge.image_url ? 'none' : 'flex',
                             }}
-                          />
-                        ) : null}
-                        <div
-                          style={{ display: badge.image_url ? 'none' : 'flex' }}
-                          className="w-10 h-10 rounded-full bg-slate-100 text-slate-500 items-center justify-center"
-                        >
-                          <ShieldCheck className="w-6 h-6 text-emerald-600" />
+                            className="w-10 h-10 rounded-full bg-slate-100 text-slate-500 items-center justify-center"
+                          >
+                            <ShieldCheck className="w-6 h-6 text-emerald-600" />
+                          </div>
                         </div>
+                        <span className="text-[10px] font-bold text-slate-800 line-clamp-2 leading-tight w-full px-0.5 mt-auto">
+                          {badge.title}
+                        </span>
                       </div>
-                      <span className="text-[10px] font-bold text-slate-800 line-clamp-2 leading-tight w-full px-0.5 mt-auto">
-                        {badge.title}
-                      </span>
-                    </div>
-                  )
-
-                  if (badge.link_url && badge.link_url !== '#') {
-                    return (
-                      <a
-                        key={badge.id}
-                        href={badge.link_url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="block"
-                        title={badge.title}
-                      >
-                        {content}
-                      </a>
                     )
-                  }
-                  return <div key={badge.id}>{content}</div>
-                })}
+
+                    if (badge.link_url && badge.link_url !== '#') {
+                      return (
+                        <a
+                          key={badge.id}
+                          href={badge.link_url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="block"
+                          title={badge.title}
+                        >
+                          {content}
+                        </a>
+                      )
+                    }
+                    return <div key={badge.id}>{content}</div>
+                  })}
+                </div>
               </div>
-            </div>
+            )}
           </div>
 
           {/* Bottom Copyright Strip */}

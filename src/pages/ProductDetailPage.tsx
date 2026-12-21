@@ -222,9 +222,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
     }
     if (s.includes('gemini') || s.includes('google')) {
       return {
-        icon: (
-          <GeminiIcon className="h-8 w-8 text-primary" />
-        ),
+        icon: <GeminiIcon className="h-8 w-8 text-primary" />,
         bg: 'bg-primary/10 border-primary/20 text-primary',
         brandName: 'Google Cloud & One',
       }
@@ -673,9 +671,9 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                           خرید عمده و تخفیف پله‌ای:
                         </span>
                         <div className="flex flex-wrap gap-2">
-                          {tiers.map((t: any, idx: number) => (
+                          {tiers.map((t: { min: number }) => (
                             <span
-                              key={idx}
+                              key={t.min}
                               className="text-[11px] font-bold px-2 py-1 rounded-control bg-brand/10 text-brand border border-brand/20"
                             >
                               از {toPersianDigits(t.min)} عدد

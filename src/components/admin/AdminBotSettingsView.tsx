@@ -1168,22 +1168,20 @@ export const AdminBotSettingsView: React.FC = () => {
                 </div>
               </div>
               <div className="max-h-40 overflow-y-auto space-y-1 text-[11px]">
-                {(profitReport.items || [])
-                  .slice(0, 20)
-                  .map((it: any, idx: number) => (
-                    <div
-                      key={idx}
-                      className="flex items-center justify-between p-1.5 border-b border-border/40"
-                    >
-                      <span className="font-mono font-latin">
-                        {it.group_key || '-'}
-                      </span>
-                      <span className="font-latin">
-                        {formatToman(it.profit_toman)} (
-                        {Number(it.margin_percent || 0).toFixed(1)}%)
-                      </span>
-                    </div>
-                  ))}
+                {(profitReport.items || []).slice(0, 20).map((it: any) => (
+                  <div
+                    key={it.group_key}
+                    className="flex items-center justify-between p-1.5 border-b border-border/40"
+                  >
+                    <span className="font-mono font-latin">
+                      {it.group_key || '-'}
+                    </span>
+                    <span className="font-latin">
+                      {formatToman(it.profit_toman)} (
+                      {Number(it.margin_percent || 0).toFixed(1)}%)
+                    </span>
+                  </div>
+                ))}
               </div>
             </>
           )}

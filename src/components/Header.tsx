@@ -395,15 +395,13 @@ export const Header: React.FC<HeaderProps> = ({
       {!isAdminPage &&
         (themeSettings?.event_active ? (
           <HolidayThemeBanner theme={themeSettings} />
-        ) : !hideAnnouncementBar ? (
+        ) : !hideAnnouncementBar &&
+          themeSettings?.header_announcement?.trim() ? (
           <div className="border-b border-border/40 bg-popover/80 py-1.5 text-[11px] text-muted-foreground select-none">
             <div className="mx-auto flex max-w-7xl items-center justify-between px-4 sm:px-6 gap-3">
               <div className="flex items-center gap-3 min-w-0 flex-1">
                 <ScrollingAnnouncement
-                  text={
-                    themeSettings?.header_announcement ||
-                    'تمامی سرویس‌ها و شماره‌های مجازی فعال و تحویل آنی برقرار است'
-                  }
+                  text={themeSettings.header_announcement}
                   icon={
                     <span className="inline-block h-2 w-2 rounded-full bg-emerald-500 animate-pulse shrink-0" />
                   }

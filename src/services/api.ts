@@ -272,25 +272,23 @@ function takeTurnstileToken(): string | undefined {
   return token || undefined
 }
 
-export const apiService = {
-  async getProducts(search?: string): Promise<Product[]> {
-    try {
-      const url = search?.trim()
-        ? `/api/v1/products?search=${encodeURIComponent(search.trim())}`
-        : '/api/v1/products'
-      const res = await fetch(url)
-      if (res.ok) {
-        const json = await res.json()
-        if (json.data && Array.isArray(json.data)) {
-          return json.data.map(normalizeProduct)
-        }
-      }
-    } catch (err) {
-      console.error('Failed to fetch products from backend:', err)
-    }
-    return []
-  },
+let pendingTheme: Promise<ThemeSettings> | undefined
 
+export const apiService = {
+  async getProducts(search?: string, signal?: AbortSignal): Promise<Product[]> {
+    const q = search?.trim()
+    const res = await fetch(
+      q
+        ? `/api/v1/products?search=${encodeURIComponent(q)}`
+        : '/api/v1/products',
+      { signal },
+    )
+    if (!res.ok) throw new Error('دریافت محصولات ممکن نشد.')
+    const json = await res.json()
+    if (json.code !== 200 || !Array.isArray(json.data))
+      throw new Error('پاسخ فهرست محصولات معتبر نیست.')
+    return json.data.map(normalizeProduct)
+  },
   async getProductBySlug(slug: string): Promise<ProductDetail | null> {
     try {
       const res = await fetch(`/api/v1/products/${encodeURIComponent(slug)}`)
@@ -3953,7 +3951,13 @@ export const apiService = {
   // ==========================================
   // Dynamic Holiday Theme & System Settings
   // ==========================================
-  async getThemeSettings(): Promise<ThemeSettings> {
+  getThemeSettings(): Promise<ThemeSettings> {
+    pendingTheme ??= apiService.fetchThemeSettings().finally(() => {
+      pendingTheme = undefined
+    })
+    return pendingTheme
+  },
+  async fetchThemeSettings(): Promise<ThemeSettings> {
     try {
       const res = await fetch(`/api/v1/system/theme?_t=${Date.now()}`, {
         cache: 'no-store',
@@ -3969,16 +3973,15 @@ export const apiService = {
       event_active: false,
       primary_color: '#71717a',
       accent_color: '#71717a',
-      header_announcement:
-        'تمامی سرویس‌ها و شماره‌های مجازی فعال و تحویل آنی برقرار است',
+      header_announcement: '',
       event_effect: 'none',
       event_icon: 'sparkles',
       auth_google_enabled: true,
       auth_github_enabled: true,
       auth_password_enabled: true,
       auth_otp_required: false,
-      trust_ticker_enabled: true,
-      scrolling_announcement_enabled: true,
+      trust_ticker_enabled: false,
+      scrolling_announcement_enabled: false,
     }
   },
 
