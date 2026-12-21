@@ -81,6 +81,26 @@ try {
     .first()
     .waitFor({ timeout: 5000 })
   assert.equal(await page.getByText('فهرست محصولات بارگذاری نشد.').count(), 0)
+  await page
+    .getByRole('button', { name: 'تغییر تم' })
+    .first()
+    .click({ timeout: 4000 })
+  await page.reload()
+  assert.equal(
+    await page.locator('html').getAttribute('data-theme'),
+    'graphite',
+  )
+  assert.equal(
+    await page.locator('html').evaluate((el) => el.classList.contains('dark')),
+    false,
+  )
+  await page.evaluate(() => document.fonts.ready.then(() => true))
+  assert.equal(
+    await page.evaluate(() =>
+      document.fonts.check('16px "Vazirmatn Variable"', 'تیم'),
+    ),
+    true,
+  )
   assert.deepEqual(failures, [])
 } finally {
   await browser.close()

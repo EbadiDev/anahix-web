@@ -21,13 +21,13 @@ export default {
     extend: {
       fontFamily: {
         sans: [
-          'Vazirmatn',
+          'Vazirmatn Variable',
           '-apple-system',
           'BlinkMacSystemFont',
           'sans-serif',
         ],
-        heading: ['Vazirmatn', 'sans-serif'],
-        latin: ['Outfit', 'sans-serif'],
+        heading: ['Vazirmatn Variable', 'sans-serif'],
+        latin: ['Outfit Variable', 'sans-serif'],
       },
       colors: {
         border: token('border'),

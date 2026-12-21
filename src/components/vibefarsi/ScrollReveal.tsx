@@ -22,6 +22,13 @@ export const ScrollReveal: React.FC<ScrollRevealProps> = ({
   const domRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
+    if (
+      !('IntersectionObserver' in window) ||
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
+      setIsVisible(true)
+      return
+    }
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {

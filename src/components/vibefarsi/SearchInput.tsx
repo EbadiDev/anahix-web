@@ -3,6 +3,7 @@ import type React from 'react'
 import { useEffect, useRef, useState } from 'react'
 
 export interface SearchInputProps {
+  id?: string
   value: string
   onChange: (value: string) => void
   onSearch?: (value: string) => void
@@ -16,6 +17,7 @@ export interface SearchInputProps {
 }
 
 export const SearchInput: React.FC<SearchInputProps> = ({
+  id,
   value,
   onChange,
   onSearch,
@@ -116,6 +118,10 @@ export const SearchInput: React.FC<SearchInputProps> = ({
       {/* Input Field */}
       <input
         type="text"
+        inputMode="search"
+        id={id}
+        aria-label={ariaLabel}
+        enterKeyHint="search"
         value={internalVal}
         onChange={(e) => setInternalVal(e.target.value)}
         placeholder={placeholder}
