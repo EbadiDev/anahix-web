@@ -161,6 +161,46 @@ try {
     .getByRole('dialog', { name: 'ورود و ثبت‌نام' })
     .waitFor({ timeout: 4000 })
   await page.keyboard.press('Escape')
+  const order = {
+    id: 'demo',
+    order_no: 'T1',
+    status: 'PENDING',
+    phone: '+10000000000',
+    seconds_remaining: 900,
+    service_name_fa: 'آزمایشی',
+  }
+  await page.evaluate(
+    (value) =>
+      localStorage.setItem(
+        'anahix_customer_virtual_orders',
+        JSON.stringify([value]),
+      ),
+    order,
+  )
+  let requests = 0
+  await page.route('**/virtual-numbers/orders/demo', async (route) => {
+    requests++
+    await new Promise((resolve) => setTimeout(resolve, 2200))
+    await route.fulfill({
+      json: {
+        code: 200,
+        data: {
+          ...order,
+          status: 'RECEIVED',
+          sms_code: '123456',
+          seconds_remaining: 896,
+        },
+      },
+    })
+  })
+  await page.goto('http://127.0.0.1:3001/virtual-numbers')
+  await page
+    .getByText('123456', { exact: true })
+    .first()
+    .waitFor({ timeout: 7000 })
+  assert.equal(requests, 1)
+  if (process.env.REVIEW_PATH === 'sms')
+    await page.screenshot({ path: 'node_modules/.cache/review.jpg' })
   assert.deepEqual(failures, [])
 } finally {
   await browser.close()

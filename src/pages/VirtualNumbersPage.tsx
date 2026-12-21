@@ -441,30 +441,50 @@ export const VirtualNumbersPage: React.FC = () => {
     }
   }, [selectedService])
 
-  // Poll active order for incoming SMS OTP
+  const [offline, setOffline] = useState(false)
+  const [remaining, setRemaining] = useState(
+    activeOrder?.seconds_remaining ?? 0,
+  )
+  useEffect(() => {
+    if (!activeOrder) return
+    const end = Date.now() + 1000 * activeOrder.seconds_remaining
+    const tick = () =>
+      setRemaining(Math.max(0, Math.ceil((end - Date.now()) / 1000)))
+    tick()
+    const timer = setInterval(tick, 1000)
+    return () => clearInterval(timer)
+  }, [activeOrder])
+  const orderId = activeOrder?.id
+  const status = activeOrder?.status
   useEffect(() => {
     if (
-      !activeOrder ||
-      activeOrder.status === 'FINISHED' ||
-      activeOrder.status === 'CANCELED' ||
-      activeOrder.status === 'TIMEOUT'
-    ) {
+      !orderId ||
+      cancelling ||
+      finishing ||
+      (status !== 'PENDING' && status !== 'RECEIVED')
+    )
       return
-    }
-
-    const interval = setInterval(async () => {
+    let stopped = false
+    let timer: ReturnType<typeof setTimeout>
+    const poll = async () => {
       try {
-        const updated = await apiService.getVirtualOrderDetail(activeOrder.id)
+        const updated = await apiService.getVirtualOrderDetail(orderId)
+        if (stopped) return
+        setOffline(false)
         setActiveOrder(updated)
         apiService.updateCustomerVirtualOrder(updated)
       } catch {
-        // network polling fallback
+        if (!stopped) setOffline(true)
+      } finally {
+        if (!stopped) timer = setTimeout(poll, 2000)
       }
-    }, 2000)
-
-    return () => clearInterval(interval)
-  }, [activeOrder])
-
+    }
+    timer = setTimeout(poll, 2000)
+    return () => {
+      stopped = true
+      clearTimeout(timer)
+    }
+  }, [orderId, status, cancelling, finishing])
   // Filtered Services List (Category + Search query)
   const filteredServices = useMemo(() => {
     const q = serviceSearch.trim().toLowerCase()
@@ -667,10 +687,8 @@ export const VirtualNumbersPage: React.FC = () => {
       const updated = await apiService.getVirtualOrderDetail(activeOrder.id)
       setActiveOrder(updated)
       apiService.updateCustomerVirtualOrder(updated)
-      success(
-        'سفارش لغو شد',
-        'وجه پرداختی به طور آنی به کیف پول شما استرداد گردید.',
-      )
+      if (updated.status === 'CANCELED')
+        success('سفارش لغو شد', 'وضعیت بازگشت وجه را در کیف پول بررسی کنید.')
     } catch (err: any) {
       error('خطا در لغو سفارش', err.message || 'عملیات لغو انجام نشد')
     } finally {
@@ -686,25 +704,38 @@ export const VirtualNumbersPage: React.FC = () => {
       const updated = await apiService.getVirtualOrderDetail(activeOrder.id)
       setActiveOrder(updated)
       apiService.updateCustomerVirtualOrder(updated)
-      success('سفارش تکمیل شد', 'از خرید شما سپاسگزاریم.')
+      if (updated.status === 'FINISHED')
+        success('سفارش تکمیل شد', 'از خرید شما سپاسگزاریم.')
+    } catch {
+      error('تکمیل سفارش انجام نشد', 'دوباره تلاش کنید.')
     } finally {
       setFinishing(false)
     }
   }
 
-  const handleCopyPhone = () => {
+  const handleCopyPhone = async () => {
     if (!activeOrder?.phone) return
-    navigator.clipboard.writeText(activeOrder.phone)
+    try {
+      await navigator.clipboard.writeText(activeOrder.phone)
+    } catch {
+      error('کپی انجام نشد', 'متن را انتخاب و دستی کپی کنید.')
+      return
+    }
     setCopiedPhone(true)
     success('شماره تلفن کپی شد', activeOrder.phone)
     setTimeout(() => setCopiedPhone(false), 2000)
   }
 
-  const handleCopyCode = () => {
+  const handleCopyCode = async () => {
     if (!activeOrder?.sms_code) return
-    navigator.clipboard.writeText(activeOrder.sms_code)
+    try {
+      await navigator.clipboard.writeText(activeOrder.sms_code)
+    } catch {
+      error('کپی انجام نشد', 'متن را انتخاب و دستی کپی کنید.')
+      return
+    }
     setCopiedCode(true)
-    success('کد پیامک کپی شد', activeOrder.sms_code)
+    success('کد پیامک کپی شد', '')
     setTimeout(() => setCopiedCode(false), 2000)
   }
 
@@ -743,12 +774,17 @@ export const VirtualNumbersPage: React.FC = () => {
                 </span>
                 <div>
                   <h2 className="text-lg sm:text-xl font-black text-foreground flex items-center gap-2">
-                    میز کار شماره مجازی فعال
+                    شماره مجازی
                     <span className="text-xs font-mono px-2 py-0.5 rounded-control bg-muted text-foreground border border-border/60">
                       #{activeOrder.order_no}
                     </span>
                   </h2>
                   <p className="text-xs text-muted-foreground mt-0.5">
+                    {offline && (
+                      <span role="status">
+                        ارتباط قطع شد. در حال تلاش دوباره…{' '}
+                      </span>
+                    )}
                     سرویس {activeOrder.service_name_fa} •{' '}
                     {activeOrder.country_name_fa} {activeOrder.country_flag}
                   </p>
@@ -757,17 +793,12 @@ export const VirtualNumbersPage: React.FC = () => {
 
               <div className="flex items-center gap-2.5 flex-wrap">
                 <div className="flex items-center gap-2 text-xs font-bold px-3 py-1.5 rounded-control bg-muted/60 border border-border/60 text-foreground font-latin">
-                  <Clock className="w-3.5 h-3.5 text-brand animate-spin" />
+                  <Clock className="w-3.5 h-3.5 text-brand" />
                   <span>
                     زمان باقی‌مانده:{' '}
+                    {toPersianDigits(Math.floor(remaining / 60))}:
                     {toPersianDigits(
-                      Math.floor(activeOrder.seconds_remaining / 60),
-                    )}
-                    :
-                    {toPersianDigits(
-                      (activeOrder.seconds_remaining % 60)
-                        .toString()
-                        .padStart(2, '0'),
+                      (remaining % 60).toString().padStart(2, '0'),
                     )}
                   </span>
                 </div>
@@ -843,7 +874,7 @@ export const VirtualNumbersPage: React.FC = () => {
                 {activeOrder.sms_code ? (
                   <div className="space-y-3">
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-black text-emerald-400 flex items-center gap-1.5">
+                      <span className="text-xs font-black text-emerald-800 dark:text-emerald-300 flex items-center gap-1.5">
                         <CheckCircle2 className="w-4 h-4" />
                         پیامک تایید دریافت شد!
                       </span>
@@ -854,7 +885,7 @@ export const VirtualNumbersPage: React.FC = () => {
                     <div className="flex items-center justify-between gap-3">
                       <div
                         dir="ltr"
-                        className="font-mono text-3xl font-black text-white tracking-widest"
+                        className="font-mono text-3xl font-black text-foreground tracking-widest"
                       >
                         {activeOrder.sms_code}
                       </div>
@@ -922,7 +953,7 @@ export const VirtualNumbersPage: React.FC = () => {
             {/* Value Highlights Pill Bar */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
               <div className="p-3 rounded-control border border-border/60 bg-card flex items-center gap-2.5 shadow-xs">
-                <div className="w-8 h-8 rounded-control bg-emerald-500/10 text-emerald-400 flex items-center justify-center shrink-0">
+                <div className="w-8 h-8 rounded-control bg-emerald-500/10 text-emerald-800 dark:text-emerald-300 flex items-center justify-center shrink-0">
                   <Zap className="w-4 h-4" />
                 </div>
                 <div className="min-w-0">
@@ -1227,7 +1258,7 @@ export const VirtualNumbersPage: React.FC = () => {
                 <span className="text-xs font-bold px-3 py-1 rounded-control bg-muted/60 text-foreground border border-border/60 font-latin">
                   {toPersianDigits(countries.length)} کشور فعال
                 </span>
-                <span className="text-xs font-bold px-3 py-1 rounded-control bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                <span className="text-xs font-bold px-3 py-1 rounded-control bg-emerald-500/10 text-emerald-800 dark:text-emerald-300 border border-emerald-500/20">
                   تحویل آنی
                 </span>
               </div>
@@ -1389,7 +1420,7 @@ export const VirtualNumbersPage: React.FC = () => {
                                 : 'ناموجود'}
                             </span>
                             {c.best_rate > 0 && (
-                              <span className="text-[10px] text-emerald-400 font-bold block mt-0.5 font-latin">
+                              <span className="text-[10px] text-emerald-800 dark:text-emerald-300 font-bold block mt-0.5 font-latin">
                                 موفقیت:{' '}
                                 {toPersianDigits(Math.round(c.best_rate))}٪
                               </span>
@@ -1646,7 +1677,7 @@ export const VirtualNumbersPage: React.FC = () => {
                 )}
 
                 {/* Refund policy notice */}
-                <div className="p-3 rounded-control bg-emerald-500/10 border border-emerald-500/20 text-[11px] text-emerald-600 dark:text-emerald-400 flex items-center gap-2">
+                <div className="p-3 rounded-control bg-emerald-500/10 border border-emerald-500/20 text-[11px] text-emerald-600 dark:text-emerald-800 dark:text-emerald-300 flex items-center gap-2">
                   <ShieldCheck className="w-4 h-4 shrink-0" />
                   <span>
                     ضمانت کامل بازگشت وجه: در صورتی که پیامکی دریافت نشود، وجه
@@ -1739,7 +1770,7 @@ export const VirtualNumbersPage: React.FC = () => {
           </div>
 
           <div className="p-5 rounded-surface border border-border/60 bg-card shadow-surface space-y-2">
-            <div className="w-9 h-9 rounded-control bg-emerald-500/10 text-emerald-400 flex items-center justify-center mx-auto border border-emerald-500/20">
+            <div className="w-9 h-9 rounded-control bg-emerald-500/10 text-emerald-800 dark:text-emerald-300 flex items-center justify-center mx-auto border border-emerald-500/20">
               <ShieldCheck className="w-4 h-4" />
             </div>
             <h3 className="text-sm font-bold text-foreground">
