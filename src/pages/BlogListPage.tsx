@@ -36,6 +36,8 @@ export const BlogListPage: React.FC = () => {
   const [page, setPage] = useState(1)
   const [totalPages, setTotalPages] = useState(1)
   const [totalCount, setTotalCount] = useState(0)
+  const [failed, setFailed] = useState(false)
+  const [attempt, retry] = useState(0)
   const [isLoading, setIsLoading] = useState(true)
   const [isCartOpen, setIsCartOpen] = useState(false)
   const [siteLogoUrl, setSiteLogoUrl] = useState<string>('')
@@ -96,6 +98,8 @@ export const BlogListPage: React.FC = () => {
 
   // Fetch articles on filter change
   useEffect(() => {
+    let cancelled = false
+    setFailed(false)
     setIsLoading(true)
     api
       .getArticles({
@@ -106,13 +110,21 @@ export const BlogListPage: React.FC = () => {
         search: searchQuery || undefined,
       })
       .then((res) => {
+        if (cancelled) return
         setArticles(res.items || [])
         setTotalPages(res.total_pages || 1)
         setTotalCount(res.total || 0)
       })
-      .catch((err) => console.error(err))
-      .finally(() => setIsLoading(false))
-  }, [page, selectedCategory, selectedTag, searchQuery])
+      .catch(() => {
+        if (!cancelled) setFailed(true)
+      })
+      .finally(() => {
+        if (!cancelled) setIsLoading(false)
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [page, selectedCategory, selectedTag, searchQuery, attempt])
 
   const handleCategorySelect = (slug: string) => {
     setSelectedCategory(slug === selectedCategory ? '' : slug)
@@ -135,9 +147,7 @@ export const BlogListPage: React.FC = () => {
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center space-y-4">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-semibold">
               <Sparkles className="h-3.5 w-3.5" />
-              <span>
-                وبلاگ تخصصی و پایگاه سئو {getSiteBrandName('پلی شاپ')}
-              </span>
+              <span>مجلهٔ {getSiteBrandName('آناهیکس')}</span>
             </div>
             <h1 className="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight text-foreground">
               آموزش‌ها، بنچمارک‌ها و تازه‌های{' '}
@@ -152,8 +162,11 @@ export const BlogListPage: React.FC = () => {
             <div className="max-w-xl mx-auto mt-6">
               <SearchInput
                 value={searchQuery}
-                onChange={setSearchQuery}
-                placeholder="جستجو در بین مقالات، آموزش‌ها، ارورها و مدل‌ها..."
+                onChange={(text) => {
+                  setPage(1)
+                  setSearchQuery(text)
+                }}
+                placeholder="جستجو در مقاله‌ها و آموزش‌ها"
                 debounceMs={300}
               />
             </div>
@@ -271,7 +284,7 @@ export const BlogListPage: React.FC = () => {
                         ) : siteLogoUrl ? (
                           <img
                             src={siteLogoUrl}
-                            alt={`لوگوی ${getSiteBrandName('پلی شاپ')}`}
+                            alt={`لوگوی ${getSiteBrandName('آناهیکس')}`}
                             className="w-8 h-8 rounded-control object-contain p-0.5 border border-border/60 bg-muted/20"
                           />
                         ) : (
@@ -321,7 +334,18 @@ export const BlogListPage: React.FC = () => {
               </span>
             </div>
 
-            {isLoading ? (
+            {failed ? (
+              <div role="alert" className="text-center py-8">
+                بارگذاری مطالب انجام نشد.{' '}
+                <button
+                  type="button"
+                  className="underline h-11"
+                  onClick={() => retry((n) => n + 1)}
+                >
+                  تلاش دوباره
+                </button>
+              </div>
+            ) : isLoading ? (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {[1, 2, 3, 4, 5, 6].map((i) => (
                   <div

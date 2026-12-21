@@ -13,7 +13,6 @@ import {
   LifeBuoy,
   Palette,
   Radio,
-  Search,
   ShieldCheck,
   Sparkles,
   ThumbsUp,
@@ -24,6 +23,7 @@ import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { CartDrawer } from '../components/CartDrawer'
 import { Header } from '../components/Header'
+import { SearchInput } from '../components/vibefarsi/SearchInput'
 import { api } from '../services/api'
 import type {
   ContentCategory,
@@ -46,6 +46,8 @@ export const HelpListPage: React.FC = () => {
     useState<string>(initialCategory)
   const [selectedService, setSelectedService] = useState<string>(initialService)
   const [searchQuery, setSearchQuery] = useState<string>(initialSearch)
+  const [failed, setFailed] = useState(false)
+  const [attempt, retry] = useState(0)
   const [isLoading, setIsLoading] = useState(true)
   const [isCartOpen, setIsCartOpen] = useState(false)
   const [favoritedGuides, setFavoritedGuides] = useState<Set<string>>(() => {
@@ -104,6 +106,8 @@ export const HelpListPage: React.FC = () => {
   }, [])
 
   useEffect(() => {
+    let cancelled = false
+    setFailed(false)
     setIsLoading(true)
     api
       .getHelpGuides({
@@ -113,11 +117,19 @@ export const HelpListPage: React.FC = () => {
         page_size: 30,
       })
       .then((res) => {
+        if (cancelled) return
         setGuides(res.items || [])
       })
-      .catch((err) => console.error(err))
-      .finally(() => setIsLoading(false))
-  }, [selectedCategory, selectedService, searchQuery])
+      .catch(() => {
+        if (!cancelled) setFailed(true)
+      })
+      .finally(() => {
+        if (!cancelled) setIsLoading(false)
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [selectedCategory, selectedService, searchQuery, attempt])
 
   // Dynamic Icon resolver based on icon string saved in database
   const getCategoryIcon = (iconName: string) => {
@@ -150,9 +162,7 @@ export const HelpListPage: React.FC = () => {
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center space-y-4">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-semibold">
               <LifeBuoy className="h-3.5 w-3.5" />
-              <span>
-                پایگاه دانش و مرکز پشتیبانی هوشمند {getSiteBrandName('پلی شاپ')}
-              </span>
+              <span>مرکز راهنمای {getSiteBrandName('آناهیکس')}</span>
             </div>
             <h1 className="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight text-foreground">
               چگونه می‌توانیم به شما{' '}
@@ -166,13 +176,12 @@ export const HelpListPage: React.FC = () => {
 
             {/* Large Search Input */}
             <div className="max-w-2xl mx-auto mt-6 relative">
-              <Search className="h-5 w-5 absolute right-4 top-4 text-muted-foreground" />
-              <input
-                type="text"
+              <SearchInput
+                ariaLabel="جستجوی راهنما"
                 value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="جستجوی مشکل، ارور یا نام سرویس (مثلاً: عدم دریافت کد، خطای ۴۰۳، فعال‌سازی جمینای)..."
-                className="w-full rounded-2xl border border-border bg-card/90 backdrop-blur-md pl-4 pr-12 py-3.5 text-sm shadow-md focus:outline-hidden focus:ring-2 focus:ring-primary/40 text-foreground placeholder:text-muted-foreground/60 transition-all"
+                onChange={setSearchQuery}
+                placeholder="نام سرویس یا متن خطا را بنویسید"
+                inputClassName="!h-12 !px-10 !text-sm"
               />
             </div>
           </div>
@@ -283,7 +292,18 @@ export const HelpListPage: React.FC = () => {
               </h3>
             </div>
 
-            {isLoading ? (
+            {failed ? (
+              <div role="alert" className="text-center py-8">
+                بارگذاری مطالب انجام نشد.{' '}
+                <button
+                  type="button"
+                  className="underline h-11"
+                  onClick={() => retry((n) => n + 1)}
+                >
+                  تلاش دوباره
+                </button>
+              </div>
+            ) : isLoading ? (
               <div className="space-y-3">
                 {[1, 2, 3, 4].map((i) => (
                   <div
@@ -388,7 +408,7 @@ export const HelpListPage: React.FC = () => {
                 هنوز پاسخ سوال یا مشکل خود را پیدا نکرده‌اید؟
               </h3>
               <p className="text-xs text-muted-foreground leading-relaxed max-w-xl">
-                کارشناسان فنی {getSiteBrandName('پلی شاپ')} آماده‌اند تا در رفع
+                کارشناسان فنی {getSiteBrandName('آناهیکس')} آماده‌اند تا در رفع
                 خطاهای تحریم، راه‌اندازی اکانت و دریافت پیامک شماره‌های مجازی شما
                 را راهنمایی کنند.
               </p>
