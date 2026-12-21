@@ -10,29 +10,28 @@ import {
   Copy,
   CreditCard,
   Globe,
-  Headphones,
   HelpCircle,
   Lock,
   Package,
-  Send,
   ShieldCheck,
   ShoppingCart,
   Sparkles,
   Star,
   Table,
-  UserCheck,
   Zap,
 } from 'lucide-react'
 import type React from 'react'
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { AuthModal } from '../components/AuthModal'
-import { ClaudeIcon, GeminiIcon, OpenAIIcon } from '../components/BrandIcons'
+import { BuyingGuide } from '../components/BuyingGuide'
 import { CartDrawer } from '../components/CartDrawer'
 import { MarkdownRenderer } from '../components/content/MarkdownRenderer'
 import { Header } from '../components/Header'
 import { OrderSuccessModal } from '../components/OrderSuccessModal'
 import { PrePurchaseNoticeModal } from '../components/PrePurchaseNoticeModal'
+import { DeliveryBadge, ProductArt } from '../components/ProductIdentity'
+import { RelatedProducts } from '../components/RelatedProducts'
 import { ProductReviewsSection } from '../components/reviews/ProductReviewsSection'
 import { TelegramIcon } from '../components/SocialIcons'
 import { StockAlertModal } from '../components/StockAlertModal'
@@ -45,6 +44,7 @@ import { QuantitySelector } from '../components/vibefarsi/QuantitySelector'
 import { ScrollReveal } from '../components/vibefarsi/ScrollReveal'
 import { cartStore, useCart } from '../lib/cartStore'
 import { offer, unavailable } from '../lib/catalog'
+import { method, methods, timing } from '../lib/delivery'
 import { absolute, writeMetadata } from '../lib/seo'
 import { apiService } from '../services/api'
 import type {
@@ -178,63 +178,6 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
   }, [slug])
 
   // Brand Icon helper
-  const getBrandDetails = () => {
-    if (product?.icon_url) {
-      return {
-        icon: (
-          <img
-            loading="lazy"
-            decoding="async"
-            src={product.icon_url}
-            alt={product.title_fa}
-            className="h-8 w-8 object-contain"
-            onError={(e) => {
-              ;(e.target as HTMLElement).style.display = 'none'
-            }}
-          />
-        ),
-        bg: 'bg-primary/10 border-primary/20 text-primary',
-        brandName: product.group_title_fa || product.title_fa,
-      }
-    }
-
-    const s =
-      `${product?.title_en || ''} ${product?.group_tag || ''}`.toLowerCase()
-    if (s.includes('chatgpt') || s.includes('openai')) {
-      return {
-        icon: (
-          <OpenAIIcon className="h-8 w-8 text-emerald-600 dark:text-emerald-400" />
-        ),
-        bg: 'bg-emerald-500/10 border-emerald-500/20 text-emerald-600',
-        brandName: 'OpenAI Ecosystem',
-      }
-    }
-    if (s.includes('claude') || s.includes('anthropic')) {
-      return {
-        icon: (
-          <ClaudeIcon className="h-8 w-8 text-amber-600 dark:text-amber-400" />
-        ),
-        bg: 'bg-amber-500/10 border-amber-500/20 text-amber-600',
-        brandName: 'Anthropic AI',
-      }
-    }
-    if (s.includes('gemini') || s.includes('google')) {
-      return {
-        icon: <GeminiIcon className="h-8 w-8 text-primary" />,
-        bg: 'bg-primary/10 border-primary/20 text-primary',
-        brandName: 'Google Cloud & One',
-      }
-    }
-    return {
-      icon: <Sparkles className="h-8 w-8 text-brand" />,
-      bg: 'bg-brand/10 border-brand/20 text-brand',
-      brandName:
-        product?.group_title_fa ||
-        product?.title_fa ||
-        getSiteBrandName('آناهیکس'),
-    }
-  }
-
   const isOutOfStock = !product || unavailable(product)
   const [, refreshExpiry] = useState(0)
   useEffect(() => {
@@ -452,7 +395,6 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
     )
   }
 
-  const brand = getBrandDetails()
   const {
     effectivePrice,
     originalPrice,
@@ -514,16 +456,13 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
           <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             {/* Right/Main Column: Product Overview & Info (7 cols) */}
             <div className="lg:col-span-7 space-y-6 text-right">
-              {/* Badges row */}
+              <div className="rounded-surface overflow-hidden border">
+                <ProductArt product={product} priority />
+              </div>
               <div className="flex items-center gap-2.5 flex-wrap">
-                <div
-                  className={`flex h-12 w-12 items-center justify-center rounded-2xl border ${brand.bg}`}
-                >
-                  {brand.icon}
-                </div>
                 <div>
-                  <span className="text-xs font-bold text-muted-foreground font-latin">
-                    {brand.brandName}
+                  <span className="text-xs font-bold text-muted-foreground">
+                    {product.group_title_fa}
                   </span>
                   <div className="text-xs text-muted-foreground flex items-center gap-1.5 mt-0.5">
                     <ShieldCheck className="h-3.5 w-3.5 text-primary" />
@@ -536,33 +475,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                   </div>
                 </div>
 
-                {product.required_customer_input === 'telegram_username' ? (
-                  <Badge
-                    variant="graphite"
-                    className="gap-1.5 text-xs font-bold py-1 px-3 bg-primary/10 text-primary border border-primary/20"
-                  >
-                    <Send className="h-3.5 w-3.5" />
-                    فعال‌سازی با آیدی تلگرام (بدون نیاز به پسورد)
-                  </Badge>
-                ) : product.required_customer_input === 'account_creds' ||
-                  product.delivery_mode === 'UPGRADE_EXISTING' ? (
-                  <Badge
-                    variant="amber"
-                    className="gap-1.5 text-xs font-bold py-1 px-3"
-                  >
-                    <UserCheck className="h-3.5 w-3.5" />
-                    ارتقا روی اکانت شخصی (دستی اپراتور)
-                  </Badge>
-                ) : (
-                  <Badge
-                    variant="graphite"
-                    className="gap-1.5 text-xs font-bold py-1 px-3 bg-muted text-foreground border border-border/60"
-                  >
-                    <Zap className="h-3.5 w-3.5 text-brand" />
-                    تحویل آنی و بدون رمز عبور
-                  </Badge>
-                )}
-
+                <DeliveryBadge product={product} />
                 {/* Custom Badges from Admin */}
                 {(() => {
                   if (!product.badges_json) return null
@@ -637,10 +550,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                     <span>زمان فعال‌سازی:</span>
                   </span>
                   <span className="font-bold text-foreground block">
-                    {product.sla_display_text ||
-                      (product.delivery_mode === 'UPGRADE_EXISTING'
-                        ? `${toPersianDigits(product.sla_min_minutes || 15)} الی ${toPersianDigits(product.sla_max_minutes || 30)} دقیقه`
-                        : 'تحویل فوری')}
+                    {timing(product, selectedPlan)}
                   </span>
                 </div>
 
@@ -650,21 +560,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                     <span>نحوه دریافت:</span>
                   </span>
                   <span className="font-bold text-emerald-600 dark:text-emerald-400 block">
-                    {product.delivery_method_text ||
-                      (product.supplier_delivery_kind === 'link'
-                        ? 'لینک فعال‌سازی آنی'
-                        : product.supplier_delivery_kind === 'account'
-                          ? 'اکانت آماده (ایمیل/رمز/2FA)'
-                          : product.supplier_delivery_kind === 'code'
-                            ? 'کد لایسنس / گیفت کد'
-                            : product.supplier_delivery_kind === 'mailbox'
-                              ? 'ایمیل آماده + لینک دریافت کد'
-                              : product.required_customer_input ===
-                                  'telegram_username'
-                                ? 'آیدی تلگرام'
-                                : product.required_customer_input === 'none'
-                                  ? 'صدور مستقیم و آنی'
-                                  : 'صدور امن و مطمئن')}
+                    {product.delivery_method_text || methods[method(product)]}
                   </span>
                 </div>
 
@@ -680,6 +576,13 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                   </span>
                 </div>
 
+                <div className="col-span-full">
+                  <BuyingGuide
+                    product={product}
+                    selected={selectedPlan}
+                    onSelect={setSelectedPlan}
+                  />
+                </div>
                 {/* Supplier quantity tiers */}
                 {(() => {
                   if (!product.supplier_tiers_json) return null
@@ -1288,84 +1191,16 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
 
         {/* SECTION 4.5: BUYER REVIEWS & SOCIAL PROOF */}
         <ScrollReveal>
+          <RelatedProducts key={product.id} product={product} />
           <ProductReviewsSection product={product} customer={customer} />
         </ScrollReveal>
 
-        {/* SECTION 5: 4-PILLAR REASSURANCE TRUST GRID (CUSTOMIZABLE) */}
-        {product.instructions !== 'hide' && product.instructions !== 'none' && (
-          <section className="rounded-surface border border-border/80 bg-card p-6 sm:p-8 shadow-surface">
-            {product.instructions?.trim() &&
-            product.instructions !== 'default' ? (
-              <div className="space-y-4">
-                <MarkdownRenderer content={product.instructions} />
-              </div>
-            ) : (
-              <>
-                <div className="text-center mb-6">
-                  <h3 className="text-lg font-black text-foreground">
-                    ضمانت‌های رسمی خرید از {getSiteBrandName()}
-                  </h3>
-                  <p className="text-xs text-muted-foreground mt-1">
-                    ساختار امنیتی و استانداردهای پرداختی منطبق با بانکداری
-                    بین‌المللی
-                  </p>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-right">
-                  <div className="p-4 rounded-surface bg-muted/30 border border-border/60 space-y-2">
-                    <div className="flex h-9 w-9 items-center justify-center rounded-control bg-primary/10 text-primary font-black">
-                      <Zap className="h-5 w-5" />
-                    </div>
-                    <h4 className="font-bold text-xs sm:text-sm text-foreground">
-                      تحویل آنی و مطمئن
-                    </h4>
-                    <p className="text-[11px] text-muted-foreground leading-relaxed">
-                      صدور ۰ ثانیه‌ای لایسنس‌ها بلافاصله پس از پرداخت بدون
-                      کوچکترین معطلی.
-                    </p>
-                  </div>
-
-                  <div className="p-4 rounded-surface bg-muted/30 border border-border/60 space-y-2">
-                    <div className="flex h-9 w-9 items-center justify-center rounded-control bg-primary/10 text-primary font-black">
-                      <ShieldCheck className="h-5 w-5" />
-                    </div>
-                    <h4 className="font-bold text-xs sm:text-sm text-foreground">
-                      ضمانت عدم قطعی
-                    </h4>
-                    <p className="text-[11px] text-muted-foreground leading-relaxed">
-                      پرداخت با کارت‌های قانونی بین‌المللی و پوشش کامل گارانتی
-                      تعویض ۳۰ روزه.
-                    </p>
-                  </div>
-
-                  <div className="p-4 rounded-surface bg-muted/30 border border-border/60 space-y-2">
-                    <div className="flex h-9 w-9 items-center justify-center rounded-control bg-primary/10 text-primary font-black">
-                      <Lock className="h-5 w-5" />
-                    </div>
-                    <h4 className="font-bold text-xs sm:text-sm text-foreground">
-                      حریم خصوصی اطلاعات
-                    </h4>
-                    <p className="text-[11px] text-muted-foreground leading-relaxed">
-                      اطلاعات حساب شما فقط برای انجام سفارش استفاده می‌شود.
-                    </p>
-                  </div>
-
-                  <div className="p-4 rounded-surface bg-muted/30 border border-border/60 space-y-2">
-                    <div className="flex h-9 w-9 items-center justify-center rounded-control bg-primary/10 text-primary font-black">
-                      <Headphones className="h-5 w-5" />
-                    </div>
-                    <h4 className="font-bold text-xs sm:text-sm text-foreground">
-                      پشتیبانی ۲۴ ساعته
-                    </h4>
-                    <p className="text-[11px] text-muted-foreground leading-relaxed">
-                      پاسخگویی سریع تیم پشتیبانی فنی و حل آنلاین مشکلات کاربران.
-                    </p>
-                  </div>
-                </div>
-              </>
-            )}
-          </section>
-        )}
+        {product.instructions?.trim() &&
+          !['default', 'hide', 'none'].includes(product.instructions) && (
+            <section className="rounded-surface border bg-card p-5">
+              <MarkdownRenderer content={product.instructions} />
+            </section>
+          )}
       </main>
 
       {/* Cart Drawer */}

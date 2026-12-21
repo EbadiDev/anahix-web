@@ -7,8 +7,6 @@ import {
   ShoppingCart,
   Sparkles,
   Star,
-  UserCheck,
-  Zap,
 } from 'lucide-react'
 import type React from 'react'
 import { useEffect, useState } from 'react'
@@ -16,7 +14,7 @@ import { Link } from 'react-router-dom'
 import { cartStore, useCart } from '../../lib/cartStore'
 import type { Product } from '../../types'
 import { formatToman, toPersianDigits } from '../../utils/formatters'
-import { ClaudeIcon, CursorIcon, GeminiIcon, OpenAIIcon } from '../BrandIcons'
+import { DeliveryBadge, ProductArt } from '../ProductIdentity'
 import { useNotification } from '../vibefarsi/NotificationContext'
 import { QuantitySelector } from '../vibefarsi/QuantitySelector'
 
@@ -113,54 +111,6 @@ export const OfferProductCard: React.FC<OfferProductCardProps> = ({
     return () => clearInterval(timer)
   }, [hasExpiryTimer, targetTime])
 
-  // Determine Brand Details
-  const getBrandDetails = () => {
-    if (product.icon_url) {
-      return {
-        icon: (
-          <img
-            src={product.icon_url}
-            alt={product.title_fa}
-            className="h-7 w-7 object-contain"
-          />
-        ),
-        brandName: product.group_title_fa || product.title_fa,
-      }
-    }
-
-    const slug = (product.title_en || product.slug || '').toLowerCase()
-    if (slug.includes('chatgpt') || slug.includes('openai')) {
-      return {
-        icon: <OpenAIIcon className="h-7 w-7 text-emerald-400" />,
-        brandName: 'OpenAI',
-      }
-    }
-    if (slug.includes('claude') || slug.includes('anthropic')) {
-      return {
-        icon: <ClaudeIcon className="h-7 w-7 text-amber-500" />,
-        brandName: 'Anthropic Claude',
-      }
-    }
-    if (slug.includes('gemini') || slug.includes('google')) {
-      return {
-        icon: <GeminiIcon className="h-7 w-7 text-primary" />,
-        brandName: 'Google Gemini',
-      }
-    }
-    if (slug.includes('cursor')) {
-      return {
-        icon: <CursorIcon className="h-7 w-7 text-primary" />,
-        brandName: 'Cursor AI',
-      }
-    }
-    return {
-      icon: <Sparkles className="h-7 w-7 text-brand" />,
-      brandName: product.group_title_fa || 'سرویس ویژه',
-    }
-  }
-
-  const brand = getBrandDetails()
-
   const handleAddToCart = () => {
     if (isOutOfStock) return
     cartStore.addItem(product)
@@ -182,41 +132,14 @@ export const OfferProductCard: React.FC<OfferProductCardProps> = ({
     >
       <div>
         {/* Cover Graphic Container */}
-        <div className="relative h-44 sm:h-48 w-full overflow-hidden bg-muted">
-          {product.image_url ? (
-            <img
-              src={product.image_url}
-              alt={product.title_fa}
-              className="h-full w-full object-cover group-hover:scale-105 transition-transform duration-500"
-            />
-          ) : (
-            <div className="h-full w-full flex items-center justify-center bg-gradient-to-tr from-slate-900 to-zinc-950 p-6">
-              <div className="p-3.5 rounded-control bg-zinc-900/90 border border-zinc-800 shadow-inner">
-                {brand.icon}
-              </div>
-            </div>
-          )}
-
-          {/* Scrim Overlay */}
-          <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-black/40" />
-
+        <div className="relative">
+          <ProductArt product={product} />
           {/* Floating Top Badges */}
           <div className="absolute top-3 inset-x-3 flex items-center justify-between pointer-events-none">
             {/* Delivery mode */}
             <div className="flex items-center gap-1.5">
-              {product.delivery_mode === 'UPGRADE_EXISTING' ? (
-                <span className="inline-flex items-center gap-1 rounded-control bg-amber-500/95 text-zinc-950 text-[10px] font-black px-2 py-0.5 shadow-xs backdrop-blur-md">
-                  <UserCheck className="h-3 w-3" />
-                  <span>ارتقای اکانت شخصی</span>
-                </span>
-              ) : (
-                <span className="inline-flex items-center gap-1 rounded-control bg-primary text-primary-foreground text-[10px] font-black px-2 py-0.5 shadow-xs backdrop-blur-md">
-                  <Zap className="h-3 w-3" />
-                  <span>تحویل آنی</span>
-                </span>
-              )}
+              <DeliveryBadge product={product} />
             </div>
-
             {/* Discount Percentage Badge (Required by User) */}
             <span className="inline-flex items-center gap-1 rounded-control bg-rose-600 text-white text-[11px] font-black px-2.5 py-0.5 shadow-control animate-pulse">
               <Flame className="h-3.5 w-3.5" />

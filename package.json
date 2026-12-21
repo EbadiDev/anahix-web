@@ -12,6 +12,7 @@
     "preview": "vite preview",
     "test:browser": "node tests/browser.mjs",
     "sitemap": "bun scripts/sitemap.ts",
+    "test:catalog": "node tests/catalog.mjs",
     "test:panels": "node tests/panels.mjs",
     "preview:panels": "node tests/preview-panels.mjs",
     "build:public": "bun run build && bun scripts/prerender.tsx",

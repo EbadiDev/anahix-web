@@ -30,8 +30,8 @@ export const StockAlertModal: React.FC<StockAlertModalProps> = ({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!mobile.trim() && !email.trim()) {
-      notifyError('خطا', 'لطفاً شماره موبایل یا ایمیل خود را وارد نمایید.')
+    if (!/^09[0-9]{9}$/.test(mobile.trim())) {
+      notifyError('خطا', 'شماره موبایل ۱۱ رقمی با ۰۹ شروع می‌شود.')
       return
     }
 
@@ -45,7 +45,7 @@ export const StockAlertModal: React.FC<StockAlertModalProps> = ({
       setSubmitted(true)
       notifySuccess(
         'درخواست ثبت شد',
-        'به محض موجود شدن مجدد، از طریق پیامک به شما اطلاع داده خواهد شد.',
+        'شمارهٔ شما برای اطلاع‌رسانی موجودی ثبت شد.',
       )
       setTimeout(() => {
         setSubmitted(false)
@@ -103,8 +103,7 @@ export const StockAlertModal: React.FC<StockAlertModalProps> = ({
 
             <div className="space-y-1.5">
               <label className="font-bold text-foreground block">
-                شماره موبایل جهت پیامک (SMS.ir){' '}
-                <span className="text-rose-500">*</span>
+                شماره موبایل برای پیامک <span className="text-rose-500">*</span>
               </label>
               <div className="relative">
                 <input
@@ -112,7 +111,17 @@ export const StockAlertModal: React.FC<StockAlertModalProps> = ({
                   required
                   dir="ltr"
                   value={mobile}
-                  onChange={(e) => setMobile(e.target.value)}
+                  onChange={(e) =>
+                    setMobile(
+                      e.target.value
+                        .replace(/[۰-۹]/g, (d) =>
+                          String(d.charCodeAt(0) - 1776),
+                        )
+                        .replace(/[٠-٩]/g, (d) =>
+                          String(d.charCodeAt(0) - 1632),
+                        ),
+                    )
+                  }
                   placeholder="09123456789"
                   className="w-full h-10 px-3 pl-9 rounded-field border border-border/60 bg-muted/20 text-foreground font-mono font-latin outline-none focus:border-brand"
                 />

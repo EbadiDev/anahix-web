@@ -1,0 +1,93 @@
+import assert from 'node:assert/strict'
+import { chromium } from 'playwright-core'
+
+const origin = 'http://127.0.0.1:3001'
+const browser = await chromium.launch({ channel: 'chrome' })
+try {
+  const page = await browser.newPage({ viewport: { width: 390, height: 820 } })
+  page.setDefaultTimeout(5500)
+  const errors = []
+  page.on('pageerror', (err) => errors.push(err.message))
+  await page.route('**/*', (route) => {
+    const r = route.request()
+    return r.method() === 'GET' && new URL(r.url()).origin === origin
+      ? route.continue()
+      : route.abort()
+  })
+  const { data } = await (
+    await page.request.get(origin + '/api/v1/products')
+  ).json()
+  assert.ok(data.length)
+  for (const p of data.slice(0, 3)) {
+    await page.goto(origin + '/products/' + p.slug)
+    await page
+      .getByRole('heading', { name: p.title_fa, exact: true })
+      .first()
+      .waitFor()
+    await page.getByText('پیش از خرید', { exact: true }).first().waitFor()
+    assert.ok(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth + 1,
+      ),
+    )
+    console.log('live', p.slug)
+  }
+  await page.route('**/api/v1/**', (r) =>
+    r.fulfill({ json: { code: 200, data: [] } }),
+  )
+  const demo = {
+    ...data[0],
+    slug: 'sample',
+    delivery_method_text: 'لینک تبدیل حساب',
+    image_url: '/favicon.svg',
+    icon_url: '/favicon.svg',
+    plans: [
+      { id: '1', title: 'ماهانه', duration_days: 30, price_toman: 100000 },
+      { id: '2', title: 'سالانه', duration_days: 365, price_toman: 900000 },
+    ],
+  }
+  await page.route('**/api/v1/products/sample', (route) =>
+    route.fulfill({ json: { code: 200, data: demo } }),
+  )
+  await page.goto(origin + '/products/sample')
+  const guide = page.getByRole('region', { name: 'راهنمای انتخاب' })
+  const annual = guide.getByRole('button', { name: 'سالانه' })
+  await annual.click()
+  assert.equal(await annual.getAttribute('aria-pressed'), 'true')
+  await guide.locator('summary').click()
+  await guide.getByText('دعوت به خانواده', { exact: true }).waitFor()
+  assert.ok(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth + 1,
+    ),
+  )
+  await page.route('**/api/v1/products', (route) =>
+    route.fulfill({
+      json: {
+        code: 200,
+        data: [
+          demo,
+          {
+            ...demo,
+            id: 2,
+            slug: 'family',
+            delivery_method_text: 'دعوت به خانواده',
+          },
+        ],
+      },
+    }),
+  )
+  await page.goto(origin + '/category/all')
+  await page.getByLabel('شیوه تحویل').selectOption('activation')
+  await page
+    .locator('span')
+    .filter({ hasText: 'لینک تبدیل حساب' })
+    .first()
+    .waitFor()
+  assert.equal(await page.locator('a[href="/products/family"]').count(), 0)
+  await page.waitForTimeout(420)
+  await page.screenshot({ path: 'node_modules/.cache/catalog.jpg' })
+  assert.deepEqual(errors, [])
+} finally {
+  await browser.close()
+}

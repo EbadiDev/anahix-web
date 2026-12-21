@@ -6,24 +6,21 @@ import {
   Check,
   Clock,
   Flame,
-  KeyRound,
   ShoppingCart,
   Sparkles,
   Star,
   Tag,
-  UserCheck,
-  Zap,
 } from 'lucide-react'
 import type React from 'react'
 import { memo, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { cartStore, useCartItemQuantity } from '../lib/cartStore'
 import { offer, unavailable } from '../lib/catalog'
+import { timing } from '../lib/delivery'
 import type { Product, ProductPlan } from '../types'
-import { getSiteBrandName } from '../utils/brand'
 import { formatToman, toPersianDigits } from '../utils/formatters'
-import { ClaudeIcon, CursorIcon, GeminiIcon, OpenAIIcon } from './BrandIcons'
 import { PrePurchaseNoticeModal } from './PrePurchaseNoticeModal'
+import { DeliveryBadge, ProductArt } from './ProductIdentity'
 import { StockAlertModal } from './StockAlertModal'
 import { useNotification } from './vibefarsi/NotificationContext'
 import { QuantitySelector } from './vibefarsi/QuantitySelector'
@@ -48,83 +45,6 @@ export const ProductCard: React.FC<ProductCardProps> = memo(
     // Out of Stock detection
     const isOutOfStock = unavailable(product)
     const currentQuantity = useCartItemQuantity(product.id, selectedPlan?.id)
-
-    // Determine Brand Details & Default Graphic Cover
-    const getBrandDetails = () => {
-      // If product has custom icon_url from backend/database
-      if (product.icon_url) {
-        return {
-          icon: (
-            <img
-              loading="lazy"
-              decoding="async"
-              src={product.icon_url}
-              alt={product.title_fa}
-              className="h-7 w-7 object-contain group-hover:scale-110 transition-transform duration-200"
-              onError={(e) => {
-                ;(e.target as HTMLElement).style.display = 'none'
-              }}
-            />
-          ),
-          bg: 'from-zinc-900 via-zinc-900/90 to-zinc-950',
-          glow: 'bg-brand/10',
-          brandName: product.group_title_fa || product.title_fa,
-        }
-      }
-
-      const slug = (product.title_en || product.slug || '').toLowerCase()
-      if (slug.includes('chatgpt') || slug.includes('openai')) {
-        return {
-          icon: (
-            <OpenAIIcon className="h-7 w-7 text-emerald-400 group-hover:scale-110 transition-transform duration-200" />
-          ),
-          bg: 'from-emerald-950/40 via-zinc-900 to-zinc-950',
-          glow: 'bg-emerald-500/10',
-          brandName: 'OpenAI',
-        }
-      }
-      if (slug.includes('claude') || slug.includes('anthropic')) {
-        return {
-          icon: (
-            <ClaudeIcon className="h-7 w-7 text-amber-400 group-hover:scale-110 transition-transform duration-200" />
-          ),
-          bg: 'from-amber-950/40 via-zinc-900 to-zinc-950',
-          glow: 'bg-amber-500/10',
-          brandName: 'Anthropic',
-        }
-      }
-      if (slug.includes('gemini') || slug.includes('google')) {
-        return {
-          icon: (
-            <GeminiIcon className="h-7 w-7 text-primary group-hover:scale-110 transition-transform duration-200" />
-          ),
-          bg: 'from-primary/40 via-zinc-900 to-zinc-950',
-          glow: 'bg-primary/10',
-          brandName: 'Google One',
-        }
-      }
-      if (slug.includes('cursor')) {
-        return {
-          icon: (
-            <CursorIcon className="h-7 w-7 text-primary group-hover:scale-110 transition-transform duration-200" />
-          ),
-          bg: 'from-primary/40 via-zinc-900 to-zinc-950',
-          glow: 'bg-primary/10',
-          brandName: 'Cursor AI',
-        }
-      }
-      return {
-        icon: (
-          <Sparkles className="h-7 w-7 text-brand group-hover:scale-110 transition-transform duration-200" />
-        ),
-        bg: 'from-zinc-900 via-zinc-900/90 to-zinc-950',
-        glow: 'bg-brand/10',
-        brandName:
-          product.group_title_fa || `سرویس ${getSiteBrandName('پلی شاپ')}`,
-      }
-    }
-
-    const brand = getBrandDetails()
 
     const {
       effectivePrice,
@@ -232,57 +152,14 @@ export const ProductCard: React.FC<ProductCardProps> = memo(
       >
         <div>
           {/* Product Cover Artwork Header */}
-          <div className="relative h-44 sm:h-48 w-full overflow-hidden bg-zinc-950">
-            {product.image_url ? (
-              <img
-                loading="lazy"
-                decoding="async"
-                src={product.image_url}
-                alt={product.title_fa}
-                className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-              />
-            ) : (
-              /* Elegant Technical Graphite Artwork when no image uploaded */
-              <div
-                className={`relative h-full w-full bg-gradient-to-br ${brand.bg} flex flex-col items-center justify-center p-4 overflow-hidden`}
-              >
-                <div className="absolute inset-0 bg-grid-pattern opacity-40 pointer-events-none" />
-                <div
-                  className={`absolute w-28 h-28 rounded-full ${brand.glow} blur-2xl pointer-events-none`}
-                />
-                <div className="relative z-10 flex flex-col items-center gap-2">
-                  <div className="p-3.5 rounded-control bg-zinc-900/90 border border-zinc-800 shadow-inner">
-                    {brand.icon}
-                  </div>
-                  <span className="text-[11px] font-bold text-zinc-300 font-latin">
-                    {brand.brandName}
-                  </span>
-                </div>
-              </div>
-            )}
-
+          <div className="relative">
+            <ProductArt product={product} />
             {/* Floating Top Badges (Never wrap or collide) */}
             <div className="absolute top-3 inset-x-3 flex items-center justify-between pointer-events-none">
               {/* Delivery Mode Badge */}
               <div className="flex items-center gap-1.5">
-                {product.delivery_mode === 'UPGRADE_EXISTING' ? (
-                  <span className="inline-flex items-center gap-1 rounded-control bg-amber-500/90 text-zinc-950 text-[10px] font-black px-2.5 py-1 shadow-xs backdrop-blur-md">
-                    <UserCheck className="h-3 w-3" />
-                    <span>ارتقای اکانت</span>
-                  </span>
-                ) : product.delivery_mode === 'INSTANT_ACCOUNT' ? (
-                  <span className="inline-flex items-center gap-1 rounded-control bg-zinc-600/90 text-white text-[10px] font-black px-2.5 py-1 shadow-xs backdrop-blur-md">
-                    <KeyRound className="h-3 w-3" />
-                    <span>اکانت اختصاصی</span>
-                  </span>
-                ) : (
-                  <span className="inline-flex items-center gap-1 rounded-control bg-primary text-primary-foreground text-[10px] font-black px-2.5 py-1 shadow-xs backdrop-blur-md">
-                    <Zap className="h-3 w-3" />
-                    <span>تحویل آنی</span>
-                  </span>
-                )}
+                <DeliveryBadge product={product} />
               </div>
-
               {/* Two Distinct Badge Types */}
               <div className="flex items-center gap-1.5">
                 {hasTimedDiscount && discountPercent > 0 ? (
@@ -367,11 +244,11 @@ export const ProductCard: React.FC<ProductCardProps> = memo(
             )}
 
             {/* Delivery SLA line if explicitly defined by admin */}
-            {product.sla_display_text && (
+            {
               <div className="text-[11px] text-muted-foreground font-medium flex items-center gap-1 pt-0.5 font-sans">
-                <span>{product.sla_display_text}</span>
+                <span>زمان تحویل — {timing(product, selectedPlan)}</span>
               </div>
-            )}
+            }
 
             {/* Custom Badges entered by Admin (in each line) */}
             {(() => {
@@ -486,12 +363,12 @@ export const ProductCard: React.FC<ProductCardProps> = memo(
               ) : product.stock_display_mode === 'show_status_only' ? (
                 <div className="text-[11px] text-emerald-500 font-bold flex items-center gap-1.5">
                   <Check className="h-3.5 w-3.5" />
-                  <span>موجود در انبار (آماده تحویل)</span>
+                  <span>موجود در انبار</span>
                 </div>
               ) : (
                 <div className="text-[11px] text-muted-foreground flex items-center gap-1.5">
                   <Check className="h-3.5 w-3.5 text-emerald-500 shrink-0" />
-                  <span>تحویل آنی و اصالت ۱۰۰٪ تضمین‌شده</span>
+                  <span>مشاهده شرایط در صفحه محصول</span>
                 </div>
               )}
             </div>

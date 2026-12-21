@@ -36,6 +36,7 @@ import {
 import type React from 'react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
+import { methods, modeFor } from '../../lib/delivery'
 import { apiService } from '../../services/api'
 import type {
   AdminProduct,
@@ -51,6 +52,7 @@ import {
   toPersianDigits,
 } from '../../utils/formatters'
 import { RichContentEditor } from '../content/RichContentEditor'
+import { ProductCard } from '../ProductCard'
 import { ConfirmModal } from '../vibefarsi/ConfirmModal'
 import { ModalCloseButton } from '../vibefarsi/ModalCloseButton'
 import { useNotification } from '../vibefarsi/NotificationContext'
@@ -2589,6 +2591,48 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({
                     </div>
                   )}
 
+                  <details className="rounded-control border bg-muted/20 p-3 text-xs">
+                    <summary className="cursor-pointer font-bold">
+                      پیش‌نمایش کارت محصول
+                    </summary>
+                    <p className="my-2 leading-6">
+                      تصویر ۱۲۰۰ × ۷۲۰ و لوگوی شفاف ۲۵۶ × ۲۵۶ پیکسل. خرید در این
+                      پیش‌نمایش غیرفعال است.
+                    </p>
+                    <div inert className="max-w-[330px] mx-auto">
+                      <ProductCard
+                        key={pPlans.map((p) => p.id).join(',')}
+                        product={{
+                          id: 'draft',
+                          title_fa: pTitleFA || 'عنوان محصول',
+                          title_en: pTitleEN || pTitleFA || 'محصول',
+                          category: pCategory,
+                          price_toman: pPriceToman,
+                          price_usd: 0,
+                          in_stock: pStockMode !== 'out_of_stock',
+                          stock_mode: pStockMode,
+                          stock_count: pManualStock,
+                          available_stock:
+                            pStockMode === 'manual'
+                              ? pManualStock
+                              : editingProduct?.available_stock,
+                          description_fa: pDescription,
+                          image_url: pImageURL,
+                          icon_url: pIconURL,
+                          plans: pPlans,
+                          delivery_type: pDeliveryType,
+                          delivery_mode: modeFor({
+                            category: pCategory,
+                            delivery_method_text: pDeliveryMethodText,
+                          }),
+                          delivery_method_text: pDeliveryMethodText,
+                          warranty_text: pWarrantyText,
+                          sla_display_text: pSLAText,
+                        }}
+                        onSelect={() => {}}
+                      />
+                    </div>
+                  </details>
                   {/* TAB 1: GENERAL SETTINGS */}
                   {productModalTab === 'general' && (
                     <div className="space-y-4">
@@ -3936,7 +3980,7 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({
                               کد لایسنس یا ووچر متنی
                             </option>
                             <option value="activation_link">
-                              لینک فعال‌سازی یا دعوت خانواده
+                              لینک (نوع را در نحوه دریافت انتخاب کنید)
                             </option>
                             <option value="credentials_pair">
                               اکانت آماده (ایمیل و کلمه عبور)
@@ -4100,12 +4144,20 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({
                           <input
                             type="text"
                             placeholder="مثال: صدور مستقیم و آنی یا ارسال کد لایسنس"
+                            list="delivery-methods"
                             value={pDeliveryMethodText}
                             onChange={(e) =>
                               setPDeliveryMethodText(e.target.value)
                             }
                             className="w-full h-9 px-3 rounded-control border border-border/60 bg-muted/20 text-xs outline-none focus:border-brand"
                           />
+                          <datalist id="delivery-methods">
+                            {Object.entries(methods)
+                              .filter(([key]) => key !== 'unknown')
+                              .map(([key, label]) => (
+                                <option key={key} value={label} />
+                              ))}
+                          </datalist>
                         </div>
                         <div>
                           <label className="font-bold text-foreground block mb-1">

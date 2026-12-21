@@ -113,6 +113,8 @@ try {
           const editor = page.getByRole('dialog', { name: /ایجاد محصول جدید/ })
           await editor.waitFor()
           await page.setViewportSize({ width: 390, height: 780 })
+          await editor.getByText('پیش‌نمایش کارت محصول', { exact: true }).click()
+          await editor.locator('[inert]').waitFor()
           await shot('editor')
           assert.ok(
             await editor.evaluate(

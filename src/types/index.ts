@@ -1,4 +1,5 @@
 export type DeliveryMode =
+  | 'UNSPECIFIED'
   | 'INSTANT_LINK'
   | 'INSTANT_ACCOUNT'
   | 'UPGRADE_EXISTING'

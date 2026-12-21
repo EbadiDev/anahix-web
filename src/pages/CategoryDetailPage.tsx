@@ -11,6 +11,7 @@ import { LoadingState } from '../components/vibefarsi/LoadingState'
 import { RangeSlider } from '../components/vibefarsi/RangeSlider'
 import { SearchInput } from '../components/vibefarsi/SearchInput'
 import { catalogPrice } from '../lib/catalog'
+import { method, methods } from '../lib/delivery'
 import { api, apiService } from '../services/api'
 import type { BannerItem, ContentCategory, Order, Product } from '../types'
 import { formatNumber, toPersianDigits } from '../utils/formatters'
@@ -33,9 +34,7 @@ export const CategoryDetailPage: React.FC = () => {
   const [isCartOpen, setIsCartOpen] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
   const [maxPrice, setMaxPrice] = useState<number>(10000000)
-  const [deliveryFilter, setDeliveryFilter] = useState<
-    'all' | 'instant' | 'manual_timed'
-  >('all')
+  const [deliveryFilter, setDeliveryFilter] = useState('all')
   const [durationFilter, setDurationFilter] = useState<
     'all' | '1m' | '3m' | '12m' | 'long'
   >('all')
@@ -178,19 +177,12 @@ export const CategoryDetailPage: React.FC = () => {
       const effectivePrice = catalogPrice(p)
       if (effectivePrice > maxPrice) return false
 
-      // Delivery mode filter
-      if (deliveryFilter === 'instant' && p.delivery_type !== 'instant')
-        return false
-      if (
-        deliveryFilter === 'manual_timed' &&
-        p.delivery_type !== 'manual_timed'
-      )
-        return false
-
+      if (deliveryFilter !== 'all' && method(p) !== deliveryFilter) return false
       // Duration filter
       if (durationFilter !== 'all') {
         const plans = p.plans || []
         const hasPlanMatching = plans.some((plan) => {
+          if (!plan.duration_days) return false
           if (durationFilter === '1m') return plan.duration_days <= 31
           if (durationFilter === '3m')
             return plan.duration_days > 31 && plan.duration_days <= 95
@@ -199,16 +191,18 @@ export const CategoryDetailPage: React.FC = () => {
           if (durationFilter === 'long') return plan.duration_days > 370
           return true
         })
-        const productDays = p.duration_days || 30
-        const matchesProductDuration = (() => {
-          if (durationFilter === '1m') return productDays <= 31
-          if (durationFilter === '3m')
-            return productDays > 31 && productDays <= 95
-          if (durationFilter === '12m')
-            return productDays > 95 && productDays <= 370
-          if (durationFilter === 'long') return productDays > 370
-          return true
-        })()
+        const productDays = p.duration_days || 0
+        const matchesProductDuration =
+          productDays > 0 &&
+          (() => {
+            if (durationFilter === '1m') return productDays <= 31
+            if (durationFilter === '3m')
+              return productDays > 31 && productDays <= 95
+            if (durationFilter === '12m')
+              return productDays > 95 && productDays <= 370
+            if (durationFilter === 'long') return productDays > 370
+            return true
+          })()
         if (!hasPlanMatching && !matchesProductDuration) return false
       }
 
@@ -335,16 +329,20 @@ export const CategoryDetailPage: React.FC = () => {
                 شیوه تحویل:
               </span>
               <select
+                aria-label="شیوه تحویل"
                 value={deliveryFilter}
                 onChange={(e) => {
-                  setDeliveryFilter(e.target.value as any)
+                  setDeliveryFilter(e.target.value)
                   setPage(1)
                 }}
                 className="h-9 px-2.5 rounded-control border border-border/60 bg-muted/20 text-xs text-foreground outline-none focus:border-brand font-bold cursor-pointer"
               >
                 <option value="all">همه شیوه‌ها</option>
-                <option value="instant">تحویل آنی</option>
-                <option value="manual_timed">ارتقای شخصی</option>
+                {Object.entries(methods).map(([id, label]) => (
+                  <option key={id} value={id}>
+                    {label}
+                  </option>
+                ))}
               </select>
             </div>
 

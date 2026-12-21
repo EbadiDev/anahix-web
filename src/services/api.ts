@@ -1,3 +1,4 @@
+import { modeFor } from '../lib/delivery'
 import type {
   AdminActionLogRecord,
   AdminAdjustCustomerWalletRequest,
@@ -82,20 +83,7 @@ import type {
 import { registerPaymentGateways } from '../utils/paymentIcons'
 
 function normalizeProduct(raw: any): Product {
-  let mode: DeliveryMode = 'INSTANT_LINK'
-  if (raw.delivery_mode) {
-    mode = raw.delivery_mode
-  } else if (
-    raw.delivery_type === 'manual_timed' ||
-    raw.category === 'personal_upgrade'
-  ) {
-    mode = 'UPGRADE_EXISTING'
-  } else if (raw.category === 'ai_account') {
-    mode = 'INSTANT_ACCOUNT'
-  } else {
-    mode = 'INSTANT_LINK'
-  }
-
+  const mode = modeFor(raw)
   return {
     id: raw.id,
     title_fa: raw.title_fa || raw.title,
@@ -103,12 +91,16 @@ function normalizeProduct(raw: any): Product {
     slug: raw.slug || '',
     category: raw.category || 'ai_chat',
     delivery_mode: mode,
-    delivery_type: raw.delivery_type || 'instant',
+    delivery_type: raw.delivery_type,
+    duration_days: raw.duration_days,
+    supplier_delivery_kind: raw.supplier_delivery_kind,
+    supplier_warranty: raw.supplier_warranty,
+    supplier_tiers_json: raw.supplier_tiers_json,
     price_toman: Number(raw.price_toman || 0),
     price_usd: Number(raw.base_cost_usd || raw.price_usd || 0),
-    sla_minutes: raw.sla_min_minutes || raw.sla_minutes || 20,
-    sla_min_minutes: raw.sla_min_minutes || 10,
-    sla_max_minutes: raw.sla_max_minutes || 30,
+    sla_minutes: raw.sla_min_minutes || raw.sla_minutes,
+    sla_min_minutes: raw.sla_min_minutes,
+    sla_max_minutes: raw.sla_max_minutes,
     sla_display_text: raw.sla_display_text,
     operating_hours: raw.operating_hours,
     warranty_text: raw.warranty_text || '',
@@ -152,8 +144,8 @@ function normalizeProduct(raw: any): Product {
           : undefined,
     group_tag: raw.group_tag,
     group_title_fa: raw.group_title_fa,
-    required_customer_input: raw.required_customer_input || 'none',
-    delivered_payload_type: raw.delivered_payload_type || 'license_code',
+    required_customer_input: raw.required_customer_input,
+    delivered_payload_type: raw.delivered_payload_type,
     external_provider: raw.external_provider,
     external_product_id: raw.external_product_id
       ? Number(raw.external_product_id)
