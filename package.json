@@ -12,7 +12,8 @@
     "preview": "vite preview",
     "test:browser": "node tests/browser.mjs",
     "sitemap": "bun scripts/sitemap.ts",
-    "test:panels": "node tests/panels.mjs"
+    "test:panels": "node tests/panels.mjs",
+    "preview:panels": "node tests/preview-panels.mjs"
   },
   "dependencies": {
     "@fontsource-variable/outfit": "^5.3.1",
