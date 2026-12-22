@@ -435,14 +435,11 @@ export const apiService = {
   },
 
   async getAnnouncements(): Promise<SystemAnnouncement[]> {
-    try {
-      const res = await fetch('/api/v1/announcements')
-      if (res.ok) {
-        const json = await res.json()
-        return json.data || []
-      }
-    } catch {}
-    return []
+    const res = await fetch('/api/v1/announcements')
+    const json = await safeJsonParse(res)
+    if (!res.ok || json.code !== 200)
+      throw new Error('دریافت اطلاعیه‌ها انجام نشد')
+    return json.data ?? []
   },
 
   async adminListAnnouncements(): Promise<SystemAnnouncement[]> {
@@ -1980,40 +1977,39 @@ export const apiService = {
   async getInAppNotifications(): Promise<NotificationListResponse> {
     const token = this.getCustomerToken()
     if (!token) return { total: 0, unread_count: 0, items: [] }
-    try {
-      const res = await fetch('/api/v1/notifications', {
-        headers: { Authorization: `Bearer ${token}` },
-      })
-      const json = await safeJsonParse(res)
-      if (!res.ok || json.code !== 200 || !json.data) {
-        return { total: 0, unread_count: 0, items: [] }
-      }
-      return json.data
-    } catch {
-      return { total: 0, unread_count: 0, items: [] }
+
+    const res = await fetch('/api/v1/notifications', {
+      headers: { Authorization: `Bearer ${token}` },
+    })
+    const json = await safeJsonParse(res)
+    if (!res.ok || json.code !== 200 || !json.data) {
+      throw new Error('دریافت پیام‌ها انجام نشد')
     }
+    return json.data
   },
 
   async markNotificationAsRead(id: string): Promise<void> {
     const token = this.getCustomerToken()
-    if (!token) return
-    try {
-      await fetch(`/api/v1/notifications/${id}/read`, {
-        method: 'POST',
-        headers: { Authorization: `Bearer ${token}` },
-      })
-    } catch {}
+    if (!token) throw new Error('دوباره وارد شوید')
+    const res = await fetch(`/api/v1/notifications/${id}/read`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}` },
+    })
+    const json = await safeJsonParse(res)
+    if (!res.ok || json.code !== 200)
+      throw new Error('ثبت وضعیت خواندن انجام نشد')
   },
 
   async markAllNotificationsAsRead(): Promise<void> {
     const token = this.getCustomerToken()
-    if (!token) return
-    try {
-      await fetch('/api/v1/notifications/read-all', {
-        method: 'POST',
-        headers: { Authorization: `Bearer ${token}` },
-      })
-    } catch {}
+    if (!token) throw new Error('دوباره وارد شوید')
+    const res = await fetch('/api/v1/notifications/read-all', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}` },
+    })
+    const json = await safeJsonParse(res)
+    if (!res.ok || json.code !== 200)
+      throw new Error('ثبت وضعیت خواندن انجام نشد')
   },
 
   // Admin Inventory Management

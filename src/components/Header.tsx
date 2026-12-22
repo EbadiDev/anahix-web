@@ -29,6 +29,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Link, useLocation } from 'react-router-dom'
 import { useCart } from '../lib/cartStore'
+import { changeSeen, inInbox } from '../lib/inbox'
 import { useDialogFocus } from '../lib/useDialogFocus'
 import { api, apiService } from '../services/api'
 import type {
@@ -48,6 +49,7 @@ import { Balance } from './profile/AccountTools'
 import { ThemeToggle } from './ThemeToggle'
 import { HolidayThemeBanner } from './vibefarsi/HolidayThemeBanner'
 import { ModalCloseButton } from './vibefarsi/ModalCloseButton'
+import { useNotification } from './vibefarsi/NotificationContext'
 import { ScrollingAnnouncement } from './vibefarsi/ScrollingAnnouncement'
 
 interface HeaderProps {
@@ -141,16 +143,11 @@ export const Header: React.FC<HeaderProps> = ({
     return new Set()
   })
 
-  const bellAnnouncements = useMemo(() => {
-    return systemAnnouncements.filter(
-      (sa) =>
-        sa &&
-        sa.is_active !== false &&
-        (sa.display_type === 'bell_only' ||
-          sa.display_type === 'bell_and_popup' ||
-          !sa.display_type),
-    )
-  }, [systemAnnouncements])
+  const { error: notifyError } = useNotification()
+  const bellAnnouncements = useMemo(
+    () => systemAnnouncements.filter(inInbox),
+    [systemAnnouncements],
+  )
 
   const unseenAnnouncementsCount = useMemo(() => {
     return bellAnnouncements.filter((sa) => !seenAnnounceIds.has(String(sa.id)))
@@ -160,21 +157,17 @@ export const Header: React.FC<HeaderProps> = ({
   const totalBellUnread = unreadNotifCount + unseenAnnouncementsCount
 
   const handleMarkAllBellAsRead = async () => {
-    if (customer && unreadNotifCount > 0) {
-      await api.markAllNotificationsAsRead().catch(() => {})
-      setUnreadNotifCount(0)
-      setInAppNotifs((prev) => prev.map((n) => ({ ...n, is_read: true })))
-    }
-    const allIds = bellAnnouncements.map((sa) => String(sa.id))
-    const updated = new Set([...seenAnnounceIds, ...allIds])
-    setSeenAnnounceIds(updated)
     try {
-      localStorage.setItem(
-        'anahix_seen_announcements',
-        JSON.stringify(Array.from(updated)),
-      )
-    } catch {}
-    window.dispatchEvent(new CustomEvent('anahix:notifications:read'))
+      if (customer && unreadNotifCount > 0) {
+        await api.markAllNotificationsAsRead()
+        setUnreadNotifCount(0)
+        setInAppNotifs((prev) => prev.map((n) => ({ ...n, is_read: true })))
+      }
+      setSeenAnnounceIds(changeSeen(bellAnnouncements.map((sa) => sa.id)))
+      window.dispatchEvent(new CustomEvent('anahix:notifications:read'))
+    } catch {
+      notifyError('خطا', 'ثبت وضعیت پیام‌ها انجام نشد.')
+    }
   }
   const [loyaltyProfile, setLoyaltyProfile] =
     useState<CustomerLoyaltyProfile | null>(null)
@@ -266,8 +259,10 @@ export const Header: React.FC<HeaderProps> = ({
       }
     }
     window.addEventListener('anahix:theme:updated', handleThemeSync)
-    return () =>
+    return () => {
       window.removeEventListener('anahix:theme:updated', handleThemeSync)
+      window.removeEventListener('anahix:notifications:read', handleNotifsSync)
+    }
   }, [])
 
   // Close dropdowns on click outside
@@ -1181,17 +1176,19 @@ export const Header: React.FC<HeaderProps> = ({
                               onClick={async () => {
                                 setNotifDropdownOpen(false)
                                 if (!item.is_read) {
-                                  await api.markNotificationAsRead(item.id)
-                                  setUnreadNotifCount((prev) =>
-                                    Math.max(0, prev - 1),
-                                  )
-                                  setInAppNotifs((prev) =>
-                                    prev.map((n) =>
-                                      n.id === item.id
-                                        ? { ...n, is_read: true }
-                                        : n,
-                                    ),
-                                  )
+                                  try {
+                                    await api.markNotificationAsRead(item.id)
+                                    window.dispatchEvent(
+                                      new CustomEvent(
+                                        'anahix:notifications:read',
+                                      ),
+                                    )
+                                  } catch {
+                                    notifyError(
+                                      'خطا',
+                                      'ثبت وضعیت پیام انجام نشد.',
+                                    )
+                                  }
                                 }
                               }}
                               className="block p-2.5 rounded-control transition-all border duration-motion ease-motion text-right group bg-secondary border-border/80"

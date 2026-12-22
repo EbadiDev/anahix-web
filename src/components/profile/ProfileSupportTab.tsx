@@ -471,59 +471,58 @@ export const ProfileSupportTab: React.FC<ProfileSupportTabProps> = ({
 
   return (
     <div className="space-y-4 max-w-5xl text-right" dir="rtl">
-      {/* 1. Filter, Search & Actions Controls */}
-      <TicketFilters
-        customer
-        value={statusFilter}
-        count={(key) =>
-          key === 'all'
-            ? tickets.length
-            : tickets.filter((t) => t.status === key).length
-        }
-        onChange={(key) => {
-          setStatusFilter(key)
-          setVisibleTicketsCount(5)
-        }}
-      />
-      <div>
-        {/* Search, Refresh and Create Button Group */}
-        <div className="flex items-center gap-2 flex-1 sm:flex-initial justify-end">
-          <div className="relative flex-1 sm:w-64">
-            <SearchInput
-              value={searchQuery}
-              placeholder="جستجو در شناسه یا موضوع تیکت..."
-              ariaLabel="جستجو در شناسه یا موضوع تیکت..."
-              onChange={(q) => {
-                setSearchQuery(q)
-                setVisibleTicketsCount(5)
-              }}
-            />
+      <div className="p-3 sm:p-4 rounded-surface bg-card border border-border shadow-surface space-y-3">
+        <TicketFilters
+          customer
+          value={statusFilter}
+          count={(key) =>
+            key === 'all'
+              ? tickets.length
+              : tickets.filter((t) => t.status === key).length
+          }
+          onChange={(key) => {
+            setStatusFilter(key)
+            setVisibleTicketsCount(5)
+          }}
+        />
+        <div>
+          {/* Search, Refresh and Create Button Group */}
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="relative flex-auto min-w-0 sm:flex-1">
+              <SearchInput
+                value={searchQuery}
+                placeholder="جستجو در شناسه یا موضوع تیکت..."
+                ariaLabel="جستجو در شناسه یا موضوع تیکت..."
+                onChange={(q) => {
+                  setSearchQuery(q)
+                  setVisibleTicketsCount(5)
+                }}
+              />
+            </div>
+
+            <button
+              type="button"
+              onClick={() => loadTickets(true)}
+              disabled={refreshing}
+              className="h-10 w-10 shrink-0 rounded-control border border-border/60 bg-card hover:bg-muted text-foreground flex items-center justify-center duration-motion ease-motion active:scale-[0.98] cursor-pointer shadow-control"
+              title="به‌روزرسانی لیست تیکت‌ها"
+            >
+              <RefreshCw
+                className={`w-4 h-4 ${refreshing ? 'animate-spin text-brand' : 'text-muted-foreground'}`}
+              />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setIsCreateOpen(true)}
+              className="h-10 px-4 rounded-control bg-primary hover:bg-primary-hover text-primary-foreground font-black text-xs duration-motion ease-motion active:scale-[0.98] shadow-control flex items-center justify-center gap-1.5 cursor-pointer shrink-0"
+            >
+              <Plus className="w-4 h-4" />
+              <span>ارسال تیکت جدید</span>
+            </button>
           </div>
-
-          <button
-            type="button"
-            onClick={() => loadTickets(true)}
-            disabled={refreshing}
-            className="h-10 w-10 shrink-0 rounded-control border border-border/60 bg-card hover:bg-muted text-foreground flex items-center justify-center duration-motion ease-motion active:scale-[0.98] cursor-pointer shadow-control"
-            title="به‌روزرسانی لیست تیکت‌ها"
-          >
-            <RefreshCw
-              className={`w-4 h-4 ${refreshing ? 'animate-spin text-brand' : 'text-muted-foreground'}`}
-            />
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setIsCreateOpen(true)}
-            className="h-10 px-4 rounded-control bg-primary hover:bg-primary-hover text-primary-foreground font-black text-xs duration-motion ease-motion active:scale-[0.98] shadow-control flex items-center justify-center gap-1.5 cursor-pointer shrink-0"
-          >
-            <Plus className="w-4 h-4" />
-            <span className="hidden sm:inline">ارسال تیکت جدید</span>
-            <span className="sm:hidden">تیکت جدید</span>
-          </button>
         </div>
       </div>
-
       {/* 3. Tickets List View */}
       {loading ? (
         <div className="rounded-surface border border-border/60 bg-card shadow-surface overflow-hidden">
@@ -542,7 +541,7 @@ export const ProfileSupportTab: React.FC<ProfileSupportTabProps> = ({
           </button>
         </div>
       ) : filteredTickets.length === 0 ? (
-        <div className="p-16 rounded-surface border border-dashed border-border/60 text-center bg-card shadow-surface space-y-3">
+        <div className="px-4 py-10 rounded-surface border border-dashed border-border text-center bg-card space-y-3">
           <div className="w-12 h-12 rounded-control bg-secondary text-secondary-foreground border border-border/60 flex items-center justify-center mx-auto shadow-control">
             <MessageSquare className="w-6 h-6 text-brand" />
           </div>
@@ -551,26 +550,31 @@ export const ProfileSupportTab: React.FC<ProfileSupportTabProps> = ({
               ? 'تیکتی با این فیلترها یافت نشد'
               : 'هنوز هیچ تیکت پشتیبانی ثبت نکرده‌اید'}
           </h4>
-          <p className="text-xs text-muted-foreground mt-1 max-w-md mx-auto">
-            در صورت بروز هرگونه سوال پیرامون فعال‌سازی لایسنس، تحویل آنی اکانت‌ها،
-            یا تاخیر پیامک شماره مجازی، پشتیبانان ما پاسخگوی شما هستند.
-          </p>
-          <button
-            type="button"
-            onClick={() => setIsCreateOpen(true)}
-            className="mt-3 h-10 px-5 rounded-control bg-primary hover:bg-primary-hover text-primary-foreground font-black text-xs duration-motion ease-motion active:scale-[0.98] shadow-control inline-flex items-center gap-2 cursor-pointer"
-          >
-            <Plus className="w-4 h-4" />
-            <span>ارسال تیکت جدید</span>
-          </button>
+          {statusFilter !== 'all' || searchQuery ? (
+            <button
+              type="button"
+              className="text-xs underline min-h-10"
+              onClick={() => {
+                setSearchQuery('')
+                setStatusFilter('all')
+                setVisibleTicketsCount(5)
+              }}
+            >
+              حذف فیلترها
+            </button>
+          ) : (
+            <p className="text-xs text-muted-foreground leading-6">
+              برای پیگیری سفارش یا دریافت راهنمایی، «ارسال تیکت جدید» را انتخاب
+              کنید.
+            </p>
+          )}
         </div>
       ) : (
         <div className="space-y-3">
           {filteredTickets.slice(0, visibleTicketsCount).map((ticket) => (
             <div
               key={ticket.id}
-              onClick={() => setActiveTicketId(ticket.id)}
-              className="p-5 rounded-surface border border-border/60 bg-card text-card-foreground shadow-surface hover:border-border duration-motion ease-motion transition-all cursor-pointer flex flex-col md:flex-row items-start md:items-center justify-between gap-4 group"
+              className="relative p-4 rounded-surface border border-border bg-card text-card-foreground shadow-surface hover:border-brand/50 transition-colors flex flex-col md:flex-row items-start md:items-center justify-between gap-4 group [overflow-wrap:anywhere]"
             >
               <div className="flex items-start gap-3.5 flex-1 min-w-0">
                 <div className="w-11 h-11 rounded-control bg-secondary text-secondary-foreground border border-border/60 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform shadow-control">
@@ -657,14 +661,16 @@ export const ProfileSupportTab: React.FC<ProfileSupportTabProps> = ({
                 </div>
               </div>
 
-              <div className="w-full md:w-auto flex items-center justify-between md:justify-end gap-2.5 pt-3 md:pt-0 border-t md:border-0 border-border/40 shrink-0">
+              <div className="w-full md:w-auto flex flex-wrap items-center justify-between md:justify-end gap-2 pt-3 md:pt-0 border-t md:border-0 border-border shrink-0">
                 <div className="shrink-0 whitespace-nowrap">
                   {getStatusBadge(ticket.status)}
                 </div>
 
                 <button
                   type="button"
-                  className="h-8 text-xs rounded-control px-3.5 border border-border/60 bg-muted/30 hover:bg-muted text-foreground font-bold duration-motion ease-motion active:scale-[0.98] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  onClick={() => setActiveTicketId(ticket.id)}
+                  aria-label={`مشاهده گفتگو درباره ${ticket.subject}`}
+                  className="after:absolute after:inset-0 min-h-10 text-xs rounded-control px-3 border border-border hover:bg-muted font-bold"
                 >
                   مشاهده گفتگو ({toPersianDigits(ticket.messages_count)})
                 </button>

@@ -17,6 +17,27 @@ await page.route('**/*', (route) => {
   const url = new URL(route.request().url())
   if (url.origin !== base) return route.abort()
   if (!url.pathname.startsWith('/api/')) return route.continue()
+  if (url.pathname === '/api/v1/notifications')
+    return route.fulfill({
+      json: {
+        code: 200,
+        data: {
+          items: [
+            {
+              id: 'note',
+              title: 'پیگیری درخواست',
+              type: 'ticket',
+              message: 'پاسخ پشتیبانی آماده است',
+              is_read: false,
+              created_at: '2026-01-02T00:00:00Z',
+            },
+          ],
+          unread_count: 1,
+        },
+      },
+    })
+  if (url.pathname.endsWith('/notifications/read-all'))
+    return route.fulfill({ status: 500, json: { code: 500 } })
   if (url.pathname === '/api/v1/products')
     return route.fulfill({
       json: {
@@ -389,6 +410,18 @@ try {
 
         if (id === 'reviews')
           await page.getByRole('img', { name: 'امتیاز ۴ از ۵' }).waitFor()
+        if (id === 'notifications') {
+          const inbox = page.locator('.profile-workspace')
+          await inbox.getByText('پیگیری درخواست', { exact: true }).click()
+          await inbox
+            .getByText('پاسخ پشتیبانی آماده است', { exact: true })
+            .waitFor()
+          await shot('inbox')
+          await inbox.getByText('خواندن همه پیام‌ها').click()
+          await page.getByText('ثبت وضعیت انجام نشد', { exact: true }).waitFor()
+          await inbox.getByText('جدید', { exact: true }).waitFor()
+        }
+        if (id === 'support') await shot('tickets')
         if (id === 'settings') {
           const logout = page.getByRole('button', {
             name: 'خروج از حساب',

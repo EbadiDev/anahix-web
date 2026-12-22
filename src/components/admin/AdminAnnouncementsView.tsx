@@ -20,6 +20,7 @@ import {
 import type React from 'react'
 import { useEffect, useMemo, useState } from 'react'
 import { createPortal } from 'react-dom'
+import { expired, localExpiry, published } from '../../lib/inbox'
 import { apiService } from '../../services/api'
 import type { SystemAnnouncement } from '../../types'
 import { toPersianDigits } from '../../utils/formatters'
@@ -207,7 +208,7 @@ export const AdminAnnouncementsView: React.FC = () => {
     setAnnounceTargetPages(item.target_pages || 'all')
     setAnnounceDisplayType(item.display_type || 'bell_and_popup')
     setAnnounceSeverity(item.severity || 'info')
-    setAnnounceExpiresAt(item.expires_at ? item.expires_at.slice(0, 16) : '')
+    setAnnounceExpiresAt(localExpiry(item.expires_at))
     setAnnounceDismissDuration((item.dismiss_duration as any) || '7d')
     setAnnounceIsActive(item.is_active)
     setIsAnnounceModalOpen(true)
@@ -215,7 +216,21 @@ export const AdminAnnouncementsView: React.FC = () => {
 
   const handleSaveAnnouncement = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!announceTitle.trim() || !announceContent.trim()) return
+    if (!announceTitle.trim() || !announceContent.trim()) {
+      notifyError('اطلاعات ناقص', 'عنوان و متن اعلان را وارد کنید.')
+      return
+    }
+    if (
+      announceIsActive &&
+      announceExpiresAt &&
+      Date.parse(announceExpiresAt) <= Date.now()
+    ) {
+      notifyError(
+        'پایان انتشار',
+        'برای انتشار فعال، زمان آینده را انتخاب کنید.',
+      )
+      return
+    }
 
     setSavingAnnounce(true)
     try {
@@ -282,6 +297,10 @@ export const AdminAnnouncementsView: React.FC = () => {
 
   const handleToggleActive = async (item: SystemAnnouncement) => {
     const nextState = !item.is_active
+    if (nextState && expired(item)) {
+      notifyError('اعلان منقضی شده', 'ابتدا تاریخ پایان را ویرایش کنید.')
+      return
+    }
     setAnnouncements((prev) =>
       prev.map((a) => (a.id === item.id ? { ...a, is_active: nextState } : a)),
     )
@@ -305,8 +324,8 @@ export const AdminAnnouncementsView: React.FC = () => {
 
   const filteredAnnouncements = useMemo(() => {
     return announcements.filter((a) => {
-      if (filterStatus === 'active' && !a.is_active) return false
-      if (filterStatus === 'inactive' && a.is_active) return false
+      if (filterStatus === 'active' && !published(a)) return false
+      if (filterStatus === 'inactive' && published(a)) return false
       if (filterDisplayType !== 'all' && a.display_type !== filterDisplayType)
         return false
       if (filterSeverity !== 'all' && a.severity !== filterSeverity)
@@ -352,15 +371,15 @@ export const AdminAnnouncementsView: React.FC = () => {
 
   // Overview KPIs
   const totalCount = announcements.length
-  const activeCount = announcements.filter((a) => a.is_active).length
+  const activeCount = announcements.filter(published).length
   const bellCount = announcements.filter(
     (a) =>
-      a.is_active &&
+      published(a) &&
       (a.display_type === 'bell_only' || a.display_type === 'bell_and_popup'),
   ).length
   const popupCount = announcements.filter(
     (a) =>
-      a.is_active &&
+      published(a) &&
       (a.display_type === 'popup_first_load' ||
         a.display_type === 'bell_and_popup'),
   ).length
@@ -471,7 +490,7 @@ export const AdminAnnouncementsView: React.FC = () => {
                 {toPersianDigits(totalCount)}
               </div>
               <span className="text-[10px] text-muted-foreground block">
-                تمامی رکوردهای فعال و غیرفعال
+                شامل پیش‌نویس و منقضی
               </span>
             </div>
 
@@ -484,7 +503,7 @@ export const AdminAnnouncementsView: React.FC = () => {
                 {toPersianDigits(activeCount)}
               </div>
               <span className="text-[10px] text-muted-foreground block">
-                در حال انتشار در فرانت‌اند
+                فعال و در بازهٔ انتشار
               </span>
             </div>
 
@@ -562,7 +581,8 @@ export const AdminAnnouncementsView: React.FC = () => {
                         : 'text-muted-foreground hover:text-foreground'
                     }`}
                   >
-                    غیرفعال ({toPersianDigits(totalCount - activeCount)})
+                    غیرفعال یا منقضی (
+                    {toPersianDigits(totalCount - activeCount)})
                   </button>
                 </div>
 
@@ -730,6 +750,9 @@ export const AdminAnnouncementsView: React.FC = () => {
                             </span>
                           </td>
                           <td className="p-3 text-center text-[11px] text-muted-foreground font-sans">
+                            {expired(a) && (
+                              <span className="text-destructive">منقضی</span>
+                            )}
                             {a.expires_at ? (
                               <span className="inline-flex items-center gap-1">
                                 <Calendar className="w-3 h-3 text-muted-foreground" />
@@ -751,7 +774,7 @@ export const AdminAnnouncementsView: React.FC = () => {
                             <div className="flex items-center justify-center">
                               <ToggleSwitch
                                 size="sm"
-                                checked={a.is_active}
+                                checked={published(a)}
                                 onChange={() => handleToggleActive(a)}
                               />
                             </div>
@@ -1213,6 +1236,7 @@ export const AdminAnnouncementsView: React.FC = () => {
                     </label>
                     <input
                       type="datetime-local"
+                      aria-label="پایان انتشار به وقت دستگاه"
                       value={announceExpiresAt}
                       onChange={(e) => setAnnounceExpiresAt(e.target.value)}
                       className="w-full h-9 px-3 rounded-control border border-border/60 bg-muted/20 text-foreground text-xs font-sans outline-none focus:border-brand"

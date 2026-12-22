@@ -161,9 +161,13 @@ export const AdminTicketsView: React.FC<AdminTicketsViewProps> = ({
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
   }
 
-  // Load tickets list
+  const request = useRef(0)
+  const [page, setPage] = useState(1)
+  const [total, setTotal] = useState(0)
+  const pageSize = 25
   const fetchTickets = useCallback(
     async (quiet = false) => {
+      const id = ++request.current
       if (!quiet) setLoading(true)
       else setRefreshing(true)
       setErrorMsg(null)
@@ -174,10 +178,16 @@ export const AdminTicketsView: React.FC<AdminTicketsViewProps> = ({
           department: departmentFilter === 'all' ? undefined : departmentFilter,
           priority: priorityFilter === 'all' ? undefined : priorityFilter,
           search: searchQuery.trim() || undefined,
-          page: 1,
-          page_size: 50,
+          page,
+          page_size: pageSize,
         })
-
+        if (id !== request.current) return
+        setTotal(res.total ?? 0)
+        const last = Math.max(1, Math.ceil(res.total / pageSize))
+        if (page > last) {
+          setPage(last)
+          return
+        }
         if (!res.stats)
           throw new Error('آمار تیکت‌ها دریافت نشد. دوباره تلاش کنید.')
         setTickets(res.items || [])
@@ -186,13 +196,17 @@ export const AdminTicketsView: React.FC<AdminTicketsViewProps> = ({
           onUpdatePendingCount(res.stats.awaiting_admin)
         }
       } catch (err: any) {
+        if (id !== request.current) return
         setErrorMsg(err.message || 'خطا در بارگذاری تیکت‌های پشتیبانی')
       } finally {
-        setLoading(false)
-        setRefreshing(false)
+        if (id === request.current) {
+          setLoading(false)
+          setRefreshing(false)
+        }
       }
     },
     [
+      page,
       statusFilter,
       departmentFilter,
       priorityFilter,
@@ -450,50 +464,90 @@ export const AdminTicketsView: React.FC<AdminTicketsViewProps> = ({
   }
 
   return (
-    <div className="space-y-6">
-      <TicketFilters
-        value={statusFilter}
-        onChange={setStatusFilter}
-        count={(key) => stats[key === 'all' ? 'total' : key] ?? 0}
-      />
-      {/* 3. Filters & Search Bar */}
-      <div className="p-4 rounded-surface border border-border/80 bg-card flex flex-col md:flex-row items-center justify-between gap-3 shadow-surface">
-        <div className="flex-1 w-full md:w-auto">
-          <SearchInput
-            value={searchQuery}
-            onChange={setSearchQuery}
-            placeholder="جستجو در شماره تیکت، شماره موبایل خریدار، موضوع، سفارش..."
-            debounceMs={350}
-          />
-        </div>
+    <div className="space-y-4">
+      <div className="p-3 sm:p-4 rounded-surface bg-card border border-border shadow-surface space-y-3">
+        <TicketFilters
+          value={statusFilter}
+          onChange={(v) => {
+            setStatusFilter(v)
+            setPage(1)
+          }}
+          count={(key) => stats[key === 'all' ? 'total' : key] ?? 0}
+        />
+        {/* 3. Filters & Search Bar */}
+        <div className="flex flex-col lg:flex-row items-center justify-between gap-2">
+          <div className="flex-1 w-full md:w-auto">
+            <SearchInput
+              value={searchQuery}
+              ariaLabel="جستجو در تیکت‌ها"
+              onChange={(v) => {
+                setSearchQuery(v)
+                setPage(1)
+              }}
+              placeholder="جستجو در شماره تیکت، شماره موبایل خریدار، موضوع، سفارش..."
+              debounceMs={350}
+            />
+          </div>
 
-        <div className="flex items-center gap-2 w-full md:w-auto flex-wrap sm:flex-nowrap">
-          <select
-            value={departmentFilter}
-            onChange={(e) => setDepartmentFilter(e.target.value)}
-            className="h-10 px-3 rounded-field border border-border/60 bg-muted/20 text-foreground text-xs min-w-0 w-full sm:w-auto sm:flex-none outline-none focus:border-brand font-medium cursor-pointer"
-          >
-            {DEPARTMENTS.map((d) => (
-              <option key={d.id} value={d.id}>
-                {d.label}
-              </option>
-            ))}
-          </select>
+          <div className="flex items-center gap-2 w-full md:w-auto flex-wrap sm:flex-nowrap">
+            <select
+              value={departmentFilter}
+              aria-label="بخش پشتیبانی"
+              onChange={(e) => {
+                setDepartmentFilter(e.target.value)
+                setPage(1)
+              }}
+              className="h-10 px-3 rounded-field border border-border/60 bg-muted/20 text-foreground text-xs min-w-0 w-full sm:w-auto sm:flex-none outline-none focus:border-brand font-medium cursor-pointer"
+            >
+              {DEPARTMENTS.map((d) => (
+                <option key={d.id} value={d.id}>
+                  {d.label}
+                </option>
+              ))}
+            </select>
 
-          <select
-            value={priorityFilter}
-            onChange={(e) => setPriorityFilter(e.target.value)}
-            className="h-10 px-3 rounded-field border border-border/60 bg-muted/20 text-foreground text-xs min-w-0 w-full sm:w-auto sm:flex-none outline-none focus:border-brand font-medium cursor-pointer"
-          >
-            {PRIORITIES.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.label}
-              </option>
-            ))}
-          </select>
+            <select
+              value={priorityFilter}
+              aria-label="اولویت تیکت"
+              onChange={(e) => {
+                setPriorityFilter(e.target.value)
+                setPage(1)
+              }}
+              className="h-10 px-3 rounded-field border border-border/60 bg-muted/20 text-foreground text-xs min-w-0 w-full sm:w-auto sm:flex-none outline-none focus:border-brand font-medium cursor-pointer"
+            >
+              {PRIORITIES.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.label}
+                </option>
+              ))}
+            </select>
+          </div>
         </div>
       </div>
-
+      {total > pageSize && !errorMsg && (
+        <div className="flex items-center justify-between gap-2 text-xs">
+          <button
+            type="button"
+            className="rounded-control border p-3 disabled:opacity-50"
+            disabled={loading || page === 1}
+            onClick={() => setPage(page - 1)}
+          >
+            قبلی
+          </button>
+          <span>
+            صفحه {toPersianDigits(page)} از{' '}
+            {toPersianDigits(Math.ceil(total / pageSize))}
+          </span>
+          <button
+            type="button"
+            disabled={loading || page * pageSize >= total}
+            className="rounded-control border p-3 disabled:opacity-50"
+            onClick={() => setPage(page + 1)}
+          >
+            بعدی
+          </button>
+        </div>
+      )}
       {/* 4. Tickets Table & Listing */}
       {loading ? (
         <div className="p-16 rounded-surface border border-border/80 bg-card text-center space-y-3 shadow-surface">
@@ -515,7 +569,7 @@ export const AdminTicketsView: React.FC<AdminTicketsViewProps> = ({
           </button>
         </div>
       ) : tickets.length === 0 ? (
-        <div className="p-16 rounded-surface border border-border/80 bg-card text-center space-y-3 shadow-surface">
+        <div className="px-4 py-10 rounded-surface border border-dashed border-border bg-card text-center space-y-3">
           <div className="w-12 h-12 rounded-control bg-secondary text-brand border border-border/60 flex items-center justify-center mx-auto shadow-xs">
             <MessageSquare className="w-6 h-6 text-brand" />
           </div>
@@ -523,7 +577,7 @@ export const AdminTicketsView: React.FC<AdminTicketsViewProps> = ({
             تیکتی با فیلترهای انتخابی یافت نشد
           </h4>
           <p className="text-xs text-muted-foreground max-w-sm mx-auto">
-            تمامی تیکت‌های این بخش پاسخ داده شده‌اند یا موردی ثبت نشده است.
+            برای مشاهدهٔ درخواست‌های دیگر، فیلترها را تغییر دهید.
           </p>
           {(statusFilter !== 'all' ||
             departmentFilter !== 'all' ||
@@ -532,6 +586,7 @@ export const AdminTicketsView: React.FC<AdminTicketsViewProps> = ({
             <button
               type="button"
               onClick={() => {
+                setPage(1)
                 setStatusFilter('all')
                 setDepartmentFilter('all')
                 setPriorityFilter('all')

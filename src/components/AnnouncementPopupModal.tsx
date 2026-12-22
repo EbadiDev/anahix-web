@@ -10,6 +10,7 @@ import {
 import type React from 'react'
 import { useEffect, useState } from 'react'
 import { useLocation } from 'react-router-dom'
+import { published } from '../lib/inbox'
 import { apiService } from '../services/api'
 import type { SystemAnnouncement } from '../types'
 import { toPersianDigits } from '../utils/formatters'
@@ -35,54 +36,63 @@ export const AnnouncementPopupModal: React.FC = () => {
     }
 
     let isMounted = true
-    apiService.getAnnouncements().then((list) => {
-      if (!isMounted || !list || list.length === 0) return
-      const currentPath = location.pathname
+    apiService
+      .getAnnouncements()
+      .catch(() => [])
+      .then((list) => {
+        if (!isMounted || !list || list.length === 0) return
+        const currentPath = location.pathname
 
-      const matching = list.filter((item) => {
-        if (!item.is_active) return false
-        if (
-          item.display_type !== 'popup_first_load' &&
-          item.display_type !== 'bell_and_popup'
-        )
-          return false
+        const matching = list.filter((item) => {
+          if (!published(item)) return false
+          if (
+            item.display_type !== 'popup_first_load' &&
+            item.display_type !== 'bell_and_popup'
+          )
+            return false
 
-        // Check if dismissed in localStorage within the configured duration
-        const dismissedKey = `dismissed_announcement_${item.id}`
-        const rawDismiss = localStorage.getItem(dismissedKey)
-        if (rawDismiss) {
-          try {
-            const parsed = JSON.parse(rawDismiss)
-            if (parsed?.expiresAt && Date.now() < parsed.expiresAt) {
-              return false // Still dismissed
+          // Check if dismissed in localStorage within the configured duration
+          const dismissedKey = `dismissed_announcement_${item.id}`
+          const rawDismiss = localStorage.getItem(dismissedKey)
+          if (rawDismiss) {
+            try {
+              const parsed = JSON.parse(rawDismiss)
+              if (parsed?.expiresAt && Date.now() < parsed.expiresAt) {
+                return false // Still dismissed
+              }
+            } catch {
+              if (rawDismiss === 'true') return false
             }
-          } catch {
-            if (rawDismiss === 'true') return false
           }
+
+          // Match target pages
+          const pages = (item.target_pages || 'all')
+            .split(',')
+            .map((p) => p.trim())
+          if (pages.includes('all')) return true
+          if (pages.includes(currentPath)) return true
+          if (
+            currentPath.startsWith('/products') &&
+            pages.includes('/products')
+          )
+            return true
+          if (
+            currentPath.startsWith('/category') &&
+            pages.includes('/category')
+          )
+            return true
+          if (currentPath.startsWith('/profile') && pages.includes('/profile'))
+            return true
+          return false
+        })
+
+        if (matching.length > 0) {
+          setPopupQueue(matching)
+          setQueueIndex(0)
+          setActivePopup(matching[0])
+          setIsOpen(true)
         }
-
-        // Match target pages
-        const pages = (item.target_pages || 'all')
-          .split(',')
-          .map((p) => p.trim())
-        if (pages.includes('all')) return true
-        if (pages.includes(currentPath)) return true
-        if (currentPath.startsWith('/products') && pages.includes('/products'))
-          return true
-        if (currentPath.startsWith('/category') && pages.includes('/category'))
-          return true
-        if (currentPath.startsWith('/profile') && pages.includes('/profile'))
-          return true
-        return false
       })
-
-      if (matching.length > 0) {
-        setPopupQueue(matching)
-        setQueueIndex(0)
-        setActivePopup(matching[0])
-        setIsOpen(true)
-      }
-    })
 
     return () => {
       isMounted = false
