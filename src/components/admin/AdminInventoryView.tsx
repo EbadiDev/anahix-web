@@ -68,6 +68,7 @@ import {
   useEditorGuard,
 } from './EditorTools'
 import { FetchBotModal } from './FetchBotModal'
+import { StorefrontFields } from './StorefrontFields'
 
 interface AdminInventoryViewProps {
   defaultSubTab?: 'catalog' | 'inventory'
@@ -273,6 +274,8 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({
   const [pSLAMax, setPSLAMax] = useState<number>(30)
   const [pSLAText, setPSLAText] = useState('')
   const [pWarrantyText, setPWarrantyText] = useState('')
+  const [similar, setSimilar] = useState<string[]>([])
+  const [suppliers, setSuppliers] = useState('')
   const [pDeliveryMethodText, setPDeliveryMethodText] = useState('')
   const [pOperatingHours, setPOperatingHours] = useState('۹:۰۰ تا ۲۴:۰۰')
   const [pDescription, setPDescription] = useState('')
@@ -518,6 +521,8 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({
     setPSLAMax(30)
     setPSLAText('')
     setPWarrantyText('')
+    setSimilar([])
+    setSuppliers('')
     setPDeliveryMethodText('')
     setPOperatingHours('۹:۰۰ تا ۲۴:۰۰')
     setPDescription('')
@@ -602,6 +607,8 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({
     setPSLAMax(p.sla_max_minutes || 30)
     setPSLAText(p.sla_display_text || '')
     setPWarrantyText(p.warranty_text || '')
+    setSimilar(p.storefront?.related_ids ?? [])
+    setSuppliers(p.storefront?.suppliers?.join('\n') ?? '')
     setPDeliveryMethodText(p.delivery_method_text || '')
     setPOperatingHours(p.operating_hours || '')
     setPDescription(p.description || '')
@@ -792,6 +799,8 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({
       pSLAMax,
       pSLAText,
       pWarrantyText,
+      similar,
+      suppliers,
       pDeliveryMethodText,
       pOperatingHours,
       pDescription,
@@ -870,6 +879,21 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({
           .replace(/[^a-z0-9]+/g, '-')
           .replace(/(^-|-$)/g, '') || `prod-${Date.now()}`
 
+    const names = suppliers
+      .split(/\r?\n/)
+      .map((n) => n.trim())
+      .filter(Boolean)
+    if (
+      names.length > 12 ||
+      names.some((n) => Array.from(n).length > 64) ||
+      new Set(names.map((n) => n.toLowerCase())).size !== names.length
+    ) {
+      notifyError(
+        'نام تأمین‌کننده',
+        'حداکثر ۱۲ نام یکتا با حداکثر ۶۴ نویسه وارد کنید.',
+      )
+      return
+    }
     setProductSubmitting(true)
     setProductFormError('')
 
@@ -897,6 +921,7 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({
       sla_max_minutes: Number(pSLAMax) || 30,
       sla_display_text: pSLAText.trim(),
       warranty_text: pWarrantyText.trim(),
+      storefront: { related_ids: similar, suppliers: names },
       delivery_method_text: pDeliveryMethodText.trim(),
       operating_hours: pOperatingHours.trim(),
       description: pDescription.trim(),
@@ -4346,6 +4371,7 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({
                             type="text"
                             placeholder="مثال: صدور مستقیم و آنی یا ارسال کد لایسنس"
                             list="delivery-methods"
+                            aria-label="روش تحویل نمایشی"
                             value={pDeliveryMethodText}
                             onChange={(e) =>
                               setPDeliveryMethodText(e.target.value)
@@ -4360,24 +4386,41 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({
                               ))}
                           </datalist>
                           <div className="mt-2 flex flex-wrap gap-2">
-                            {[methods.activation, methods.family].map(
-                              (label) => (
-                                <button
-                                  type="button"
-                                  key={label}
-                                  aria-pressed={pDeliveryMethodText === label}
-                                  onClick={() => {
+                            {[
+                              methods.account,
+                              methods.email,
+                              methods.upgrade,
+                              methods.activation,
+                              methods.family,
+                              methods.license,
+                            ].map((label) => (
+                              <button
+                                type="button"
+                                key={label}
+                                aria-pressed={pDeliveryMethodText === label}
+                                onClick={() => {
+                                  if (
+                                    label === methods.activation ||
+                                    label === methods.family
+                                  )
                                     setPDeliveredPayloadType('activation_link')
-                                    setPDeliveryMethodText(label)
-                                  }}
-                                  className="px-3 h-10 text-xs rounded-control border bg-card aria-pressed:bg-primary aria-pressed:text-primary-foreground"
-                                >
-                                  {label}
-                                </button>
-                              ),
-                            )}
+                                  setPDeliveryMethodText(label)
+                                }}
+                                className="px-3 h-10 text-xs rounded-control border bg-card aria-pressed:bg-primary aria-pressed:text-primary-foreground"
+                              >
+                                {label}
+                              </button>
+                            ))}
                           </div>
                         </div>
+                        <StorefrontFields
+                          current={editingProduct?.id}
+                          products={adminProducts}
+                          ids={similar}
+                          onIDs={setSimilar}
+                          names={suppliers}
+                          onNames={setSuppliers}
+                        />
                         <div>
                           <label className="font-bold text-foreground block mb-1">
                             ضمانت اصالت و مدت گارانتی

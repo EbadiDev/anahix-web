@@ -1,3 +1,7 @@
+export interface StorefrontOptions {
+  related_ids?: string[] | null
+  suppliers?: string[] | null
+}
 export type DeliveryMode =
   | 'UNSPECIFIED'
   | 'INSTANT_LINK'
@@ -107,6 +111,7 @@ export interface Product {
   is_featured?: boolean
   rating_average?: number
   sales_count?: number
+  storefront?: StorefrontOptions
   badges_json?: string
   group_tag?: string
   group_title_fa?: string
@@ -178,6 +183,7 @@ export interface AdminProduct {
   flash_sale_stock?: number
   flash_sale_sold?: number
   flash_sale_end_at?: string
+  storefront?: StorefrontOptions
   badges_json?: string
   is_best_seller?: boolean
   is_featured?: boolean

@@ -189,6 +189,7 @@ function normalizeProduct(raw: any): Product {
     image_url: raw.image_url || '',
     icon_url: raw.icon_url,
     banner_url: raw.banner_url,
+    storefront: raw.storefront,
     badges_json: raw.badges_json,
     is_flash_sale: Boolean(raw.is_flash_sale),
     flash_sale_price_toman: raw.flash_sale_price_toman

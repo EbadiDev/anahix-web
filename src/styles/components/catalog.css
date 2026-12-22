@@ -1,0 +1,52 @@
+.catalog-grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+  align-items: stretch;
+}
+.shop-product {
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
+}
+.shop-product:is(:hover, :focus-within) {
+  border-color: var(--copper);
+  box-shadow: var(--depth-overlay);
+}
+.shop-product .product-cover {
+  margin: 0.65rem 0.65rem 0;
+  border-radius: calc(var(--radius, 1rem) * 0.8);
+  overflow: hidden;
+  background: linear-gradient(
+    125deg,
+    var(--muted),
+    color-mix(in srgb, var(--wash) 35%, var(--card))
+  );
+}
+[data-navy] .catalog-grid button[aria-pressed="true"],
+[data-navy] [aria-label="فیلتر روش تحویل"] button[aria-pressed="true"] {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+
+.product-art[data-fallback] {
+  background:
+    repeating-radial-gradient(
+      ellipse at 50% 50%,
+      transparent 0 18px,
+      color-mix(in srgb, var(--primary) 10%, transparent) 19px,
+      transparent 20px 28px
+    ),
+    linear-gradient(
+      140deg,
+      color-mix(in srgb, var(--wash) 45%, var(--card)),
+      var(--muted) 54%,
+      color-mix(in srgb, var(--copper) 18%, var(--card))
+    );
+}
+.product-art[data-fallback] .size-14 {
+  color: var(--primary);
+  box-shadow:
+    0 0 0 6px color-mix(in srgb, var(--card) 36%, transparent),
+    var(--depth-surface);
+}

@@ -3,6 +3,7 @@ import {
   Download,
   KeyRound,
   Link2,
+  Mail,
   MonitorCheck,
   Package,
   Send,
@@ -11,11 +12,12 @@ import {
   UsersRound,
 } from 'lucide-react'
 import { useState } from 'react'
-import { method, methods } from '../lib/delivery'
+import { deliveryLabel, method } from '../lib/delivery'
 import type { Product } from '../types'
 
 const icons = {
   account: KeyRound,
+  email: Mail,
   upgrade: UserCheck,
   activation: ArrowUpRight,
   link: Link2,
@@ -28,11 +30,13 @@ const icons = {
 }
 export function DeliveryBadge({ product }: { product: Product }) {
   const key = method(product)
+  const label = deliveryLabel(product)
+  if (!label) return null
   const Icon = icons[key]
   return (
-    <span className="inline-flex items-center gap-1 rounded-control bg-card text-foreground border border-border text-[11px] font-bold px-2 py-1">
+    <span className="inline-flex items-center gap-1 rounded-control bg-card opaque-surface text-foreground border border-border text-xs font-bold px-2 py-1">
       <Icon className="size-3.5 shrink-0" />
-      {methods[key]}
+      {label}
     </span>
   )
 }
@@ -53,7 +57,10 @@ export function ProductArt({
   const logo = product.icon_url
   const title = product.title_en || product.title_fa
   return (
-    <div className="relative aspect-[5/3] overflow-hidden bg-muted/50 border-b border-border/60">
+    <div
+      data-fallback={!cover || undefined}
+      className="product-art relative aspect-[5/3] overflow-hidden bg-muted/50 border-b border-border/60"
+    >
       {cover && (
         <img
           alt={product.title_fa}
@@ -70,7 +77,7 @@ export function ProductArt({
         className={
           cover
             ? 'absolute bottom-3 start-3'
-            : 'absolute inset-0 flex flex-col gap-2 items-center justify-center pt-7'
+            : 'absolute inset-0 flex flex-col gap-2 items-center justify-center'
         }
       >
         <div className="grid place-items-center size-14 rounded-surface bg-card text-foreground shadow-surface border border-border text-2xl font-latin font-bold">
@@ -85,17 +92,9 @@ export function ProductArt({
               onError={() => setBadLogo(logo)}
             />
           ) : (
-            title.trim().slice(0, 1).toUpperCase() || <Package />
+            Array.from(title.trim())[0]?.toUpperCase() || <Package />
           )}
         </div>
-        {!cover && (
-          <span
-            dir="auto"
-            className="max-w-[90%] truncate font-semibold text-xs text-muted-foreground"
-          >
-            {title}
-          </span>
-        )}
       </div>
     </div>
   )

@@ -45,6 +45,7 @@ import { SearchInput } from '../components/vibefarsi/SearchInput'
 import { TypewriterText } from '../components/vibefarsi/TypewriterText'
 import { useCart } from '../lib/cartStore'
 import { catalogOffer, isBestSeller, unavailable } from '../lib/catalog'
+import { deliveryLabel } from '../lib/delivery'
 import { isActiveOrder } from '../lib/orderState'
 import { api } from '../services/api'
 import type {
@@ -159,18 +160,10 @@ export const StorefrontPage: React.FC<StorefrontPageProps> = ({
     })
   }
 
-  const catalogScrollRef = useRef<HTMLDivElement>(null)
   const blogScrollRef = useRef<HTMLDivElement>(null)
   const middleBannersScrollRef = useRef<HTMLDivElement>(null)
   const flashSaleScrollRef = useRef<HTMLDivElement>(null)
   const bestSellersScrollRef = useRef<HTMLDivElement>(null)
-
-  const scrollCatalog = (direction: 'left' | 'right') => {
-    if (catalogScrollRef.current) {
-      const offset = direction === 'left' ? -350 : 350
-      catalogScrollRef.current.scrollBy({ left: offset, behavior: 'smooth' })
-    }
-  }
 
   const scrollBlog = (direction: 'left' | 'right') => {
     if (blogScrollRef.current) {
@@ -317,8 +310,25 @@ export const StorefrontPage: React.FC<StorefrontPageProps> = ({
     setSuccessOrderModal(newOrder)
   }
 
-  const filteredProducts = products
-
+  const [selection, select] = useState('')
+  const [group, setGroup] = useState('')
+  const [limit, setLimit] = useState(8)
+  const groups = Array.from(
+    new Set(
+      products
+        .map((p) => p.group_title_fa?.trim())
+        .filter((g): g is string => !!g),
+    ),
+  )
+  const byGroup = group
+    ? products.filter((p) => p.group_title_fa?.trim() === group)
+    : products
+  const options = Array.from(
+    new Set(byGroup.map(deliveryLabel).filter(Boolean)),
+  )
+  const filteredProducts = selection
+    ? byGroup.filter((p) => deliveryLabel(p) === selection)
+    : byGroup
   const handleExecuteSearch = async (value: string) => {
     pendingSearch.current?.abort()
     const q = value.trim().replaceAll('ي', 'ی').replaceAll('ك', 'ک')
@@ -668,52 +678,69 @@ export const StorefrontPage: React.FC<StorefrontPageProps> = ({
             </ScrollReveal>
           )}
 
-        {/* MAIN PRODUCTS CATALOG (Horizontal Scroll with hidden scrollbar) */}
         <ScrollReveal>
           <section
             id="products-catalog"
             tabIndex={-1}
             className="space-y-4 scroll-mt-24"
           >
-            <div className="flex items-center justify-between">
+            <div className="flex items-center flex-wrap gap-2 justify-between">
               <div>
                 <h2 className="text-base sm:text-lg font-black text-foreground flex items-center gap-2">
                   <Sparkles className="h-5 w-5 text-brand" />
                   <span>اشتراک‌ها و خدمات دیجیتال</span>
                 </h2>
                 <p className="text-xs text-muted-foreground mt-0.5">
-                  برای بررسی پلن‌ها، نام محصول را انتخاب کنید.
+                  روش تحویل و قیمت هر پلن را مقایسه کنید.
                 </p>
               </div>
 
-              <div className="flex items-center gap-3">
-                {/* Desktop Left/Right Scroll Chevrons */}
-                <div className="hidden sm:flex items-center gap-1.5 bg-muted/40 p-1 rounded-control border border-border/40">
-                  <button
-                    type="button"
-                    onClick={() => scrollCatalog('right')}
-                    className="w-7 h-7 flex items-center justify-center rounded-control hover:bg-card text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
-                    title="اسکرول به راست"
-                    aria-label="اسکرول به راست"
-                  >
-                    <ChevronRight className="w-4 h-4" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => scrollCatalog('left')}
-                    className="w-7 h-7 flex items-center justify-center rounded-control hover:bg-card text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
-                    title="اسکرول به چپ"
-                    aria-label="اسکرول به چپ"
-                  >
-                    <ChevronLeft className="w-4 h-4" />
-                  </button>
-                </div>
-
-                <ArrowLink to="/category/all">مشاهده اشتراک‌ها</ArrowLink>
-              </div>
+              <ArrowLink to="/category/all">مشاهده اشتراک‌ها</ArrowLink>
             </div>
 
-            {/* Horizontal Scroller (Hidden Scrollbar) */}
+            {groups.length > 1 && (
+              <fieldset
+                aria-label="گروه محصولات"
+                className="flex flex-wrap gap-2"
+              >
+                {['', ...groups].map((name) => (
+                  <button
+                    key={name}
+                    type="button"
+                    aria-pressed={group === name}
+                    className="rounded-control px-3 py-2 text-sm font-semibold aria-pressed:bg-primary aria-pressed:text-primary-foreground"
+                    onClick={() => {
+                      setGroup(name)
+                      select('')
+                      setLimit(8)
+                    }}
+                  >
+                    {name || 'همه گروه‌ها'}
+                  </button>
+                ))}
+              </fieldset>
+            )}
+            {options.length > 0 && (
+              <fieldset
+                className="flex flex-wrap gap-2"
+                aria-label="فیلتر روش تحویل"
+              >
+                {['', ...options].map((key) => (
+                  <button
+                    key={key}
+                    type="button"
+                    className="rounded-full border bg-secondary px-4 py-2.5 text-xs font-semibold aria-pressed:bg-primary aria-pressed:text-primary-foreground"
+                    aria-pressed={selection === key}
+                    onClick={() => {
+                      select(key)
+                      setLimit(8)
+                    }}
+                  >
+                    {key || 'همه'}
+                  </button>
+                ))}
+              </fieldset>
+            )}
             <div>
               {loading ? (
                 <LoadingState message="در حال بارگذاری اشتراک‌ها و موجودی لایسنس‌ها..." />
@@ -745,19 +772,26 @@ export const StorefrontPage: React.FC<StorefrontPageProps> = ({
                   </p>
                 </div>
               ) : (
-                <div
-                  ref={catalogScrollRef}
-                  className="flex items-stretch gap-5 overflow-x-auto pb-4 scrollbar-none snap-x snap-mandatory scroll-smooth -mx-4 px-4 sm:mx-0 sm:px-0"
-                >
-                  {filteredProducts.map((product) => (
-                    <div
-                      key={product.id}
-                      className="w-[285px] sm:w-[320px] md:w-[340px] shrink-0 snap-start flex flex-col"
+                <>
+                  <div className="catalog-grid">
+                    {filteredProducts.slice(0, limit).map((product) => (
+                      <ProductCard
+                        key={product.id}
+                        product={product}
+                        onSelect={() => {}}
+                      />
+                    ))}
+                  </div>
+                  {filteredProducts.length > limit && (
+                    <button
+                      type="button"
+                      className="block mx-auto mt-5 rounded-control bg-secondary border px-5 py-3 text-sm font-bold"
+                      onClick={() => setLimit((n) => n + 8)}
                     >
-                      <ProductCard product={product} onSelect={() => {}} />
-                    </div>
-                  ))}
-                </div>
+                      نمایش محصولات بیشتر
+                    </button>
+                  )}
+                </>
               )}
             </div>
           </section>

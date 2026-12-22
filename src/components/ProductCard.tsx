@@ -21,6 +21,7 @@ import { formatToman, toPersianDigits } from '../utils/formatters'
 import { PrePurchaseNoticeModal } from './PrePurchaseNoticeModal'
 import { DeliveryBadge, ProductArt } from './ProductIdentity'
 import { StockAlertModal } from './StockAlertModal'
+import { SupplierNames } from './SupplierNames'
 import { useNotification } from './vibefarsi/NotificationContext'
 import { QuantitySelector } from './vibefarsi/QuantitySelector'
 
@@ -151,11 +152,11 @@ export const ProductCard: React.FC<ProductCardProps> = memo(
     return (
       <div
         dir="rtl"
-        className="group relative min-w-0 h-full flex flex-col justify-between overflow-hidden rounded-surface border border-border/80 bg-card text-card-foreground shadow-surface duration-motion ease-motion transition-all hover:border-foreground/30 focus-within:border-foreground/50 [overflow-wrap:anywhere]"
+        className="shop-product group relative min-w-0 h-full flex flex-col overflow-hidden rounded-surface border bg-card text-card-foreground shadow-surface [overflow-wrap:anywhere]"
       >
-        <div>
+        <div className="grow">
           {/* Product Cover Artwork Header */}
-          <div className="relative">
+          <div className="product-cover relative">
             <Link
               to={`/products/${product.slug || product.id}`}
               aria-label={product.title_fa}
@@ -163,12 +164,7 @@ export const ProductCard: React.FC<ProductCardProps> = memo(
             >
               <ProductArt product={product} />
             </Link>
-            {/* Floating Top Badges (Never wrap or collide) */}
-            <div className="absolute top-3 inset-x-3 flex flex-wrap gap-1 items-center justify-between pointer-events-none">
-              {/* Delivery Mode Badge */}
-              <div className="flex items-center gap-1.5">
-                <DeliveryBadge product={product} />
-              </div>
+            <div className="absolute top-3 end-3 pointer-events-none">
               {/* Two Distinct Badge Types */}
               <div className="flex items-center gap-1.5">
                 {hasTimedDiscount && discountPercent > 0 ? (
@@ -205,15 +201,22 @@ export const ProductCard: React.FC<ProductCardProps> = memo(
           </div>
 
           {/* Content Section (Clean, without internal border-t dividing lines) */}
-          <div className="p-4 sm:p-5 pt-3 space-y-3">
-            {/* Title & Ratings */}
+          <div className="p-4 space-y-3">
+            <div className="flex flex-wrap gap-2 items-center empty:hidden">
+              <DeliveryBadge product={product} />
+              {plans.length > 1 && (
+                <span className="text-xs font-bold text-[var(--copper-ink)]">
+                  {toPersianDigits(plans.length)} پلن
+                </span>
+              )}
+            </div>
             <div>
               <div className="flex items-center justify-between gap-2 mb-1">
                 <Link
                   to={`/products/${product.slug || product.id}`}
                   className="min-w-0 hover:underline underline-offset-4 transition-colors"
                 >
-                  <h3 className="text-base font-black tracking-tight text-foreground leading-6 min-h-12 line-clamp-2">
+                  <h3 className="text-base font-black tracking-tight text-foreground leading-6 line-clamp-2">
                     {product.title_fa}
                   </h3>
                 </Link>
@@ -255,12 +258,14 @@ export const ProductCard: React.FC<ProductCardProps> = memo(
               </p>
             )}
 
-            {/* Delivery SLA line if explicitly defined by admin */}
-            {
-              <div className="text-[11px] text-muted-foreground font-medium flex items-center gap-1 pt-0.5 font-sans">
-                <span>زمان تحویل — {timing(product, selectedPlan)}</span>
-              </div>
-            }
+            <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+              <Clock className="size-3.5" />
+              {timing(product, selectedPlan)}
+              {selectedPlan?.duration_text && (
+                <span>· {selectedPlan.duration_text}</span>
+              )}
+            </div>
+            <SupplierNames names={product.storefront?.suppliers} />
 
             {/* Custom Badges entered by Admin (in each line) */}
             {(() => {
@@ -286,28 +291,10 @@ export const ProductCard: React.FC<ProductCardProps> = memo(
               return null
             })()}
 
-            {(product.warranty_text || product.delivery_method_text) && (
-              <dl className="grid gap-1 text-xs leading-5">
-                {[
-                  [
-                    'تحویل',
-                    product.stock_display_mode === 'custom_text'
-                      ? undefined
-                      : product.delivery_method_text,
-                  ],
-                  ['ضمانت', product.warranty_text],
-                ].map(
-                  ([name, value]) =>
-                    value && (
-                      <div key={name} className="flex gap-3 justify-between">
-                        <dt className="text-muted-foreground">{name}</dt>
-                        <dd className="truncate" title={value}>
-                          {value}
-                        </dd>
-                      </div>
-                    ),
-                )}
-              </dl>
+            {product.warranty_text && (
+              <p className="text-xs text-muted-foreground leading-5">
+                ضمانت · {product.warranty_text}
+              </p>
             )}
             <div className="flex items-center empty:hidden">
               {!isOutOfStock &&
@@ -345,7 +332,7 @@ export const ProductCard: React.FC<ProductCardProps> = memo(
                     />
                   </div>
                 </div>
-              ) : stock ? (
+              ) : stock && product.stock_display_mode !== 'custom_text' ? (
                 <span className="inline-flex items-center gap-1.5 rounded-control bg-secondary px-2 py-1 text-xs font-semibold text-foreground">
                   <Boxes className="size-3.5" />
                   {stock}
@@ -356,10 +343,10 @@ export const ProductCard: React.FC<ProductCardProps> = memo(
         </div>
 
         {/* Card Footer: Pricing and Actions (Unified Graphite Standard) */}
-        <div className="p-4 sm:p-5 pt-0 space-y-3">
+        <div className="px-4 pb-4 space-y-3">
           {/* Plans & Durations Fast Selector */}
           {plans.length > 1 && (
-            <div className="flex flex-wrap items-center gap-1.5">
+            <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
               {plans.map((pl) => {
                 const isSelected = selectedPlan?.id === pl.id
                 return (
@@ -372,7 +359,7 @@ export const ProductCard: React.FC<ProductCardProps> = memo(
                       e.stopPropagation()
                       setPlanId(pl.id)
                     }}
-                    className={`min-h-10 max-w-full px-3 py-1 rounded-control text-xs font-bold transition-colors cursor-pointer duration-motion active:scale-[0.98] ${
+                    className={`shrink-0 min-h-10 max-w-full px-3 py-1 rounded-control text-xs font-bold transition-colors cursor-pointer duration-motion active:scale-[0.98] ${
                       isSelected
                         ? 'bg-primary text-primary-foreground font-black shadow-control'
                         : 'bg-muted/30 hover:bg-muted text-muted-foreground hover:text-foreground border border-border/60'
@@ -451,7 +438,7 @@ export const ProductCard: React.FC<ProductCardProps> = memo(
             {/* Secondary Action: Plans & Details Button */}
             <Link
               to={`/products/${product.slug || product.id}`}
-              className="w-full h-9 rounded-control border border-border/60 bg-card hover:bg-muted text-xs font-bold text-foreground duration-motion ease-motion active:scale-[0.98] flex items-center justify-center gap-1.5 transition-colors"
+              className="w-full h-10 text-xs font-bold text-primary hover:underline flex items-center justify-center gap-1.5"
               title="مشاهده پلن‌ها و جزئیات"
             >
               <span>مشاهده پلن‌ها و جزئیات</span>

@@ -72,6 +72,7 @@ export function stockLabel(
   if (unavailable(item)) return ''
   switch (item.stock_display_mode) {
     case 'show_exact':
+      if (item.stock_mode === 'always_in_stock') return 'موجود'
       return item.available_stock && item.available_stock > 0
         ? `${item.available_stock.toLocaleString('fa-IR')} عدد موجود`
         : 'موجود'

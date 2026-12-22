@@ -244,6 +244,35 @@ try {
               .getByRole('button', { name: label })
               .first()
               .click({ timeout: 4500 })
+          if (key === 'products' && label.includes('شیوه تحویل')) {
+            const fields = page
+              .locator('fieldset')
+              .filter({ hasText: 'ویترین محصول' })
+              .last()
+            await fields
+              .getByRole('textbox', { name: /نام عمومی/ })
+              .fill('اول\nدوم')
+            const candidate = fields
+              .getByRole('button', { name: /افزودن/ })
+              .first()
+            if (await candidate.count()) {
+              await candidate.click()
+              await fields
+                .getByRole('button', { name: /حذف مشابه/ })
+                .first()
+                .click()
+            }
+            await page
+              .getByRole('button', {
+                name: 'تحویل روی ایمیل شخصی',
+                exact: true,
+              })
+              .click()
+            assert.equal(
+              await page.getByLabel('روش تحویل نمایشی').inputValue(),
+              'تحویل روی ایمیل شخصی',
+            )
+          }
           await page.waitForTimeout(280)
           await page.setViewportSize({ width: 320, height: 660 })
           await page.waitForTimeout(180)

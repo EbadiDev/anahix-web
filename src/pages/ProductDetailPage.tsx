@@ -32,6 +32,7 @@ import { RelatedProducts } from '../components/RelatedProducts'
 import { ProductReviewsSection } from '../components/reviews/ProductReviewsSection'
 import { TelegramIcon } from '../components/SocialIcons'
 import { StockAlertModal } from '../components/StockAlertModal'
+import { SupplierNames } from '../components/SupplierNames'
 import { Badge } from '../components/ui/badge'
 import { Accordion } from '../components/vibefarsi/Accordion'
 import { Breadcrumb } from '../components/vibefarsi/Breadcrumb'
@@ -433,7 +434,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
               <a
                 key={id}
                 href={`#${id}`}
-                className="rounded-control border bg-card px-3 py-2.5 text-xs font-semibold hover:bg-muted first:bg-primary first:text-primary-foreground"
+                className={`rounded-control border px-3 py-2.5 text-xs font-semibold ${id === 'product-options' ? 'bg-primary text-primary-foreground' : 'bg-card hover:bg-muted'}`}
               >
                 {label}
               </a>
@@ -504,6 +505,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                 <h1 className="text-xl sm:text-3xl font-black text-foreground leading-relaxed">
                   {product.title_fa}
                 </h1>
+                <SupplierNames names={product.storefront?.suppliers} />
                 {product.title_en &&
                   product.title_en.trim() !== product.title_fa.trim() && (
                     <p
@@ -555,7 +557,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                     <Lock className="h-3.5 w-3.5 text-primary" />
                     <span>نحوه دریافت:</span>
                   </span>
-                  <span className="font-bold text-emerald-600 dark:text-emerald-400 block">
+                  <span className="font-bold text-foreground block">
                     {product.delivery_method_text || methods[method(product)]}
                   </span>
                 </div>

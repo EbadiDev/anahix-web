@@ -137,7 +137,47 @@ try {
       },
     }),
   )
-  await page.goto(`${origin}/category/all`)
+  assert.equal(
+    await page.getByRole('region', { name: 'محصولات مشابه' }).count(),
+    0,
+  )
+  await page.route('**/api/v1/products/selected', (r) =>
+    r.fulfill({
+      json: {
+        code: 200,
+        data: {
+          ...demo,
+          id: 'selected',
+          slug: 'selected',
+          storefront: {
+            related_ids: ['2', '2', 'missing'],
+            suppliers: ['تأمین اول', 'تأمین دوم'],
+          },
+        },
+      },
+    }),
+  )
+  await page.goto(new URL('/products/selected', origin).href)
+  const related = page.getByRole('region', { name: 'محصولات مشابه' })
+  await related.locator('.shop-product').first().waitFor()
+  assert.equal(await related.locator('.shop-product').count(), 1)
+  assert.ok(await related.locator('a[href="/products/family"]').count())
+  await page.getByText('تأمین دوم', { exact: true }).waitFor()
+  await page.goto(origin)
+  const filters = page.getByRole('group', { name: 'فیلتر روش تحویل' })
+  await filters.getByRole('button', { name: 'دعوت به خانواده' }).click()
+  assert.equal(await page.locator('#products-catalog .shop-product').count(), 1)
+  await filters.getByText('همه', { exact: true }).click()
+  assert.equal(await page.locator('#products-catalog .shop-product').count(), 2)
+  for (const width of [320, 725, 856, 1280, 390]) {
+    await page.setViewportSize({ width, height: 894 })
+    assert.ok(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth + 1,
+      ),
+    )
+  }
+  await page.goto(new URL('/category/all', origin).href)
   await page.getByLabel('شیوه تحویل').selectOption('activation')
   await page
     .locator('span')

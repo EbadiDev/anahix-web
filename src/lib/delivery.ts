@@ -3,6 +3,7 @@ import { toPersianDigits } from '../utils/formatters'
 
 export const methods = {
   account: 'اکانت آماده',
+  email: 'تحویل روی ایمیل شخصی',
   upgrade: 'ارتقای حساب شخصی',
   family: 'دعوت به خانواده',
   activation: 'لینک تبدیل حساب',
@@ -109,4 +110,12 @@ export function requirements(p: Product) {
           ? 'برای پذیرش دعوت به حساب خود وارد شوید.'
           : 'اطلاعات لازم اعلام نشده است'
   }
+}
+
+export function deliveryLabel(product: Facts) {
+  const key = method(product)
+  return (
+    product.delivery_method_text?.trim() ||
+    (key === 'unknown' ? '' : methods[key])
+  )
 }
