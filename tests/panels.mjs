@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict'
 import { chromium } from 'playwright-core'
 import { checkHeader, checkTheme } from './assert-theme.mjs'
+import { localOrigin } from './origin.mjs'
 import { customer, report } from './panel-data.mjs'
 
-const base = 'http://127.0.0.1:3001'
+const base = localOrigin
 const browser = await chromium.launch({ channel: 'chrome' })
 const page = await browser.newPage({ viewport: { width: 444, height: 454 } })
 page.setDefaultTimeout(4500)
@@ -16,6 +17,22 @@ await page.route('**/*', (route) => {
   const url = new URL(route.request().url())
   if (url.origin !== base) return route.abort()
   if (!url.pathname.startsWith('/api/')) return route.continue()
+  if (url.pathname.endsWith('/wallet/ledger'))
+    return route.fulfill({
+      json: {
+        code: 200,
+        data: [
+          {
+            id: 'x',
+            transaction_number: 'A',
+            type: 'PURCHASE_PRODUCT',
+            status: 'SUCCESS',
+            amount_toman: -32000,
+            created_at: '2026-12-21T12:00:00Z',
+          },
+        ],
+      },
+    })
   const data = url.pathname.endsWith('/auth/my-reviews')
     ? [
         {
@@ -72,6 +89,24 @@ try {
     if (overflow > 1) errors.push('login overflow')
   }
   await page.evaluate((user) => {
+    localStorage.setItem(
+      'anahix_customer_orders',
+      JSON.stringify([
+        {
+          id: 'abc',
+          order_no: 'ORD-1',
+          product_title: 'محصول نمونه',
+          delivery_mode: 'INSTANT_ACCOUNT',
+          delivered_credentials: {
+            email: 'demo@example.org',
+            password: 'sample-only',
+          },
+          status: 'COMPLETED',
+          created_at: '2026-12-21T12:00:00Z',
+          amount_toman: 32000,
+        },
+      ]),
+    )
     localStorage.setItem('anahix_customer_token', 'fixture-only')
     localStorage.setItem('anahix_customer_user', JSON.stringify(user))
   }, customer)
@@ -185,6 +220,35 @@ try {
         await tabs.selectOption(id)
         await page.waitForTimeout(270)
         if (['products', 'settings'].includes(id)) await shot(id)
+        if (id === 'overview') {
+          await page.getByRole('button', { name: 'پنهان کردن موجودی' }).click()
+          await page.getByRole('button', { name: 'نمایش موجودی' }).click()
+        }
+        if (id === 'orders') {
+          await page
+            .getByLabel('وضعیت سفارش', { exact: true })
+            .selectOption('COMPLETED')
+          await page.getByText('جزئیات کامل', { exact: true }).first().click()
+          const btn = page.getByText('نمایش مقدار').last()
+          await btn.waitFor()
+          assert.equal(await page.getByText('sample-only').count(), 0)
+          await btn.click()
+          await page.getByText('sample-only').waitFor()
+          assert.ok(
+            !(await page.locator('.order-receipt').innerText()).includes(
+              'sample-only',
+            ),
+          )
+          await page.getByText('پنهان کردن', { exact: true }).last().click()
+          await page
+            .getByText('جزئیات سفارش #ORD-1')
+            .locator('xpath=../../..')
+            .getByRole('button')
+            .first()
+            .click()
+        }
+        if (id === 'wallet')
+          await page.getByText('خریدهای موفق ماهانه').waitFor()
         if (id === 'reviews')
           await page.getByRole('img', { name: 'امتیاز ۴ از ۵' }).waitFor()
         if (id === 'settings') {

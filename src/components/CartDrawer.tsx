@@ -35,6 +35,7 @@ import { formatToman, toPersianDigits } from '../utils/formatters'
 import { AuthModal } from './AuthModal'
 import { ClaudeIcon, CursorIcon, GeminiIcon, OpenAIIcon } from './BrandIcons'
 import { DeliveryBadge } from './ProductIdentity'
+import { Balance } from './profile/AccountTools'
 import { WalletTopupModal } from './profile/WalletTopupModal'
 import { ModalCloseButton } from './vibefarsi/ModalCloseButton'
 
@@ -582,9 +583,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
         return
       }
       if (!isBalanceSufficient) {
-        triggerError(
-          `موجودی کیف پول شما (${toPersianDigits(walletBalance.toLocaleString('fa-IR'))} تومان) کمتر از مبلغ کل است. لطفاً درگاه شاپرک را انتخاب کنید یا کیف پول خود را شارژ نمایید.`,
-        )
+        triggerError(`موجودی کیف پول کافی نیست. روش پرداخت دیگری انتخاب کنید.`)
         return
       }
     }
@@ -1293,7 +1292,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                                   {isDisabled
                                     ? 'این درگاه موقتاً در دسترس نمی‌باشد'
                                     : p.platform === 'balance'
-                                      ? `موجودی: ${formatToman(walletBalance)} تومان`
+                                      ? `موجودی کافی است`
                                       : p.description || p.description_fa || ''}
                                 </p>
                               )}
@@ -1460,12 +1459,10 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                         <span>موجودی کیف پول شما کمتر از مبلغ سفارش است</span>
                       </div>
                       <p className="text-[11px] text-muted-foreground leading-relaxed">
-                        موجودی شما{' '}
-                        {toPersianDigits(walletBalance.toLocaleString('fa-IR'))}{' '}
-                        تومان و مبلغ کل{' '}
-                        {toPersianDigits(total.toLocaleString('fa-IR'))} تومان
-                        است. می‌توانید درگاه شاپرک را انتخاب کرده یا کیف پول خود
-                        را به صورت آنی شارژ کنید.
+                        موجودی شما <Balance amount={walletBalance} /> تومان و
+                        مبلغ کل {toPersianDigits(total.toLocaleString('fa-IR'))}{' '}
+                        تومان است. می‌توانید درگاه شاپرک را انتخاب کرده یا کیف
+                        پول خود را به صورت آنی شارژ کنید.
                       </p>
                       <div className="flex items-center gap-2 pt-1">
                         <button
@@ -1568,15 +1565,6 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
       <WalletTopupModal
         isOpen={isTopupModalOpen}
         onClose={() => setIsTopupModalOpen(false)}
-        currentBalance={walletBalance}
-        onSuccess={(newBal) => {
-          if (activeCustomer) {
-            setInternalCustomer({
-              ...activeCustomer,
-              balance_toman: newBal,
-            })
-          }
-        }}
       />
     </div>,
     document.body,

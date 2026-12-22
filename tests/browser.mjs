@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { chromium } from 'playwright-core'
 import { checkTheme } from './assert-theme.mjs'
+import { localOrigin } from './origin.mjs'
 
 const browser = await chromium.launch({ channel: 'chrome' })
 const product = {
@@ -38,7 +39,7 @@ try {
   })
   await page.route('**/*', (route) => {
     const url = new URL(route.request().url())
-    if (url.origin !== 'http://127.0.0.1:3001') return route.abort()
+    if (url.origin !== localOrigin) return route.abort()
     if (!url.pathname.startsWith('/api/')) return route.continue()
     const data =
       url.pathname === '/api/v1/products'
@@ -55,7 +56,7 @@ try {
     if (new URL(req.url()).pathname === '/api/v1/payments') paymentRequests++
   })
   for (const path of paths) {
-    await page.goto(`http://127.0.0.1:3001${path}`)
+    await page.goto(`${localOrigin}${path}`)
     await page.waitForSelector('#root > *', { timeout: 6000 })
     await page.waitForTimeout(300)
     if (path === '/products/demo') {
@@ -116,7 +117,7 @@ try {
   await page.route('**/api/v1/products', (route) =>
     route.fulfill({ status: 503, json: { code: 503 } }),
   )
-  await page.goto('http://127.0.0.1:3001/')
+  await page.goto(`${localOrigin}/`)
   await page
     .locator('#products-catalog button')
     .last()
@@ -167,7 +168,7 @@ try {
   await page.getByRole('button', { name: 'پاک کردن متن جستجو' }).click()
   assert.equal(await input.inputValue(), '')
   await page.setViewportSize({ width: 390, height: 660 })
-  await page.goto('http://127.0.0.1:3001/products/demo')
+  await page.goto(`${localOrigin}/products/demo`)
   await page
     .getByRole('button', { name: 'افزودن به سبد خرید', exact: true })
     .first()
@@ -226,7 +227,7 @@ try {
       },
     })
   })
-  await page.goto('http://127.0.0.1:3001/virtual-numbers')
+  await page.goto(`${localOrigin}/virtual-numbers`)
   await page
     .getByText('123456', { exact: true })
     .first()
@@ -247,7 +248,7 @@ try {
     localStorage.setItem('anahix_customer_token', 'fixture-only')
     localStorage.setItem('anahix_customer_user', JSON.stringify(user))
   }, customer)
-  await page.goto('http://127.0.0.1:3001/profile?tab=numbers')
+  await page.goto(`${localOrigin}/profile?tab=numbers`)
   await page
     .getByText('123456', { exact: false })
     .first()
@@ -281,7 +282,7 @@ try {
   await page.route('**/orders/check-stock', (route) =>
     route.fulfill({ status: 503, json: { code: 503 } }),
   )
-  await page.goto('http://127.0.0.1:3001/')
+  await page.goto(`${localOrigin}/`)
   await trigger.click({ timeout: 5000 })
   await cart
     .getByRole('button', { name: /ادامه به پرداخت/ })
@@ -360,9 +361,7 @@ try {
       },
     }),
   )
-  await page.goto(
-    'http://127.0.0.1:3001/track?order_no=SECOND&payment_status=success',
-  )
+  await page.goto(`${localOrigin}/track?order_no=SECOND&payment_status=success`)
   await page
     .getByText('ناموفق یا منقضی', { exact: true })
     .first()
@@ -375,7 +374,7 @@ try {
   await page.route('**/api/v1/auth/me', (route) =>
     route.fulfill({ json: { code: 200, data: customer } }),
   )
-  await page.goto('http://127.0.0.1:3001/products/demo')
+  await page.goto(`${localOrigin}/products/demo`)
   await page
     .getByRole('button', { name: 'افزودن به سبد خرید', exact: true })
     .first()
@@ -385,7 +384,7 @@ try {
       json: { code: 200, data: { ...customer, phone: '09120000001' } },
     }),
   )
-  await page.goto('http://127.0.0.1:3001/profile')
+  await page.goto(`${localOrigin}/profile`)
   await trigger.click({ timeout: 5000 })
   await cart
     .getByRole('button', { name: /ادامه به پرداخت/ })
@@ -406,7 +405,7 @@ try {
       json: { code: 503, msg: 'خطای آزمایشی گزارش' },
     }),
   )
-  await page.goto('http://127.0.0.1:3001/admin/dashboard')
+  await page.goto(`${localOrigin}/admin/dashboard`)
   await page
     .getByText('خطای آزمایشی گزارش', { exact: false })
     .first()

@@ -23,6 +23,7 @@ import { OrderProgress, orderDelivery } from '../OrderProgress'
 import { SubmitReviewModal } from '../reviews/SubmitReviewModal'
 import { useNotification } from '../vibefarsi/NotificationContext'
 import { SearchInput } from '../vibefarsi/SearchInput'
+import { DeliveryHelp, Receipt, Secret } from './OrderTools'
 
 interface ProfileOrdersTabProps {
   orders: Order[]
@@ -94,7 +95,7 @@ export const ProfileOrdersTab: React.FC<ProfileOrdersTabProps> = ({
 
     // 2. Virtual number orders
     virtualOrders.forEach((v) => {
-      let label = 'در انتظار پیامک'
+      let label = v.status === 'TIMEOUT' ? 'مهلت تمام شده' : 'در انتظار پیامک'
       if (v.status === 'RECEIVED') label = 'پیامک دریافت شد'
       if (v.status === 'FINISHED') label = 'تکمیل شده'
       if (v.status === 'CANCELED') label = 'لغو و استرداد'
@@ -105,10 +106,10 @@ export const ProfileOrdersTab: React.FC<ProfileOrdersTabProps> = ({
         type: 'virtual_number',
         title: `شماره مجازی ${v.service_name_fa || 'سرویس'} (${v.country_name_fa || 'کشور'})`,
         subtitle: `شماره: ${v.phone || 'در حال تخصیص'}`,
-        amount: 25000,
+        amount: v.price_toman,
         status: v.status,
         statusLabel: label,
-        date: new Date().toISOString(),
+        date: v.created_at,
         rawVirtualOrder: v,
       })
     })
@@ -119,48 +120,67 @@ export const ProfileOrdersTab: React.FC<ProfileOrdersTabProps> = ({
   }, [orders, virtualOrders])
 
   // Filter and search
+  const [status, setStatus] = useState('')
+  const [sort, setSort] = useState('new')
   const filteredItems = useMemo(() => {
-    return unifiedItems.filter((item) => {
-      // Type and status filtering
-      if (activeFilter === 'instant_licenses') {
-        if (item.type !== 'digital_product') return false
-        if (item.status !== 'COMPLETED') return false
-      }
-      if (activeFilter === 'in_queue') {
+    return unifiedItems
+      .filter((item) => {
+        if (status && item.status !== status) return false
+        // Type and status filtering
+        if (activeFilter === 'instant_licenses') {
+          if (item.type !== 'digital_product') return false
+          if (item.status !== 'COMPLETED') return false
+        }
+        if (activeFilter === 'in_queue') {
+          if (
+            ![
+              'PAID',
+              'ALLOCATING_INVENTORY',
+              'WAITING_CUSTOMER_2FA',
+              'PENDING',
+            ].includes(item.status) &&
+            item.status !== 'OPERATOR_QUEUE' &&
+            item.status !== 'PROCESSING'
+          )
+            return false
+        }
         if (
-          item.status !== 'PENDING' &&
-          item.status !== 'OPERATOR_QUEUE' &&
-          item.status !== 'PROCESSING'
+          activeFilter === 'digital_products' &&
+          item.type !== 'digital_product'
         )
           return false
-      }
-      if (
-        activeFilter === 'digital_products' &&
-        item.type !== 'digital_product'
-      )
-        return false
-      if (activeFilter === 'virtual_numbers' && item.type !== 'virtual_number')
-        return false
-      if (
-        activeFilter === 'completed' &&
-        item.status !== 'COMPLETED' &&
-        item.status !== 'FINISHED' &&
-        item.status !== 'RECEIVED'
-      )
-        return false
-
-      // Search query
-      if (searchQuery.trim()) {
-        const q = searchQuery.toLowerCase()
-        return (
-          item.orderNo.toLowerCase().includes(q) ||
-          item.title.toLowerCase().includes(q)
+        if (
+          activeFilter === 'virtual_numbers' &&
+          item.type !== 'virtual_number'
         )
-      }
+          return false
+        if (
+          activeFilter === 'completed' &&
+          item.status !== 'COMPLETED' &&
+          item.status !== 'FINISHED' &&
+          item.status !== 'RECEIVED'
+        )
+          return false
 
-      return true
-    })
-  }, [unifiedItems, activeFilter, searchQuery])
+        // Search query
+        if (searchQuery.trim()) {
+          const q = searchQuery.toLowerCase()
+          return (
+            item.orderNo.toLowerCase().includes(q) ||
+            item.title.toLowerCase().includes(q)
+          )
+        }
+
+        return true
+      })
+      .sort((a, b) =>
+        sort === 'price'
+          ? b.amount - a.amount
+          : sort === 'old'
+            ? Date.parse(a.date) - Date.parse(b.date)
+            : 0,
+      )
+  }, [unifiedItems, activeFilter, searchQuery, sort, status])
 
   const totalPages = Math.ceil(filteredItems.length / pageSize) || 1
   const paginatedItems = useMemo(() => {
@@ -199,18 +219,56 @@ export const ProfileOrdersTab: React.FC<ProfileOrdersTabProps> = ({
           <div className="w-full sm:w-64">
             <SearchInput
               value={searchQuery}
-              onChange={setSearchQuery}
+              onChange={(value) => {
+                setSearchQuery(value)
+                setCurrentPage(1)
+              }}
               placeholder="جستجو با شماره سفارش یا عنوان..."
               debounceMs={250}
             />
           </div>
         </div>
 
-        {/* Filter Pills */}
+        <div className="flex flex-wrap gap-2 text-xs">
+          <select
+            aria-label="وضعیت سفارش"
+            className="rounded-field bg-background border p-2"
+            value={status}
+            onChange={(e) => {
+              setStatus(e.target.value)
+              setCurrentPage(1)
+            }}
+          >
+            <option value="">همه وضعیت‌ها</option>
+            {Array.from(
+              new Map(
+                unifiedItems.map((item) => [item.status, item.statusLabel]),
+              ),
+            ).map(([id, label]) => (
+              <option key={id} value={id}>
+                {label}
+              </option>
+            ))}
+          </select>
+          <select
+            aria-label="ترتیب سفارش‌ها"
+            className="rounded-field bg-background border p-2"
+            value={sort}
+            onChange={(e) => {
+              setSort(e.target.value)
+              setCurrentPage(1)
+            }}
+          >
+            <option value="new">جدیدترین</option>
+            <option value="old">قدیمی‌ترین</option>
+            <option value="price">بیشترین مبلغ</option>
+          </select>
+        </div>
         <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-border/40">
           <button
             type="button"
             onClick={() => {
+              setStatus('')
               setActiveFilter('all')
               setCurrentPage(1)
             }}
@@ -362,11 +420,15 @@ export const ProfileOrdersTab: React.FC<ProfileOrdersTabProps> = ({
                     <span>{item.subtitle}</span>
                     <span>•</span>
                     <span className="font-bold text-foreground font-sans">
-                      {formatToman(item.amount)} تومان
+                      {Number.isFinite(item.amount)
+                        ? `${formatToman(item.amount)} تومان`
+                        : 'مبلغ نامشخص'}
                     </span>
                     <span>•</span>
                     <span className="font-mono">
-                      {new Date(item.date).toLocaleDateString('fa-IR')}
+                      {Number.isFinite(Date.parse(item.date))
+                        ? new Date(item.date).toLocaleDateString('fa-IR')
+                        : 'تاریخ نامشخص'}
                     </span>
                   </div>
                 </div>
@@ -511,6 +573,15 @@ export const ProfileOrdersTab: React.FC<ProfileOrdersTabProps> = ({
                 </div>
 
                 <OrderProgress status={selectedOrder.status} />
+                <DeliveryHelp order={selectedOrder} />
+                <Receipt
+                  order={selectedOrder}
+                  status={
+                    unifiedItems.find(
+                      (x) => x.rawProductOrder === selectedOrder,
+                    )?.statusLabel ?? selectedOrder.status
+                  }
+                />
                 {/* Delivered Credentials or Link */}
                 {selectedOrder.delivered_link && (
                   <div className="p-3.5 rounded-control bg-muted/30 border border-border/60 space-y-2">
@@ -518,8 +589,8 @@ export const ProfileOrdersTab: React.FC<ProfileOrdersTabProps> = ({
                       لینک تحویل سفارش:
                     </span>
                     <div className="flex items-center justify-between gap-2 bg-card p-2.5 rounded-control border border-border/60">
-                      <span className="text-xs font-mono truncate text-brand font-latin">
-                        {selectedOrder.delivered_link}
+                      <span className="text-xs min-w-0 text-brand">
+                        <Secret value={selectedOrder.delivered_link} />
                       </span>
                       <button
                         type="button"
@@ -549,7 +620,9 @@ export const ProfileOrdersTab: React.FC<ProfileOrdersTabProps> = ({
                           نام کاربری / ایمیل:
                         </span>
                         <span className="text-foreground font-bold font-latin">
-                          {selectedOrder.delivered_credentials.email}
+                          <Secret
+                            value={selectedOrder.delivered_credentials.email}
+                          />
                         </span>
                       </div>
                       <div className="flex justify-between items-center bg-card p-2 rounded-control border border-border/40">
@@ -557,7 +630,9 @@ export const ProfileOrdersTab: React.FC<ProfileOrdersTabProps> = ({
                           کلمه عبور:
                         </span>
                         <span className="text-foreground font-bold font-latin">
-                          {selectedOrder.delivered_credentials.password}
+                          <Secret
+                            value={selectedOrder.delivered_credentials.password}
+                          />
                         </span>
                       </div>
                     </div>
@@ -587,8 +662,8 @@ export const ProfileOrdersTab: React.FC<ProfileOrdersTabProps> = ({
                             </div>
                             {it.payload && (
                               <div className="flex justify-between items-center bg-muted/40 p-1.5 rounded-control font-mono font-latin">
-                                <span className="truncate max-w-[240px] text-brand">
-                                  {it.payload}
+                                <span className="min-w-0 text-brand">
+                                  <Secret value={it.payload} />
                                 </span>
                                 <button
                                   type="button"
@@ -631,7 +706,7 @@ export const ProfileOrdersTab: React.FC<ProfileOrdersTabProps> = ({
                   </div>
                   <div className="flex justify-between text-muted-foreground border-t border-border/40 pt-2 text-sm">
                     <span className="font-bold text-foreground">
-                      مبلغ پرداخت‌شده:
+                      مبلغ سفارش:
                     </span>
                     <span className="font-black text-foreground font-sans">
                       {formatToman(selectedOrder.amount_toman)} تومان
@@ -659,7 +734,7 @@ export const ProfileOrdersTab: React.FC<ProfileOrdersTabProps> = ({
                     className="h-10 px-3.5 rounded-control border border-border/60 bg-muted/40 hover:bg-muted text-foreground text-xs font-bold duration-motion ease-motion active:scale-[0.98] flex items-center gap-1.5 cursor-pointer"
                   >
                     <ExternalLink className="w-3.5 h-3.5 text-brand" />
-                    <span>پیگیری در /track</span>
+                    <span>پیگیری سفارش</span>
                   </Link>
 
                   <div className="flex items-center gap-2">

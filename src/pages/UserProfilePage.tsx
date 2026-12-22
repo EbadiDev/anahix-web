@@ -24,6 +24,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { AuthModal } from '../components/AuthModal'
 import { CartDrawer } from '../components/CartDrawer'
 import { Header } from '../components/Header'
+import { useAccountLayout } from '../components/profile/AccountTools'
 import { ProfileOverviewTab } from '../components/profile/ProfileOverviewTab'
 import { WalletTopupModal } from '../components/profile/WalletTopupModal'
 import { Tribute } from '../components/Tribute'
@@ -105,6 +106,7 @@ const ProfileWalletTab = lazy(() =>
   })),
 )
 export const UserProfilePage: React.FC = () => {
+  useAccountLayout()
   const navigate = useNavigate()
   const [searchParams, setSearchParams] = useSearchParams()
 
@@ -299,12 +301,6 @@ export const UserProfilePage: React.FC = () => {
     apiService.removeCustomerToken()
     setCustomer(null)
     navigate('/')
-  }
-
-  const handleWalletSuccess = (newBalance: number) => {
-    if (customer) {
-      setCustomer({ ...customer, balance_toman: newBalance })
-    }
   }
 
   const tabs: TabDefinition[] = [
@@ -656,8 +652,6 @@ export const UserProfilePage: React.FC = () => {
         <WalletTopupModal
           isOpen={isWalletModalOpen}
           onClose={() => setIsWalletModalOpen(false)}
-          currentBalance={customer.balance_toman}
-          onSuccess={handleWalletSuccess}
         />
       )}
 

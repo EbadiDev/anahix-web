@@ -15,6 +15,7 @@ import { getSiteBrandName } from '../../utils/brand'
 import { formatToman, toPersianDigits } from '../../utils/formatters'
 import { LoadingState } from '../vibefarsi/LoadingState'
 import { SearchInput } from '../vibefarsi/SearchInput'
+import { Balance, Spending } from './AccountTools'
 
 interface ProfileWalletTabProps {
   customer: CustomerProfile
@@ -84,7 +85,7 @@ export const ProfileWalletTab: React.FC<ProfileWalletTabProps> = ({
           </div>
 
           <div className="mt-2 text-3xl sm:text-4xl font-black text-foreground flex items-baseline gap-2 font-sans">
-            {formatToman(balance)}
+            <Balance control amount={balance} />
             <span className="text-base font-normal text-muted-foreground font-sans">
               تومان
             </span>
@@ -103,7 +104,7 @@ export const ProfileWalletTab: React.FC<ProfileWalletTabProps> = ({
             className="w-full md:w-auto h-11 px-6 rounded-control bg-primary hover:bg-primary-hover text-primary-foreground font-black text-xs duration-motion ease-motion active:scale-[0.98] shadow-control flex items-center justify-center gap-2 cursor-pointer"
           >
             <Plus className="w-4 h-4" />
-            <span>افزایش موجودی (شارژ آنلاین)</span>
+            <span>راهنمای افزایش موجودی</span>
           </button>
         </div>
       </div>
@@ -147,6 +148,7 @@ export const ProfileWalletTab: React.FC<ProfileWalletTabProps> = ({
         </div>
       </div>
 
+      <Spending ledger={ledger} />
       {/* 3. Transaction Ledger History */}
       <div className="rounded-surface border border-border/60 bg-card p-4 sm:p-5 shadow-surface space-y-4 duration-motion ease-motion">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-border/40">

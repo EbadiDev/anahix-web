@@ -39,14 +39,11 @@ import type {
   ThemeSettings,
 } from '../types'
 import { cleanMediaUrl, getSiteBrandName } from '../utils/brand'
-import {
-  formatDisplayPhone,
-  formatToman,
-  toPersianDigits,
-} from '../utils/formatters'
+import { formatDisplayPhone, toPersianDigits } from '../utils/formatters'
 import { getLocalWishlist } from '../utils/wishlist'
 import { AuthModal } from './AuthModal'
 import { MarkdownRenderer } from './content/MarkdownRenderer'
+import { Balance } from './profile/AccountTools'
 import { ThemeToggle } from './ThemeToggle'
 import { HolidayThemeBanner } from './vibefarsi/HolidayThemeBanner'
 import { ModalCloseButton } from './vibefarsi/ModalCloseButton'
@@ -850,7 +847,7 @@ export const Header: React.FC<HeaderProps> = ({
                   <div className="hidden xl:flex items-center gap-1.5 text-right font-medium shrink-0">
                     <Wallet className="h-3.5 w-3.5 text-muted-foreground group-hover:text-foreground transition-colors" />
                     <span className="text-xs font-bold text-foreground font-sans">
-                      {formatToman(effectiveBalance)}
+                      <Balance amount={effectiveBalance} />
                     </span>
                     <span className="text-[10px] text-muted-foreground font-sans">
                       تومان
@@ -884,7 +881,7 @@ export const Header: React.FC<HeaderProps> = ({
                           موجودی کیف پول:
                         </span>
                         <span className="font-bold text-amber-500 font-sans">
-                          {formatToman(effectiveBalance)} تومان
+                          <Balance amount={effectiveBalance} /> تومان
                         </span>
                       </div>
                     </div>
@@ -1336,7 +1333,7 @@ export const Header: React.FC<HeaderProps> = ({
                             formatDisplayPhone(customer.phone, customer.email)}
                         </h4>
                         <p className="text-[11px] text-muted-foreground mt-0.5 font-sans">
-                          موجودی: {formatToman(effectiveBalance)} تومان
+                          موجودی: <Balance amount={effectiveBalance} /> تومان
                         </p>
                       </div>
                     </div>

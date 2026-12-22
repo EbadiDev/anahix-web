@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict'
 import { chromium } from 'playwright-core'
 import { checkHeader, checkTheme } from './assert-theme.mjs'
+import { localOrigin } from './origin.mjs'
 
-const base = 'http://127.0.0.1:3001'
+const base = localOrigin
 const email = process.env.PANEL_EMAIL,
   password = process.env.PANEL_PASS
 if (!email || !password)
@@ -124,7 +125,7 @@ try {
   const nested = {
     'profile/personal': [['درخواست پشتیبانی ثبت کنید']],
     'profile/security': [['رمز فعلی']],
-    'profile/wallet': [['افزایش موجودی (شارژ آنلاین)']],
+    'profile/wallet': [['راهنمای افزایش موجودی']],
     'profile/support': [['ارسال تیکت جدید']],
     calendar: [['تنظیمات نوار اعلان جشنواره'], ['ثبت برای این روز']],
     banners: [

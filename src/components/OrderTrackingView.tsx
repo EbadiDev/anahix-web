@@ -22,6 +22,7 @@ import type { Order } from '../types'
 import { formatToman, toPersianDigits } from '../utils/formatters'
 import { OfficialInvoiceModal } from './invoice/OfficialInvoiceModal'
 import { OrderProgress, paid, ThankYou } from './OrderProgress'
+import { Secret } from './profile/OrderTools'
 import { LoadingState } from './vibefarsi/LoadingState'
 
 interface OrderTrackingViewProps {
@@ -75,7 +76,7 @@ function CopyValue({
           className="inline-flex items-center gap-1 text-brand hover:underline font-mono"
           dir="ltr"
         >
-          <span className="truncate max-w-[220px]">{value}</span>
+          <span>باز کردن لینک</span>
           <ExternalLink className="w-3 h-3 shrink-0" />
         </a>
       ) : (
@@ -83,7 +84,7 @@ function CopyValue({
           className="font-mono bg-muted/60 px-2 py-0.5 rounded-control border border-border/40"
           dir="ltr"
         >
-          {value}
+          <Secret value={value} />
         </span>
       )}
       <button
@@ -184,7 +185,7 @@ function OrderPayloadValue({ payload }: { payload: string }) {
       className="inline-flex items-center gap-1.5 font-mono text-xs bg-muted/60 px-2.5 py-1 rounded-control border border-border/40"
       dir="ltr"
     >
-      <span className="truncate max-w-[200px]">{payload}</span>
+      <Secret value={payload} />
       <button
         type="button"
         onClick={() => navigator.clipboard.writeText(payload)}
@@ -956,13 +957,7 @@ export const OrderTrackingView: React.FC<OrderTrackingViewProps> = ({
                 </p>
 
                 <div className="flex items-center gap-2 rounded-control border border-border/60 bg-background p-2.5">
-                  <input
-                    type="text"
-                    readOnly
-                    value={activeOrder.delivered_link}
-                    dir="ltr"
-                    className="w-full bg-transparent text-xs font-latin text-brand outline-none"
-                  />
+                  <Secret value={activeOrder.delivered_link} />
                   <button
                     type="button"
                     onClick={handleCopyLink}
@@ -1011,7 +1006,7 @@ export const OrderTrackingView: React.FC<OrderTrackingViewProps> = ({
                       ایمیل اکانت:
                     </span>
                     <div className="font-bold text-foreground select-all">
-                      {activeOrder.delivered_credentials.email}
+                      <Secret value={activeOrder.delivered_credentials.email} />
                     </div>
                   </div>
                   <div>
@@ -1019,7 +1014,9 @@ export const OrderTrackingView: React.FC<OrderTrackingViewProps> = ({
                       رمز عبور:
                     </span>
                     <div className="font-bold text-foreground select-all">
-                      {activeOrder.delivered_credentials.password}
+                      <Secret
+                        value={activeOrder.delivered_credentials.password}
+                      />
                     </div>
                   </div>
                 </div>

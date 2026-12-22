@@ -1,8 +1,10 @@
 import { Bell, ChevronLeft, LogOut, MessagesSquare, Shield } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import { Readability } from './AccountTools'
 export function ProfileSettingsTab({ onLogout }: { onLogout: () => void }) {
   return (
     <div className="space-y-4">
+      <Readability />
       <div className="rounded-surface bg-card border border-border shadow-surface divide-y divide-border">
         {[
           {

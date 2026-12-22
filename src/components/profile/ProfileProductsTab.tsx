@@ -7,6 +7,7 @@ import type { Order } from '../../types'
 import { formatToman, toPersianDigits } from '../../utils/formatters'
 import { useNotification } from '../vibefarsi/NotificationContext'
 import { SearchInput } from '../vibefarsi/SearchInput'
+import { DeliveryHelp, Secret } from './OrderTools'
 
 interface ProfileProductsTabProps {
   orders: Order[]
@@ -167,7 +168,7 @@ export const ProfileProductsTab: React.FC<ProfileProductsTabProps> = ({
                       </div>
 
                       <div className="flex items-center justify-between text-muted-foreground">
-                        <span>مبلغ پرداخت‌شده:</span>
+                        <span>مبلغ سفارش:</span>
                         <span className="font-bold text-foreground font-sans">
                           {formatToman(order.amount_toman)} تومان
                         </span>
@@ -249,6 +250,7 @@ export const ProfileProductsTab: React.FC<ProfileProductsTabProps> = ({
                   </button>
                 </div>
 
+                <DeliveryHelp order={selectedProduct} />
                 {selectedProduct.delivered_link ? (
                   <div className="space-y-2">
                     <span className="text-xs font-semibold text-foreground">
@@ -256,7 +258,7 @@ export const ProfileProductsTab: React.FC<ProfileProductsTabProps> = ({
                     </span>
                     <div className="p-2.5 rounded-control bg-muted/30 border border-border/60 flex items-center justify-between gap-2">
                       <span className="text-xs font-mono truncate text-brand font-latin">
-                        {selectedProduct.delivered_link}
+                        <Secret value={selectedProduct.delivered_link} />
                       </span>
                       <button
                         type="button"
@@ -279,13 +281,17 @@ export const ProfileProductsTab: React.FC<ProfileProductsTabProps> = ({
                         نام کاربری / ایمیل:
                       </span>
                       <span className="text-foreground font-bold">
-                        {selectedProduct.delivered_credentials.email}
+                        <Secret
+                          value={selectedProduct.delivered_credentials.email}
+                        />
                       </span>
                     </div>
                     <div className="flex justify-between items-center">
                       <span className="text-muted-foreground">رمز عبور:</span>
                       <span className="text-foreground font-bold">
-                        {selectedProduct.delivered_credentials.password}
+                        <Secret
+                          value={selectedProduct.delivered_credentials.password}
+                        />
                       </span>
                     </div>
                   </div>

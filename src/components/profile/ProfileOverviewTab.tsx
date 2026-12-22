@@ -2,6 +2,7 @@ import { ArrowLeft, Package, Radio, ShoppingCart, Wallet } from 'lucide-react'
 import type React from 'react'
 import type { CustomerProfile, Order, VirtualNumberOrder } from '../../types'
 import { formatToman, toPersianDigits } from '../../utils/formatters'
+import { Balance } from './AccountTools'
 
 interface ProfileOverviewTabProps {
   customer: CustomerProfile
@@ -49,7 +50,7 @@ export const ProfileOverviewTab: React.FC<ProfileOverviewTabProps> = ({
               موجودی کیف پول
             </p>
             <p className="mt-2 text-2xl sm:text-3xl font-black">
-              {formatToman(customer.balance_toman || 0)}{' '}
+              <Balance control amount={customer.balance_toman || 0} />{' '}
               <span className="text-sm text-muted-foreground font-normal">
                 تومان
               </span>

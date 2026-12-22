@@ -7,6 +7,7 @@ import type { VirtualNumberOrder } from '../../types'
 import { formatDisplayPhone, toPersianDigits } from '../../utils/formatters'
 import { useNotification } from '../vibefarsi/NotificationContext'
 import { SearchInput } from '../vibefarsi/SearchInput'
+import { Countdown } from './AccountTools'
 
 interface ProfileNumberSessionsTabProps {
   virtualOrders: VirtualNumberOrder[]
@@ -212,17 +213,7 @@ export const ProfileNumberSessionsTab: React.FC<
 
                   <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-control bg-muted/60 border border-border/60 text-[11px] font-mono font-bold text-foreground">
                     <Clock className="w-3.5 h-3.5 text-brand" />
-                    <span>
-                      {toPersianDigits(
-                        Math.floor(session.seconds_remaining / 60),
-                      )}
-                      :
-                      {toPersianDigits(
-                        (session.seconds_remaining % 60)
-                          .toString()
-                          .padStart(2, '0'),
-                      )}
-                    </span>
+                    <Countdown key={session.id} session={session} />
                   </div>
                 </div>
 

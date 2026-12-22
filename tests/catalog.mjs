@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
 import { chromium } from 'playwright-core'
+import { localOrigin } from './origin.mjs'
 
-const origin = 'http://127.0.0.1:3001'
+const origin = localOrigin
 const browser = await chromium.launch({ channel: 'chrome' })
 try {
   const page = await browser.newPage({ viewport: { width: 390, height: 820 } })
