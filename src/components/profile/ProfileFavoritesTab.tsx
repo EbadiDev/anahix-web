@@ -22,7 +22,7 @@ import {
   toggleItemFavorite,
   type WishlistItem,
 } from '../../utils/wishlist'
-import { SavedProducts } from '../SavedProducts'
+
 import { useNotification } from '../vibefarsi/NotificationContext'
 
 export const ProfileFavoritesTab: React.FC = () => {
@@ -102,7 +102,6 @@ export const ProfileFavoritesTab: React.FC = () => {
       className="space-y-6 text-right select-none animate-in fade-in duration-200"
       dir="rtl"
     >
-      <SavedProducts />
       <div className="bg-card p-4 sm:p-5 rounded-surface border border-border/80 shadow-surface space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border/60 pb-4">
           <div>

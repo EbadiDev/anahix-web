@@ -1,4 +1,5 @@
 import type React from 'react'
+import { useLogout } from '../../components/LogoutButton'
 import { SidebarProfileAvatar } from '../../components/profile/SidebarProfileAvatar'
 import type { CustomerProfile } from '../../types'
 import { toPersianDigits } from '../../utils/formatters'
@@ -43,6 +44,7 @@ export function ProfileNavigation({
   handleSelectTab,
   handleLogout,
 }: Props) {
+  const logout = useLogout({ onLogout: handleLogout })
   return (
     <aside className="rounded-surface border border-border bg-card shadow-surface lg:sticky lg:top-4 lg:max-h-[calc(100dvh-2rem)] lg:overflow-y-auto">
       {customer && (
@@ -92,13 +94,6 @@ export function ProfileNavigation({
             </div>
           ),
         )}
-        <button
-          type="button"
-          onClick={handleLogout}
-          className="text-xs px-3 h-10 text-destructive"
-        >
-          خروج از حساب
-        </button>
       </nav>
       <div className="lg:hidden border-t border-border p-2 flex gap-2">
         <select
@@ -121,6 +116,10 @@ export function ProfileNavigation({
           پشتیبانی
         </button>
       </div>
+      {customer && (
+        <div className="border-t border-border p-3">{logout.button}</div>
+      )}
+      {logout.dialog}
     </aside>
   )
 }

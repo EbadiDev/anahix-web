@@ -1,10 +1,8 @@
-import { Bell, ChevronLeft, LogOut, MessagesSquare, Shield } from 'lucide-react'
+import { Bell, ChevronLeft, MessagesSquare, Shield } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import { Readability } from './AccountTools'
-export function ProfileSettingsTab({ onLogout }: { onLogout: () => void }) {
+export function ProfileSettingsTab() {
   return (
     <div className="space-y-4">
-      <Readability />
       <div className="rounded-surface bg-card border border-border shadow-surface divide-y divide-border">
         {[
           {
@@ -45,14 +43,7 @@ export function ProfileSettingsTab({ onLogout }: { onLogout: () => void }) {
           </Link>
         ))}
       </div>
-      <button
-        type="button"
-        className="inline-flex gap-2 items-center rounded-control border border-destructive/30 text-destructive h-11 px-4 text-xs"
-        onClick={onLogout}
-      >
-        <LogOut className="size-4" />
-        خروج از این حساب
-      </button>
+
       <p className="text-xs text-muted-foreground">
         برای درخواست حذف حساب با{' '}
         <Link className="underline" to="/profile?tab=support">

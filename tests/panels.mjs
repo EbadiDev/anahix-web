@@ -133,10 +133,7 @@ try {
         },
       ]),
     )
-    localStorage.setItem(
-      'anahix:ui:product-marks',
-      JSON.stringify([{ slug: 'sample', title: 'نمونه', price: 50000 }]),
-    )
+
     localStorage.setItem('anahix_customer_token', 'fixture-only')
     localStorage.setItem('anahix_customer_user', JSON.stringify(user))
   }, customer)
@@ -389,14 +386,20 @@ try {
         }
         if (id === 'wallet')
           await page.getByText('خریدهای موفق ماهانه').waitFor()
-        if (id === 'favorites')
-          await page
-            .getByText(/تومان کاهش/)
-            .first()
-            .waitFor()
+
         if (id === 'reviews')
           await page.getByRole('img', { name: 'امتیاز ۴ از ۵' }).waitFor()
         if (id === 'settings') {
+          const logout = page.getByRole('button', {
+            name: 'خروج از حساب',
+            exact: true,
+          })
+          assert.equal(await logout.count(), 1)
+          await logout.click()
+          await page
+            .getByRole('button', { name: 'انصراف', exact: true })
+            .click()
+          await tabs.waitFor()
           await checkHeader(page, true)
           await checkTheme(page)
           await page.setViewportSize({ width: 1280, height: 800 })

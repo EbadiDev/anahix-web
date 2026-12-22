@@ -24,7 +24,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { AuthModal } from '../components/AuthModal'
 import { CartDrawer } from '../components/CartDrawer'
 import { Header } from '../components/Header'
-import { useAccountLayout } from '../components/profile/AccountTools'
+
 import { ProfileOverviewTab } from '../components/profile/ProfileOverviewTab'
 import { WalletTopupModal } from '../components/profile/WalletTopupModal'
 import { Tribute } from '../components/Tribute'
@@ -106,7 +106,6 @@ const ProfileWalletTab = lazy(() =>
   })),
 )
 export const UserProfilePage: React.FC = () => {
-  useAccountLayout()
   const navigate = useNavigate()
   const [searchParams, setSearchParams] = useSearchParams()
 
@@ -296,7 +295,7 @@ export const UserProfilePage: React.FC = () => {
   const handleLogout = () => {
     apiService.removeCustomerToken()
     setCustomer(null)
-    navigate('/')
+    navigate('/', { replace: true })
   }
 
   const tabs: TabDefinition[] = [
@@ -512,10 +511,7 @@ export const UserProfilePage: React.FC = () => {
                 {activeTab === 'favorites' && <ProfileFavoritesTab />}
 
                 {activeTab === 'security' && (
-                  <ProfileSecurityTab
-                    customer={customer}
-                    onLogout={handleLogout}
-                  />
+                  <ProfileSecurityTab customer={customer} />
                 )}
 
                 {activeTab === 'orders' && (
@@ -607,9 +603,7 @@ export const UserProfilePage: React.FC = () => {
 
                 {activeTab === 'notifications' && <ProfileNotificationsTab />}
 
-                {activeTab === 'settings' && (
-                  <ProfileSettingsTab onLogout={handleLogout} />
-                )}
+                {activeTab === 'settings' && <ProfileSettingsTab />}
               </Suspense>
             ) : (
               /* If customer is null, show guest placeholder with call to action */

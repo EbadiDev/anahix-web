@@ -33,7 +33,7 @@ import { PrePurchaseNoticeModal } from '../components/PrePurchaseNoticeModal'
 import { DeliveryBadge, ProductArt } from '../components/ProductIdentity'
 import { RelatedProducts } from '../components/RelatedProducts'
 import { ProductReviewsSection } from '../components/reviews/ProductReviewsSection'
-import { SaveProduct } from '../components/SavedProducts'
+
 import { TelegramIcon } from '../components/SocialIcons'
 import { StockAlertModal } from '../components/StockAlertModal'
 import { Badge } from '../components/ui/badge'
@@ -451,7 +451,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                 </div>
 
                 <DeliveryBadge product={product} />
-                <SaveProduct product={product} plan={selectedPlan} />
+
                 {/* Custom Badges from Admin */}
                 {(() => {
                   if (!product.badges_json) return null

@@ -3,7 +3,6 @@ import { useEffect, useState } from 'react'
 import { usePreference } from '../../hooks/usePreference'
 import type { VirtualNumberOrder, WalletLedgerItem } from '../../types'
 import { formatToman, toPersianDigits } from '../../utils/formatters'
-import { ToggleSwitch } from '../vibefarsi/ToggleSwitch'
 
 export function Balance({
   amount,
@@ -30,50 +29,7 @@ export function Balance({
     </span>
   )
 }
-export function Readability() {
-  const [font, setFont] = usePreference('account-font', '100')
-  const [dense, setDense] = usePreference('account-density')
-  return (
-    <section className="rounded-surface bg-card border p-4 space-y-4 text-sm">
-      <label className="flex items-center justify-between gap-2">
-        اندازه نوشته‌های حساب
-        <select
-          value={font}
-          onChange={(e) => setFont(e.target.value)}
-          className="border rounded-field bg-background p-2"
-        >
-          <option value="100">معمولی</option>
-          <option value="110">بزرگ</option>
-          <option value="120">خیلی بزرگ</option>
-        </select>
-      </label>
-      <div className="flex items-center justify-between">
-        چیدمان فشرده
-        <ToggleSwitch
-          checked={dense === '1'}
-          onChange={(v) => setDense(v ? '1' : '0')}
-          ariaLabel="چیدمان فشرده"
-        />
-      </div>
-      <p className="text-xs text-muted-foreground">
-        این تنظیمات روی همین مرورگر ذخیره می‌شود.
-      </p>
-    </section>
-  )
-}
-export function useAccountLayout() {
-  const [font] = usePreference('account-font', '100')
-  const [dense] = usePreference('account-density')
-  useEffect(() => {
-    const root = document.documentElement
-    root.dataset.accountSize = ['110', '120'].includes(font) ? font : '100'
-    root.dataset.compact = dense
-    return () => {
-      delete root.dataset.accountSize
-      delete root.dataset.compact
-    }
-  }, [font, dense])
-}
+
 export function Countdown({ session: s }: { session: VirtualNumberOrder }) {
   const [now, tick] = useState(Date.now)
   const [fallback] = useState(() => Date.now() + 1000 * s.seconds_remaining)

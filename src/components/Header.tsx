@@ -13,7 +13,6 @@ import {
   HelpCircle,
   Lock,
   LogIn,
-  LogOut,
   Menu,
   PhoneCall,
   Radio,
@@ -44,6 +43,7 @@ import { formatDisplayPhone, toPersianDigits } from '../utils/formatters'
 import { getLocalWishlist } from '../utils/wishlist'
 import { AuthModal } from './AuthModal'
 import { MarkdownRenderer } from './content/MarkdownRenderer'
+import { useLogout } from './LogoutButton'
 import { Balance } from './profile/AccountTools'
 import { ThemeToggle } from './ThemeToggle'
 import { HolidayThemeBanner } from './vibefarsi/HolidayThemeBanner'
@@ -302,6 +302,7 @@ export const Header: React.FC<HeaderProps> = ({
     setUserDropdownOpen(false)
   }
 
+  const logout = useLogout({ onLogout: handleLogout })
   const effectiveBalance =
     propBalance !== undefined
       ? propBalance
@@ -412,6 +413,7 @@ export const Header: React.FC<HeaderProps> = ({
 
   return (
     <div className="w-full relative z-40">
+      {logout.dialog}
       {/* Top Single Banner: Holiday event if active, otherwise clean announcement */}
       {!isAdminPage &&
         (themeSettings?.event_active ? (
@@ -1016,14 +1018,7 @@ export const Header: React.FC<HeaderProps> = ({
                         </div>
                       )}
 
-                      <button
-                        type="button"
-                        onClick={handleLogout}
-                        className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-control text-xs font-bold text-rose-500 hover:bg-rose-500/10 transition-colors text-right cursor-pointer"
-                      >
-                        <LogOut className="h-3.5 w-3.5" />
-                        <span>خروج از حساب کاربری</span>
-                      </button>
+                      {!/^\/profile\/?$/.test(pathname) && logout.button}
                     </div>
                   </div>
                 )}

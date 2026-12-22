@@ -3,7 +3,6 @@ import {
   KeyRound,
   Laptop,
   Loader2,
-  LogOut,
   Mail,
   Shield,
   Smartphone,
@@ -19,7 +18,6 @@ import { PasswordInput } from '../vibefarsi/PasswordInput'
 
 interface ProfileSecurityTabProps {
   customer?: CustomerProfile | null
-  onLogout: () => void
 }
 
 function detectClientEnv(): { os: string; browser: string; isMobile: boolean } {
@@ -57,7 +55,6 @@ function detectClientEnv(): { os: string; browser: string; isMobile: boolean } {
 
 export const ProfileSecurityTab: React.FC<ProfileSecurityTabProps> = ({
   customer,
-  onLogout,
 }) => {
   const clientEnv = useMemo(() => detectClientEnv(), [])
   const { success, error } = useNotification()
@@ -317,15 +314,6 @@ export const ProfileSecurityTab: React.FC<ProfileSecurityTabProps> = ({
               </p>
             </div>
           </div>
-
-          <button
-            type="button"
-            onClick={onLogout}
-            className="h-9 px-4 rounded-control text-destructive hover:bg-destructive/10 border border-destructive/30 text-xs font-bold gap-1.5 shrink-0 flex items-center duration-motion ease-motion active:scale-[0.98] cursor-pointer"
-          >
-            <LogOut className="w-3.5 h-3.5" />
-            <span>خروج از حساب</span>
-          </button>
         </div>
       </div>
     </div>

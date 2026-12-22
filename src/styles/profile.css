@@ -14,18 +14,6 @@
   }
 }
 
-html[data-account-size="110"] {
-  font-size: 110%;
-}
-html[data-account-size="120"] {
-  font-size: 120%;
-}
-html[data-compact="1"] .profile-workspace :is(.p-4, .p-5, .p-6) {
-  padding: calc(3 * var(--padding-unit));
-}
-html[data-compact="1"] .profile-workspace :is(.gap-4, .gap-5, .gap-6) {
-  gap: calc(2 * var(--spacing));
-}
 @media print {
   body:has(> .order-receipt) > :not(.order-receipt) {
     display: none !important;
