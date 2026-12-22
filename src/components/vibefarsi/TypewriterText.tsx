@@ -16,14 +16,25 @@ export const TypewriterText: React.FC<TypewriterTextProps> = ({
   pauseDuration = 2000,
   className = '',
 }) => {
+  const [reduced, setReduced] = useState(
+    () =>
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+  )
+  useEffect(() => {
+    const media = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const sync = () => setReduced(media.matches)
+    media.addEventListener('change', sync)
+    return () => media.removeEventListener('change', sync)
+  }, [])
   const [currentWordIndex, setCurrentWordIndex] = useState(0)
   const [currentText, setCurrentText] = useState('')
   const [isDeleting, setIsDeleting] = useState(false)
 
   useEffect(() => {
-    if (!words || words.length === 0) return
+    if (reduced || !words.length) return
 
-    const fullWord = words[currentWordIndex]
+    const fullWord = words[currentWordIndex % words.length]
 
     let timer: ReturnType<typeof setTimeout>
 
@@ -48,6 +59,7 @@ export const TypewriterText: React.FC<TypewriterTextProps> = ({
 
     return () => clearTimeout(timer)
   }, [
+    reduced,
     currentText,
     isDeleting,
     currentWordIndex,
@@ -57,10 +69,30 @@ export const TypewriterText: React.FC<TypewriterTextProps> = ({
     pauseDuration,
   ])
 
+  if (!words.length) return null
   return (
-    <span className={`inline-flex items-center font-black ${className}`}>
-      <span>{currentText}</span>
-      <span className="inline-block w-0.5 h-6 bg-zinc-600 mr-1 animate-pulse" />
+    <span
+      className={`inline-grid max-w-full align-bottom font-black ${className}`}
+    >
+      {[...new Set(words)].map((word) => (
+        <span
+          key={word}
+          aria-hidden="true"
+          className="invisible [grid-area:1/1] [overflow-wrap:anywhere] pe-2"
+        >
+          {word}
+        </span>
+      ))}
+      <span className="sr-only">{words.join('، ')}</span>
+      <span
+        aria-hidden="true"
+        className="[grid-area:1/1] [overflow-wrap:anywhere] pe-2"
+      >
+        {reduced ? words[0] : currentText}
+        {!reduced && (
+          <span className="inline-block w-0.5 h-[0.9em] bg-current ms-1 animate-pulse" />
+        )}
+      </span>
     </span>
   )
 }

@@ -53,7 +53,11 @@ try {
         : url.pathname === '/api/v1/products/demo'
           ? product
           : url.pathname.endsWith('/theme')
-            ? { site_name_fa: 'آناهیکس', default_theme: 'graphite' }
+            ? {
+                site_name_fa: 'آناهیکس',
+                default_theme: 'graphite',
+                hero_typewriter_words: 'AI,Subscription tools',
+              }
             : []
     return route.fulfill({ json: { code: 200, msg: 'ok', data } })
   })
@@ -93,7 +97,33 @@ try {
         await page.locator('meta[name=robots]').getAttribute('content'),
         /noindex/,
       )
-    if (path === '/') assert.equal(paymentRequests, 0)
+    if (path === '/') {
+      assert.equal(paymentRequests, 0)
+      await page.setViewportSize({ width: 360, height: 800 })
+      await page.evaluate(() => document.fonts.ready)
+      const title = page.locator('h1').first()
+      await title.waitFor({ timeout: 5000 })
+      const start = await page.locator('#catalog-search').boundingBox()
+      await page.waitForFunction(
+        () =>
+          document.querySelector('h1 .animate-pulse')?.parentElement
+            ?.textContent === 'Subscription tools',
+        null,
+        { timeout: 10000 },
+      )
+      const end = await page.locator('#catalog-search').boundingBox()
+      assert.ok(
+        Math.abs(end.y - start.y) < 2,
+        'search moved as heading changed',
+      )
+      await page.emulateMedia({ reducedMotion: 'reduce' })
+      await page.waitForFunction(
+        () => !document.querySelector('h1 .animate-pulse'),
+        null,
+        { timeout: 3000 },
+      )
+      await page.emulateMedia({ reducedMotion: 'no-preference' })
+    }
     const overflow = []
     for (const width of [320, 360, 390, 430, 768, 1024, 1366, 1440, 1920]) {
       await page.setViewportSize({ width, height: 800 })
