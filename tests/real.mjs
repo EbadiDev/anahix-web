@@ -102,6 +102,18 @@ try {
     })
     await page.setViewportSize({ width: 360, height: 740 })
     await page.waitForTimeout(170)
+    if (name === 'profile/support' || name === 'admin/dashboard/support') {
+      const filters = page.getByRole('group', { name: 'وضعیت تیکت‌ها' })
+      await filters.waitFor()
+      const buttons = filters.getByRole('button')
+      if ((await buttons.count()) !== 6) failures.push([name, 'ticket states'])
+      for (const index of [3, 4, 5, 0]) {
+        const button = buttons.nth(index)
+        await button.click()
+        if ((await button.getAttribute('aria-pressed')) !== 'true')
+          failures.push([name, 'filter', index])
+      }
+    }
     if ((await toggle.count()) !== 1)
       failures.push([name, 'mobile theme count', await toggle.count()])
     const overflow = await page.evaluate(

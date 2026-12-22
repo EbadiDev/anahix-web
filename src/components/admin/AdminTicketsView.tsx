@@ -38,6 +38,13 @@ import type {
   TicketStatusType,
 } from '../../types'
 import { toPersianDigits } from '../../utils/formatters'
+import {
+  getStatusBadge,
+  states,
+  statuses,
+  type TicketFilter,
+  TicketFilters,
+} from '../support/TicketStates'
 import { Button } from '../ui/button'
 import { ConfirmModal } from '../vibefarsi/ConfirmModal'
 import { ModalCloseButton } from '../vibefarsi/ModalCloseButton'
@@ -103,7 +110,8 @@ export const AdminTicketsView: React.FC<AdminTicketsViewProps> = ({
   const [errorMsg, setErrorMsg] = useState<string | null>(null)
 
   // Filters & Search
-  const [statusFilter, setStatusFilter] = useState<string>('awaiting_admin')
+  const [statusFilter, setStatusFilter] =
+    useState<TicketFilter>('awaiting_admin')
   const [departmentFilter, setDepartmentFilter] = useState<string>('all')
   const [priorityFilter, setPriorityFilter] = useState<string>('all')
   const [searchQuery, setSearchQuery] = useState('')
@@ -411,41 +419,6 @@ export const AdminTicketsView: React.FC<AdminTicketsViewProps> = ({
     }
   }
 
-  const getStatusBadge = (status: TicketStatusType) => {
-    switch (status) {
-      case 'awaiting_admin':
-        return (
-          <span className="inline-flex items-center px-2.5 py-0.5 rounded-control bg-rose-500/15 text-rose-500 border border-rose-500/30 text-[11px] font-bold animate-pulse whitespace-nowrap shrink-0">
-            در انتظار پاسخ ادمین
-          </span>
-        )
-      case 'awaiting_user':
-        return (
-          <span className="inline-flex items-center px-2.5 py-0.5 rounded-control bg-primary/15 text-primary border border-primary/30 text-[11px] font-bold whitespace-nowrap shrink-0">
-            در انتظار پاسخ کاربر
-          </span>
-        )
-      case 'in_progress':
-        return (
-          <span className="inline-flex items-center px-2.5 py-0.5 rounded-control bg-purple-500/15 text-purple-500 border border-purple-500/30 text-[11px] font-bold whitespace-nowrap shrink-0">
-            در حال بررسی فنی
-          </span>
-        )
-      case 'resolved':
-        return (
-          <span className="inline-flex items-center px-2.5 py-0.5 rounded-control bg-emerald-500/15 text-emerald-500 border border-emerald-500/30 text-[11px] font-bold whitespace-nowrap shrink-0">
-            حل شده / پاسخ داده شده
-          </span>
-        )
-      case 'closed':
-        return (
-          <span className="inline-flex items-center px-2.5 py-0.5 rounded-control bg-muted text-muted-foreground border border-border/40 text-[11px] font-bold whitespace-nowrap shrink-0">
-            بسته شده
-          </span>
-        )
-    }
-  }
-
   const getPriorityBadge = (p: TicketPriorityType) => {
     switch (p) {
       case 'urgent':
@@ -478,106 +451,11 @@ export const AdminTicketsView: React.FC<AdminTicketsViewProps> = ({
 
   return (
     <div className="space-y-6">
-      {/* 2. Statistical KPI Cards */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-        <div
-          onClick={() => setStatusFilter('all')}
-          className={`p-4 rounded-surface border transition-all cursor-pointer shadow-surface select-none ${
-            statusFilter === 'all'
-              ? 'border-brand bg-brand/10 shadow-control'
-              : 'border-border/80 bg-card hover:border-border'
-          }`}
-        >
-          <div className="text-[11px] font-bold text-muted-foreground">
-            کل تیکت‌ها
-          </div>
-          <div className="text-xl font-black text-foreground mt-1 font-mono font-latin">
-            {stats.total}
-          </div>
-        </div>
-
-        <div
-          onClick={() => setStatusFilter('awaiting_admin')}
-          className={`p-4 rounded-surface border transition-all cursor-pointer shadow-surface select-none ${
-            statusFilter === 'awaiting_admin'
-              ? 'border-rose-500 bg-rose-500/10 shadow-control'
-              : 'border-border/80 bg-card hover:border-border'
-          }`}
-        >
-          <div className="text-[11px] font-bold text-rose-500 flex items-center justify-between">
-            <span>در انتظار ادمین</span>
-            {stats.awaiting_admin > 0 && (
-              <span className="w-2 h-2 rounded-full bg-rose-500 animate-ping" />
-            )}
-          </div>
-          <div className="text-xl font-black text-rose-500 mt-1 font-mono font-latin">
-            {stats.awaiting_admin}
-          </div>
-        </div>
-
-        <div
-          onClick={() => setStatusFilter('awaiting_user')}
-          className={`p-4 rounded-surface border transition-all cursor-pointer shadow-surface select-none ${
-            statusFilter === 'awaiting_user'
-              ? 'border-brand bg-brand/10 shadow-control'
-              : 'border-border/80 bg-card hover:border-border'
-          }`}
-        >
-          <div className="text-[11px] font-bold text-brand">
-            در انتظار کاربر
-          </div>
-          <div className="text-xl font-black text-brand mt-1 font-mono font-latin">
-            {stats.awaiting_user}
-          </div>
-        </div>
-
-        <div
-          onClick={() => setStatusFilter('in_progress')}
-          className={`p-4 rounded-surface border transition-all cursor-pointer shadow-surface select-none ${
-            statusFilter === 'in_progress'
-              ? 'border-purple-500 bg-purple-500/10 shadow-control'
-              : 'border-border/80 bg-card hover:border-border'
-          }`}
-        >
-          <div className="text-[11px] font-bold text-purple-500">
-            در حال بررسی
-          </div>
-          <div className="text-xl font-black text-purple-500 mt-1 font-mono font-latin">
-            {stats.in_progress}
-          </div>
-        </div>
-
-        <div
-          onClick={() => setStatusFilter('resolved')}
-          className={`p-4 rounded-surface border transition-all cursor-pointer shadow-surface select-none ${
-            statusFilter === 'resolved'
-              ? 'border-emerald-500 bg-emerald-500/10 shadow-control'
-              : 'border-border/80 bg-card hover:border-border'
-          }`}
-        >
-          <div className="text-[11px] font-bold text-emerald-500">حل شده</div>
-          <div className="text-xl font-black text-emerald-500 mt-1 font-mono font-latin">
-            {stats.resolved}
-          </div>
-        </div>
-
-        <div
-          onClick={() => setStatusFilter('closed')}
-          className={`p-4 rounded-surface border transition-all cursor-pointer shadow-surface select-none ${
-            statusFilter === 'closed'
-              ? 'border-border bg-muted shadow-control'
-              : 'border-border/80 bg-card hover:border-border'
-          }`}
-        >
-          <div className="text-[11px] font-bold text-muted-foreground">
-            بسته شده
-          </div>
-          <div className="text-xl font-black text-muted-foreground mt-1 font-mono font-latin">
-            {stats.closed}
-          </div>
-        </div>
-      </div>
-
+      <TicketFilters
+        value={statusFilter}
+        onChange={setStatusFilter}
+        count={(key) => stats[key === 'all' ? 'total' : key] ?? 0}
+      />
       {/* 3. Filters & Search Bar */}
       <div className="p-4 rounded-surface border border-border/80 bg-card flex flex-col md:flex-row items-center justify-between gap-3 shadow-surface">
         <div className="flex-1 w-full md:w-auto">
@@ -919,6 +797,7 @@ export const AdminTicketsView: React.FC<AdminTicketsViewProps> = ({
                   {/* Status and Priority Controls */}
                   <div className="flex items-center gap-2 shrink-0 self-stretch sm:self-auto justify-between sm:justify-end">
                     <select
+                      aria-label="تغییر وضعیت تیکت"
                       value={ticketDetail.ticket.status}
                       onChange={(e) =>
                         handleUpdateStatus(
@@ -928,11 +807,11 @@ export const AdminTicketsView: React.FC<AdminTicketsViewProps> = ({
                       }
                       className="h-8 px-2.5 rounded-field border border-border/60 bg-muted/20 text-foreground text-xs font-bold outline-none focus:border-brand cursor-pointer"
                     >
-                      <option value="awaiting_admin">در انتظار ادمین</option>
-                      <option value="awaiting_user">در انتظار کاربر</option>
-                      <option value="in_progress">در حال بررسی فنی</option>
-                      <option value="resolved">حل شده</option>
-                      <option value="closed">بسته شده</option>
+                      {statuses.map((status) => (
+                        <option key={status} value={status}>
+                          {states[status].title}
+                        </option>
+                      ))}
                     </select>
 
                     <select
@@ -957,7 +836,11 @@ export const AdminTicketsView: React.FC<AdminTicketsViewProps> = ({
                     />
                   </div>
                 </div>
-
+                <p className="px-4 py-2 text-xs leading-5 text-muted-foreground border-b bg-muted/40">
+                  {states[ticketDetail.ticket.status]?.hint}{' '}
+                  {!isInternalNote &&
+                    'پاسخ رسمی، وضعیت را به «منتظر مشتری» تغییر می‌دهد.'}
+                </p>
                 {/* Customer Satisfaction Rating & Feedback Banner */}
                 {Boolean(
                   ticketDetail.ticket.satisfaction_rating &&

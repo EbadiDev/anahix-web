@@ -29,10 +29,15 @@ import type {
   TicketDetailResponse,
   TicketItem,
   TicketPriorityType,
-  TicketStatusType,
   VirtualNumberOrder,
 } from '../../types'
 import { formatToman, toPersianDigits } from '../../utils/formatters'
+import {
+  getStatusBadge,
+  states,
+  type TicketFilter,
+  TicketFilters,
+} from '../support/TicketStates'
 import { Button } from '../ui/button'
 import { Input } from '../ui/input'
 import { ConfirmModal } from '../vibefarsi/ConfirmModal'
@@ -122,9 +127,7 @@ export const ProfileSupportTab: React.FC<ProfileSupportTabProps> = ({
   const [errorMsg, setErrorMsg] = useState<string | null>(null)
 
   // Filtering & search state
-  const [statusFilter, setStatusFilter] = useState<
-    'all' | 'open' | 'resolved' | 'closed'
-  >('all')
+  const [statusFilter, setStatusFilter] = useState<TicketFilter>('all')
   const [searchQuery, setSearchQuery] = useState('')
 
   // Active detail modal state
@@ -432,19 +435,7 @@ export const ProfileSupportTab: React.FC<ProfileSupportTabProps> = ({
 
   // Filtered Tickets
   const filteredTickets = tickets.filter((t) => {
-    if (
-      statusFilter === 'open' &&
-      t.status !== 'awaiting_admin' &&
-      t.status !== 'in_progress'
-    )
-      return false
-    if (
-      statusFilter === 'resolved' &&
-      t.status !== 'awaiting_user' &&
-      t.status !== 'resolved'
-    )
-      return false
-    if (statusFilter === 'closed' && t.status !== 'closed') return false
+    if (statusFilter !== 'all' && t.status !== statusFilter) return false
 
     if (searchQuery.trim()) {
       const q = searchQuery.toLowerCase().trim()
@@ -478,122 +469,23 @@ export const ProfileSupportTab: React.FC<ProfileSupportTabProps> = ({
     return found ? found.label.split('(')[0].trim() : deptKey
   }
 
-  const getStatusBadge = (status: TicketStatusType) => {
-    switch (status) {
-      case 'awaiting_admin':
-        return (
-          <span className="bg-brand/10 text-brand border border-brand/30 rounded-control px-2.5 py-0.5 text-[11px] font-bold whitespace-nowrap shrink-0">
-            در انتظار پاسخ کارشناس
-          </span>
-        )
-      case 'awaiting_user':
-        return (
-          <span className="bg-amber-500/10 text-amber-500 border border-amber-500/30 rounded-control px-2.5 py-0.5 text-[11px] font-bold whitespace-nowrap shrink-0">
-            در انتظار پاسخ شما
-          </span>
-        )
-      case 'in_progress':
-        return (
-          <span className="bg-secondary text-secondary-foreground border border-border/60 rounded-control px-2.5 py-0.5 text-[11px] font-bold whitespace-nowrap shrink-0">
-            در حال بررسی فنی
-          </span>
-        )
-      case 'resolved':
-        return (
-          <span className="bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30 rounded-control px-2.5 py-0.5 text-[11px] font-bold whitespace-nowrap shrink-0">
-            حل شده / پاسخ داده شده
-          </span>
-        )
-      case 'closed':
-        return (
-          <span className="bg-muted text-muted-foreground border border-border/40 rounded-control px-2.5 py-0.5 text-[11px] font-bold whitespace-nowrap shrink-0">
-            بسته شده
-          </span>
-        )
-    }
-  }
-
   return (
     <div className="space-y-4 max-w-5xl text-right" dir="rtl">
       {/* 1. Filter, Search & Actions Controls */}
-      <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3">
-        {/* Filters */}
-        <div className="flex items-center gap-1.5 p-1 bg-muted/40 rounded-control border border-border/40 overflow-x-auto text-xs shrink-0">
-          <button
-            type="button"
-            onClick={() => {
-              setStatusFilter('all')
-              setVisibleTicketsCount(5)
-            }}
-            className={`px-3 py-1.5 rounded-control font-bold duration-motion ease-motion transition-all whitespace-nowrap cursor-pointer ${
-              statusFilter === 'all'
-                ? 'bg-primary text-primary-foreground font-black shadow-control'
-                : 'text-muted-foreground hover:text-foreground'
-            }`}
-          >
-            همه تیکت‌ها ({toPersianDigits(tickets.length)})
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setStatusFilter('open')
-              setVisibleTicketsCount(5)
-            }}
-            className={`px-3 py-1.5 rounded-control font-bold duration-motion ease-motion transition-all whitespace-nowrap cursor-pointer ${
-              statusFilter === 'open'
-                ? 'bg-primary text-primary-foreground font-black shadow-control'
-                : 'text-muted-foreground hover:text-foreground'
-            }`}
-          >
-            در انتظار پاسخ (
-            {toPersianDigits(
-              tickets.filter(
-                (t) =>
-                  t.status === 'awaiting_admin' || t.status === 'in_progress',
-              ).length,
-            )}
-            )
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setStatusFilter('resolved')
-              setVisibleTicketsCount(5)
-            }}
-            className={`px-3 py-1.5 rounded-control font-bold duration-motion ease-motion transition-all whitespace-nowrap cursor-pointer ${
-              statusFilter === 'resolved'
-                ? 'bg-primary text-primary-foreground font-black shadow-control'
-                : 'text-muted-foreground hover:text-foreground'
-            }`}
-          >
-            پاسخ دریافت شده (
-            {toPersianDigits(
-              tickets.filter(
-                (t) => t.status === 'awaiting_user' || t.status === 'resolved',
-              ).length,
-            )}
-            )
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setStatusFilter('closed')
-              setVisibleTicketsCount(5)
-            }}
-            className={`px-3 py-1.5 rounded-control font-bold duration-motion ease-motion transition-all whitespace-nowrap cursor-pointer ${
-              statusFilter === 'closed'
-                ? 'bg-primary text-primary-foreground font-black shadow-control'
-                : 'text-muted-foreground hover:text-foreground'
-            }`}
-          >
-            بسته‌شده (
-            {toPersianDigits(
-              tickets.filter((t) => t.status === 'closed').length,
-            )}
-            )
-          </button>
-        </div>
-
+      <TicketFilters
+        customer
+        value={statusFilter}
+        count={(key) =>
+          key === 'all'
+            ? tickets.length
+            : tickets.filter((t) => t.status === key).length
+        }
+        onChange={(key) => {
+          setStatusFilter(key)
+          setVisibleTicketsCount(5)
+        }}
+      />
+      <div>
         {/* Search, Refresh and Create Button Group */}
         <div className="flex items-center gap-2 flex-1 sm:flex-initial justify-end">
           <div className="relative flex-1 sm:w-64">
@@ -1098,125 +990,133 @@ export const ProfileSupportTab: React.FC<ProfileSupportTabProps> = ({
                   </div>
                 )}
 
-                {/* Reply Input Box */}
-                <div className="p-3 sm:p-4 border-t border-border/60 bg-card space-y-2">
-                  {/* Attachment Preview Chips */}
-                  {replyAttachments.length > 0 && (
-                    <div className="flex flex-wrap gap-2 pb-1">
-                      {replyAttachments.map((att, idx) => (
-                        <div
-                          key={att.id}
-                          className="flex items-center gap-1.5 px-2.5 py-1 rounded-control bg-secondary border border-border/80 text-[11px] text-foreground font-mono font-latin"
-                        >
-                          {att.is_image ? (
-                            <ImageIcon className="w-3 h-3 text-brand" />
-                          ) : (
-                            <FileText className="w-3 h-3 text-muted-foreground" />
-                          )}
-                          <span className="truncate max-w-[130px]">
-                            {att.file_name}
-                          </span>
-                          <button
-                            type="button"
-                            onClick={() =>
-                              setReplyAttachments(
-                                replyAttachments.filter((_, i) => i !== idx),
-                              )
-                            }
-                            className="text-muted-foreground hover:text-destructive mr-1 cursor-pointer"
+                {ticketDetail.ticket.status === 'closed' ? (
+                  <p className="border-t p-4 text-xs leading-6 text-muted-foreground">
+                    {states.closed.hint}
+                  </p>
+                ) : (
+                  <div className="p-3 sm:p-4 border-t border-border/60 bg-card space-y-2">
+                    {/* Attachment Preview Chips */}
+                    {replyAttachments.length > 0 && (
+                      <div className="flex flex-wrap gap-2 pb-1">
+                        {replyAttachments.map((att, idx) => (
+                          <div
+                            key={att.id}
+                            className="flex items-center gap-1.5 px-2.5 py-1 rounded-control bg-secondary border border-border/80 text-[11px] text-foreground font-mono font-latin"
                           >
-                            ✕
-                          </button>
-                        </div>
-                      ))}
-                    </div>
-                  )}
+                            {att.is_image ? (
+                              <ImageIcon className="w-3 h-3 text-brand" />
+                            ) : (
+                              <FileText className="w-3 h-3 text-muted-foreground" />
+                            )}
+                            <span className="truncate max-w-[130px]">
+                              {att.file_name}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setReplyAttachments(
+                                  replyAttachments.filter((_, i) => i !== idx),
+                                )
+                              }
+                              className="text-muted-foreground hover:text-destructive mr-1 cursor-pointer"
+                            >
+                              ✕
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                    )}
 
-                  <div className="flex items-center gap-2">
-                    <input
-                      ref={replyFileInputRef}
-                      type="file"
-                      className="hidden"
-                      accept="image/*,.pdf,.zip,.log,.txt"
-                      onChange={(e) => {
-                        const f = e.target.files?.[0]
-                        if (f) {
-                          handleUploadFile(
-                            f,
+                    <div className="flex items-center gap-2">
+                      <input
+                        ref={replyFileInputRef}
+                        type="file"
+                        className="hidden"
+                        accept="image/*,.pdf,.zip,.log,.txt"
+                        onChange={(e) => {
+                          const f = e.target.files?.[0]
+                          if (f) {
+                            handleUploadFile(
+                              f,
+                              (att) =>
+                                setReplyAttachments([...replyAttachments, att]),
+                              setIsUploadingReplyAtt,
+                            )
+                          }
+                        }}
+                      />
+
+                      <button
+                        type="button"
+                        disabled={isUploadingReplyAtt}
+                        onClick={() => replyFileInputRef.current?.click()}
+                        className="h-10 px-3 rounded-control border border-border/60 bg-card hover:bg-muted text-muted-foreground hover:text-foreground text-xs shrink-0 cursor-pointer duration-motion active:scale-[0.98]"
+                        title="پیوست تصویر، اسکرین‌شات یا فایل"
+                      >
+                        <Paperclip
+                          className={`w-4 h-4 ${isUploadingReplyAtt ? 'animate-pulse text-brand' : ''}`}
+                        />
+                      </button>
+
+                      <textarea
+                        rows={1}
+                        placeholder="پاسخ خود را بنویسید (Shift+Enter سطر بعد، Enter ارسال سریع)..."
+                        value={replyText}
+                        onChange={(e) => setReplyText(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' && !e.shiftKey) {
+                            e.preventDefault()
+                            handleSendReply()
+                          }
+                        }}
+                        onPaste={(e) =>
+                          handlePasteImage(
+                            e,
                             (att) =>
                               setReplyAttachments([...replyAttachments, att]),
                             setIsUploadingReplyAtt,
                           )
                         }
-                      }}
-                    />
-
-                    <button
-                      type="button"
-                      disabled={isUploadingReplyAtt}
-                      onClick={() => replyFileInputRef.current?.click()}
-                      className="h-10 px-3 rounded-control border border-border/60 bg-card hover:bg-muted text-muted-foreground hover:text-foreground text-xs shrink-0 cursor-pointer duration-motion active:scale-[0.98]"
-                      title="پیوست تصویر، اسکرین‌شات یا فایل"
-                    >
-                      <Paperclip
-                        className={`w-4 h-4 ${isUploadingReplyAtt ? 'animate-pulse text-brand' : ''}`}
+                        aria-label="پاسخ به تیکت"
+                        className="min-h-[40px] max-h-32 py-2 text-xs sm:text-sm rounded-field flex-1 border border-border/60 bg-muted/20 px-3 text-foreground outline-none focus:border-brand transition-colors font-sans leading-relaxed resize-none"
                       />
-                    </button>
 
-                    <textarea
-                      rows={1}
-                      placeholder="پاسخ خود را بنویسید (Shift+Enter سطر بعد، Enter ارسال سریع)..."
-                      value={replyText}
-                      onChange={(e) => setReplyText(e.target.value)}
-                      onKeyDown={(e) => {
-                        if (e.key === 'Enter' && !e.shiftKey) {
-                          e.preventDefault()
-                          handleSendReply()
+                      <button
+                        type="button"
+                        onClick={handleSendReply}
+                        disabled={
+                          sendingReply ||
+                          (!replyText.trim() && replyAttachments.length === 0)
                         }
-                      }}
-                      onPaste={(e) =>
-                        handlePasteImage(
-                          e,
-                          (att) =>
-                            setReplyAttachments([...replyAttachments, att]),
-                          setIsUploadingReplyAtt,
-                        )
-                      }
-                      className="min-h-[40px] max-h-32 py-2 text-xs sm:text-sm rounded-field flex-1 border border-border/60 bg-muted/20 px-3 text-foreground outline-none focus:border-brand transition-colors font-sans leading-relaxed resize-none"
-                    />
+                        className="h-10 px-4 rounded-control bg-primary hover:bg-primary-hover text-primary-foreground font-black text-xs shrink-0 active:scale-[0.98] duration-motion ease-motion shadow-control flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                      >
+                        <Send className="w-3.5 h-3.5 ml-1" />
+                        <span>ارسال</span>
+                      </button>
+                    </div>
 
-                    <button
-                      type="button"
-                      onClick={handleSendReply}
-                      disabled={
-                        sendingReply ||
-                        (!replyText.trim() && replyAttachments.length === 0)
-                      }
-                      className="h-10 px-4 rounded-control bg-primary hover:bg-primary-hover text-primary-foreground font-black text-xs shrink-0 active:scale-[0.98] duration-motion ease-motion shadow-control flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
-                    >
-                      <Send className="w-3.5 h-3.5 ml-1" />
-                      <span>ارسال</span>
-                    </button>
+                    {/* Preferences footer in reply box */}
+                    <div className="flex items-center justify-between text-[11px] text-muted-foreground px-1 pt-1">
+                      {!isSmsDisabled && (
+                        <div className="flex items-center gap-2 select-none">
+                          <ToggleSwitch
+                            size="sm"
+                            checked={replyNotifySMS}
+                            onChange={handleToggleReplyNotifySMS}
+                            ariaLabel="ارسال پیامک با دریافت پاسخ جدید"
+                          />
+                          <span>
+                            ارسال پیامک با دریافت پاسخ جدید از پشتیبانی
+                          </span>
+                        </div>
+                      )}
+                      <span className="hidden sm:inline">
+                        کلید Enter جهت ارسال سریع
+                      </span>
+                    </div>
                   </div>
-
-                  {/* Preferences footer in reply box */}
-                  <div className="flex items-center justify-between text-[11px] text-muted-foreground px-1 pt-1">
-                    {!isSmsDisabled && (
-                      <div className="flex items-center gap-2 select-none">
-                        <ToggleSwitch
-                          size="sm"
-                          checked={replyNotifySMS}
-                          onChange={handleToggleReplyNotifySMS}
-                          ariaLabel="ارسال پیامک با دریافت پاسخ جدید"
-                        />
-                        <span>ارسال پیامک با دریافت پاسخ جدید از پشتیبانی</span>
-                      </div>
-                    )}
-                    <span className="hidden sm:inline">
-                      کلید Enter جهت ارسال سریع
-                    </span>
-                  </div>
-                </div>
+                )}
               </div>
             </div>
           </div>,

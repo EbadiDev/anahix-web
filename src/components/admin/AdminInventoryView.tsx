@@ -2257,7 +2257,7 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({
                 aria-label="فیلتر بر اساس محصول"
                 value={selectedProduct}
                 onChange={(e) => setSelectedProduct(e.target.value)}
-                className="h-9 px-3 rounded-control border border-border/60 bg-secondary text-xs font-bold text-foreground outline-none cursor-pointer"
+                className="max-w-full min-w-0 w-full sm:w-auto h-10 px-3 rounded-control border border-border bg-secondary text-xs font-bold text-foreground cursor-pointer"
               >
                 <option value="all">همه محصولات فروشگاه</option>
                 {adminProducts.map((p) => (
@@ -2272,7 +2272,7 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({
                 aria-label="فیلتر بر اساس وضعیت"
                 value={selectedStatus}
                 onChange={(e) => setSelectedStatus(e.target.value)}
-                className="h-9 px-3 rounded-control border border-border/60 bg-secondary text-xs font-bold text-foreground outline-none cursor-pointer"
+                className="max-w-full min-w-0 w-full sm:w-auto h-10 px-3 rounded-control border border-border bg-secondary text-xs font-bold text-foreground cursor-pointer"
               >
                 <option value="all">همه وضعیت‌ها</option>
                 <option value="available">موجود (Available)</option>
