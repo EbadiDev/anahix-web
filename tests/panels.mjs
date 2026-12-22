@@ -8,6 +8,7 @@ const base = localOrigin
 const browser = await chromium.launch({ channel: 'chrome' })
 const page = await browser.newPage({ viewport: { width: 444, height: 454 } })
 page.setDefaultTimeout(4500)
+let themePost
 const errors = []
 page.on('pageerror', (err) => {
   errors.push(err.message)
@@ -38,6 +39,34 @@ await page.route('**/*', (route) => {
     })
   if (url.pathname.endsWith('/notifications/read-all'))
     return route.fulfill({ status: 500, json: { code: 500 } })
+  if (
+    url.pathname === '/api/v1/admin/settings/theme' &&
+    route.request().method() === 'POST'
+  ) {
+    themePost = route.request().postDataJSON()
+    return route.fulfill({ json: { code: 200, data: {} } })
+  }
+  if (url.pathname === '/api/v1/admin/coupons')
+    return route.fulfill({
+      json: {
+        code: 200,
+        data: [
+          {
+            id: 'one',
+            code: 'SALE123',
+            is_active: true,
+            current_usage: 0,
+            max_usage: 10,
+          },
+          {
+            id: 'two',
+            code: 'OLD123',
+            is_active: true,
+            expires_at: '2020-01-01T00:00:00Z',
+          },
+        ],
+      },
+    })
   if (url.pathname === '/api/v1/products')
     return route.fulfill({
       json: {
@@ -243,6 +272,46 @@ try {
             .first()
             .click()
           assert.equal(await label.innerText(), day)
+          await page
+            .getByRole('button', { name: /تنظیمات نوار اعلان جشنواره/ })
+            .click()
+          await page
+            .getByRole('button', { name: 'شب یلدا', exact: true })
+            .click()
+          const notice = page.getByLabel('پیام نوار بالای سایت')
+          await notice.fill('پیام نمونه')
+          await page.getByRole('button', { name: 'SALE123' }).click()
+          assert.equal(await notice.inputValue(), 'پیام نمونه SALE123')
+          assert.equal(
+            await page.getByRole('button', { name: 'OLD123' }).count(),
+            0,
+          )
+          await shot('festival')
+          await page.setViewportSize({ width: 320, height: 760 })
+          await page.getByRole('button', { name: 'پیش‌نمایش موبایل' }).click()
+          await shot('festivalSmall')
+          assert.ok(
+            await page.evaluate(
+              () => document.documentElement.scrollWidth <= 321,
+            ),
+          )
+          await page.getByRole('button', { name: 'ذخیره و انتشار' }).click()
+          assert.equal(themePost, undefined)
+          await page
+            .getByRole('button', { name: 'انتشار تغییرات', exact: true })
+            .click()
+          await page
+            .getByText('تنظیمات فعلی فروشگاه', { exact: true })
+            .waitFor()
+          assert.equal(themePost.header_announcement, 'پیام نمونه SALE123')
+          assert.equal(themePost.event_active, true)
+          assert.equal(themePost.event_effect, 'stars')
+          assert.ok(
+            !Object.keys(themePost).some(
+              (k) => k.startsWith('auth_') || k.includes('color'),
+            ),
+          )
+          await page.setViewportSize({ width: 1280, height: 800 })
         }
         if (page.url().includes('tab=coupons')) {
           await page

@@ -1,12 +1,21 @@
+import { jalaliToGregorian } from '../vibefarsi/PersianJalaliCalendar'
+import { FestivalEditor } from './FestivalEditor'
+
+function validDate(value: string) {
+  if (!/^\d{4}\/\d{2}\/\d{2}$/.test(value)) return false
+  const [y, m, d] = value.split('/').map(Number)
+  if (y < 1000 || m < 1 || m > 12 || d < 1 || d > 31) return false
+  const { gy, gm, gd } = jalaliToGregorian(y, m, d)
+  const { jy, jm, jd } = gregorianToJalali(gy, gm, gd)
+  return jy === y && jm === m && jd === d
+}
+
 import {
   AlertCircle,
   Calendar as CalendarIcon,
-  Flame,
   Gift,
-  Loader2,
   Pencil,
   Plus,
-  Save,
   Sparkles,
   Tag,
   Ticket,
@@ -112,29 +121,11 @@ export const AdminCalendarView: React.FC = () => {
 
   const [dbCoupons, setDbCoupons] = useState<CouponItem[]>([])
   const [, setLoadingCoupons] = useState(false)
-  const [themeSettings, setThemeSettings] = useState<any>(null)
+  const [themeSettings, setThemeSettings] = useState<ThemeSettings | null>(null)
   const [calendarSubTab, setCalendarSubTab] = useState<
     'calendar' | 'festivals-offers'
   >('calendar')
-  const [savingFestivals, setSavingFestivals] = useState(false)
-  const [festivalSettings, setFestivalSettings] = useState<ThemeSettings>({
-    event_name: 'عادی',
-    event_active: false,
-    primary_color: '#71717a',
-    accent_color: '#71717a',
-    header_announcement:
-      'تمامی سرویس‌ها و شماره‌های مجازی فعال و تحویل آنی برقرار است',
-    event_effect: 'none',
-    event_icon: 'sparkles',
-    offers_badge_text: 'جشنواره سراسری تخفیف‌های زمان‌دار آناهیکس',
-    offers_title: 'آفرها و اشتراک‌های دارای تخفیف ویژه',
-    offers_subtitle:
-      'کلیه لایسنس‌ها و اشتراک‌های هوش مصنوعی که هم‌اکنون با تخفیف نقدی ویژه ۲۰٪ تا ۵۰٪ از پنل مدیریت عرضه شده‌اند.',
-    auth_google_enabled: true,
-    auth_github_enabled: true,
-    auth_password_enabled: true,
-    auth_otp_required: false,
-  })
+  const [submitting, setSubmitting] = useState(false)
   const [newTitle, setNewTitle] = useState('')
   const [newType, setNewType] = useState<
     'sale' | 'event' | 'holiday' | 'maintenance'
@@ -221,18 +212,6 @@ export const AdminCalendarView: React.FC = () => {
       .then((theme) => {
         if (theme) {
           setThemeSettings(theme)
-          setFestivalSettings((prev) => ({
-            ...prev,
-            ...theme,
-            offers_badge_text:
-              theme.offers_badge_text ||
-              'جشنواره سراسری تخفیف‌های زمان‌دار آناهیکس',
-            offers_title:
-              theme.offers_title || 'آفرها و اشتراک‌های دارای تخفیف ویژه',
-            offers_subtitle:
-              theme.offers_subtitle ||
-              'کلیه لایسنس‌ها و اشتراک‌های هوش مصنوعی که هم‌اکنون با تخفیف نقدی ویژه ۲۰٪ تا ۵۰٪ از پنل مدیریت عرضه شده‌اند.',
-          }))
         }
       })
       .catch(() => {})
@@ -240,14 +219,12 @@ export const AdminCalendarView: React.FC = () => {
     const handleThemeSync = (e: any) => {
       if (e.detail) {
         setThemeSettings((prev: any) => ({ ...prev, ...e.detail }))
-        setFestivalSettings((prev) => ({ ...prev, ...e.detail }))
       } else {
         api
           .getThemeSettings()
           .then((theme) => {
             if (theme) {
               setThemeSettings(theme)
-              setFestivalSettings((prev) => ({ ...prev, ...theme }))
             }
           })
           .catch(() => {})
@@ -299,7 +276,7 @@ export const AdminCalendarView: React.FC = () => {
     const normStart = normalizeJalaliDateInput(selectedDate)
     const normEnd = normalizeJalaliDateInput(selectedEndDate)
 
-    if (!/^\d{4}\/\d{2}\/\d{2}$/.test(normStart)) {
+    if (!validDate(normStart)) {
       setModalError(
         'فرمت تاریخ شروع باید به صورت YYYY/MM/DD باشد (مثال: ۱۴۰۵/۰۱/۰۱)',
       )
@@ -307,7 +284,7 @@ export const AdminCalendarView: React.FC = () => {
       return
     }
 
-    if (normEnd && !/^\d{4}\/\d{2}\/\d{2}$/.test(normEnd)) {
+    if (normEnd && !validDate(normEnd)) {
       setModalError(
         'فرمت تاریخ پایان باید به صورت YYYY/MM/DD باشد (مثال: ۱۴۰۵/۰۱/۱۵)',
       )
@@ -326,153 +303,142 @@ export const AdminCalendarView: React.FC = () => {
     const cCode = newCouponCode.trim().toUpperCase()
     const cLabel = newCouponLabel.trim()
 
-    // If coupon code entered, create or update it in database with show_in_cart status
-    if (cCode) {
-      const existing = dbCoupons.find((c) => c.code.toUpperCase() === cCode)
-      if (!existing) {
-        try {
-          await apiService.createCoupon({
-            code: cCode,
-            discount_type: 'percentage',
-            discount_value: newDiscountPercent || 20,
-            label: cLabel || undefined,
-            show_in_cart: newCouponShowInCart,
-            is_active: true,
-          })
-          await loadCoupons()
-        } catch {}
-      } else {
-        try {
-          await apiService.adminUpdateCoupon(existing.id, {
-            show_in_cart: newCouponShowInCart,
-            label: cLabel || undefined,
-            discount_value: newDiscountPercent || 20,
-          })
-          await loadCoupons()
-        } catch {}
-      }
-    }
-
-    if (editingEventId) {
-      setEvents((prev) =>
-        prev.map((e) =>
-          e.id === editingEventId
-            ? {
-                ...e,
-                date: normStart,
-                endDate: normEnd || undefined,
-                title: newTitle.trim(),
-                type: newType,
-                badge: newBadge.trim() || undefined,
-                color: newColor,
-                couponCode: cCode || undefined,
-                couponLabel: cLabel || undefined,
-                discountPercent:
-                  newDiscountPercent > 0 ? newDiscountPercent : undefined,
-                isActive: newIsActive,
-                showInCart: newCouponShowInCart,
-              }
-            : e,
-        ),
+    if (submitting) return
+    if (
+      syncWithBanner &&
+      (!newIsActive ||
+        normStart > todayJalaliDate ||
+        (normEnd || normStart) < todayJalaliDate)
+    ) {
+      setModalError(
+        'انتشار فوری فقط برای رویداد فعال امروز ممکن است. برای برنامه‌ریزی، انتشار نوار را خاموش کنید.',
       )
-      setEditingEventId(null)
-    } else {
-      const newEvt: CampaignCalendarEvent = {
-        id: `evt-${Date.now()}`,
-        date: normStart,
-        endDate: normEnd || undefined,
-        title: newTitle.trim(),
-        type: newType,
-        badge: newBadge.trim() || undefined,
-        color: newColor,
-        couponCode: cCode || undefined,
-        couponLabel: cLabel || undefined,
-        discountPercent:
-          newDiscountPercent > 0 ? newDiscountPercent : undefined,
-        isActive: newIsActive,
-        showInCart: newCouponShowInCart,
-      }
-      setEvents((prev) => [newEvt, ...prev])
+      return
     }
-
-    // If sync with banner was checked, sync with active theme settings in DB!
-    if (syncWithBanner) {
-      try {
-        const payload = {
-          event_name: newTitle.trim(),
-          event_active: true,
-          primary_color: newColor,
-          header_announcement: `${newTitle.trim()} ${newDiscountPercent > 0 ? `با ${newDiscountPercent}٪ تخفیف ویژه` : ''} در فروشگاه آناهیکس برقرار است`,
-        }
-        await api.updateAdminThemeSettings(payload)
-        window.dispatchEvent(
-          new CustomEvent('anahix:theme:updated', { detail: payload }),
-        )
-        notifySuccess(
-          'همگام‌سازی نوار اعلان',
-          `کمپین «${newTitle.trim()}» با نوار اعلان و تم بالای سایت همگام‌سازی شد.`,
-        )
-      } catch {}
+    if (
+      cCode &&
+      (!Number.isFinite(newDiscountPercent) ||
+        newDiscountPercent <= 0 ||
+        newDiscountPercent > 100)
+    ) {
+      setModalError('برای کد تخفیف درصدی، مقدار بیشتر از صفر تا ۱۰۰ وارد کنید.')
+      return
     }
-
-    setNewTitle('')
-    setNewBadge('')
-    setNewCouponCode('')
-    setNewCouponLabel('')
-    setSelectedEndDate('')
-    setSyncWithBanner(false)
-    setShowAddModal(false)
-  }
-
-  const handleSaveFestivalsAndOffers = async (e?: React.FormEvent) => {
-    if (e) e.preventDefault()
-    setSavingFestivals(true)
+    setSubmitting(true)
     try {
-      await api.updateAdminThemeSettings(festivalSettings)
-      notifySuccess(
-        'تنظیمات جشنواره و آفرها ذخیره شد',
-        'پیام نوار اعلان هدر و متون صفحه آفرها در سراسر سایت به‌روزرسانی شد.',
-      )
-      window.dispatchEvent(
-        new CustomEvent('anahix:theme:updated', { detail: festivalSettings }),
-      )
-      setThemeSettings((prev: any) => ({ ...prev, ...festivalSettings }))
-    } catch (err: any) {
-      notifyError('خطا در ذخیره تنظیمات جشنواره', err.message)
+      if (cCode) {
+        const existing = dbCoupons.find((c) => c.code.toUpperCase() === cCode)
+        if (existing && existing.discount_type !== 'percentage') {
+          setModalError(
+            'این کد مبلغ ثابت دارد. از بخش کدهای تخفیف آن را مدیریت کنید.',
+          )
+          return
+        }
+        try {
+          const common = {
+            discount_value: newDiscountPercent,
+            label: cLabel || undefined,
+            show_in_cart: newCouponShowInCart,
+          }
+          if (existing) await apiService.adminUpdateCoupon(existing.id, common)
+          else
+            await apiService.createCoupon({
+              ...common,
+              code: cCode,
+              discount_type: 'percentage',
+              is_active: newIsActive,
+            })
+          await loadCoupons()
+        } catch (err) {
+          setModalError(
+            err instanceof Error ? err.message : 'ذخیره کد انجام نشد.',
+          )
+          return
+        }
+      }
+
+      if (editingEventId) {
+        setEvents((prev) =>
+          prev.map((e) =>
+            e.id === editingEventId
+              ? {
+                  ...e,
+                  date: normStart,
+                  endDate: normEnd || undefined,
+                  title: newTitle.trim(),
+                  type: newType,
+                  badge: newBadge.trim() || undefined,
+                  color: newColor,
+                  couponCode: cCode || undefined,
+                  couponLabel: cLabel || undefined,
+                  discountPercent:
+                    newDiscountPercent > 0 ? newDiscountPercent : undefined,
+                  isActive: newIsActive,
+                  showInCart: newCouponShowInCart,
+                }
+              : e,
+          ),
+        )
+        setEditingEventId(null)
+      } else {
+        const newEvt: CampaignCalendarEvent = {
+          id: `evt-${Date.now()}`,
+          date: normStart,
+          endDate: normEnd || undefined,
+          title: newTitle.trim(),
+          type: newType,
+          badge: newBadge.trim() || undefined,
+          color: newColor,
+          couponCode: cCode || undefined,
+          couponLabel: cLabel || undefined,
+          discountPercent:
+            newDiscountPercent > 0 ? newDiscountPercent : undefined,
+          isActive: newIsActive,
+          showInCart: newCouponShowInCart,
+        }
+        setEvents((prev) => [newEvt, ...prev])
+      }
+
+      // If sync with banner was checked, sync with active theme settings in DB!
+      if (syncWithBanner) {
+        try {
+          const payload = {
+            event_name: newTitle.trim(),
+            event_active: true,
+            header_announcement: [
+              newTitle.trim(),
+              cCode ? `کد تخفیف ${cCode}` : '',
+            ]
+              .filter(Boolean)
+              .join(' · '),
+          }
+          await api.updateAdminThemeSettings(payload)
+          window.dispatchEvent(
+            new CustomEvent('anahix:theme:updated', { detail: payload }),
+          )
+          notifySuccess(
+            'همگام‌سازی نوار اعلان',
+            `کمپین «${newTitle.trim()}» با نوار اعلان و تم بالای سایت همگام‌سازی شد.`,
+          )
+        } catch {
+          notifyError(
+            'انتشار انجام نشد',
+            'رویداد محلی ذخیره شد اما نوار فروشگاه تغییر نکرد.',
+          )
+        }
+      }
+
+      setNewTitle('')
+      setNewBadge('')
+      setNewCouponCode('')
+      setNewCouponLabel('')
+      setSelectedEndDate('')
+      setSyncWithBanner(false)
+      setShowAddModal(false)
     } finally {
-      setSavingFestivals(false)
+      setSubmitting(false)
     }
   }
-
-  const presetEvents = [
-    {
-      name: 'جشنواره نوروز ۱۴۰۵',
-      color: '#059669',
-      effect: 'confetti',
-      announcement:
-        '🌱 سال نو مبارک! تخفیف ویژه بهاره روی تمامی اکانت‌های هوش مصنوعی فعال شد',
-    },
-    {
-      name: 'جشنواره شب یلدا',
-      color: '#dc2626',
-      effect: 'stars',
-      announcement:
-        '🍉 بلندترین تخفیف‌های سال در جشنواره یلدای شگفت‌انگیز آناهیکس',
-    },
-    {
-      name: 'جمعه سیاه (Black Friday)',
-      color: '#d97706',
-      effect: 'stars',
-      announcement: '⚡ حراج بزرگ بلک فرایدی: تا ۵۰٪ تخفیف لایسنس‌های بین‌المللی',
-    },
-    {
-      name: 'حالت عادی و پایدار',
-      color: '#71717a',
-      effect: 'none',
-      announcement:
-        'تمامی سرویس‌ها و شماره‌های مجازی فعال و تحویل آنی برقرار است',
-    },
-  ]
 
   const handleDeleteEvent = (id?: string, title?: string) => {
     setDeleteConfirm({
@@ -578,14 +544,25 @@ export const AdminCalendarView: React.FC = () => {
             themeSettings?.header_announcement?.includes(evt.couponCode))),
     )
 
+    if (
+      !isCurrentlyActive &&
+      (evt.isActive === false ||
+        evt.date > todayJalaliDate ||
+        (evt.endDate || evt.date) < todayJalaliDate)
+    ) {
+      notifyError(
+        'انتشار ممکن نیست',
+        'فقط کمپین فعال در بازه امروز را منتشر کنید.',
+      )
+      return
+    }
     if (isCurrentlyActive) {
       try {
         const payload = {
           event_name: 'حالت عادی و پایدار',
           event_active: false,
-          primary_color: '#71717a',
-          header_announcement:
-            'تمامی سرویس‌ها و شماره‌های مجازی فعال و تحویل آنی برقرار است',
+          event_effect: 'none' as const,
+          header_announcement: 'پیش از خرید، شرایط و روش تحویل را بررسی کنید.',
         }
         await api.updateAdminThemeSettings(payload)
         window.dispatchEvent(
@@ -604,8 +581,12 @@ export const AdminCalendarView: React.FC = () => {
         const payload = {
           event_name: evt.title,
           event_active: true,
-          primary_color: evt.color || '#71717a',
-          header_announcement: `${evt.title} ${evt.discountPercent ? `با ${evt.discountPercent}٪ تخفیف ویژه` : ''} در فروشگاه آناهیکس برقرار است`,
+          header_announcement: [
+            evt.title,
+            evt.couponCode ? `کد تخفیف ${evt.couponCode}` : '',
+          ]
+            .filter(Boolean)
+            .join(' · '),
         }
         await api.updateAdminThemeSettings(payload)
         window.dispatchEvent(
@@ -656,48 +637,54 @@ export const AdminCalendarView: React.FC = () => {
       {/* Unified Admin Header Banner (Top button removed per user request) */}
       <AdminHeaderBanner
         icon={CalendarIcon}
-        title="تقویم شمسی رویدادها، جشنواره‌ها و کمپین‌های تخفیف"
-        subtitle="برنامه‌ریزی تخفیف‌ها، اتصال کمپین به کدهای تخفیف دیتابیس، نظارت بر کدهای فعال و همگام‌سازی با هدر سایت"
-        badgeText="کمپین‌های تقویمی"
+        title="تقویم و کمپین‌ها"
+        subtitle="برنامه‌ریزی رویداد، مدیریت کد تخفیف و انتشار پیام فروشگاه"
       />
 
       {/* Sub-Tabs Navigation for Calendar & Festivals / Offers */}
-      <div className="bg-card rounded-surface border border-border/80 p-2 shadow-surface flex items-center gap-1.5 overflow-x-auto scrollbar-none">
+      <div className="bg-card rounded-surface border border-border p-1.5 shadow-surface grid grid-cols-2 gap-1.5">
         <button
           type="button"
+          aria-pressed={calendarSubTab === 'calendar'}
           onClick={() => setCalendarSubTab('calendar')}
-          className={`flex items-center gap-2 px-4 py-2 rounded-control text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
+          className={`flex items-center justify-center gap-2 px-2 py-2 min-h-11 rounded-control text-xs leading-5 font-bold transition-colors cursor-pointer ${
             calendarSubTab === 'calendar'
               ? 'bg-primary text-primary-foreground font-black shadow-control'
               : 'text-muted-foreground hover:text-foreground hover:bg-muted/40'
           }`}
         >
           <CalendarIcon className="w-4 h-4 shrink-0" />
-          <span>تقویم و کمپین‌های رویداد</span>
+          <span>تقویم رویدادها</span>
         </button>
 
         <button
           type="button"
+          aria-label="تنظیمات نوار اعلان جشنواره و هدر آفرها"
+          aria-pressed={calendarSubTab === 'festivals-offers'}
           onClick={() => setCalendarSubTab('festivals-offers')}
-          className={`flex items-center gap-2 px-4 py-2 rounded-control text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
+          className={`flex items-center justify-center gap-2 px-2 py-2 min-h-11 rounded-control text-xs leading-5 font-bold transition-colors cursor-pointer ${
             calendarSubTab === 'festivals-offers'
               ? 'bg-primary text-primary-foreground font-black shadow-control'
               : 'text-muted-foreground hover:text-foreground hover:bg-muted/40'
           }`}
         >
           <Sparkles className="w-4 h-4 shrink-0" />
-          <span>تنظیمات نوار اعلان جشنواره و هدر آفرها</span>
+          <span>
+            تنظیمات نوار اعلان جشنواره
+            <span className="hidden sm:inline"> و هدر آفرها</span>
+          </span>
         </button>
       </div>
 
-      {calendarSubTab === 'calendar' ? (
+      {calendarSubTab === 'calendar' && (
         <>
           {/* Top Section: Interactive Calendar & Side Campaign Panel */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
             {/* Interactive Jalali Calendar */}
             <div className="lg:col-span-7 flex flex-col">
               <p className="text-xs text-muted-foreground mb-2">
-                تقویم برنامه‌ریزی در همین مرورگر ذخیره می‌شود.
+                رویدادها در همین مرورگر ذخیره می‌شوند. انتشار در سایت و مدیریت کد
+                تخفیف مستقل از تقویم است.
               </p>
               <PersianJalaliCalendar
                 events={events}
@@ -1224,280 +1211,14 @@ export const AdminCalendarView: React.FC = () => {
             </div>
           </section>
         </>
-      ) : (
-        /* FESTIVALS & OFFERS HEADER SETTINGS PANEL */
-        <div className="space-y-6 animate-in fade-in duration-200">
-          {/* Section 1: Holiday & Festive Announcement Bar */}
-          <div className="rounded-surface border border-border/80 bg-card p-6 shadow-surface space-y-5">
-            <div className="border-b border-border/60 pb-3 flex items-center justify-between">
-              <div>
-                <h3 className="text-sm font-black text-foreground flex items-center gap-2">
-                  <Gift className="h-4 w-4 text-brand" />
-                  <span>رویدادهای مناسبتی و نوار اعلان هدر سایت</span>
-                </h3>
-                <p className="text-xs text-muted-foreground mt-0.5">
-                  اعمال بنر و افکت‌های ویژه مناسبتی (نوروز، یلدا، بلک فرایدی) روی
-                  هدر و سراسر فروشگاه
-                </p>
-              </div>
-            </div>
-
-            {/* Quick preset events */}
-            <div className="space-y-1.5">
-              <label className="text-xs font-bold text-muted-foreground block">
-                انتخاب سریع از میان جشنواره‌های آماده:
-              </label>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-                {presetEvents.map((evt) => (
-                  <button
-                    key={evt.name}
-                    type="button"
-                    onClick={() =>
-                      setFestivalSettings((prev) => ({
-                        ...prev,
-                        event_name: evt.name,
-                        event_active: evt.name !== 'حالت عادی و پایدار',
-                        primary_color: evt.color,
-                        event_effect: evt.effect as any,
-                        header_announcement: evt.announcement,
-                      }))
-                    }
-                    className="flex flex-col justify-between p-3.5 rounded-surface border border-border/60 bg-muted/20 hover:bg-muted/40 text-right transition-all hover:scale-[1.01] cursor-pointer"
-                  >
-                    <div>
-                      <div className="flex items-center gap-2 mb-1.5">
-                        <span
-                          className="h-2.5 w-2.5 rounded-full shrink-0"
-                          style={{ backgroundColor: evt.color }}
-                        />
-                        <h4 className="text-xs font-bold text-foreground">
-                          {evt.name}
-                        </h4>
-                      </div>
-                      <p className="text-[10px] text-muted-foreground line-clamp-2">
-                        {evt.announcement}
-                      </p>
-                    </div>
-                    <span className="text-[10px] font-bold text-brand pt-2">
-                      اعمال سریع رویداد ←
-                    </span>
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* Active Event Toggle */}
-            <div className="flex items-center justify-between p-4 rounded-surface border border-border/60 bg-muted/20">
-              <div className="space-y-0.5">
-                <h4 className="text-xs font-bold text-foreground">
-                  وضعیت انتشار نوار و افکت مناسبتی در هدر سایت
-                </h4>
-                <p className="text-[11px] text-muted-foreground">
-                  در صورت فعال‌بودن، نوار بالای سایت پیام جشنواره و افکت انتخابی
-                  را به خریداران نمایش می‌دهد.
-                </p>
-              </div>
-              <ToggleSwitch
-                checked={festivalSettings.event_active}
-                onChange={(val) =>
-                  setFestivalSettings((prev) => ({
-                    ...prev,
-                    event_active: val,
-                  }))
-                }
-              />
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="space-y-1.5 text-right">
-                <label className="text-xs font-bold text-foreground block">
-                  عنوان مناسبت / رویداد
-                </label>
-                <input
-                  type="text"
-                  value={festivalSettings.event_name}
-                  onChange={(e) =>
-                    setFestivalSettings((prev) => ({
-                      ...prev,
-                      event_name: e.target.value,
-                    }))
-                  }
-                  className="w-full h-10 px-3.5 rounded-field border border-border/60 bg-muted/20 text-xs text-foreground outline-none focus:border-brand"
-                  placeholder="مثلاً نوروز ۱۴۰۵ یا بلک فرایدی"
-                />
-              </div>
-
-              <div className="space-y-1.5 text-right">
-                <label className="text-xs font-bold text-foreground block">
-                  افکت انیمیشنی وایب‌فارسی
-                </label>
-                <select
-                  value={festivalSettings.event_effect}
-                  onChange={(e) =>
-                    setFestivalSettings((prev) => ({
-                      ...prev,
-                      event_effect: e.target.value as any,
-                    }))
-                  }
-                  className="w-full h-10 px-3 rounded-field border border-border/60 bg-muted/20 text-xs text-foreground outline-none focus:border-brand font-bold cursor-pointer"
-                >
-                  <option value="none">بدون افکت اضافه (عادی)</option>
-                  <option value="snow">بارش برف زمستانی (Snow Effect)</option>
-                  <option value="confetti">
-                    کاغذ رنگی و جشن شاد (Confetti Effect)
-                  </option>
-                  <option value="stars">
-                    ستاره‌ها و درخشش نئونی (Stars Glow)
-                  </option>
-                </select>
-              </div>
-            </div>
-
-            {/* Header Announcement message & Linked Coupon Chips */}
-            <div className="space-y-1.5 text-right">
-              <div className="flex items-center justify-between">
-                <label className="text-xs font-bold text-foreground block">
-                  متن پیام نوار اعلان هدر
-                </label>
-                {dbCoupons.length > 0 && (
-                  <span className="text-[10px] text-muted-foreground font-bold">
-                    کلیک روی کد تخفیف جهت درج در پیام:
-                  </span>
-                )}
-              </div>
-              <input
-                type="text"
-                value={festivalSettings.header_announcement}
-                onChange={(e) =>
-                  setFestivalSettings((prev) => ({
-                    ...prev,
-                    header_announcement: e.target.value,
-                  }))
-                }
-                className="w-full h-10 px-3.5 rounded-field border border-border/60 bg-muted/20 text-xs text-foreground outline-none focus:border-brand"
-                placeholder="متن پیام نوار اعلان بالای سایت..."
-              />
-              {dbCoupons.length > 0 && (
-                <div className="flex items-center gap-1.5 flex-wrap pt-1">
-                  {dbCoupons.slice(0, 6).map((cc) => (
-                    <button
-                      key={`btn-ann-${cc.code}`}
-                      type="button"
-                      onClick={() => {
-                        setFestivalSettings((prev) => ({
-                          ...prev,
-                          header_announcement: `${prev.event_name} با کد تخفیف ${cc.code} در فروشگاه آناهیکس برقرار است`,
-                        }))
-                      }}
-                      className="text-[10px] font-mono px-2 py-0.5 rounded-control bg-secondary text-brand hover:bg-brand/10 border border-brand/20 cursor-pointer"
-                    >
-                      {cc.code} {cc.label ? `(${cc.label})` : ''}
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
-          </div>
-
-          {/* Section 2: Offers Page Header Customization */}
-          <div className="rounded-surface border border-border/80 bg-card p-6 shadow-surface space-y-4">
-            <div className="border-b border-border/60 pb-3">
-              <h3 className="text-sm font-black text-foreground flex items-center gap-2">
-                <Flame className="h-4 w-4 text-rose-500" />
-                <span>شخصی‌سازی هدر صفحه جشنواره آفرها و تخفیف‌ها (/offers)</span>
-              </h3>
-              <p className="text-xs text-muted-foreground mt-0.5">
-                مدیریت و تغییر داینامیک عنوان نشان، تیتر اصلی و توضیحات صفحه
-                تخفیف‌ها
-              </p>
-            </div>
-
-            <div className="space-y-3.5 text-xs">
-              <div className="space-y-1.5 text-right">
-                <label className="font-bold text-foreground block">
-                  عنوان نشان بالای هدر (Badge)
-                </label>
-                <input
-                  type="text"
-                  value={
-                    festivalSettings.offers_badge_text ||
-                    'جشنواره سراسری تخفیف‌های زمان‌دار آناهیکس'
-                  }
-                  onChange={(e) =>
-                    setFestivalSettings((prev) => ({
-                      ...prev,
-                      offers_badge_text: e.target.value,
-                    }))
-                  }
-                  placeholder="جشنواره سراسری تخفیف‌های زمان‌دار آناهیکس"
-                  className="w-full h-10 px-3.5 rounded-field border border-border/60 bg-muted/20 text-foreground outline-none focus:border-brand"
-                />
-              </div>
-
-              <div className="space-y-1.5 text-right">
-                <label className="font-bold text-foreground block">
-                  تیتر اصلی صفحه آفرها (Title)
-                </label>
-                <input
-                  type="text"
-                  value={
-                    festivalSettings.offers_title ||
-                    'آفرها و اشتراک‌های دارای تخفیف ویژه'
-                  }
-                  onChange={(e) =>
-                    setFestivalSettings((prev) => ({
-                      ...prev,
-                      offers_title: e.target.value,
-                    }))
-                  }
-                  placeholder="آفرها و اشتراک‌های دارای تخفیف ویژه"
-                  className="w-full h-10 px-3.5 rounded-field border border-border/60 bg-muted/20 text-foreground outline-none focus:border-brand"
-                />
-              </div>
-
-              <div className="space-y-1.5 text-right">
-                <label className="font-bold text-foreground block">
-                  متن توضیحات زیرعنوان (Subtitle)
-                </label>
-                <textarea
-                  rows={2}
-                  value={
-                    festivalSettings.offers_subtitle ||
-                    'کلیه لایسنس‌ها و اشتراک‌های هوش مصنوعی که هم‌اکنون با تخفیف نقدی ویژه ۲۰٪ تا ۵۰٪ از پنل مدیریت عرضه شده‌اند.'
-                  }
-                  onChange={(e) =>
-                    setFestivalSettings((prev) => ({
-                      ...prev,
-                      offers_subtitle: e.target.value,
-                    }))
-                  }
-                  placeholder="توضیحات معرفی آفرها..."
-                  className="w-full p-3 rounded-field border border-border/60 bg-muted/20 text-foreground outline-none focus:border-brand resize-none text-xs"
-                />
-              </div>
-            </div>
-          </div>
-
-          {/* Unified Save Button */}
-          <div className="pt-2 flex items-center justify-end">
-            <button
-              type="button"
-              disabled={savingFestivals}
-              onClick={handleSaveFestivalsAndOffers}
-              className="w-full sm:w-auto min-w-[220px] h-11 px-8 rounded-control bg-primary hover:bg-primary-hover text-primary-foreground font-black text-xs sm:text-sm duration-motion ease-motion active:scale-[0.98] shadow-control flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
-            >
-              {savingFestivals ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
-              ) : (
-                <div className="flex items-center gap-2">
-                  <Save className="h-4 w-4" />
-                  <span>ذخیره تنظیمات جشنواره و اعلان‌ها</span>
-                </div>
-              )}
-            </button>
-          </div>
-        </div>
       )}
+      <div hidden={calendarSubTab !== 'festivals-offers'}>
+        {themeSettings ? (
+          <FestivalEditor theme={themeSettings} coupons={dbCoupons} />
+        ) : (
+          <p role="status">در حال دریافت تنظیمات…</p>
+        )}
+      </div>
 
       {/* ADD / EDIT EVENT MODAL */}
       {showAddModal &&
@@ -1699,7 +1420,7 @@ export const AdminCalendarView: React.FC = () => {
 
                     <div className="space-y-1.5">
                       <label className="font-bold text-foreground block">
-                        کد تخفیف متصل
+                        کد درصدی (ایجاد یا ویرایش فوری)
                       </label>
                       <input
                         type="text"
@@ -1843,11 +1564,11 @@ export const AdminCalendarView: React.FC = () => {
                   <div className="p-3.5 rounded-surface bg-muted/20 border border-border/60 flex items-center justify-between gap-3">
                     <div className="space-y-0.5 text-right">
                       <span className="font-bold text-foreground block">
-                        همگام‌سازی و فعال‌سازی در نوار اعلان بالای سایت
+                        انتشار فوری در نوار بالای سایت
                       </span>
                       <p className="text-[11px] text-muted-foreground">
-                        با انتخاب این گزینه، پیام این رویداد در بنر متحرک بالای
-                        سایت به نمایش درمی‌آید.
+                        فقط برای رویداد فعال امروز. پایان خودکار نمایش در سایت
+                        پشتیبانی نمی‌شود.
                       </p>
                     </div>
                     <ToggleSwitch
@@ -1861,6 +1582,7 @@ export const AdminCalendarView: React.FC = () => {
                   <div className="pt-2">
                     <button
                       type="submit"
+                      disabled={submitting}
                       className="w-full h-11 rounded-control bg-primary hover:bg-primary-hover text-primary-foreground text-xs font-black shadow-control cursor-pointer duration-motion active:scale-[0.98]"
                     >
                       {editingEventId

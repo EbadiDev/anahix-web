@@ -250,21 +250,32 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
           debounceMs={180}
         />
       </div>
-      <div className="flex-1 overflow-y-auto px-2.5 py-3 space-y-3.5 scrollbar-thin">
+      <div className="flex-1 overflow-y-auto px-2.5 py-3 divide-y divide-border scrollbar-thin">
         {!visibleGroups.length && (
           <p role="status" className="text-xs text-center p-4">
             بخشی پیدا نشد.
           </p>
         )}
         {visibleGroups.map((group) => (
-          <div key={group.label} className="space-y-0.5">
-            <div className="px-2.5 pb-0.5 text-[11px] font-medium text-muted-foreground tracking-wider uppercase">
+          <div key={group.label} className="space-y-1 py-2 first:pt-0">
+            <div className="px-3 py-1 text-[11px] font-semibold text-muted-foreground">
               {group.label}
             </div>
             <div className="space-y-0.5">
               {group.items.map((item) => {
                 const Icon = item.icon
-                const isActive = activeTab === item.id
+                const isActive =
+                  activeTab === item.id ||
+                  (item.id === 'support' &&
+                    ['tickets', 'reviews'].includes(activeTab)) ||
+                  (item.id === 'products' &&
+                    ['queue', 'delivery', 'virtual-numbers'].includes(
+                      activeTab,
+                    )) ||
+                  (item.id === 'settings' &&
+                    ['system', 'billing', 'audit-logs', 'sms-gateway'].includes(
+                      activeTab,
+                    ))
 
                 return (
                   <button
@@ -276,21 +287,21 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
                     className={`w-full flex items-center justify-between px-3 py-2 min-h-11 rounded-control text-right duration-motion ease-motion transition-all group relative cursor-pointer active:scale-[0.98] ${
                       isActive
                         ? 'bg-primary text-primary-foreground font-black shadow-control'
-                        : 'text-muted-foreground hover:bg-muted hover:text-foreground'
+                        : 'text-foreground hover:bg-muted'
                     }`}
                   >
                     <div className="flex items-center gap-2 min-w-0 flex-1">
                       <div
-                        className={`w-6 h-6 rounded-control flex items-center justify-center shrink-0 transition-colors ${
+                        className={`size-6 rounded-control flex items-center justify-center shrink-0 transition-colors ${
                           isActive
                             ? 'bg-primary-foreground/15 text-primary-foreground'
-                            : 'bg-secondary text-secondary-foreground border border-border/40 group-hover:text-foreground'
+                            : 'text-muted-foreground group-hover:text-foreground'
                         }`}
                       >
-                        <Icon className="w-3.5 h-3.5" />
+                        <Icon className="size-4" />
                       </div>
                       <div className="min-w-0 flex-1 text-right">
-                        <div className="text-xs font-bold leading-tight truncate">
+                        <div className="text-xs font-semibold leading-5">
                           {item.title}
                         </div>
                       </div>
@@ -299,13 +310,15 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
                     <div className="flex items-center gap-1.5 shrink-0 pr-1.5">
                       {item.badge !== undefined && (
                         <span
-                          className={`px-1.5 py-0.2 rounded-control text-[10px] font-bold ${
+                          className={`px-1.5 py-0.5 rounded-control text-[10px] font-bold ${
                             isActive
                               ? 'bg-primary-foreground/20 text-primary-foreground'
                               : 'bg-brand/20 text-brand border border-brand/30 font-black'
                           }`}
                         >
-                          {item.badge}
+                          {typeof item.badge === 'number'
+                            ? item.badge.toLocaleString('fa')
+                            : item.badge}
                         </span>
                       )}
                       {item.pulse && (

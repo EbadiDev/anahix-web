@@ -1,6 +1,6 @@
 import { Gift, X } from 'lucide-react'
 import type React from 'react'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { ScrollingAnnouncement } from './ScrollingAnnouncement'
 
 export interface EventThemeConfig {
@@ -14,6 +14,7 @@ export interface EventThemeConfig {
 }
 
 interface HolidayThemeBannerProps {
+  preview?: boolean
   theme?: EventThemeConfig | null
 }
 
@@ -27,28 +28,17 @@ function cleanDisplayText(text?: string, fallback = ''): string {
 }
 
 export const HolidayThemeBanner: React.FC<HolidayThemeBannerProps> = ({
+  preview = false,
   theme,
 }) => {
   const [dismissed, setDismissed] = useState(false)
-
-  // Dynamically inject primary color CSS variable if active
-  useEffect(() => {
-    if (theme?.event_active && theme.primary_color) {
-      document.documentElement.style.setProperty(
-        '--event-primary',
-        theme.primary_color,
-      )
-    } else {
-      document.documentElement.style.removeProperty('--event-primary')
-    }
-  }, [theme])
 
   if (!theme?.event_active || dismissed) return null
 
   const eventName = cleanDisplayText(theme.event_name, 'جشنواره ویژه آناهیکس')
   const announcement = cleanDisplayText(
     theme.header_announcement,
-    'تمامی سرویس‌ها و شماره‌های مجازی فعال و تحویل آنی ۰ ثانیه‌ای برقرار است',
+    'پیشنهادهای فروشگاه را ببینید.',
   )
 
   return (
@@ -81,14 +71,16 @@ export const HolidayThemeBanner: React.FC<HolidayThemeBannerProps> = ({
           textClassName="opacity-95 text-white text-[11px] sm:text-xs font-medium"
         />
 
-        <button
-          type="button"
-          onClick={() => setDismissed(true)}
-          className="p-1 rounded-md hover:bg-white/10 transition-colors text-white/80 hover:text-white shrink-0 cursor-pointer"
-          title="بستن اعلان مناسبت"
-        >
-          <X className="h-3.5 w-3.5" />
-        </button>
+        {!preview && (
+          <button
+            type="button"
+            onClick={() => setDismissed(true)}
+            className="p-1 rounded-md hover:bg-white/10 transition-colors text-white/80 hover:text-white shrink-0 cursor-pointer"
+            title="بستن اعلان مناسبت"
+          >
+            <X className="h-3.5 w-3.5" />
+          </button>
+        )}
       </div>
     </div>
   )
