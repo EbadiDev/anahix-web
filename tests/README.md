@@ -49,3 +49,14 @@ plan selection, filtering and browser image resizing. Both checks block non-GET 
 Remaining coverage includes a real payment sandbox, real-device keyboards
 and screen readers. Test multi-product purchases with the same account and
 different accounts. The current API only supports one credential pair per order.
+
+## Local ports and panel checks
+
+The Chrome suites use loopback only. They default to port 3001. When that port is reserved, start Vite with `bun run dev --port 5173 --strictPort` and set `$env:TEST_PORT = "5173"` in the test shell.
+
+- `bun run test:panels` exercises UI state with fixtures, including receipt privacy, expiration reminders, saved prices, draft restore and unsaved changes.
+- `bun run test:real` requires PANEL_EMAIL and PANEL_PASS in the local environment, the development API on port 8080 and a development administrator. The browser blocks external traffic and all writes except sign-in. The disabled loyalty/referral routes may redirect to overview.
+- `bun run test:catalog` reads public local products, then checks a multi-plan product using fixtures.
+- Open [the responsive proposal](../docs/layouts.html) locally to compare layouts. Prices, names and counts there are examples. Only the page and size controls are interactive.
+
+Before deployment, compare built assets, public catalog, site title and logo settings with the target environment. A Git push alone does not verify deployment. Never publish preview fixtures.

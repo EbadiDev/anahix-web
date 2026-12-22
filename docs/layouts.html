@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>آناهیکس | پیشنهاد چیدمان واکنش‌گرا</title>
+<style>
+@font-face{font-family:Vazirmatn;src:url(../node_modules/@fontsource-variable/vazirmatn/files/vazirmatn-arabic-wght-normal.woff2)}
+*{box-sizing:border-box}
+body{font:14px/1.9 Vazirmatn,Tahoma,sans-serif;margin:auto;padding:clamp(12px,3vw,48px);max-width:1480px;background:#f5f5f6;color:#17171b}
+header,nav,.line,footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1,h2,h3,p{margin:0}h1{font-size:22px}h2{font-size:19px}h3{font-size:15px}
+small,p{color:#60606b;font-size:13px}button,.action{font:inherit;padding:8px 15px;border-radius:10px;border:1px solid #dedee3;background:white;color:inherit}
+button{cursor:pointer}button[aria-pressed=true],.action{background:#18181b;color:white;border-color:#18181b}
+nav{margin:24px 0}nav div{display:flex;gap:5px;flex-wrap:wrap}
+#frame{container-type:inline-size;margin:auto;border-radius:22px;overflow:hidden;background:#fafafa;border:1px solid #dcdce0;box-shadow:0 14px 50px #14141409}
+#frame.phone{max-width:390px}
+.bar{background:white;padding:16px 24px;border-bottom:1px solid #e4e4e7}
+.bar b:first-child{font-size:19px}
+.grid,.cards,.body{display:grid;gap:15px;min-width:0}.grid{grid-template-columns:210px minmax(0,1fr);padding:22px}.cards{grid-template-columns:repeat(3,minmax(0,1fr))}
+article,aside,.panel{background:white;border:1px solid #e4e4e7;border-radius:17px;padding:18px;min-width:0}
+aside{align-self:start;display:grid;gap:8px;padding:10px}
+aside b{padding:10px;border-radius:9px}aside b:first-child{background:#18181b;color:white}
+.dark{background:#1b1b1e;color:white;padding:24px}.dark p{color:#ceced7}.dark .action{background:#fff;color:#17171b}
+.tag,.count{display:inline-block;border-radius:8px;background:#fff2df;color:#8a4406;padding:4px 9px;font-size:12px}
+.count{background:#e7f6f1;color:#146752}
+.row{border-top:1px solid #eee;padding:15px 0}.row:last-child{padding-bottom:0}
+.panel h3{margin-bottom:12px}
+strong{font-size:22px}.cards article>strong{display:block;margin:10px 0}
+.frame-note{margin:16px 0 0;background:#fff;border-radius:14px;padding:14px 18px}
+.store{padding:24px;display:grid;gap:18px}.tile{height:110px;display:grid;place-items:center;font:bold 32px Arial;border-radius:12px;margin-bottom:16px;background:#f3f3f6;color:#343439}
+.search{display:block;padding:13px;background:#303035;border:1px solid #505055;margin-top:18px;border-radius:10px;color:#eee}
+article .action{display:inline-block;margin-top:12px}
+footer{background:#fff;border-top:1px solid #e4e4e7;padding:12px 16px;display:none}
+.accent{color:#9e2858;text-align:center;font-size:12px}
+@container(max-width:830px){.grid{grid-template-columns:1fr}.grid aside{display:none}footer{display:flex;font-size:12px}.cards{gap:9px}}
+@container(max-width:600px){.desktop{display:none}.store,.grid{padding:12px}.bar,.dark,article,.panel{padding:14px}.cards{grid-template-columns:1fr}.store .cards article{display:grid;grid-template-columns:56px 1fr;column-gap:12px;align-items:center}.tile{grid-row:1/5;height:60px;font-size:19px;margin:0}.cards article>strong{font-size:18px;margin:3px 0}.store .action{justify-self:start}.row{gap:6px}.row b{width:100%}.action{font-size:12px;padding:6px 10px}.line{gap:8px}}
+</style>
+<header><h1>سه چیدمان برای آناهیکس</h1><small>نمونهٔ طراحی با داده‌های فرضی · کنترل‌های بالا برای مقایسه‌اند</small></header>
+<nav aria-label="انتخاب پیش‌نمایش"><div><button data-page="0">فروشگاه</button><button data-page="1">پنل کاربری</button><button data-page="2">مدیریت</button></div><div><button data-size="wide">عرض کامل</button><button data-size="phone">موبایل</button></div></nav>
+<div id="frame" aria-live="polite"></div><div class="frame-note" id="note"></div>
+<script>
+const frame=document.querySelector('#frame')
+const pages=[
+{title:'فروشگاه',menu:['خانه','دسته‌ها','سفارش‌ها','حساب'],note:'هدف خرید با اطمینان است. روش تحویل و قیمت را پیش از باز کردن محصول نشان بدهید. در موبایل، فیلترها در یک پنجره از پایین باز شوند و پس از بستن، جای کاربر در فهرست حفظ شود.'},
+{title:'حساب من',menu:['نمای کلی','اشتراک‌ها','سفارش‌ها','کیف پول','پشتیبانی'],note:'هر سفارش نیازمند اقدام مستقیم به همان سفارش برود. اگر کار معوق نداریم، کارت اقدام را مخفی کنیم. تاریخ‌های دستی و رسمی باید برچسب متفاوت داشته باشند.'},
+{title:'مدیریت',menu:['میز کار','سفارش‌ها','محصولات','پشتیبانی','گزارش‌ها'],note:'اپراتور ابتدا صف نیازمند رسیدگی را ببیند. در موبایل هر ردیف به یک کارت با اقدام اصلی تبدیل شود. ویرایش گسترده در صفحه مستقل انجام شود تا زمینه و فیلترهای صف از بین نروند.'}
+]
+function rows(list){return list.map(([name,desc,status,action])=>'<div class="line row"><b>'+name+'</b><p>'+desc+'</p><span class="tag">'+status+'</span><span class="action">'+action+'</span></div>').join('')}
+function shop(){return '<section class="store"><div class="panel dark"><h2>کدام سرویس را می‌خواهید؟</h2><span class="search">⌕　 جست‌وجوی محصول، برند یا نوع اشتراک</span></div><div class="line"><h2>اشتراک‌های منتخب</h2><small>روش تحویل　⌄　　 مدت　⌄　　 قیمت　⌄</small></div><div class="cards">'+[['A','دستیار هوش مصنوعی','ارتقای حساب شخصی','۴۹۰'],['D','ابزار طراحی','لینک تبدیل حساب','۳۲۰'],['C','ابزار برنامه‌نویسی','اکانت آماده','۶۱۰']].map(([mark,name,method,price])=>'<article><div class="tile">'+mark+'</div><h3>'+name+'</h3><p>'+method+' · یک ماه</p><b>'+price+' هزار تومان</b><span class="action">مشاهده پلن‌ها ←</span></article>').join('')+'</div><div class="line panel"><b>تفاوت روش‌های تحویل چیست؟</b><span>راهنمای انتخاب ←</span></div></section>'}
+function work(a){return '<div class="body"><section class="panel dark line"><div><h2>'+(a?'۴ سفارش منتظر اپراتور':'تأیید شما برای یک سفارش لازم است')+'</h2><p>'+(a?'قدیمی‌ترین درخواست از ۱۸ دقیقه قبل':'ارتقای حساب شخصی · سفارش ۴۱۲۸')+'</p></div><span class="action">'+(a?'شروع رسیدگی':'پیگیری سفارش')+' ←</span></section><div class="cards">'+(a?[['فروش امروز','۴٫۸ میلیون تومان'],['موجودی کم','۳ محصول'],['تیکت‌های باز','۷ مورد']]:[['اشتراک فعال','۳ سرویس'],['پایان نزدیک','۱ اشتراک'],['کیف پول','۲۵۰ هزار تومان']]).map(([name,amount])=>'<article><p>'+name+'</p><strong>'+amount+'</strong></article>').join('')+'</div><div class="panel"><h3>'+(a?'صف رسیدگی بر اساس زمان انتظار':'اشتراک‌ها و سفارش‌های اخیر')+'</h3>'+rows(a?[['سفارش ۴۱۲۵','اکانت آماده','۱۸ دقیقه','تخصیص'],['سفارش ۴۱۲۷','لینک تبدیل حساب','۱۲ دقیقه','بررسی'],['سفارش ۴۱۲۸','ارتقای شخصی','منتظر کاربر','جزئیات']]:[['ابزار طراحی','پایان ثبت‌شده دستی','۳ روز دیگر','خرید مجدد'],['برنامه‌نویسی','اکانت آماده','تحویل شده','اطلاعات تحویل']])+'</div>'+(a?'':'<div class="accent">برای کسی که دنیا را کمی صورتی‌تر کرد 🤍🎀</div>')+'</div>'}
+function render(i){
+const p=pages[i]
+frame.innerHTML='<div class="bar line"><b>آناهیکس</b><span class="desktop">'+(i===0?p.menu.join('　　 '):'جست‌وجو　·　دسترسی سریع')+'</span><span>'+p.title+'　 ◐</span></div>'+(i===0?shop():'<div class="grid"><aside>'+p.menu.map(x=>'<b>'+x+'</b>').join('')+'</aside>'+work(i===2)+'</div>')+'<footer>'+p.menu.slice(0,4).map(x=>'<b>'+x+'</b>').join('')+'</footer>'
+document.querySelector('#note').innerText=p.note
+for(const btn of document.querySelectorAll('[data-page]'))btn.setAttribute('aria-pressed',Number(btn.dataset.page)===i)
+}
+for(const btn of document.querySelectorAll('[data-page]'))btn.onclick=()=>render(Number(btn.dataset.page))
+for(const btn of document.querySelectorAll('[data-size]'))btn.onclick=()=>{frame.classList.toggle('phone',btn.dataset.size==='phone');for(const b of document.querySelectorAll('[data-size]'))b.setAttribute('aria-pressed',btn===b)}
+render(0);document.querySelector('[data-size="wide"]').click()
+</script></html>
