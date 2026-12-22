@@ -1,6 +1,7 @@
 import { ArrowLeft, Package, Radio, ShoppingCart, Wallet } from 'lucide-react'
 import type React from 'react'
 import { Link } from 'react-router-dom'
+import { isActiveOrder, orderLabels } from '../../lib/orderState'
 import type { CustomerProfile, Order, VirtualNumberOrder } from '../../types'
 import { formatToman, toPersianDigits } from '../../utils/formatters'
 import { Balance } from './AccountTools'
@@ -25,12 +26,7 @@ export const ProfileOverviewTab: React.FC<ProfileOverviewTabProps> = ({
     (v) => v.status === 'PENDING' || v.status === 'RECEIVED',
   )
   const completedOrders = orders.filter((o) => o.status === 'COMPLETED')
-  const pendingOrders = orders.filter(
-    (o) =>
-      o.status !== 'COMPLETED' &&
-      o.status !== 'REFUNDED' &&
-      o.status !== 'FAILED',
-  )
+  const pendingOrders = orders.filter(isActiveOrder)
 
   const action = orders.find((o) => o.status === 'WAITING_CUSTOMER_2FA')
   return (
@@ -148,24 +144,40 @@ export const ProfileOverviewTab: React.FC<ProfileOverviewTabProps> = ({
             </a>
           </div>
         )}
-        {orders.slice(0, 5).map((o) => (
-          <Link
-            key={o.order_no}
-            to={`/track?order_no=${encodeURIComponent(o.order_no)}`}
-            className="w-full text-start py-4 border-t border-border flex items-center justify-between gap-4 text-xs"
-          >
-            <div className="min-w-0">
-              <strong className="truncate block">{o.product_title}</strong>
-              <span className="block mt-2 text-muted-foreground">
-                {new Date(o.created_at).toLocaleDateString('fa-IR')} ·{' '}
-                {toPersianDigits(o.order_no)}
-              </span>
-            </div>
-            <span className="shrink-0">
-              {formatToman(o.amount_toman)} تومان
-            </span>
-          </Link>
-        ))}
+        {[...orders]
+          .sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at))
+          .slice(0, 5)
+          .map((o) => (
+            <Link
+              key={o.order_no}
+              to={`/track?order_no=${encodeURIComponent(o.order_no)}`}
+              className="w-full text-start py-4 border-t border-border grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_auto] items-center gap-3 text-xs hover:bg-muted/40 transition-colors"
+            >
+              <div className="min-w-0">
+                <strong className="truncate block">{o.product_title}</strong>
+                <span className="block mt-2 text-muted-foreground">
+                  {new Date(o.created_at).toLocaleDateString('fa-IR')} ·{' '}
+                  {toPersianDigits(o.order_no)}
+                </span>
+              </div>
+              <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-4">
+                <span
+                  className={
+                    o.status === 'WAITING_CUSTOMER_2FA'
+                      ? 'rounded-control px-2 py-1.5 bg-brand/10 text-brand font-bold'
+                      : 'rounded-control px-2 py-1.5 bg-secondary text-secondary-foreground'
+                  }
+                >
+                  {orderLabels[o.status] ?? 'در حال پردازش'}
+                </span>
+                <strong>{formatToman(o.amount_toman)} تومان</strong>
+                <ArrowLeft
+                  aria-hidden="true"
+                  className="size-4 text-muted-foreground"
+                />
+              </div>
+            </Link>
+          ))}
       </section>
     </div>
   )

@@ -13,6 +13,7 @@ import { RangeSlider } from '../components/vibefarsi/RangeSlider'
 import { SearchInput } from '../components/vibefarsi/SearchInput'
 import { catalogOffer, catalogPrice, unavailable } from '../lib/catalog'
 import { method, methods } from '../lib/delivery'
+import { isActiveOrder } from '../lib/orderState'
 import { api, apiService } from '../services/api'
 import type { BannerItem, ContentCategory, Order, Product } from '../types'
 import { formatNumber, toPersianDigits } from '../utils/formatters'
@@ -255,9 +256,7 @@ export const CategoryDetailPage: React.FC = () => {
   return (
     <div className="min-h-screen bg-background text-foreground flex flex-col font-sans transition-colors duration-200">
       <Header
-        activeOrdersCount={
-          orders.filter((o) => o.status !== 'COMPLETED').length
-        }
+        activeOrdersCount={orders.filter(isActiveOrder).length}
         onOpenCart={() => setIsCartOpen(true)}
       />
 

@@ -46,6 +46,7 @@ import { ScrollReveal } from '../components/vibefarsi/ScrollReveal'
 import { cartStore, useCart } from '../lib/cartStore'
 import { offer, unavailable } from '../lib/catalog'
 import { method, methods, timing } from '../lib/delivery'
+import { isActiveOrder } from '../lib/orderState'
 import { absolute, writeMetadata } from '../lib/seo'
 import { apiService } from '../services/api'
 import type {
@@ -319,9 +320,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
     return (
       <div className="min-h-screen bg-background text-foreground flex flex-col font-sans">
         <Header
-          activeOrdersCount={
-            orders.filter((o) => o.status !== 'COMPLETED').length
-          }
+          activeOrdersCount={orders.filter(isActiveOrder).length}
           onOpenCart={() => setIsCartOpen(true)}
         />
         <main className="flex-1 max-w-7xl mx-auto px-4 py-24 w-full flex items-center justify-center">
@@ -340,9 +339,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
     return (
       <div className="min-h-screen bg-background text-foreground flex flex-col font-sans">
         <Header
-          activeOrdersCount={
-            orders.filter((o) => o.status !== 'COMPLETED').length
-          }
+          activeOrdersCount={orders.filter(isActiveOrder).length}
           onOpenCart={() => setIsCartOpen(true)}
         />
         <main className="flex-1 max-w-xl mx-auto px-4 py-16 w-full text-center">
@@ -381,9 +378,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
   return (
     <div className="min-h-screen bg-background text-foreground flex flex-col font-sans transition-colors duration-200">
       <Header
-        activeOrdersCount={
-          orders.filter((o) => o.status !== 'COMPLETED').length
-        }
+        activeOrdersCount={orders.filter(isActiveOrder).length}
         onOpenCart={() => setIsCartOpen(true)}
       />
 

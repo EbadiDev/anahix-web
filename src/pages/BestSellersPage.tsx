@@ -15,6 +15,7 @@ import { Breadcrumb } from '../components/vibefarsi/Breadcrumb'
 import { LoadingState } from '../components/vibefarsi/LoadingState'
 import { SearchInput } from '../components/vibefarsi/SearchInput'
 import { catalogPrice, isBestSeller } from '../lib/catalog'
+import { isActiveOrder } from '../lib/orderState'
 import { api, apiService } from '../services/api'
 import type { Order, Product } from '../types'
 import { getSiteBrandName } from '../utils/brand'
@@ -129,9 +130,7 @@ export const BestSellersPage: React.FC = () => {
       className="min-h-screen bg-background text-foreground flex flex-col font-sans transition-colors duration-200"
     >
       <Header
-        activeOrdersCount={
-          orders.filter((o) => o.status !== 'COMPLETED').length
-        }
+        activeOrdersCount={orders.filter(isActiveOrder).length}
         onOpenCart={() => setIsCartOpen(true)}
       />
 

@@ -45,6 +45,7 @@ import { SearchInput } from '../components/vibefarsi/SearchInput'
 import { TypewriterText } from '../components/vibefarsi/TypewriterText'
 import { useCart } from '../lib/cartStore'
 import { catalogOffer, isBestSeller, unavailable } from '../lib/catalog'
+import { isActiveOrder } from '../lib/orderState'
 import { api } from '../services/api'
 import type {
   ArticleListItem,
@@ -415,9 +416,7 @@ export const StorefrontPage: React.FC<StorefrontPageProps> = ({
     <div className="min-h-screen bg-background text-foreground flex flex-col font-sans transition-colors duration-200">
       {/* Navigation Header */}
       <Header
-        activeOrdersCount={
-          orders.filter((o) => o.status !== 'COMPLETED').length
-        }
+        activeOrdersCount={orders.filter(isActiveOrder).length}
         onOpenCart={() => setIsCartOpen(true)}
       />
 

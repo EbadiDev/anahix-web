@@ -16,6 +16,7 @@ import type React from 'react'
 import { useMemo, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Link } from 'react-router-dom'
+import { orderLabels } from '../../lib/orderState'
 import { useDialogFocus } from '../../lib/useDialogFocus'
 import type { CustomerProfile, Order, VirtualNumberOrder } from '../../types'
 import { formatToman, toPersianDigits } from '../../utils/formatters'
@@ -74,12 +75,7 @@ export const ProfileOrdersTab: React.FC<ProfileOrdersTabProps> = ({
 
     // 1. Digital product orders
     orders.forEach((o) => {
-      let label = 'در حال پردازش'
-      if (o.status === 'PENDING_PAYMENT') label = 'در انتظار پرداخت'
-      if (o.status === 'WAITING_CUSTOMER_2FA') label = 'نیازمند تأیید شما'
-      if (o.status === 'COMPLETED') label = 'تحویل داده شده'
-      if (o.status === 'FAILED') label = 'ناموفق'
-      if (o.status === 'REFUNDED') label = 'استرداد وجه'
+      const label = orderLabels[o.status] ?? 'در حال پردازش'
 
       list.push({
         id: String(o.id || o.order_no),

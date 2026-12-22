@@ -1,4 +1,11 @@
 import './workspace.css'
+import {
+  Boxes,
+  ChartNoAxesCombined,
+  ListChecks,
+  MessagesSquare,
+  Package,
+} from 'lucide-react'
 import type React from 'react'
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
@@ -149,26 +156,40 @@ export const AdminDashboardPage: React.FC = () => {
         <main className="admin-workspace max-w-[1440px] w-full mx-auto px-3 sm:px-6 lg:px-7 py-5 flex-1 min-w-0">
           <nav
             aria-label="دسترسی سریع مدیریت"
-            className="mb-5 flex items-center gap-1 border-b border-border overflow-x-auto"
+            className="mb-5 grid grid-cols-5 gap-1 rounded-surface border border-border bg-card p-1.5 shadow-surface"
           >
             {(
               [
-                { id: 'bi-analytics', title: 'نمای کلی' },
-                { id: 'all-orders', title: 'سفارش‌ها' },
-                { id: 'products', title: 'محصولات' },
-                { id: 'support', title: 'پشتیبانی' },
+                {
+                  id: 'bi-analytics',
+                  title: 'نمای کلی',
+                  icon: ChartNoAxesCombined,
+                },
+                { id: 'queue', title: 'صف کار', icon: ListChecks },
+                { id: 'all-orders', title: 'سفارش‌ها', icon: Package },
+                { id: 'products', title: 'محصولات', icon: Boxes },
+                { id: 'support', title: 'پشتیبانی', icon: MessagesSquare },
               ] as const
-            ).map((t) => (
-              <button
-                key={t.id}
-                type="button"
-                aria-current={activeTab === t.id ? 'page' : undefined}
-                onClick={() => setActiveTab(t.id)}
-                className="px-2 sm:px-4 text-xs h-11 border-b-2 border-transparent whitespace-nowrap font-semibold text-muted-foreground aria-[current=page]:text-foreground aria-[current=page]:border-primary hover:text-foreground"
-              >
-                {t.title}
-              </button>
-            ))}
+            ).map(({ id, title, icon: Icon }) => {
+              const selected =
+                activeTab === id ||
+                (id === 'support' &&
+                  ['tickets', 'reviews'].includes(activeTab)) ||
+                (id === 'products' &&
+                  ['delivery', 'virtual-numbers'].includes(activeTab))
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  aria-current={selected ? 'page' : undefined}
+                  onClick={() => setActiveTab(id)}
+                  className="min-w-0 py-2 flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 text-[10px] sm:text-xs rounded-control font-bold text-muted-foreground hover:bg-muted aria-[current=page]:bg-primary aria-[current=page]:text-primary-foreground transition-colors"
+                >
+                  <Icon className="size-4" />
+                  {title}
+                </button>
+              )
+            })}
           </nav>
           <Suspense
             fallback={

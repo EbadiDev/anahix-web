@@ -4,6 +4,7 @@ import { useSearchParams } from 'react-router-dom'
 import { CartDrawer } from '../components/CartDrawer'
 import { Header } from '../components/Header'
 import { OrderTrackingView } from '../components/OrderTrackingView'
+import { isActiveOrder } from '../lib/orderState'
 import type { Order } from '../types'
 
 interface OrderTrackingPageProps {
@@ -24,9 +25,7 @@ export const OrderTrackingPage: React.FC<OrderTrackingPageProps> = ({
     <div className="min-h-screen bg-background text-foreground flex flex-col font-sans transition-colors duration-200">
       <Header
         onOpenCart={() => setIsCartOpen(true)}
-        activeOrdersCount={
-          orders.filter((o) => o.status !== 'COMPLETED').length
-        }
+        activeOrdersCount={orders.filter(isActiveOrder).length}
       />
 
       <main className="flex-1 max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8 w-full">
