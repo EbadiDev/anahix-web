@@ -182,9 +182,16 @@ try {
     .first()
     .click({ timeout: 4000 })
   await page.reload()
+  assert.equal(await page.locator('html').getAttribute('data-theme'), 'navy')
+  assert.equal(await page.getByText('پیشنهادها', { exact: true }).count(), 0)
   assert.equal(
-    await page.locator('html').getAttribute('data-theme'),
-    'graphite',
+    await page.evaluate(() =>
+      getComputedStyle(document.documentElement)
+        .getPropertyValue('--primary')
+        .trim()
+        .toLowerCase(),
+    ),
+    '#193a61',
   )
   assert.equal(
     await page.locator('html').evaluate((el) => el.classList.contains('dark')),

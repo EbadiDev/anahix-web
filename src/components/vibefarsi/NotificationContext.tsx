@@ -192,6 +192,7 @@ const ToastItem: React.FC<{
   return (
     <div
       role={item.type === 'error' ? 'alert' : 'status'}
+      data-toast={item.type}
       className={`pointer-events-auto flex items-start gap-3 rounded-surface border p-4 shadow-overlay transition-all duration-motion ease-motion animate-fade-in-up ${getBorderColor()}`}
     >
       {item.image ? (
@@ -201,7 +202,10 @@ const ToastItem: React.FC<{
           className="h-10 w-10 rounded-control object-cover border border-border shrink-0"
         />
       ) : (
-        <div className="p-1 rounded-control bg-secondary text-secondary-foreground border border-border/60 shadow-control shrink-0">
+        <div
+          data-icon
+          className="p-1 rounded-control bg-secondary text-secondary-foreground border border-border/60 shadow-control shrink-0"
+        >
           {getIcon()}
         </div>
       )}

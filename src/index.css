@@ -11,6 +11,7 @@
 @import "./styles/profile.css";
 @import "./styles/components/tribute.css";
 
+@import "./styles/themes/navy.css";
 @tailwind base;
 @tailwind components;
 @tailwind utilities;

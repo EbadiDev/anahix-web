@@ -1,0 +1,285 @@
+html[data-navy] {
+  color-scheme: light;
+  --background: #f3f6fa;
+  --foreground: #112337;
+  --card: #ffffff;
+  --primary: #193a61;
+  --primary-foreground: #ffffff;
+  --primary-hover: #102e50;
+  --pressed: #0b2340;
+  --muted: #f1f3f6;
+  --muted-foreground: #5d6977;
+  --border: #dce0e5;
+  --input: #78899e;
+  --ring: #2367ac;
+  --nav: #112337;
+  --copper: #d89a68;
+  --copper-ink: #87451d;
+  --success: #086847;
+  --destructive: #b4233d;
+  --warning: #854700;
+  --info: #195da5;
+  --neutral: #515e70;
+  --destructive-foreground: #ffffff;
+  --wash: #a7c4e1;
+  --glint: #ffffffb8;
+  --shade: #10294310;
+  --veil: #07152866;
+}
+html[data-navy].dark {
+  color-scheme: dark;
+  --background: #08121e;
+  --foreground: #f1f6fc;
+  --card: #122233;
+  --primary: #91bdf0;
+  --primary-foreground: #0a0c12;
+  --primary-hover: #acd1fa;
+  --pressed: #75a8e1;
+  --muted: #1a2b3e;
+  --muted-foreground: #aab2bc;
+  --border: #2f3e4d;
+  --input: #718aa5;
+  --ring: #a5ceff;
+  --nav: #293e55;
+  --copper-ink: #f1bb8d;
+  --success: #65dcac;
+  --destructive: #ff98a8;
+  --warning: #f8c46b;
+  --info: #85c6ff;
+  --neutral: #bdcad9;
+  --destructive-foreground: #260711;
+  --wash: #235582;
+  --glint: #daeaff24;
+  --shade: #02091338;
+  --veil: #02071099;
+}
+html[data-navy] {
+  --brand: var(--primary);
+  --brand-foreground: var(--primary-foreground);
+  --card-foreground: var(--foreground);
+  --secondary: var(--muted);
+  --accent: var(--muted);
+  --popover: var(--card);
+  --secondary-foreground: var(--foreground);
+  --accent-foreground: var(--foreground);
+  --popover-foreground: var(--foreground);
+  --cart: var(--copper-ink);
+  --depth-surface: inset 0 1px var(--glint), 0 6px 20px var(--shade);
+  --depth-overlay: inset 0 1px var(--glint), 0 14px 38px var(--shade);
+}
+[data-navy] body {
+  background: var(--background);
+  color: var(--foreground);
+}
+[data-navy] :is(.min-h-screen.bg-background, .navy-canvas) {
+  background:
+    radial-gradient(
+      ellipse at 92% 5%,
+      color-mix(in srgb, var(--wash) 53%, transparent),
+      transparent 55%
+    ),
+    radial-gradient(
+      ellipse at 3% 70%,
+      color-mix(in srgb, var(--copper) 13%, transparent),
+      transparent 50%
+    ),
+    var(--background);
+  background-attachment: fixed;
+}
+[data-navy]
+  :is(
+    .bg-card:not(.opaque-surface),
+    .graphite-card,
+    .glass-panel,
+    .bg-popover,
+    header.sticky,
+    aside,
+    [role="dialog"],
+    [role="menu"],
+    [data-account-menu],
+    [data-glass],
+    [data-toast]
+  ) {
+  --opacity: 86%;
+  --blur: 12px;
+  background-color: var(--card);
+  box-shadow: var(--depth-surface);
+}
+[data-navy] :is(header.sticky, aside, [data-glass="nav"]) {
+  --opacity: 80%;
+  --blur: 18px;
+}
+[data-navy]
+  :is(.bg-popover, [role="menu"], [data-account-menu], [data-glass="menu"]) {
+  --opacity: 92%;
+  --blur: 16px;
+  box-shadow: var(--depth-overlay);
+}
+[data-navy] :is([role="dialog"], [data-glass="dialog"], [data-toast]) {
+  --opacity: 94%;
+  --blur: 16px;
+  box-shadow: var(--depth-overlay);
+}
+[data-navy]
+  :is(
+    [data-glass="field"],
+    [data-glass="table"],
+    input:not(
+      [type="checkbox"],
+      [type="radio"],
+      [type="range"],
+      [type="color"],
+      [type="file"],
+      [type="hidden"]
+    ),
+    select,
+    textarea
+  ) {
+  --opacity: 96%;
+  --blur: 0px;
+  background-color: var(--card);
+  border-color: var(--input);
+}
+@supports (
+    (backdrop-filter: blur(1px)) or
+    (-webkit-backdrop-filter: blur(1px))
+  ) {
+  [data-navy]:not([data-solid])
+    :is(
+      .bg-card:not(.opaque-surface),
+      .graphite-card,
+      .glass-panel,
+      .bg-popover,
+      header.sticky,
+      aside,
+      [role="dialog"],
+      [role="menu"],
+      [data-account-menu],
+      [data-glass],
+      [data-toast],
+      select,
+      textarea,
+      input:not(
+        [type="checkbox"],
+        [type="radio"],
+        [type="range"],
+        [type="color"],
+        [type="file"],
+        [type="hidden"]
+      )
+    ) {
+    background-color: color-mix(
+      in srgb,
+      var(--card) var(--opacity),
+      transparent
+    );
+    -webkit-backdrop-filter: blur(var(--blur));
+    backdrop-filter: blur(var(--blur));
+  }
+}
+[data-navy] :is(.bg-primary, .bg-brand) {
+  background-color: var(--primary);
+  color: var(--primary-foreground);
+}
+[data-navy] :is(button, a):is(.bg-primary, .bg-brand):hover {
+  background-color: var(--primary-hover);
+}
+[data-navy] :is(button, a):is(.bg-primary, .bg-brand):active {
+  background-color: var(--pressed);
+}
+[data-navy]
+  :is(
+    aside [aria-current="page"].bg-primary,
+    [aria-current="page"][class*="bg-primary"]
+  ) {
+  background-color: var(--nav);
+  color: white;
+  box-shadow: inset -4px 0 var(--copper);
+}
+[data-navy] :focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
+[data-navy] :disabled {
+  color: var(--neutral);
+  background-color: var(--muted);
+  cursor: not-allowed;
+}
+[data-navy] [aria-invalid="true"] {
+  border-color: var(--destructive);
+}
+[data-navy] :is(.text-emerald-500, [data-status="success"]) {
+  color: var(--success);
+}
+[data-navy] :is(.text-rose-500, [data-status="error"]) {
+  color: var(--destructive);
+}
+[data-navy] :is(.text-amber-500, [data-status="warning"]) {
+  color: var(--warning);
+}
+[data-navy] [data-status="info"] {
+  color: var(--info);
+}
+[data-navy] [data-status="neutral"] {
+  color: var(--neutral);
+}
+[data-navy] [data-toast="success"] {
+  --tone: var(--success);
+}
+[data-navy] [data-toast="warning"] {
+  --tone: var(--warning);
+}
+[data-navy] [data-toast="error"] {
+  --tone: var(--destructive);
+}
+[data-navy] [data-toast="info"] {
+  --tone: var(--info);
+}
+[data-navy] [data-toast="cart"] {
+  --tone: var(--cart);
+}
+[data-navy] [data-toast] {
+  border: 1px solid color-mix(in srgb, var(--tone) 36%, var(--card));
+  border-inline-start: 4px solid var(--tone);
+  color: var(--foreground);
+}
+[data-navy] [data-toast] [data-icon] {
+  color: var(--tone);
+  background: color-mix(in srgb, var(--tone) 10%, var(--card));
+}
+[data-navy]
+  :is(.bg-card:not(.opaque-surface), .glass-panel, [data-glass])
+  :is(
+    .bg-card:not(.opaque-surface),
+    [data-glass="field"],
+    [data-glass="table"]
+  ) {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+@media (prefers-reduced-transparency: reduce), (forced-colors: active), print {
+  [data-navy]
+    :is(
+      .bg-card:not(.opaque-surface),
+      .graphite-card,
+      .glass-panel,
+      .bg-popover,
+      header.sticky,
+      aside,
+      [role="dialog"],
+      [role="menu"],
+      [data-account-menu],
+      [data-glass],
+      [data-toast],
+      input,
+      select,
+      textarea
+    ) {
+    background-color: var(--card) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+}
+[data-navy] .opaque-surface {
+  background: var(--card);
+}

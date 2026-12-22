@@ -74,7 +74,7 @@ export const ProfileFavoritesTab: React.FC = () => {
   }
 
   const badgeClass =
-    'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-control bg-card text-foreground border border-border shadow-control text-xs font-bold'
+    'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-control bg-card opaque-surface text-foreground border border-border shadow-control text-xs font-bold'
   const getTypeBadge = (type: string) => {
     switch (type) {
       case 'article':

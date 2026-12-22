@@ -490,42 +490,15 @@ export const StorefrontPage: React.FC<StorefrontPageProps> = ({
                     </button>
                   </p>
                 )}
-                <div className="flex items-center gap-2 overflow-x-auto pb-1">
-                  <span className="text-[11px] font-bold text-muted-foreground whitespace-nowrap flex items-center gap-1.5 shrink-0">
-                    <Sparkles className="w-3.5 h-3.5 text-brand" />
-                    <span>پیشنهادها</span>
-                  </span>
-                  {products.slice(0, 3).map((tag) => (
-                    <button
-                      type="button"
-                      key={tag.id}
-                      dir="auto"
-                      title={tag.title_fa}
-                      onClick={() => {
-                        setHeroInputText(tag.title_fa)
-                        handleExecuteSearch(tag.title_fa)
-                      }}
-                      className={`max-w-40 truncate px-3 py-2 rounded-control border text-xs font-bold transition-all duration-motion active:scale-95 whitespace-nowrap cursor-pointer shrink-0 ${
-                        activeSearchQuery &&
-                        activeSearchQuery.toLowerCase() ===
-                          (tag.title_fa || '').toLowerCase()
-                          ? 'bg-primary text-primary-foreground border-primary shadow-control'
-                          : 'bg-muted/30 hover:bg-muted text-foreground border-border/60 hover:border-brand/30'
-                      }`}
-                    >
-                      {tag.title_fa}
-                    </button>
-                  ))}
-                  {activeSearchQuery && (
-                    <button
-                      type="button"
-                      onClick={handleClearSearch}
-                      className="px-2.5 py-1 rounded-control bg-rose-500/10 text-rose-500 hover:bg-rose-500/20 text-xs font-bold transition-colors whitespace-nowrap cursor-pointer shrink-0"
-                    >
-                      بستن نتایج ✕
-                    </button>
-                  )}
-                </div>
+                {activeSearchQuery && (
+                  <button
+                    type="button"
+                    onClick={handleClearSearch}
+                    className="px-2.5 py-1 rounded-control bg-rose-500/10 text-rose-500 hover:bg-rose-500/20 text-xs font-bold transition-colors whitespace-nowrap cursor-pointer shrink-0"
+                  >
+                    بستن نتایج ✕
+                  </button>
+                )}
               </div>{' '}
               <div className="mt-5 flex flex-wrap gap-2 text-xs font-bold">
                 <a
