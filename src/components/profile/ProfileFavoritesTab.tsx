@@ -73,25 +73,26 @@ export const ProfileFavoritesTab: React.FC = () => {
     return `/help/${it.target_id}`
   }
 
+  const badgeClass =
+    'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-control bg-card text-foreground border border-border shadow-control text-xs font-bold'
   const getTypeBadge = (type: string) => {
     switch (type) {
       case 'article':
         return {
           label: 'مقاله وبلاگ',
-          badgeClass:
-            'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/20',
+
           icon: <BookOpen className="w-3.5 h-3.5" />,
         }
       case 'guide':
         return {
           label: 'آموزش و راهنما',
-          badgeClass: 'bg-amber-500/10 text-amber-500 border-amber-500/20',
+
           icon: <HelpCircle className="w-3.5 h-3.5" />,
         }
       default:
         return {
           label: 'آموزش',
-          badgeClass: 'bg-secondary text-foreground',
+
           icon: <Heart className="w-3.5 h-3.5" />,
         }
     }
@@ -191,13 +192,12 @@ export const ProfileFavoritesTab: React.FC = () => {
                       <div className="relative h-36 w-full overflow-hidden bg-zinc-950 border-b border-border/60">
                         <img
                           src={it.image_url}
-                          alt={it.title}
+                          alt=""
+                          loading="lazy"
                           className="w-full h-full object-cover group-hover:scale-105 duration-motion ease-motion transition-transform"
                         />
                         <div className="absolute top-2.5 right-2.5">
-                          <span
-                            className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-control text-[10px] font-black border backdrop-blur-md shadow-xs ${b.badgeClass}`}
-                          >
+                          <span className={badgeClass}>
                             {b.icon}
                             <span>{b.label}</span>
                           </span>
@@ -209,9 +209,7 @@ export const ProfileFavoritesTab: React.FC = () => {
                       <div className="space-y-2">
                         {!it.image_url && (
                           <div className="flex items-center justify-between">
-                            <span
-                              className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-control text-[10px] font-bold border ${b.badgeClass}`}
-                            >
+                            <span className={badgeClass}>
                               {b.icon}
                               <span>{b.label}</span>
                             </span>

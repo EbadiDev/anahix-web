@@ -234,7 +234,7 @@ export const HelpDetailPage: React.FC = () => {
       <Header onOpenCart={() => setIsCartOpen(true)} />
       <CartDrawer isOpen={isCartOpen} onClose={() => setIsCartOpen(false)} />
 
-      <main className="flex-1 pb-20">
+      <main className="flex-1 pb-20 [overflow-wrap:anywhere]">
         {/* Guide Header Banner with In-Container Breadcrumbs matching BlogDetailPage */}
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-8 space-y-4 sm:space-y-5">
           {/* In-Container Breadcrumb Navigation */}
@@ -308,7 +308,7 @@ export const HelpDetailPage: React.FC = () => {
             </span>
           </div>
 
-          <h1 className="text-xl sm:text-2xl md:text-3xl font-black text-foreground leading-tight tracking-tight">
+          <h1 className="text-xl sm:text-2xl md:text-3xl font-black text-foreground leading-relaxed text-balance">
             {guide.title}
           </h1>
 
@@ -321,7 +321,7 @@ export const HelpDetailPage: React.FC = () => {
           {/* Share & Feedback Status Bar */}
           <div className="flex items-center justify-between gap-4 py-3 border-y border-border/60 text-xs">
             <div className="flex items-center gap-3 text-muted-foreground">
-              <span className="flex items-center gap-1 text-emerald-400 font-bold font-latin">
+              <span className="flex items-center gap-1 text-emerald-800 dark:text-emerald-300 font-bold font-latin">
                 <ThumbsUp className="h-3.5 w-3.5" />
                 <span>
                   {toPersianDigits(guide.helpful_yes)} نفر تایید کرده‌اند
@@ -367,8 +367,10 @@ export const HelpDetailPage: React.FC = () => {
               >
                 {isCopied ? (
                   <>
-                    <Check className="h-3.5 w-3.5 text-emerald-400" />
-                    <span className="text-emerald-400">کپی شد</span>
+                    <Check className="h-3.5 w-3.5 text-emerald-800 dark:text-emerald-300" />
+                    <span className="text-emerald-800 dark:text-emerald-300">
+                      کپی شد
+                    </span>
                   </>
                 ) : (
                   <>
@@ -383,7 +385,7 @@ export const HelpDetailPage: React.FC = () => {
 
         {/* Content Layout with Sidebar */}
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
             {/* Main Content Area */}
             <div className="lg:col-span-8 space-y-8">
               {/* Mobile TOC */}
@@ -412,7 +414,9 @@ export const HelpDetailPage: React.FC = () => {
 
               {/* Guide Content */}
               <div className="bg-card border border-border rounded-3xl p-6 sm:p-8 shadow-xs">
-                <MarkdownRenderer content={guide.content} />
+                <div className="max-w-[75ch] mx-auto leading-8 [&_img]:rounded-surface [&_pre]:overflow-auto">
+                  <MarkdownRenderer content={guide.content} />
+                </div>
               </div>
 
               {/* Feedback Widget: Was this helpful? - Live DB counts & Toggle */}
@@ -441,14 +445,14 @@ export const HelpDetailPage: React.FC = () => {
                     onClick={() => handleVote(true)}
                     className={`flex items-center gap-2 px-5 py-2.5 rounded-control text-xs font-bold transition-all duration-motion ease-motion active:scale-[0.98] cursor-pointer ${
                       userVote === 'yes'
-                        ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 shadow-control ring-1 ring-emerald-500/30'
+                        ? 'bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 border border-emerald-500/40 shadow-control ring-1 ring-emerald-500/30'
                         : 'border border-border/60 bg-muted/20 hover:bg-muted/40 text-muted-foreground hover:text-foreground'
                     }`}
                   >
                     <ThumbsUp
                       className={`h-4 w-4 ${
                         userVote === 'yes'
-                          ? 'fill-emerald-400 text-emerald-400'
+                          ? 'fill-emerald-400 text-emerald-800 dark:text-emerald-300'
                           : ''
                       }`}
                     />
@@ -489,15 +493,13 @@ export const HelpDetailPage: React.FC = () => {
                   <div className="space-y-2 text-right flex-1 min-w-0">
                     <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-control bg-brand/10 text-brand border border-brand/20 text-[11px] font-bold">
                       <Zap className="h-3.5 w-3.5" />
-                      <span>اکانت بدون ارور و تضمین شده</span>
+                      <span>محصول مرتبط با راهنما</span>
                     </div>
                     <h3 className="text-base sm:text-xl font-black text-foreground">
                       {guide.related_product_title}
                     </h3>
                     <p className="text-xs text-muted-foreground leading-relaxed">
-                      اکانت‌های قانونی {getSiteBrandName()} همراه با گارانتی
-                      تعویض و سرورهای اختصاصی بدون ریسک بلاک شدن تحویل داده
-                      می‌شوند.
+                      مشخصات، قیمت و شرایط تحویل را در صفحهٔ محصول بررسی کنید.
                     </p>
                     {guide.related_product_price &&
                       guide.related_product_price > 0 && (
@@ -520,7 +522,7 @@ export const HelpDetailPage: React.FC = () => {
                       className="h-10 px-5 rounded-control bg-primary hover:bg-primary-hover text-primary-foreground font-black text-xs duration-motion ease-motion active:scale-[0.98] shadow-control flex items-center gap-2 cursor-pointer"
                     >
                       <ShoppingCart className="h-4 w-4" />
-                      <span>خرید اکانت قانونی</span>
+                      <span>مشاهده محصول</span>
                     </Link>
                   </div>
                 </div>
@@ -547,7 +549,7 @@ export const HelpDetailPage: React.FC = () => {
                           <span className="font-medium">
                             {rel.category_name}
                           </span>
-                          <span className="flex items-center gap-1 text-emerald-400 font-bold font-latin">
+                          <span className="flex items-center gap-1 text-emerald-800 dark:text-emerald-300 font-bold font-latin">
                             <ThumbsUp className="h-3 w-3" />
                             <span>
                               {toPersianDigits(rel.helpful_yes)} تایید
@@ -605,7 +607,7 @@ export const HelpDetailPage: React.FC = () => {
                         </h4>
                         <div className="flex items-center justify-between text-[10px] text-muted-foreground pt-1">
                           <span>{rel.category_name}</span>
-                          <span className="flex items-center gap-0.5 text-emerald-600 font-semibold">
+                          <span className="flex items-center gap-0.5 text-foreground font-semibold">
                             <ThumbsUp className="h-2.5 w-2.5" />
                             {rel.helpful_yes}
                           </span>

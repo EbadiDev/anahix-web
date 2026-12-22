@@ -228,7 +228,7 @@ export const BlogDetailPage: React.FC = () => {
       <Header onOpenCart={() => setIsCartOpen(true)} />
       <CartDrawer isOpen={isCartOpen} onClose={() => setIsCartOpen(false)} />
 
-      <main className="flex-1 pb-20">
+      <main className="flex-1 pb-20 [overflow-wrap:anywhere]">
         {/* Framed Article Container (Breadcrumb + Header + Content) */}
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 space-y-6">
           {/* Vibe Farsi Breadcrumb Navigation */}
@@ -281,7 +281,7 @@ export const BlogDetailPage: React.FC = () => {
               </span>
             </div>
 
-            <h1 className="text-xl sm:text-2xl md:text-3xl font-black text-foreground leading-tight tracking-tight">
+            <h1 className="text-xl sm:text-2xl md:text-3xl font-black text-foreground leading-relaxed text-balance">
               {article.title}
             </h1>
 
@@ -392,7 +392,7 @@ export const BlogDetailPage: React.FC = () => {
 
         {/* Content Layout with Sticky TOC Sidebar */}
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-4">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
             {/* Main Article Body */}
             <div className="lg:col-span-8 space-y-6">
               {/* Table of Contents for Mobile View */}
@@ -425,7 +425,9 @@ export const BlogDetailPage: React.FC = () => {
 
               {/* Rich Markdown Render - Clean Graphite Container Without Awkward Top Margin */}
               <div className="bg-card border border-border/60 rounded-surface p-5 sm:p-7 shadow-surface">
-                <MarkdownRenderer content={article.content} />
+                <div className="max-w-[75ch] mx-auto leading-8 [&_img]:rounded-surface [&_pre]:overflow-auto">
+                  <MarkdownRenderer content={article.content} />
+                </div>
               </div>
 
               {/* Tags Section */}
@@ -478,8 +480,7 @@ export const BlogDetailPage: React.FC = () => {
                       {article.related_product_title}
                     </h3>
                     <p className="text-xs text-muted-foreground leading-relaxed">
-                      تحویل آنی اکانت قانونی، گارانتی تعویض تا آخرین روز اشتراک
-                      و پشتیبانی اختصاصی در {getSiteBrandName()}.
+                      مشخصات، قیمت و شرایط تحویل را در صفحهٔ محصول بررسی کنید.
                     </p>
                     {article.related_product_price &&
                       article.related_product_price > 0 && (
@@ -502,7 +503,7 @@ export const BlogDetailPage: React.FC = () => {
                       className="h-10 px-5 rounded-control bg-primary hover:bg-primary-hover text-primary-foreground font-black text-xs duration-motion ease-motion active:scale-[0.98] shadow-control flex items-center gap-2 cursor-pointer"
                     >
                       <ShoppingCart className="h-4 w-4" />
-                      <span>مشاهده و خرید آنی</span>
+                      <span>مشاهده محصول</span>
                     </Link>
                   </div>
                 </div>
@@ -591,7 +592,7 @@ export const BlogDetailPage: React.FC = () => {
                   />
                   <div className="flex items-center justify-between">
                     {commentSuccess && (
-                      <span className="text-xs text-emerald-400 font-semibold flex items-center gap-1">
+                      <span className="text-xs text-emerald-800 dark:text-emerald-300 font-semibold flex items-center gap-1">
                         <Check className="h-4 w-4" />
                         دیدگاه شما با موفقیت ثبت شد و پس از بررسی و تایید مدیر
                         منتشر خواهد شد.

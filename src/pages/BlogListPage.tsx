@@ -5,17 +5,16 @@ import {
   Clock,
   Eye,
   Flame,
-  Sparkles,
   Tag,
 } from 'lucide-react'
 import type React from 'react'
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { CartDrawer } from '../components/CartDrawer'
+import { ContentHeader } from '../components/content/ContentHeader'
 import { EditorialImage } from '../components/EditorialImage'
 import { Header } from '../components/Header'
 import { LikeButton } from '../components/vibefarsi/LikeButton'
-import { SearchInput } from '../components/vibefarsi/SearchInput'
 import { api } from '../services/api'
 import type { ArticleListItem, ContentCategory } from '../types'
 import { getSiteBrandName } from '../utils/brand'
@@ -142,37 +141,22 @@ export const BlogListPage: React.FC = () => {
       <CartDrawer isOpen={isCartOpen} onClose={() => setIsCartOpen(false)} />
 
       {/* Main Content */}
-      <main className="flex-1 pb-16">
-        {/* Hero Section */}
-        <div className="relative overflow-hidden border-b border-border bg-gradient-to-b from-primary/50 via-background to-background dark:from-primary/20 dark:via-background dark:to-background py-12 md:py-16">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center space-y-4">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-semibold">
-              <Sparkles className="h-3.5 w-3.5" />
-              <span>مجلهٔ {getSiteBrandName()}</span>
-            </div>
-            <h1 className="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight text-foreground">
-              آموزش‌ها، بنچمارک‌ها و تازه‌های{' '}
-              <span className="text-primary bg-clip-text">هوش مصنوعی</span>
-            </h1>
-            <p className="text-sm md:text-base text-muted-foreground max-w-2xl mx-auto leading-relaxed">
-              راهنماهای اختصاصی خرید و فعال‌سازی مدل‌های Gemini، Claude و ChatGPT،
-              مقایسه تخصصی هوش‌های مصنوعی و ترفندهای رفع محدودیت‌ها و تحریم‌ها.
-            </p>
-
-            {/* Search Bar with Debounce & Action Buttons */}
-            <div className="max-w-xl mx-auto mt-6">
-              <SearchInput
-                value={searchQuery}
-                onChange={(text) => {
-                  setPage(1)
-                  setSearchQuery(text)
-                }}
-                placeholder="جستجو در مقاله‌ها و آموزش‌ها"
-                debounceMs={300}
-              />
-            </div>
-          </div>
-        </div>
+      <main className="flex-1 pb-16 [overflow-wrap:anywhere]">
+        <ContentHeader
+          section="blog"
+          value={searchQuery}
+          onChange={(v) => {
+            setSearchQuery(v)
+            setPage(1)
+          }}
+          filtered={!!(searchQuery || selectedCategory || selectedTag)}
+          reset={() => {
+            setSelectedCategory('')
+            setSelectedTag('')
+            setSearchQuery('')
+            setPage(1)
+          }}
+        />
 
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 space-y-10">
           {/* Categories Pill Bar */}
@@ -350,7 +334,7 @@ export const BlogListPage: React.FC = () => {
                 </button>
               </div>
             ) : isLoading ? (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 {[1, 2, 3, 4, 5, 6].map((i) => (
                   <div
                     key={i}
@@ -364,7 +348,7 @@ export const BlogListPage: React.FC = () => {
                 ))}
               </div>
             ) : articles.length > 0 ? (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 {articles.map((art) => (
                   <article
                     key={art.id}
@@ -410,7 +394,7 @@ export const BlogListPage: React.FC = () => {
                         </div>
 
                         <Link to={`/blog/${art.slug}`}>
-                          <h3 className="font-black text-sm sm:text-base text-foreground group-hover:text-primary transition-colors line-clamp-2 leading-snug">
+                          <h3 className="font-black text-sm sm:text-base text-foreground group-hover:text-primary transition-colors line-clamp-2 leading-7">
                             {art.title}
                           </h3>
                         </Link>

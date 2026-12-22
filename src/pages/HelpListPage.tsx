@@ -22,8 +22,8 @@ import type React from 'react'
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { CartDrawer } from '../components/CartDrawer'
+import { ContentHeader } from '../components/content/ContentHeader'
 import { Header } from '../components/Header'
-import { SearchInput } from '../components/vibefarsi/SearchInput'
 import { api } from '../services/api'
 import type {
   ContentCategory,
@@ -157,36 +157,18 @@ export const HelpListPage: React.FC = () => {
       <Header onOpenCart={() => setIsCartOpen(true)} />
       <CartDrawer isOpen={isCartOpen} onClose={() => setIsCartOpen(false)} />
 
-      <main className="flex-1 pb-16">
-        {/* Help Hero Search */}
-        <div className="relative overflow-hidden border-b border-border bg-gradient-to-b from-primary/60 via-background to-background dark:from-primary/20 dark:via-background dark:to-background py-14 md:py-20">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center space-y-4">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-semibold">
-              <LifeBuoy className="h-3.5 w-3.5" />
-              <span>مرکز راهنمای {getSiteBrandName()}</span>
-            </div>
-            <h1 className="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight text-foreground">
-              چگونه می‌توانیم به شما{' '}
-              <span className="text-primary">کمک کنیم؟</span>
-            </h1>
-            <p className="text-sm md:text-base text-muted-foreground max-w-xl mx-auto leading-relaxed">
-              پاسخ به سوالات پرتکرار، راهنماهای گام‌به‌گام رفع خطاهای Access
-              Denied و ۴۰۳، نحوه دریافت پیامک در شماره‌های مجازی و قوانین
-              گارانتی.
-            </p>
-
-            {/* Large Search Input */}
-            <div className="max-w-2xl mx-auto mt-6 relative">
-              <SearchInput
-                ariaLabel="جستجوی راهنما"
-                value={searchQuery}
-                onChange={setSearchQuery}
-                placeholder="نام سرویس یا متن خطا را بنویسید"
-                inputClassName="!h-12 !px-10 !text-sm"
-              />
-            </div>
-          </div>
-        </div>
+      <main className="flex-1 pb-16 [overflow-wrap:anywhere]">
+        <ContentHeader
+          section="help"
+          value={searchQuery}
+          onChange={setSearchQuery}
+          filtered={!!(searchQuery || selectedCategory || selectedService)}
+          reset={() => {
+            setSelectedCategory('')
+            setSelectedService('')
+            setSearchQuery('')
+          }}
+        />
 
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 space-y-12">
           {/* Quick Categories Grid */}
@@ -240,7 +222,7 @@ export const HelpListPage: React.FC = () => {
           <div className="space-y-4">
             <div className="flex items-center justify-between">
               <h2 className="text-base font-bold text-foreground">
-                فیلتر بر اساس سرویس هوش مصنوعی
+                انتخاب سرویس
               </h2>
               {selectedCategory && (
                 <button
@@ -375,7 +357,7 @@ export const HelpListPage: React.FC = () => {
                     </div>
 
                     <div className="pt-3 border-t border-border/60 flex items-center justify-between text-xs">
-                      <div className="flex items-center gap-1.5 text-emerald-600 text-[11px] font-semibold">
+                      <div className="flex items-center gap-1.5 text-foreground text-[11px] font-semibold">
                         <ThumbsUp className="h-3 w-3" />
                         <span>
                           {g.helpful_yes} نفر این راهنما را مفید دانسته‌اند

@@ -17,8 +17,6 @@ import {
   Loader2,
   Mail,
   MessageCircle,
-  Search,
-  ShieldCheck,
   ShoppingBag,
   ShoppingCart,
   Smartphone,
@@ -36,6 +34,7 @@ import { Header } from '../components/Header'
 import { LoadingState } from '../components/vibefarsi/LoadingState'
 import { useNotification } from '../components/vibefarsi/NotificationContext'
 import { QuantitySelector } from '../components/vibefarsi/QuantitySelector'
+import { SearchInput } from '../components/vibefarsi/SearchInput'
 import { CountryFlag } from '../components/virtual/CountryFlag'
 import { ServiceBrandIcon } from '../components/virtual/ServiceBrandIcon'
 import { cartStore, useCart } from '../lib/cartStore'
@@ -48,7 +47,7 @@ import type {
   VirtualNumberOrder,
   VirtualNumberService,
 } from '../types'
-import { getSiteBrandName } from '../utils/brand'
+
 import { formatToman, toPersianDigits } from '../utils/formatters'
 
 // Country Aliases for flexible searching (e.g. آمریکا, امریکا, USA, usa, ایالات متحده)
@@ -123,19 +122,8 @@ function matchCountrySearch(c: VirtualNumberCountry, query: string): boolean {
   return false
 }
 
-// Category definitions inspired by Numberland
-export type ServiceCategoryKey =
-  | 'all'
-  | 'popular'
-  | 'ai'
-  | 'social'
-  | 'cloud'
-  | 'crypto'
-  | 'gaming'
-  | 'shopping'
-
 const SERVICE_CATEGORY_TABS: {
-  id: ServiceCategoryKey
+  id: string
   label: string
   icon: React.ComponentType<{ className?: string }>
 }[] = [
@@ -148,120 +136,6 @@ const SERVICE_CATEGORY_TABS: {
   { id: 'gaming', label: 'گیمینگ و استریم', icon: Gamepad2 },
   { id: 'shopping', label: 'تاکسی، خرید و سفر', icon: ShoppingBag },
 ]
-
-const SERVICE_CATEGORY_MAP: Record<string, ServiceCategoryKey[]> = {
-  // AI
-  openai: ['ai', 'popular'],
-  chatgpt: ['ai', 'popular'],
-  claude: ['ai', 'popular'],
-  anthropic: ['ai', 'popular'],
-  google: ['cloud', 'ai', 'popular'],
-  cursor: ['ai'],
-  deepseek: ['ai', 'popular'],
-  suno: ['ai'],
-  midjourney: ['ai', 'popular'],
-  dalle: ['ai'],
-  kimi: ['ai'],
-
-  // Social & Messaging
-  telegram: ['social', 'popular'],
-  whatsapp: ['social', 'popular'],
-  instagram: ['social', 'popular'],
-  twitter: ['social', 'popular'],
-  x: ['social', 'popular'],
-  discord: ['social', 'gaming', 'popular'],
-  tiktok: ['social', 'popular'],
-  snapchat: ['social', 'popular'],
-  facebook: ['social', 'popular'],
-  linkedin: ['social'],
-  viber: ['social'],
-  wechat: ['social'],
-  signal: ['social'],
-  vk: ['social'],
-  kakaotalk: ['social'],
-  line: ['social'],
-  reddit: ['social'],
-  tinder: ['social'],
-  badoo: ['social'],
-  clubhouse: ['social'],
-  imo: ['social'],
-  likee: ['social'],
-  tantan: ['social'],
-  happn: ['social'],
-  hily: ['social'],
-  skout: ['social'],
-  okcupid: ['social'],
-  weibo: ['social'],
-
-  // Cloud & Email
-  apple: ['cloud', 'popular'],
-  microsoft: ['cloud', 'popular'],
-  yahoo: ['cloud'],
-  protonmail: ['cloud'],
-  amazon: ['cloud', 'shopping', 'popular'],
-  zoho: ['cloud'],
-  aol: ['cloud'],
-  mailru: ['cloud'],
-  fastmail: ['cloud'],
-  mega: ['cloud'],
-  samsung: ['cloud'],
-  xiaomi: ['cloud'],
-  huawei: ['cloud'],
-
-  // Crypto & Finance
-  binance: ['crypto', 'popular'],
-  paypal: ['crypto', 'popular'],
-  coinbase: ['crypto'],
-  cryptocom: ['crypto'],
-  localbitcoins: ['crypto'],
-  blockchain: ['crypto'],
-  tradingview: ['crypto'],
-  wise: ['crypto'],
-  skrill: ['crypto'],
-  okx: ['crypto', 'popular'],
-  webmoney: ['crypto'],
-  qiwi: ['crypto'],
-  wallethub: ['crypto'],
-  sugarwallet: ['crypto'],
-  xworldwallet: ['crypto'],
-  papara: ['crypto'],
-  revolut: ['crypto'],
-
-  // Gaming & Streaming
-  steam: ['gaming', 'popular'],
-  netflix: ['gaming', 'popular'],
-  spotify: ['gaming', 'popular'],
-  blizzard: ['gaming'],
-  g2a: ['gaming'],
-  gameflip: ['gaming'],
-  roblox: ['gaming'],
-  twitch: ['gaming'],
-  xbox: ['gaming'],
-  pubg: ['gaming'],
-  garena: ['gaming'],
-
-  // Shopping & Travel
-  uber: ['shopping', 'popular'],
-  airbnb: ['shopping'],
-  bolt: ['shopping'],
-  ebay: ['shopping'],
-  shopee: ['shopping'],
-  nike: ['shopping'],
-  adidas: ['shopping'],
-  temu: ['shopping'],
-  trendyol: ['shopping'],
-  alibaba: ['shopping'],
-  aliexpress: ['shopping'],
-  alipay: ['shopping'],
-  deliveroo: ['shopping'],
-  foodpanda: ['shopping'],
-  doordash: ['shopping'],
-  upwork: ['shopping'],
-  fiverr: ['shopping'],
-  freelancer: ['shopping'],
-  ticketmaster: ['shopping'],
-  wish: ['shopping'],
-}
 
 export const VirtualNumbersPage: React.FC = () => {
   const { success, error } = useNotification()
@@ -283,34 +157,31 @@ export const VirtualNumbersPage: React.FC = () => {
 
   // Search & filter states
   const [serviceSearch, setServiceSearch] = useState('')
-  const [selectedCategory, setSelectedCategory] =
-    useState<ServiceCategoryKey>('all')
-
-  // Category counts
-  const categoryCounts = useMemo(() => {
-    const counts: Record<ServiceCategoryKey, number> = {
-      all: services.length,
-      popular: 0,
-      ai: 0,
-      social: 0,
-      cloud: 0,
-      crypto: 0,
-      gaming: 0,
-      shopping: 0,
+  const [selectedCategory, setSelectedCategory] = useState('all')
+  const [retry, setRetry] = useState(0)
+  const [onlyAvailable, setOnlyAvailable] = useState(false)
+  const tabs = useMemo(() => {
+    const counts = new Map<string, number>()
+    for (const service of services) {
+      const key = service.category?.trim()
+      if (key) counts.set(key, (counts.get(key) || 0) + 1)
     }
-
-    for (const s of services) {
-      const mapped = SERVICE_CATEGORY_MAP[s.slug.toLowerCase()] || []
-      if (s.is_popular || mapped.includes('popular')) counts.popular++
-      if (mapped.includes('ai')) counts.ai++
-      if (mapped.includes('social')) counts.social++
-      if (mapped.includes('cloud')) counts.cloud++
-      if (mapped.includes('crypto')) counts.crypto++
-      if (mapped.includes('gaming')) counts.gaming++
-      if (mapped.includes('shopping')) counts.shopping++
-    }
-
-    return counts
+    const popular = services.filter((s) => s.is_popular).length
+    return [
+      { id: 'all', label: 'همه سرویس‌ها', icon: Globe, count: services.length },
+      ...(popular
+        ? [{ id: 'popular', label: 'محبوب‌ترین‌ها', icon: Flame, count: popular }]
+        : []),
+      ...Array.from(counts, ([key, count]) => {
+        const meta = SERVICE_CATEGORY_TABS.find((t) => t.id === key)
+        return {
+          id: `cat:${key}`,
+          label: meta?.label || key,
+          icon: meta?.icon || Globe,
+          count,
+        }
+      }),
+    ]
   }, [services])
 
   // Category horizontal scroll controls & state
@@ -345,7 +216,7 @@ export const VirtualNumbersPage: React.FC = () => {
         window.removeEventListener('resize', checkCategoryScroll)
       }
     }
-  }, [categoryCounts])
+  }, [tabs])
 
   const [countrySearch, setCountrySearch] = useState('')
   const [countryStockFilter, setCountryStockFilter] = useState<
@@ -424,7 +295,15 @@ export const VirtualNumbersPage: React.FC = () => {
         // Initialize default operator selections
         const initialOps: Record<string, string> = {}
         for (const c of countryList) {
-          initialOps[c.country] = c.default_operator || c.operators[0]?.operator
+          const available = c.operators.filter(
+            (op) => op.count > 0 && op.price_toman > 0,
+          )
+          initialOps[c.country] =
+            available.find((op) => op.operator === c.default_operator)
+              ?.operator ||
+            available[0]?.operator ||
+            c.default_operator ||
+            c.operators[0]?.operator
         }
         setSelectedOperators(initialOps)
       })
@@ -439,7 +318,7 @@ export const VirtualNumbersPage: React.FC = () => {
     return () => {
       isMounted = false
     }
-  }, [selectedService])
+  }, [selectedService, retry])
 
   const [offline, setOffline] = useState(false)
   const [remaining, setRemaining] = useState(
@@ -489,25 +368,13 @@ export const VirtualNumbersPage: React.FC = () => {
   const filteredServices = useMemo(() => {
     const q = serviceSearch.trim().toLowerCase()
     return services.filter((s) => {
-      // Category check
-      if (selectedCategory !== 'all') {
-        const mappedCategories =
-          SERVICE_CATEGORY_MAP[s.slug.toLowerCase()] || []
-        const isPop = s.is_popular
-        if (
-          selectedCategory === 'popular' &&
-          !isPop &&
-          !mappedCategories.includes('popular')
-        ) {
-          return false
-        }
-        if (
-          selectedCategory !== 'popular' &&
-          !mappedCategories.includes(selectedCategory)
-        ) {
-          return false
-        }
-      }
+      if (onlyAvailable && !(s.total_qty > 0)) return false
+      if (selectedCategory === 'popular' && !s.is_popular) return false
+      if (
+        selectedCategory.startsWith('cat:') &&
+        s.category?.trim() !== selectedCategory.slice(4)
+      )
+        return false
 
       if (!q) return true
       return (
@@ -516,7 +383,7 @@ export const VirtualNumbersPage: React.FC = () => {
         s.name_fa.toLowerCase().includes(q)
       )
     })
-  }, [services, serviceSearch, selectedCategory])
+  }, [services, serviceSearch, selectedCategory, onlyAvailable])
 
   // Filtered & Sorted Countries List
   const filteredCountries = useMemo(() => {
@@ -596,7 +463,8 @@ export const VirtualNumbersPage: React.FC = () => {
       country.default_operator
     const opObj =
       country.operators.find((o) => o.operator === op) || country.operators[0]
-    const price = opObj?.price_toman || country.cheapest_price_toman
+    if (!opObj || opObj.count <= 0 || !(opObj.price_toman > 0)) return
+    const price = opObj.price_toman
 
     const vnProduct: Product = {
       id: `vn-${selectedService.slug}-${country.country}-${op}`,
@@ -605,13 +473,13 @@ export const VirtualNumbersPage: React.FC = () => {
       slug: `vn-${selectedService.slug}-${country.country}`,
       category: 'virtual_number',
       price_toman: price,
-      base_cost_usd: opObj?.cost_usd || 0.1,
+      base_cost_usd: opObj.cost_usd,
       delivery_mode: 'INSTANT_DELIVERY',
       delivery_type: 'instant',
       cover_image:
         country.flag_url ||
         `https://flagcdn.com/w40/${country.country_code || 'un'}.png`,
-      stock: opObj?.count || 10,
+      stock: opObj.count,
       is_active: true,
       description: `شماره مجازی اختصاصی سرویس ${selectedService.name_fa} برای کشور ${country.country_name_fa} (اپراتور ${op})`,
       tags: [selectedService.slug, country.country, op, 'virtual_number'],
@@ -626,10 +494,7 @@ export const VirtualNumbersPage: React.FC = () => {
       duration_text: 'دریافت پیامک یکبار مصرف (۱۵ دقیقه)',
       price_toman: price,
       is_default: true,
-      features: [
-        `دریافت آنی پیامک تایید برای ${selectedService.name_fa}`,
-        'تضمین ۱۰۰٪ استرداد وجه در صورت عدم دریافت پیامک',
-      ],
+      features: [`دریافت آنی پیامک تایید برای ${selectedService.name_fa}`],
     }
 
     cartStore.addItem(vnProduct, 1, vnPlan)
@@ -933,79 +798,25 @@ export const VirtualNumbersPage: React.FC = () => {
         {/* STEP 1: SERVICE SELECTION (When no service is selected) */}
         {!selectedService ? (
           <div className="space-y-6 sm:space-y-8">
-            {/* Numberland-Inspired Hero & Trust Banner */}
-            <div className="text-center space-y-3.5 max-w-3xl mx-auto pt-2">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-control bg-brand/10 border border-brand/30 text-brand text-xs font-bold">
-                <ShieldCheck className="w-3.5 h-3.5" />
-                <span>سامانه هوشمند شماره‌های مجازی {getSiteBrandName()}</span>
-              </div>
-              <h1 className="text-2xl sm:text-4xl font-black text-foreground tracking-tight leading-tight">
-                خرید شماره مجازی دریافت پیامک (SMS OTP)
+            <section className="rounded-surface border bg-card p-5 sm:p-7 space-y-3">
+              <h1 className="text-xl sm:text-3xl font-black">
+                خرید شماره مجازی برای دریافت پیامک
               </h1>
-              <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed max-w-2xl mx-auto">
-                شماره‌های اختصاصی بیش از ۱۸۰ کشور دنیا با تحویل لحظه‌ای و ضمانت
-                ۱۰۰٪ استرداد وجه در صورت عدم دریافت پیامک.
-              </p>
-            </div>
-
-            {/* Value Highlights Pill Bar */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-              <div className="p-3 rounded-control border border-border/60 bg-card flex items-center gap-2.5 shadow-xs">
-                <div className="w-8 h-8 rounded-control bg-emerald-500/10 text-emerald-800 dark:text-emerald-300 flex items-center justify-center shrink-0">
-                  <Zap className="w-4 h-4" />
-                </div>
-                <div className="min-w-0">
-                  <div className="text-xs font-bold text-foreground truncate">
-                    تحویل آنی و خودکار
-                  </div>
-                  <div className="text-[10px] text-muted-foreground truncate">
-                    دریافت لحظه‌ای کد
-                  </div>
-                </div>
-              </div>
-
-              <div className="p-3 rounded-control border border-border/60 bg-card flex items-center gap-2.5 shadow-xs">
-                <div className="w-8 h-8 rounded-control bg-brand/10 text-brand flex items-center justify-center shrink-0">
-                  <ShieldCheck className="w-4 h-4" />
-                </div>
-                <div className="min-w-0">
-                  <div className="text-xs font-bold text-foreground truncate">
-                    استرداد ۱۰۰٪ وجه
-                  </div>
-                  <div className="text-[10px] text-muted-foreground truncate">
-                    عدم دریافت = بازگشت وجه
-                  </div>
-                </div>
-              </div>
-
-              <div className="p-3 rounded-control border border-border/60 bg-card flex items-center gap-2.5 shadow-xs">
-                <div className="w-8 h-8 rounded-control bg-primary/10 text-primary flex items-center justify-center shrink-0">
-                  <Globe className="w-4 h-4" />
-                </div>
-                <div className="min-w-0">
-                  <div className="text-xs font-bold text-foreground truncate">
-                    ۱۸۰+ کشور جهان
-                  </div>
-                  <div className="text-[10px] text-muted-foreground truncate">
-                    آمریکا، انگلیس، اروپا...
-                  </div>
-                </div>
-              </div>
-
-              <div className="p-3 rounded-control border border-border/60 bg-card flex items-center gap-2.5 shadow-xs">
-                <div className="w-8 h-8 rounded-control bg-amber-500/10 text-amber-400 flex items-center justify-center shrink-0">
-                  <Smartphone className="w-4 h-4" />
-                </div>
-                <div className="min-w-0">
-                  <div className="text-xs font-bold text-foreground truncate">
-                    ۱۰۰٪ شماره اختصاصی
-                  </div>
-                  <div className="text-[10px] text-muted-foreground truncate">
-                    بدون استفاده اشتراکی
-                  </div>
-                </div>
-              </div>
-            </div>
+              <ol className="grid gap-2 sm:grid-cols-3 text-sm">
+                {[
+                  'انتخاب سرویس',
+                  'انتخاب کشور و اپراتور',
+                  'دریافت کد پیامک',
+                ].map((step, i) => (
+                  <li key={step} className="flex items-center gap-2">
+                    <span className="grid size-7 place-items-center rounded-full bg-secondary font-bold">
+                      {toPersianDigits(i + 1)}
+                    </span>
+                    {step}
+                  </li>
+                ))}
+              </ol>
+            </section>
 
             {/* Category Filter Tabs with High-Contrast Badges & Scroll Controls (Numberland Standard) */}
             <div className="relative group/tabs">
@@ -1053,15 +864,16 @@ export const VirtualNumbersPage: React.FC = () => {
                 onScroll={checkCategoryScroll}
                 className="flex items-center gap-1.5 overflow-x-auto pb-1 px-1 scrollbar-none scroll-smooth"
               >
-                {SERVICE_CATEGORY_TABS.map((tab) => {
+                {tabs.map((tab) => {
                   const IconComponent = tab.icon
                   const isActive = selectedCategory === tab.id
-                  const count = categoryCounts[tab.id]
+                  const count = tab.count
 
                   return (
                     <button
                       key={tab.id}
                       type="button"
+                      aria-pressed={isActive}
                       onClick={() => setSelectedCategory(tab.id)}
                       className={`flex items-center gap-2 px-3.5 py-2 rounded-control text-xs font-bold whitespace-nowrap transition-all duration-motion ease-motion active:scale-[0.98] cursor-pointer shrink-0 ${
                         isActive
@@ -1099,26 +911,23 @@ export const VirtualNumbersPage: React.FC = () => {
             {/* Search Input Bar */}
             <div className="p-3 sm:p-4 rounded-surface border border-border/60 bg-card shadow-surface flex flex-col sm:flex-row items-center justify-between gap-3">
               <div className="relative w-full sm:max-w-md">
-                <Search className="w-4 h-4 text-muted-foreground absolute right-3.5 top-1/2 -translate-y-1/2" />
-                <input
-                  type="text"
-                  placeholder="جستجوی سرویس (تلگرام، OpenAI، واتساپ، اینستاگرام، گوگل...)"
+                <SearchInput
                   value={serviceSearch}
-                  onChange={(e) => setServiceSearch(e.target.value)}
-                  className="w-full pr-10 pl-9 h-10 rounded-field border border-border/60 bg-muted/20 text-xs text-foreground outline-none focus:border-foreground/40 transition-colors"
+                  onChange={setServiceSearch}
+                  ariaLabel="جستجوی سرویس"
+                  placeholder="نام فارسی یا انگلیسی سرویس"
                 />
-                {serviceSearch && (
-                  <button
-                    type="button"
-                    onClick={() => setServiceSearch('')}
-                    className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
-                  >
-                    <X className="w-3.5 h-3.5" />
-                  </button>
-                )}
               </div>
 
-              <div className="text-xs text-muted-foreground self-end sm:self-auto font-latin">
+              <label className="flex gap-2 items-center text-xs py-2">
+                <input
+                  type="checkbox"
+                  checked={onlyAvailable}
+                  onChange={(e) => setOnlyAvailable(e.target.checked)}
+                />
+                فقط موجود
+              </label>
+              <div role="status" className="text-xs text-muted-foreground">
                 نمایش{' '}
                 <span className="font-bold text-foreground">
                   {toPersianDigits(filteredServices.length)}
@@ -1130,6 +939,17 @@ export const VirtualNumbersPage: React.FC = () => {
             {/* Services Grid with Numberland-Style Cards */}
             {servicesLoading ? (
               <LoadingState message="در حال بارگذاری لیست زنده سرویس‌ها..." />
+            ) : !services.length ? (
+              <div className="text-center py-8">
+                <p>فهرست سرویس‌ها در دسترس نیست.</p>
+                <button
+                  type="button"
+                  className="rounded-control mt-3 border px-4 py-2"
+                  onClick={loadServices}
+                >
+                  تلاش دوباره
+                </button>
+              </div>
             ) : filteredServices.length === 0 ? (
               <div className="py-16 text-center space-y-2 rounded-surface border border-border/60 bg-card p-8">
                 <HelpCircle className="w-8 h-8 text-muted-foreground mx-auto" />
@@ -1141,6 +961,7 @@ export const VirtualNumbersPage: React.FC = () => {
                   onClick={() => {
                     setSelectedCategory('all')
                     setServiceSearch('')
+                    setOnlyAvailable(false)
                   }}
                   className="text-xs font-bold text-brand hover:underline pt-2 cursor-pointer"
                 >
@@ -1155,7 +976,7 @@ export const VirtualNumbersPage: React.FC = () => {
                       key={service.slug}
                       type="button"
                       onClick={() => setSelectedService(service)}
-                      className="text-right p-4 rounded-surface border border-border/60 bg-card hover:border-brand/50 duration-motion ease-motion transition-all hover:-translate-y-1 group flex flex-col justify-between space-y-4 shadow-surface cursor-pointer relative overflow-hidden"
+                      className="text-right min-w-0 [overflow-wrap:anywhere] p-4 rounded-surface border border-border/60 bg-card hover:border-brand/50 duration-motion ease-motion transition-colors focus-visible:ring-2 focus-visible:ring-primary group flex flex-col justify-between space-y-4 shadow-surface cursor-pointer relative overflow-hidden"
                     >
                       <div className="flex items-start justify-between w-full">
                         <div className="flex items-center gap-3 min-w-0">
@@ -1187,18 +1008,29 @@ export const VirtualNumbersPage: React.FC = () => {
                           </span>
                         )}
                       </div>
+                      <span className="text-xs rounded-control bg-secondary px-2 py-1 self-start">
+                        {service.total_qty > 0
+                          ? `${toPersianDigits(service.total_qty)} شماره موجود`
+                          : service.total_qty === 0
+                            ? 'ناموجود'
+                            : 'استعلام موجودی'}
+                      </span>
 
                       <div className="w-full pt-3 border-t border-border/40 flex items-center justify-between text-xs">
                         <div>
-                          <span className="text-muted-foreground text-[10px] block font-bold">
-                            شروع قیمت از
-                          </span>
-                          <span className="font-bold text-foreground font-sans">
-                            {formatToman(service.min_price_toman)}{' '}
-                            <span className="text-[10px] font-normal text-muted-foreground font-sans">
-                              تومان
-                            </span>
-                          </span>
+                          {service.min_price_toman > 0 &&
+                          service.total_qty !== 0 ? (
+                            <>
+                              <span className="text-muted-foreground block mb-1">
+                                شروع قیمت از
+                              </span>
+                              <strong>
+                                {formatToman(service.min_price_toman)} تومان
+                              </strong>
+                            </>
+                          ) : (
+                            <span>بررسی اپراتورها</span>
+                          )}
                         </div>
 
                         <div className="flex items-center gap-1 text-xs font-bold text-brand group-hover:translate-x-[-3px] transition-transform">
@@ -1266,16 +1098,14 @@ export const VirtualNumbersPage: React.FC = () => {
             <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4 p-4 rounded-surface border border-border/60 bg-card shadow-surface duration-motion ease-motion">
               {/* Search within countries */}
               <div className="relative flex-1 max-w-md">
-                <Search className="w-4 h-4 text-muted-foreground absolute right-3.5 top-1/2 -translate-y-1/2" />
-                <input
-                  type="text"
-                  placeholder="جستجوی کشور (آمریکا / USA، انگلیس، آلمان، اندونزی...)"
+                <SearchInput
                   value={countrySearch}
-                  onChange={(e) => {
-                    setCountrySearch(e.target.value)
+                  ariaLabel="جستجوی کشور"
+                  placeholder="نام کشور یا کد آن"
+                  onChange={(q) => {
+                    setCountrySearch(q)
                     setVisibleCount(18)
                   }}
-                  className="w-full pr-10 pl-4 h-10 rounded-field border border-border/60 bg-muted/30 text-xs text-foreground outline-none focus:border-foreground/40 transition-colors"
                 />
               </div>
 
@@ -1369,6 +1199,17 @@ export const VirtualNumbersPage: React.FC = () => {
             {/* Country Cards Grid with Live Flags & Progressive Pagination */}
             {countriesLoading ? (
               <LoadingState message="در حال استعلام قیمت و موجودی زنده اپراتورها..." />
+            ) : !countries.length ? (
+              <div className="text-center py-8">
+                <p>فهرست کشورها در دسترس نیست.</p>
+                <button
+                  type="button"
+                  className="mt-3 border px-4 py-2 rounded-control"
+                  onClick={() => setRetry((n) => n + 1)}
+                >
+                  تلاش دوباره
+                </button>
+              </div>
             ) : filteredCountries.length === 0 ? (
               <div className="py-16 text-center space-y-2 rounded-surface border border-border/60 bg-card p-8">
                 <HelpCircle className="w-8 h-8 text-muted-foreground mx-auto" />
@@ -1385,7 +1226,8 @@ export const VirtualNumbersPage: React.FC = () => {
                     const activeOp =
                       c.operators.find((op) => op.operator === currentOpName) ||
                       c.operators[0]
-                    const isAvailable = activeOp && activeOp.count > 0
+                    const isAvailable =
+                      activeOp && activeOp.count > 0 && activeOp.price_toman > 0
 
                     return (
                       <div
@@ -1435,6 +1277,7 @@ export const VirtualNumbersPage: React.FC = () => {
                           {c.operators.length > 1 ? (
                             <div className="relative">
                               <select
+                                aria-label="انتخاب اپراتور"
                                 value={currentOpName}
                                 onChange={(e) =>
                                   setSelectedOperators((prev) => ({
@@ -1469,7 +1312,9 @@ export const VirtualNumbersPage: React.FC = () => {
                               قیمت نهایی
                             </span>
                             <span className="text-sm font-black text-foreground font-sans">
-                              {formatToman(activeOp?.price_toman || 0)} تومان
+                              {isAvailable
+                                ? `${formatToman(activeOp.price_toman)} تومان`
+                                : '—'}
                             </span>
                           </div>
 
@@ -1674,14 +1519,9 @@ export const VirtualNumbersPage: React.FC = () => {
                   </div>
                 )}
 
-                {/* Refund policy notice */}
-                <div className="p-3 rounded-control bg-emerald-500/10 border border-emerald-500/20 text-[11px] text-emerald-600 dark:text-emerald-800 dark:text-emerald-300 flex items-center gap-2">
-                  <ShieldCheck className="w-4 h-4 shrink-0" />
-                  <span>
-                    ضمانت کامل بازگشت وجه: در صورتی که پیامکی دریافت نشود، وجه
-                    به طور خودکار به کیف پول استرداد می‌گردد.
-                  </span>
-                </div>
+                <p className="text-xs text-muted-foreground">
+                  پیش از خرید، سرویس، کشور و اپراتور را بررسی کنید.
+                </p>
 
                 {/* Action Buttons: Instant Buy + Quantity Stepper / Add to Cart + Cancel */}
                 <div className="flex flex-col sm:flex-row items-center gap-2.5 pt-2">
@@ -1753,46 +1593,6 @@ export const VirtualNumbersPage: React.FC = () => {
             </div>,
             document.body,
           )}
-
-        {/* Feature Highlights Footer */}
-        <section className="grid grid-cols-1 md:grid-cols-3 gap-5 pt-8 text-center">
-          <div className="p-5 rounded-surface border border-border/60 bg-card shadow-surface space-y-2">
-            <div className="w-9 h-9 rounded-control bg-brand/10 text-brand flex items-center justify-center mx-auto border border-brand/20">
-              <Zap className="w-4 h-4" />
-            </div>
-            <h3 className="text-sm font-bold text-foreground">تحویل آنی</h3>
-            <p className="text-xs text-muted-foreground leading-relaxed">
-              شماره مجازی بلافاصله پس از سفارش تحویل داده شده و آماده دریافت
-              پیامک است.
-            </p>
-          </div>
-
-          <div className="p-5 rounded-surface border border-border/60 bg-card shadow-surface space-y-2">
-            <div className="w-9 h-9 rounded-control bg-emerald-500/10 text-emerald-800 dark:text-emerald-300 flex items-center justify-center mx-auto border border-emerald-500/20">
-              <ShieldCheck className="w-4 h-4" />
-            </div>
-            <h3 className="text-sm font-bold text-foreground">
-              ضمانت ۱۰۰٪ بازگشت وجه
-            </h3>
-            <p className="text-xs text-muted-foreground leading-relaxed">
-              اگر به هر دلیلی کد تایید پیامک نشود، سفارش لغو شده و مبلغ بلافاصله
-              استرداد می‌شود.
-            </p>
-          </div>
-
-          <div className="p-5 rounded-surface border border-border/60 bg-card shadow-surface space-y-2">
-            <div className="w-9 h-9 rounded-control bg-brand/10 text-brand flex items-center justify-center mx-auto border border-brand/20">
-              <Globe className="w-4 h-4" />
-            </div>
-            <h3 className="text-sm font-bold text-foreground">
-              بیش از ۱۸۰ کشور جهان
-            </h3>
-            <p className="text-xs text-muted-foreground leading-relaxed">
-              پشتیبانی از شماره‌های معتبر کشورهای اروپایی، آمریکایی و آسیایی بدون
-              مسدودی.
-            </p>
-          </div>
-        </section>
       </main>
 
       <CartDrawer
