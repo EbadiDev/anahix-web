@@ -2616,7 +2616,12 @@ export const apiService = {
         'Content-Type': 'application/json',
         Authorization: `Bearer ${token}`,
       },
-      body: JSON.stringify(payload),
+      // The server opts new tickets in if either flag is omitted.
+      body: JSON.stringify({
+        ...payload,
+        notify_via_sms: false,
+        notify_via_email: false,
+      }),
     })
     const json = await res.json()
     if (res.ok && json.code === 200) {
@@ -2636,7 +2641,11 @@ export const apiService = {
         'Content-Type': 'application/json',
         Authorization: `Bearer ${token}`,
       },
-      body: JSON.stringify(payload),
+      body: JSON.stringify({
+        ...payload,
+        notify_via_sms: false,
+        notify_via_email: false,
+      }),
     })
     const json = await res.json()
     if (res.ok && json.code === 200) {
@@ -2758,7 +2767,11 @@ export const apiService = {
         'Content-Type': 'application/json',
         Authorization: `Bearer ${token}`,
       },
-      body: JSON.stringify(payload),
+      body: JSON.stringify({
+        ...payload,
+        notify_sms: false,
+        notify_email: false,
+      }),
     })
     const json = await res.json()
     if (res.ok && json.code === 200) {
@@ -2778,7 +2791,11 @@ export const apiService = {
         'Content-Type': 'application/json',
         Authorization: `Bearer ${token}`,
       },
-      body: JSON.stringify(payload),
+      body: JSON.stringify({
+        ...payload,
+        notify_sms: false,
+        notify_email: false,
+      }),
     })
     const json = await res.json()
     if (res.ok && json.code === 200) {

@@ -274,8 +274,6 @@ export const ProfileSupportTab: React.FC<ProfileSupportTabProps> = ({
         department: newDepartment,
         priority: newPriority,
         related_order_no: newRelatedOrder || undefined,
-        notify_via_sms: false,
-        notify_via_email: false,
         message: newMessage.trim(),
         attachments: newAttachments,
       })
@@ -314,8 +312,6 @@ export const ProfileSupportTab: React.FC<ProfileSupportTabProps> = ({
       await apiService.replyTicket(activeTicketId, {
         message: replyText.trim() || 'ارسال فایل پیوست',
         attachments: replyAttachments,
-        notify_via_sms: false,
-        notify_via_email: false,
       })
 
       setReplyText('')

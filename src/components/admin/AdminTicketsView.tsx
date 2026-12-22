@@ -299,8 +299,6 @@ export const AdminTicketsView: React.FC<AdminTicketsViewProps> = ({
           : ticketDetail?.ticket.status === 'awaiting_admin'
             ? 'awaiting_user'
             : undefined,
-        notify_sms: false,
-        notify_email: false,
       })
 
       setReplyText('')
@@ -324,8 +322,6 @@ export const AdminTicketsView: React.FC<AdminTicketsViewProps> = ({
     try {
       await apiService.adminUpdateTicket(ticketId, {
         status: newStatus,
-        notify_sms: false,
-        notify_email: false,
       })
       notifySuccess('تغییر وضعیت تیکت', 'وضعیت تیکت با موفقیت به‌روزرسانی شد.')
       if (activeTicketId === ticketId) {

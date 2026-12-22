@@ -1010,8 +1010,6 @@ export interface TicketItem {
   priority: TicketPriorityType
   status: TicketStatusType
   related_order_no?: string
-  notify_via_sms: boolean
-  notify_via_email: boolean
   assigned_admin_name?: string
   satisfaction_rating?: number
   satisfaction_comment?: string
@@ -1032,8 +1030,6 @@ export interface CreateTicketPayload {
   department: string
   priority?: TicketPriorityType
   related_order_no?: string
-  notify_via_sms?: boolean
-  notify_via_email?: boolean
   message: string
   attachments?: TicketAttachment[]
 }
@@ -1041,8 +1037,6 @@ export interface CreateTicketPayload {
 export interface ReplyTicketPayload {
   message: string
   attachments?: TicketAttachment[]
-  notify_via_sms?: boolean
-  notify_via_email?: boolean
 }
 
 export interface AdminReplyTicketPayload {
@@ -1050,8 +1044,6 @@ export interface AdminReplyTicketPayload {
   is_internal?: boolean
   attachments?: TicketAttachment[]
   status?: TicketStatusType
-  notify_sms?: boolean
-  notify_email?: boolean
 }
 
 export interface AdminUpdateTicketPayload {
@@ -1059,9 +1051,6 @@ export interface AdminUpdateTicketPayload {
   priority?: TicketPriorityType
   department?: string
   assigned_admin_name?: string
-  notify_sms?: boolean
-  notify_email?: boolean
-  notify_via_sms?: boolean
 }
 
 export interface AdminTicketStats {
