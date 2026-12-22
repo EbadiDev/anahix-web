@@ -26,6 +26,12 @@ const paths = [
   '/virtual-numbers',
   '/blog',
   '/help',
+  '/help/demo',
+  '/blog/demo',
+  '/admin/login',
+  '/admin',
+  '/setup',
+  '/payment/callback/payping',
   '/missing',
   '/profile',
   '/admin/dashboard',
@@ -78,6 +84,10 @@ try {
         page.url(),
       )
     }
+    if (path === '/blog/demo' || path === '/help/demo')
+      await page
+        .getByRole('link', { name: 'بازگشت به فهرست' })
+        .waitFor({ timeout: 4000 })
     if (path === '/profile' || path === '/admin/dashboard')
       assert.match(
         await page.locator('meta[name=robots]').getAttribute('content'),
@@ -117,6 +127,11 @@ try {
   await page.route('**/api/v1/products', (route) =>
     route.fulfill({ status: 503, json: { code: 503 } }),
   )
+  await page.goto(`${localOrigin}/category/all`)
+  await page
+    .getByRole('alert')
+    .filter({ hasText: 'دریافت محصولات انجام نشد' })
+    .waitFor({ timeout: 5000 })
   await page.goto(`${localOrigin}/`)
   await page
     .locator('#products-catalog button')

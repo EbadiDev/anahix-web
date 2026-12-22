@@ -12,6 +12,7 @@ import type React from 'react'
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { CartDrawer } from '../components/CartDrawer'
+import { EditorialImage } from '../components/EditorialImage'
 import { Header } from '../components/Header'
 import { LikeButton } from '../components/vibefarsi/LikeButton'
 import { SearchInput } from '../components/vibefarsi/SearchInput'
@@ -231,7 +232,7 @@ export const BlogListPage: React.FC = () => {
               <div className="relative group rounded-surface border border-border/80 bg-card overflow-hidden shadow-surface duration-motion ease-motion transition-all">
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-0">
                   <div className="lg:col-span-7 relative h-64 sm:h-80 lg:h-auto overflow-hidden bg-muted">
-                    <img
+                    <EditorialImage
                       width={1200}
                       height={630}
                       decoding="async"
@@ -281,7 +282,7 @@ export const BlogListPage: React.FC = () => {
                         {featuredArticle.author_avatar ? (
                           <img
                             src={featuredArticle.author_avatar}
-                            alt={featuredArticle.author_name}
+                            alt={featuredArticle.author_name || 'تیم تحریریه'}
                             className="w-8 h-8 rounded-control object-cover border border-border/60"
                           />
                         ) : siteLogoUrl ? (
@@ -292,12 +293,12 @@ export const BlogListPage: React.FC = () => {
                           />
                         ) : (
                           <div className="w-8 h-8 rounded-control bg-secondary text-brand border border-border/60 flex items-center justify-center font-black text-xs">
-                            {featuredArticle.author_name[0]}
+                            {(featuredArticle.author_name || 'ت')[0]}
                           </div>
                         )}
                         <div>
                           <span className="text-xs font-bold text-foreground block">
-                            {featuredArticle.author_name}
+                            {featuredArticle.author_name || 'تیم تحریریه'}
                           </span>
                           <span className="text-[10px] text-muted-foreground block">
                             {featuredArticle.author_role}
@@ -375,7 +376,7 @@ export const BlogListPage: React.FC = () => {
                         to={`/blog/${art.slug}`}
                         className="block relative aspect-[40/21] overflow-hidden bg-muted"
                       >
-                        <img
+                        <EditorialImage
                           width={1200}
                           height={630}
                           decoding="async"

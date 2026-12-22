@@ -13,7 +13,7 @@ import {
 } from 'lucide-react'
 import type React from 'react'
 import { useEffect, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Link, useParams } from 'react-router-dom'
 import { CartDrawer } from '../components/CartDrawer'
 import { MarkdownRenderer } from '../components/content/MarkdownRenderer'
 import { Header } from '../components/Header'
@@ -27,7 +27,7 @@ import { isItemFavorited, toggleItemFavorite } from '../utils/wishlist'
 
 export const HelpDetailPage: React.FC = () => {
   const { slug } = useParams<{ slug: string }>()
-  const navigate = useNavigate()
+  const [retry, setRetry] = useState(0)
   const { success: notifySuccess, info: notifyInfo } = useNotification()
   const [guide, setGuide] = useState<HelpGuideDetail | null>(null)
   const [isLoading, setIsLoading] = useState(true)
@@ -101,7 +101,9 @@ export const HelpDetailPage: React.FC = () => {
       .getHelpGuideDetail(slug)
       .then((data) => {
         if (!active) return
-        setGuide(data)
+        setGuide(
+          typeof data?.title === 'string' && data.title.trim() ? data : null,
+        )
         writeMetadata({
           title:
             data.meta_title ||
@@ -119,7 +121,7 @@ export const HelpDetailPage: React.FC = () => {
       .catch((err) => {
         if (!active) return
         console.error(err)
-        navigate('/help')
+        setGuide(null)
       })
       .finally(() => {
         if (active) setIsLoading(false)
@@ -127,7 +129,7 @@ export const HelpDetailPage: React.FC = () => {
     return () => {
       active = false
     }
-  }, [slug, navigate])
+  }, [slug, retry])
 
   const handleCopyLink = () => {
     navigator.clipboard.writeText(window.location.href)
@@ -205,7 +207,27 @@ export const HelpDetailPage: React.FC = () => {
     )
   }
 
-  if (!guide) return null
+  if (!guide)
+    return (
+      <main className="max-w-lg mx-auto my-16 p-6 rounded-surface border border-border bg-card text-center">
+        <h1 className="font-bold" role="alert">
+          نمایش این راهنما ممکن نیست
+        </h1>
+        <p className="text-sm text-muted-foreground mt-3">
+          ممکن است نشانی تغییر کرده باشد یا دریافت محتوا انجام نشده باشد.
+        </p>
+        <div className="flex flex-wrap justify-center gap-4 items-center mt-6 text-sm">
+          <button
+            type="button"
+            className="px-4 py-3 rounded-control bg-primary text-primary-foreground"
+            onClick={() => setRetry((n) => n + 1)}
+          >
+            تلاش دوباره
+          </button>
+          <Link to="/help">بازگشت به فهرست</Link>
+        </div>
+      </main>
+    )
 
   return (
     <div className="min-h-screen bg-background text-foreground flex flex-col font-sans dir-rtl">

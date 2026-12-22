@@ -2,6 +2,7 @@ import { ChevronLeft, ChevronRight, Sparkles } from 'lucide-react'
 import type React from 'react'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { EditorialImage } from '../EditorialImage'
 
 export interface BannerData {
   id: string
@@ -96,10 +97,10 @@ export const BannerCarousel: React.FC<BannerCarouselProps> = ({
       onTouchMove={onTouchMove}
       onTouchEnd={onTouchEnd}
     >
-      <div className="relative w-full aspect-[10/9] min-h-[270px] sm:aspect-[5/3] sm:max-h-[330px] overflow-hidden">
+      <div className="relative w-full aspect-[5/3] min-h-[228px] sm:aspect-[5/3] sm:max-h-[330px] overflow-hidden">
         {/* Full-bleed Background Image with smooth scale on hover */}
         {current.image_url ? (
-          <img
+          <EditorialImage
             width={1500}
             height={900}
             fetchPriority="high"
@@ -124,7 +125,7 @@ export const BannerCarousel: React.FC<BannerCarouselProps> = ({
         <div className="absolute inset-0 bg-grid-pattern opacity-10 pointer-events-none" />
 
         {/* Text & Action Content */}
-        <div className="relative z-10 h-full p-5 sm:p-7 flex flex-col justify-end text-right text-white space-y-2 max-w-lg">
+        <div className="relative z-10 h-full px-4 pt-3 pb-7 sm:p-7 flex flex-col justify-end text-right text-white space-y-2 max-w-lg">
           {current.badge_text && (
             <div className="inline-flex self-start items-center gap-1.5 rounded-control bg-slate-950/75 px-2.5 py-0.5 text-xs font-black backdrop-blur-md border border-white/20 text-white shadow-xs">
               <Sparkles className="h-3.5 w-3.5 text-amber-300" />
@@ -171,7 +172,7 @@ export const BannerCarousel: React.FC<BannerCarouselProps> = ({
             <button
               type="button"
               onClick={handlePrev}
-              className="absolute right-3 top-1/2 -translate-y-1/2 z-20 flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-control bg-slate-950/70 border border-white/20 text-white backdrop-blur-md opacity-0 group-hover:opacity-100 transition-opacity hover:bg-slate-950 cursor-pointer shadow-control"
+              className="absolute right-3 top-1/2 -translate-y-1/2 z-20 flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-control bg-slate-950/70 border border-white/20 text-white backdrop-blur-md opacity-0 focus-visible:opacity-100 group-hover:opacity-100 transition-opacity hover:bg-slate-950 cursor-pointer shadow-control"
               title="بنر قبلی"
               aria-label="بنر قبلی"
             >
@@ -180,7 +181,7 @@ export const BannerCarousel: React.FC<BannerCarouselProps> = ({
             <button
               type="button"
               onClick={handleNext}
-              className="absolute left-3 top-1/2 -translate-y-1/2 z-20 flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-control bg-slate-950/70 border border-white/20 text-white backdrop-blur-md opacity-0 group-hover:opacity-100 transition-opacity hover:bg-slate-950 cursor-pointer shadow-control"
+              className="absolute left-3 top-1/2 -translate-y-1/2 z-20 flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-control bg-slate-950/70 border border-white/20 text-white backdrop-blur-md opacity-0 focus-visible:opacity-100 group-hover:opacity-100 transition-opacity hover:bg-slate-950 cursor-pointer shadow-control"
               title="بنر بعدی"
               aria-label="بنر بعدی"
             >

@@ -7,12 +7,15 @@ import {
 } from 'lucide-react'
 import type React from 'react'
 import { useEffect, useMemo, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { CartDrawer } from '../components/CartDrawer'
+import { CatalogError } from '../components/CatalogError'
 import { Header } from '../components/Header'
 import { ProductCard } from '../components/ProductCard'
 import { Breadcrumb } from '../components/vibefarsi/Breadcrumb'
 import { LoadingState } from '../components/vibefarsi/LoadingState'
 import { SearchInput } from '../components/vibefarsi/SearchInput'
+import { catalogOffer, catalogPrice } from '../lib/catalog'
 import { api, apiService } from '../services/api'
 import type { Order, Product, ThemeSettings } from '../types'
 import { getSiteBrandName } from '../utils/brand'
@@ -20,6 +23,8 @@ import { formatNumber } from '../utils/formatters'
 
 export const OffersPage: React.FC = () => {
   const [discountedProducts, setDiscountedProducts] = useState<Product[]>([])
+  const [retry, setRetry] = useState(0)
+  const [loadError, setLoadError] = useState(false)
   const [loading, setLoading] = useState(true)
   const [isCartOpen, setIsCartOpen] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
@@ -39,9 +44,10 @@ export const OffersPage: React.FC = () => {
   useEffect(() => {
     async function loadData() {
       setLoading(true)
+      setLoadError(false)
       try {
         const [allProds, cats, theme] = await Promise.all([
-          apiService.getProducts().catch(() => []),
+          apiService.getProducts(),
           api.getContentCategories('product').catch(() => []),
           api.getThemeSettings().catch(() => null),
         ])
@@ -50,12 +56,7 @@ export const OffersPage: React.FC = () => {
           setThemeSettings(theme)
         }
 
-        const offers = (allProds || []).filter(
-          (p: Product) =>
-            p.is_flash_sale ||
-            (p.discount_percent && p.discount_percent > 0) ||
-            (p.original_price_toman && p.original_price_toman > p.price_toman),
-        )
+        const offers = allProds.filter((p) => catalogOffer(p).originalPrice)
         setDiscountedProducts(offers)
 
         // Populate dynamic categories from database / products
@@ -77,13 +78,15 @@ export const OffersPage: React.FC = () => {
             ...uniqueGroups.map((g: any) => ({ id: g, label: g })),
           ])
         }
+      } catch {
+        setLoadError(true)
       } finally {
         setLoading(false)
       }
     }
 
     loadData()
-  }, [])
+  }, [retry])
 
   const filteredOffers = useMemo(() => {
     const list = discountedProducts.filter((p) => {
@@ -107,27 +110,13 @@ export const OffersPage: React.FC = () => {
 
     return list.sort((a, b) => {
       if (sortBy === 'discount') {
-        const discA =
-          a.discount_percent ||
-          (a.original_price_toman && a.original_price_toman > a.price_toman
-            ? ((a.original_price_toman - a.price_toman) /
-                a.original_price_toman) *
-              100
-            : 0)
-        const discB =
-          b.discount_percent ||
-          (b.original_price_toman && b.original_price_toman > b.price_toman
-            ? ((b.original_price_toman - b.price_toman) /
-                b.original_price_toman) *
-              100
-            : 0)
-        return discB - discA
+        return catalogOffer(b).discountPercent - catalogOffer(a).discountPercent
       }
       if (sortBy === 'price_asc') {
-        return a.price_toman - b.price_toman
+        return catalogPrice(a) - catalogPrice(b)
       }
       if (sortBy === 'price_desc') {
-        return b.price_toman - a.price_toman
+        return catalogPrice(b) - catalogPrice(a)
       }
       if (sortBy === 'sales') {
         return (b.sales_count || 0) - (a.sales_count || 0)
@@ -154,12 +143,12 @@ export const OffersPage: React.FC = () => {
         onOpenCart={() => setIsCartOpen(true)}
       />
 
-      <main className="flex-1 max-w-7xl mx-auto px-4 sm:px-6 py-6 w-full space-y-8">
+      <main className="flex-1 max-w-7xl mx-auto px-4 sm:px-6 py-6 w-full space-y-4">
         {/* Unified Graphite Breadcrumb Navigation */}
         <Breadcrumb items={[{ label: 'جشنواره تخفیف‌ها و آفرها' }]} />
 
         {/* Hero Header Banner (Dynamic Texts from Admin, Home button removed per request) */}
-        <section className="rounded-surface border border-border/80 bg-card p-6 sm:p-8 shadow-surface duration-motion ease-motion relative overflow-hidden">
+        <section className="rounded-surface border border-border/80 bg-card p-4 sm:p-6 shadow-surface duration-motion ease-motion relative overflow-hidden">
           <div className="absolute top-0 left-0 w-80 h-80 bg-radial-[at_top_left] from-brand/10 via-transparent to-transparent pointer-events-none" />
 
           <div className="relative z-10 text-right space-y-2">
@@ -176,7 +165,7 @@ export const OffersPage: React.FC = () => {
             </h1>
             <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed max-w-2xl">
               {themeSettings?.offers_subtitle ||
-                'کلیه لایسنس‌ها و اشتراک‌های هوش مصنوعی که هم‌اکنون با تخفیف نقدی ویژه ۲۰٪ تا ۵۰٪ از پنل مدیریت عرضه شده‌اند.'}
+                'قیمت فعلی و قیمت پیش از تخفیف را مقایسه کنید. شرایط هر پلن را پیش از خرید بخوانید.'}
             </p>
           </div>
         </section>
@@ -262,29 +251,32 @@ export const OffersPage: React.FC = () => {
           <div className="flex items-center justify-between">
             <h2 className="text-base sm:text-lg font-black text-foreground flex items-center gap-2">
               <Sparkles className="h-5 w-5 text-brand" />
-              <span>محصولات تخفیف‌دار آماده تحویل</span>
+              <span>محصولات تخفیف‌دار</span>
             </h2>
             <span className="text-xs text-muted-foreground font-sans font-bold">
-              {formatNumber(filteredOffers.length)} محصول فعال
+              {formatNumber(filteredOffers.length)} محصول
             </span>
           </div>
 
           {loading ? (
             <LoadingState message="در حال دریافت لیست محصولات تخفیف‌دار..." />
+          ) : loadError ? (
+            <CatalogError retry={() => setRetry((n) => n + 1)} />
           ) : filteredOffers.length === 0 ? (
             <div className="rounded-surface border border-border/80 bg-card p-12 text-center text-muted-foreground space-y-3 shadow-surface">
               <HelpCircle className="h-10 w-10 mx-auto opacity-50" />
               <h3 className="font-bold text-foreground">
-                محصولی با این مشخصات یافت نشد
+                {discountedProducts.length
+                  ? 'محصولی با این مشخصات یافت نشد'
+                  : 'فعلاً تخفیف فعالی نداریم'}
               </h3>
-              <p className="text-xs max-w-sm mx-auto">
-                می‌توانید فیلتر دسته‌بندی را تغییر دهید یا عبارت جستجو را پاک
-                کنید.
-              </p>
+              <Link className="text-xs underline" to="/category/all">
+                همه محصولات
+              </Link>
             </div>
           ) : (
             <div className="space-y-6">
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 {paginatedOffers.map((product) => (
                   <ProductCard
                     key={`offer-prod-${product.id}`}

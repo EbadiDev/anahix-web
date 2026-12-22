@@ -3,13 +3,15 @@ import type React from 'react'
 import { useEffect, useMemo, useState } from 'react'
 import { useParams, useSearchParams } from 'react-router-dom'
 import { CartDrawer } from '../components/CartDrawer'
+import { CatalogError } from '../components/CatalogError'
+import { EditorialImage } from '../components/EditorialImage'
 import { Header } from '../components/Header'
 import { ProductCard } from '../components/ProductCard'
 import { Breadcrumb } from '../components/vibefarsi/Breadcrumb'
 import { LoadingState } from '../components/vibefarsi/LoadingState'
 import { RangeSlider } from '../components/vibefarsi/RangeSlider'
 import { SearchInput } from '../components/vibefarsi/SearchInput'
-import { catalogPrice } from '../lib/catalog'
+import { catalogOffer, catalogPrice, unavailable } from '../lib/catalog'
 import { method, methods } from '../lib/delivery'
 import { api, apiService } from '../services/api'
 import type { BannerItem, ContentCategory, Order, Product } from '../types'
@@ -31,7 +33,19 @@ export const CategoryDetailPage: React.FC = () => {
   const [loading, setLoading] = useState(true)
   const [isCartOpen, setIsCartOpen] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
-  const [maxPrice, setMaxPrice] = useState<number>(10000000)
+  const [loadError, setLoadError] = useState(false)
+  const [retry, setRetry] = useState(0)
+  const [availableOnly, setAvailableOnly] = useState(false)
+  const [limit, setLimit] = useState<number | null>(null)
+  const ceiling = useMemo(
+    () =>
+      products.reduce(
+        (max, p) => Math.max(max, Math.ceil(catalogPrice(p) / 100000) * 100000),
+        10000000,
+      ),
+    [products],
+  )
+  const maxPrice = limit ?? ceiling
   const [deliveryFilter, setDeliveryFilter] = useState('all')
   const [durationFilter, setDurationFilter] = useState<
     'all' | '1m' | '3m' | '12m' | 'long'
@@ -44,7 +58,24 @@ export const CategoryDetailPage: React.FC = () => {
 
   const [orders] = useState<Order[]>(() => apiService.getCustomerOrders())
 
+  function resetFilters() {
+    setPage(1)
+    setAvailableOnly(false)
+    setLimit(null)
+    setSearchQuery('')
+    setDurationFilter('all')
+    setDeliveryFilter('all')
+    setSelectedSubcategory('all')
+    setSortBy('default')
+  }
   useEffect(() => {
+    let stale = false
+    resetFilters()
+    setLoadError(false)
+    setProducts([])
+    setCategoryBanners([])
+    setSubcategories([])
+    setCategory(null)
     const currentSlug = slug || ''
     if (!currentSlug) return
 
@@ -53,17 +84,11 @@ export const CategoryDetailPage: React.FC = () => {
       try {
         const [storeCats, allProds, catBanners] = await Promise.all([
           apiService.getStoreCategories().catch(() => []),
-          apiService.getProducts().catch(() => []),
+          apiService.getProducts(),
           api.getBanners('category_header').catch(() => []),
         ])
+        if (stale) return
         setCategoryBanners(catBanners)
-
-        if (allProds.length > 0) {
-          const maxP = Math.max(...allProds.map(catalogPrice))
-          if (maxP > 0) {
-            setMaxPrice(Math.ceil(maxP / 500000) * 500000)
-          }
-        }
 
         if (isDiscountOnly) {
           setCategory({
@@ -73,18 +98,12 @@ export const CategoryDetailPage: React.FC = () => {
             type: 'product',
             icon: 'Flame',
             description:
-              'لیست کلیه اشتراک‌ها و لایسنس‌هایی که از پنل ادمین با تخفیف ویژه قیمت‌گذاری شده‌اند',
+              'اشتراک‌ها و پلن‌هایی که اکنون با قیمت کمتر عرضه می‌شوند.',
             sort_order: 1,
             is_active: true,
           })
           setSubcategories([])
-          const filtered = allProds.filter(
-            (p: Product) =>
-              p.is_flash_sale ||
-              (p.discount_percent && p.discount_percent > 0) ||
-              (p.original_price_toman &&
-                p.original_price_toman > p.price_toman),
-          )
+          const filtered = allProds.filter((p) => catalogOffer(p).originalPrice)
           setProducts(filtered)
         } else {
           const matchedCat = storeCats.find((c: any) => c.slug === currentSlug)
@@ -137,18 +156,23 @@ export const CategoryDetailPage: React.FC = () => {
           )
           setProducts(filtered)
         }
+      } catch {
+        if (!stale) setLoadError(true)
       } finally {
-        setLoading(false)
+        if (!stale) setLoading(false)
       }
     }
 
     loadData()
-  }, [slug])
+    return () => {
+      stale = true
+    }
+  }, [slug, isDiscountOnly, retry])
 
   // Filtered products within category based on price, delivery, and subcategory
   const filteredProducts = useMemo(() => {
     const list = products.filter((p) => {
-      // Subcategory / Brand filter
+      if (availableOnly && unavailable(p)) return false
       if (selectedSubcategory !== 'all') {
         const matchesCat = p.category === selectedSubcategory
         const matchesParent = p.parent_category_slug === selectedSubcategory
@@ -216,6 +240,7 @@ export const CategoryDetailPage: React.FC = () => {
     selectedSubcategory,
     searchQuery,
     maxPrice,
+    availableOnly,
     deliveryFilter,
     durationFilter,
     sortBy,
@@ -236,20 +261,16 @@ export const CategoryDetailPage: React.FC = () => {
         onOpenCart={() => setIsCartOpen(true)}
       />
 
-      <main className="flex-1 max-w-7xl mx-auto px-4 sm:px-6 py-6 w-full space-y-8">
+      <main className="flex-1 max-w-7xl mx-auto px-4 sm:px-6 py-5 w-full space-y-4">
         {/* Unified Graphite Breadcrumb Navigation */}
         <Breadcrumb items={[{ label: category?.name || 'دسته‌بندی' }]} />
 
         {/* Category Header Card - Graphite Technical Minimal */}
-        <section className="rounded-surface border border-border/60 bg-card p-6 sm:p-8 shadow-surface duration-motion ease-motion">
+        <section className="rounded-surface border border-border bg-card p-4 sm:p-6 shadow-surface">
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5 text-right">
             <div className="space-y-2">
-              <div className="inline-flex items-center gap-2 rounded-control border border-brand/30 bg-brand/10 px-3 py-1 text-xs font-bold text-brand">
-                <Sparkles className="h-3.5 w-3.5" />
-                <span>دسته‌بندی اختصاصی فروشگاه</span>
-              </div>
               <h1 className="text-2xl sm:text-3xl font-black text-foreground">
-                {category?.name}
+                {category?.name || 'محصولات'}
               </h1>
               {category?.description && (
                 <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed max-w-2xl">
@@ -268,7 +289,7 @@ export const CategoryDetailPage: React.FC = () => {
                 key={cb.id}
                 className="relative overflow-hidden rounded-surface border border-border/80 bg-card shadow-surface h-44 sm:h-56 select-none group"
               >
-                <img
+                <EditorialImage
                   src={cb.image_url}
                   alt={cb.title}
                   className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
@@ -296,19 +317,20 @@ export const CategoryDetailPage: React.FC = () => {
         {/* Category Filters Bar: Search, Dropdowns, and Range Slider (matching /offers and /best-sellers) */}
         <div className="bg-card rounded-surface border border-border/80 p-3.5 shadow-surface flex flex-col lg:flex-row lg:items-center justify-between gap-3 text-xs">
           {/* Dynamic Dropdowns */}
-          <div className="flex items-center gap-2.5 flex-wrap">
+          <div className="flex min-w-0 items-center gap-2.5 flex-wrap [&>div]:max-w-full">
             {subcategories.length > 0 && (
               <div className="flex items-center gap-1.5">
                 <span className="text-[11px] text-muted-foreground font-bold shrink-0">
                   زیردسته:
                 </span>
                 <select
+                  aria-label="زیردسته"
                   value={selectedSubcategory}
                   onChange={(e) => {
                     setSelectedSubcategory(e.target.value)
                     setPage(1)
                   }}
-                  className="h-9 px-3 rounded-control border border-border/60 bg-muted/20 text-xs text-foreground outline-none focus:border-brand font-bold cursor-pointer"
+                  className="min-w-0 max-w-full h-10 px-3 rounded-control border border-border/60 bg-muted/20 text-xs text-foreground outline-none focus:border-brand font-bold cursor-pointer"
                 >
                   <option value="all">همه سرویس‌ها</option>
                   {subcategories.map((sub) => (
@@ -331,7 +353,7 @@ export const CategoryDetailPage: React.FC = () => {
                   setDeliveryFilter(e.target.value)
                   setPage(1)
                 }}
-                className="h-9 px-2.5 rounded-control border border-border/60 bg-muted/20 text-xs text-foreground outline-none focus:border-brand font-bold cursor-pointer"
+                className="min-w-0 max-w-full h-10 px-2.5 rounded-control border border-border/60 bg-muted/20 text-xs text-foreground outline-none focus:border-brand font-bold cursor-pointer"
               >
                 <option value="all">همه شیوه‌ها</option>
                 {Object.entries(methods).map(([id, label]) => (
@@ -347,18 +369,19 @@ export const CategoryDetailPage: React.FC = () => {
                 مدت دوره:
               </span>
               <select
+                aria-label="مدت دوره"
                 value={durationFilter}
                 onChange={(e) => {
                   setDurationFilter(e.target.value as any)
                   setPage(1)
                 }}
-                className="h-9 px-2.5 rounded-control border border-border/60 bg-muted/20 text-xs text-foreground outline-none focus:border-brand font-bold cursor-pointer"
+                className="min-w-0 max-w-full h-10 px-2.5 rounded-control border border-border/60 bg-muted/20 text-xs text-foreground outline-none focus:border-brand font-bold cursor-pointer"
               >
                 <option value="all">همه دوره‌ها</option>
-                <option value="1m">۱ ماهه</option>
-                <option value="3m">۳ ماهه</option>
-                <option value="12m">۱۲ ماهه</option>
-                <option value="long">۱۸ ماهه+</option>
+                <option value="1m">تا ۳۱ روز</option>
+                <option value="3m">۳۲ تا ۹۵ روز</option>
+                <option value="12m">۹۶ تا ۳۷۰ روز</option>
+                <option value="long">بیش از ۳۷۰ روز</option>
               </select>
             </div>
 
@@ -367,12 +390,13 @@ export const CategoryDetailPage: React.FC = () => {
                 مرتب‌سازی:
               </span>
               <select
+                aria-label="مرتب‌سازی"
                 value={sortBy}
                 onChange={(e) => {
                   setSortBy(e.target.value as any)
                   setPage(1)
                 }}
-                className="h-9 px-2.5 rounded-control border border-border/60 bg-muted/20 text-xs text-foreground outline-none focus:border-brand font-bold cursor-pointer"
+                className="min-w-0 max-w-full h-10 px-2.5 rounded-control border border-border/60 bg-muted/20 text-xs text-foreground outline-none focus:border-brand font-bold cursor-pointer"
               >
                 <option value="default">پیش‌فرض</option>
                 <option value="price_asc">ارزان‌ترین</option>
@@ -386,12 +410,13 @@ export const CategoryDetailPage: React.FC = () => {
                 تعداد:
               </span>
               <select
+                aria-label="تعداد محصولات در صفحه"
                 value={pageSize}
                 onChange={(e) => {
                   setPageSize(Number(e.target.value))
                   setPage(1)
                 }}
-                className="h-9 px-2.5 rounded-control border border-border/60 bg-muted/20 text-xs text-foreground outline-none focus:border-brand font-bold cursor-pointer font-latin"
+                className="min-w-0 max-w-full h-10 px-2.5 rounded-control border border-border/60 bg-muted/20 text-xs text-foreground outline-none focus:border-brand font-bold cursor-pointer font-latin"
               >
                 <option value={9}>۹ در صفحه</option>
                 <option value={18}>۱۸ در صفحه</option>
@@ -401,7 +426,7 @@ export const CategoryDetailPage: React.FC = () => {
           </div>
 
           {/* Search box with Debounce & Clear */}
-          <div className="w-full sm:w-60">
+          <div className="w-full lg:w-60 lg:shrink-0">
             <SearchInput
               value={searchQuery}
               onChange={(val) => {
@@ -415,40 +440,80 @@ export const CategoryDetailPage: React.FC = () => {
         </div>
 
         {/* RangeSlider Card - Graphite Minimal Technical */}
-        <div className="rounded-surface border border-border/80 bg-card p-4 sm:p-5 shadow-surface">
-          <RangeSlider
-            min={200000}
-            max={10000000}
-            step={100000}
-            value={maxPrice}
-            onChange={(val) => {
-              setMaxPrice(val)
-              setPage(1)
-            }}
-            label="فیلتر بر اساس سقف قیمت:"
-            presets={[
-              { label: 'تا ۲ میلیون', value: 2000000 },
-              { label: 'تا ۴ میلیون', value: 4000000 },
-              { label: 'تا ۷ میلیون', value: 7000000 },
-              { label: 'همه مبالغ (نامحدود)', value: 10000000 },
-            ]}
-          />
-        </div>
+        <details className="rounded-surface border border-border bg-card p-3">
+          <summary className="cursor-pointer text-xs font-bold leading-6">
+            سقف قیمت ·{' '}
+            {limit === null
+              ? 'بدون محدودیت'
+              : `${formatNumber(maxPrice)} تومان`}
+          </summary>
+          <div className="pt-3">
+            <RangeSlider
+              min={0}
+              max={ceiling}
+              step={100000}
+              value={maxPrice}
+              onChange={(val) => {
+                setLimit(val === ceiling ? null : val)
+                setPage(1)
+              }}
+              label="فیلتر بر اساس سقف قیمت:"
+              presets={[
+                { label: 'تا ۲ میلیون', value: 2000000 },
+                { label: 'تا ۴ میلیون', value: 4000000 },
+                { label: 'تا ۷ میلیون', value: 7000000 },
+                { label: 'بدون محدودیت', value: ceiling },
+              ]}
+            />
+          </div>
+        </details>
 
         {/* Products Grid for this Category */}
         <section className="space-y-4">
-          <div className="flex items-center justify-between">
-            <h2 className="text-base sm:text-lg font-black text-foreground flex items-center gap-2">
-              <Sparkles className="h-5 w-5 text-brand" />
-              <span>اشتراک‌های آماده سفارش {category?.name || ''}</span>
+          <div className="flex items-center justify-between gap-3 flex-wrap">
+            <h2 className="font-black flex gap-2 items-center">
+              <Sparkles className="size-4 text-brand" />
+              نتایج{' '}
+              <span
+                aria-live="polite"
+                className="text-sm text-muted-foreground"
+              >
+                {!loading &&
+                  !loadError &&
+                  formatNumber(filteredProducts.length)}
+              </span>
             </h2>
-            <span className="text-xs text-muted-foreground font-sans font-bold">
-              {formatNumber(filteredProducts.length)} محصول آماده سفارش
-            </span>
+            <div className="flex items-center gap-3 text-xs flex-wrap">
+              <label className="flex items-center gap-2 min-h-10 cursor-pointer">
+                <input
+                  type="checkbox"
+                  className="size-4 accent-primary"
+                  checked={availableOnly}
+                  onChange={(e) => {
+                    setPage(1)
+                    setAvailableOnly(e.target.checked)
+                  }}
+                />
+                فقط موجودها
+              </label>
+              <button
+                type="button"
+                className="underline underline-offset-4 min-h-10"
+                onClick={resetFilters}
+              >
+                حذف فیلترها
+              </button>
+            </div>
           </div>
 
           {loading ? (
             <LoadingState message="در حال بارگذاری محصولات دسته‌بندی..." />
+          ) : loadError ? (
+            <CatalogError retry={() => setRetry((n) => n + 1)} />
+          ) : !products.length ? (
+            <p className="py-8 text-center text-muted-foreground">
+              در این دسته هنوز محصولی ثبت نشده است.
+            </p>
           ) : filteredProducts.length === 0 ? (
             <div className="rounded-surface border border-border/60 bg-card p-12 text-center text-muted-foreground space-y-3 shadow-surface">
               <Package className="h-10 w-10 mx-auto text-muted-foreground/60" />
@@ -460,14 +525,7 @@ export const CategoryDetailPage: React.FC = () => {
               </p>
               <button
                 type="button"
-                onClick={() => {
-                  setSearchQuery('')
-                  setMaxPrice(10000000)
-                  setDeliveryFilter('all')
-                  setDurationFilter('all')
-                  setSelectedSubcategory('all')
-                  setPage(1)
-                }}
+                onClick={resetFilters}
                 className="mt-2 h-9 px-5 rounded-control bg-primary hover:bg-primary-hover text-primary-foreground font-black text-xs duration-motion ease-motion active:scale-[0.98] shadow-control cursor-pointer"
               >
                 پاکسازی فیلترها
@@ -475,7 +533,7 @@ export const CategoryDetailPage: React.FC = () => {
             </div>
           ) : (
             <div className="space-y-6">
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 {paginatedProducts.map((product) => (
                   <ProductCard
                     key={product.id}

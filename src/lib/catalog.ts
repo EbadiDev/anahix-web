@@ -53,8 +53,14 @@ export function offer(
   return { effectivePrice, originalPrice, discountPercent, isFlashSaleActive }
 }
 
-export function catalogPrice(product: Product) {
+export function catalogOffer(product: Product) {
   const plans = product.plans ?? []
   return offer(product, plans.find((plan) => plan.is_default) ?? plans[0])
-    .effectivePrice
+}
+
+export function catalogPrice(p: Product) {
+  return catalogOffer(p).effectivePrice
+}
+export function isBestSeller(p: Product) {
+  return Boolean(p.is_best_seller || (p.sales_count ?? 0) > 0)
 }

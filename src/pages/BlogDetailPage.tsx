@@ -16,10 +16,11 @@ import {
 } from 'lucide-react'
 import type React from 'react'
 import { useEffect, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Link, useParams } from 'react-router-dom'
 import { AuthModal } from '../components/AuthModal'
 import { CartDrawer } from '../components/CartDrawer'
 import { MarkdownRenderer } from '../components/content/MarkdownRenderer'
+import { EditorialImage } from '../components/EditorialImage'
 import { Header } from '../components/Header'
 import { LikeButton } from '../components/vibefarsi/LikeButton'
 import { useNotification } from '../components/vibefarsi/NotificationContext'
@@ -32,7 +33,7 @@ import { isItemFavorited, toggleItemFavorite } from '../utils/wishlist'
 
 export const BlogDetailPage: React.FC = () => {
   const { slug } = useParams<{ slug: string }>()
-  const navigate = useNavigate()
+  const [retry, setRetry] = useState(0)
   const { success: notifySuccess, info: notifyInfo } = useNotification()
 
   const [article, setArticle] = useState<ArticleDetail | null>(null)
@@ -96,7 +97,9 @@ export const BlogDetailPage: React.FC = () => {
       .getArticleDetail(slug)
       .then((data) => {
         if (!active) return
-        setArticle(data)
+        setArticle(
+          typeof data?.title === 'string' && data.title.trim() ? data : null,
+        )
         // Set SEO Meta Title and Description
         writeMetadata({
           title:
@@ -117,7 +120,7 @@ export const BlogDetailPage: React.FC = () => {
       .catch((err) => {
         if (!active) return
         console.error(err)
-        navigate('/blog')
+        setArticle(null)
       })
       .finally(() => {
         if (active) setIsLoading(false)
@@ -125,7 +128,7 @@ export const BlogDetailPage: React.FC = () => {
     return () => {
       active = false
     }
-  }, [slug, navigate])
+  }, [slug, retry])
 
   const handleCopyLink = () => {
     navigator.clipboard.writeText(window.location.href)
@@ -195,7 +198,27 @@ export const BlogDetailPage: React.FC = () => {
     )
   }
 
-  if (!article) return null
+  if (!article)
+    return (
+      <main className="max-w-lg mx-auto my-16 p-6 rounded-surface border border-border bg-card text-center">
+        <h1 className="font-bold" role="alert">
+          نمایش این مقاله ممکن نیست
+        </h1>
+        <p className="text-sm text-muted-foreground mt-3">
+          ممکن است نشانی تغییر کرده باشد یا دریافت محتوا انجام نشده باشد.
+        </p>
+        <div className="flex flex-wrap justify-center gap-4 items-center mt-6 text-sm">
+          <button
+            type="button"
+            className="px-4 py-3 rounded-control bg-primary text-primary-foreground"
+            onClick={() => setRetry((n) => n + 1)}
+          >
+            تلاش دوباره
+          </button>
+          <Link to="/blog">بازگشت به فهرست</Link>
+        </div>
+      </main>
+    )
 
   const shareUrl = encodeURIComponent(window.location.href)
   const shareTitle = encodeURIComponent(article.title)
@@ -274,7 +297,7 @@ export const BlogDetailPage: React.FC = () => {
                 {article.author_avatar ? (
                   <img
                     src={article.author_avatar}
-                    alt={article.author_name}
+                    alt={article.author_name || 'تیم تحریریه'}
                     className="w-10 h-10 rounded-full object-cover border border-border shadow-xs"
                   />
                 ) : siteLogoUrl ? (
@@ -285,12 +308,12 @@ export const BlogDetailPage: React.FC = () => {
                   />
                 ) : (
                   <div className="w-10 h-10 rounded-full bg-primary/10 text-primary flex items-center justify-center font-bold text-sm">
-                    {article.author_name[0]}
+                    {(article.author_name || 'ت')[0]}
                   </div>
                 )}
                 <div>
                   <span className="text-xs sm:text-sm font-bold text-foreground block">
-                    {article.author_name}
+                    {article.author_name || 'تیم تحریریه'}
                   </span>
                   <span className="text-[11px] text-muted-foreground block">
                     {article.author_role}
@@ -355,7 +378,7 @@ export const BlogDetailPage: React.FC = () => {
           {/* Featured Cover Image */}
           {article.cover_image && (
             <div className="rounded-surface overflow-hidden border border-border shadow-surface aspect-[40/21] bg-muted">
-              <img
+              <EditorialImage
                 width={1200}
                 height={630}
                 decoding="async"
@@ -674,7 +697,7 @@ export const BlogDetailPage: React.FC = () => {
                           to={`/blog/${rel.slug}`}
                           className="group flex items-start gap-3"
                         >
-                          <img
+                          <EditorialImage
                             src={rel.cover_image}
                             alt={rel.title}
                             className="w-16 h-14 rounded-xl object-cover shrink-0 border border-border"

@@ -8,11 +8,13 @@ import {
 import type React from 'react'
 import { useEffect, useMemo, useState } from 'react'
 import { CartDrawer } from '../components/CartDrawer'
+import { CatalogError } from '../components/CatalogError'
 import { Header } from '../components/Header'
 import { ProductCard } from '../components/ProductCard'
 import { Breadcrumb } from '../components/vibefarsi/Breadcrumb'
 import { LoadingState } from '../components/vibefarsi/LoadingState'
 import { SearchInput } from '../components/vibefarsi/SearchInput'
+import { catalogPrice, isBestSeller } from '../lib/catalog'
 import { api, apiService } from '../services/api'
 import type { Order, Product } from '../types'
 import { getSiteBrandName } from '../utils/brand'
@@ -20,6 +22,8 @@ import { formatNumber } from '../utils/formatters'
 
 export const BestSellersPage: React.FC = () => {
   const [products, setProducts] = useState<Product[]>([])
+  const [retry, setRetry] = useState(0)
+  const [loadError, setLoadError] = useState(false)
   const [loading, setLoading] = useState(true)
   const [isCartOpen, setIsCartOpen] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
@@ -38,22 +42,14 @@ export const BestSellersPage: React.FC = () => {
   useEffect(() => {
     async function loadData() {
       setLoading(true)
+      setLoadError(false)
       try {
         const [allProds, cats] = await Promise.all([
-          apiService.getProducts().catch(() => []),
+          apiService.getProducts(),
           api.getContentCategories('product').catch(() => []),
         ])
 
-        // Best sellers or popular items
-        const popular = (allProds || []).filter(
-          (p: Product) =>
-            p.is_best_seller ||
-            (p.sales_count && p.sales_count > 0) ||
-            (p.rating_average && p.rating_average >= 4.8),
-        )
-
-        // If fewer than 3, fallback to all available products sorted by sales
-        const bestItems = popular.length > 0 ? popular : allProds
+        const bestItems = allProds.filter(isBestSeller)
         setProducts(bestItems)
 
         if (cats && Array.isArray(cats) && cats.length > 0) {
@@ -74,13 +70,15 @@ export const BestSellersPage: React.FC = () => {
             ...uniqueGroups.map((g: any) => ({ id: g, label: g })),
           ])
         }
+      } catch {
+        setLoadError(true)
       } finally {
         setLoading(false)
       }
     }
 
     loadData()
-  }, [])
+  }, [retry])
 
   const filteredAndSorted = useMemo(() => {
     const list = products.filter((p) => {
@@ -110,10 +108,10 @@ export const BestSellersPage: React.FC = () => {
         return (b.rating_average || 0) - (a.rating_average || 0)
       }
       if (sortBy === 'price_asc') {
-        return a.price_toman - b.price_toman
+        return catalogPrice(a) - catalogPrice(b)
       }
       if (sortBy === 'price_desc') {
-        return b.price_toman - a.price_toman
+        return catalogPrice(b) - catalogPrice(a)
       }
       return 0
     })
@@ -137,12 +135,12 @@ export const BestSellersPage: React.FC = () => {
         onOpenCart={() => setIsCartOpen(true)}
       />
 
-      <main className="flex-1 max-w-7xl mx-auto px-4 sm:px-6 py-6 w-full space-y-8">
+      <main className="flex-1 max-w-7xl mx-auto px-4 sm:px-6 py-6 w-full space-y-4">
         {/* Unified Graphite Breadcrumb Navigation */}
         <Breadcrumb items={[{ label: 'پرفروش‌ترین اشتراک‌ها و سرویس‌ها' }]} />
 
         {/* Hero Header Banner (Home button removed per request) */}
-        <section className="rounded-surface border border-border/80 bg-card p-6 sm:p-8 shadow-surface duration-motion ease-motion relative overflow-hidden">
+        <section className="rounded-surface border border-border/80 bg-card p-4 sm:p-6 shadow-surface duration-motion ease-motion relative overflow-hidden">
           <div className="absolute top-0 left-0 w-80 h-80 bg-radial-[at_top_left] from-amber-500/10 via-transparent to-transparent pointer-events-none" />
 
           <div className="relative z-10 text-right space-y-2">
@@ -156,8 +154,8 @@ export const BestSellersPage: React.FC = () => {
               پرفروش‌ترین و محبوب‌ترین اشتراک‌های هوش مصنوعی
             </h1>
             <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed max-w-2xl">
-              انتخاب اول برنامه‌نویسان، پژوهشگران و طراحان؛ سرویس‌هایی که با
-              بیشترین رضایت خریداران و بالاترین امتیاز کیفی ثبت سفارش شده‌اند.
+              این فهرست شامل محصولات دارای فروش ثبت‌شده یا نشان پرفروش فروشگاه
+              است.
             </p>
           </div>
         </section>
@@ -246,17 +244,21 @@ export const BestSellersPage: React.FC = () => {
               <span>لیست اشتراک‌های پرفروش و محبوب</span>
             </h2>
             <span className="text-xs text-muted-foreground font-sans font-bold">
-              {formatNumber(filteredAndSorted.length)} محصول آماده سفارش
+              {formatNumber(filteredAndSorted.length)} محصول
             </span>
           </div>
 
           {loading ? (
             <LoadingState message="در حال دریافت محبوب‌ترین اشتراک‌ها..." />
+          ) : loadError ? (
+            <CatalogError retry={() => setRetry((n) => n + 1)} />
           ) : filteredAndSorted.length === 0 ? (
             <div className="rounded-surface border border-border/80 bg-card p-12 text-center text-muted-foreground space-y-3 shadow-surface">
               <HelpCircle className="h-10 w-10 mx-auto opacity-50" />
               <h3 className="font-bold text-foreground">
-                محصولی با این مشخصات یافت نشد
+                {products.length
+                  ? 'محصولی با این مشخصات یافت نشد'
+                  : 'هنوز محصول پرفروشی ثبت نشده است'}
               </h3>
               <p className="text-xs max-w-sm mx-auto">
                 می‌توانید فیلتر دسته‌بندی را تغییر دهید یا عبارت جستجو را پاک
@@ -265,7 +267,7 @@ export const BestSellersPage: React.FC = () => {
             </div>
           ) : (
             <div className="space-y-6">
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 {paginatedProducts.map((product) => (
                   <ProductCard
                     key={`bestseller-page-${product.id}`}

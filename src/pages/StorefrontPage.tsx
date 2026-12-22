@@ -23,8 +23,9 @@ import {
 } from 'lucide-react'
 import type React from 'react'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import { CartDrawer } from '../components/CartDrawer'
+import { EditorialImage } from '../components/EditorialImage'
 import { Header } from '../components/Header'
 import { OrderSuccessModal } from '../components/OrderSuccessModal'
 import { ProductCard } from '../components/ProductCard'
@@ -43,7 +44,7 @@ import { ScrollReveal } from '../components/vibefarsi/ScrollReveal'
 import { SearchInput } from '../components/vibefarsi/SearchInput'
 import { TypewriterText } from '../components/vibefarsi/TypewriterText'
 import { useCart } from '../lib/cartStore'
-import { offer, unavailable } from '../lib/catalog'
+import { catalogOffer, isBestSeller, unavailable } from '../lib/catalog'
 import { api } from '../services/api'
 import type {
   ArticleListItem,
@@ -68,7 +69,6 @@ export const StorefrontPage: React.FC<StorefrontPageProps> = ({
   onOrderCreated,
   setBalance,
 }) => {
-  const navigate = useNavigate()
   const cart = useCart()
   const [heroInputText, setHeroInputText] = useState('')
   const [isSearching, setIsSearching] = useState(false)
@@ -381,12 +381,13 @@ export const StorefrontPage: React.FC<StorefrontPageProps> = ({
 
   // Flash Sale Products (only active and non-expired)
   const flashSaleProducts = products.filter(
-    (p) => !unavailable(p) && offer(p).isFlashSaleActive,
+    (p) => !unavailable(p) && catalogOffer(p).isFlashSaleActive,
   )
 
   // Best Sellers Products
   const bestSellerProducts = products
-    .filter((p) => p.is_best_seller || p.is_featured)
+    .filter(isBestSeller)
+    .sort((a, b) => (b.sales_count ?? 0) - (a.sales_count ?? 0))
     .slice(0, 3)
 
   const faqItems = [
@@ -420,88 +421,186 @@ export const StorefrontPage: React.FC<StorefrontPageProps> = ({
         onOpenCart={() => setIsCartOpen(true)}
       />
 
-      <main className="flex-1 max-w-7xl mx-auto px-4 sm:px-6 py-6 w-full space-y-8 sm:space-y-10">
-        {/* ========================================================================= */}
-        {/* SECTION 1: DATABASE-BACKED HERO SEARCH WITH SEARCH BUTTON & QUICK CHIPS   */}
-        {/* ========================================================================= */}
-        <ScrollReveal>
-          <div className="rounded-surface border border-border/80 bg-card p-4 sm:p-5 shadow-surface space-y-3 duration-motion ease-motion">
-            <a
-              href="#products-catalog"
-              className="sr-only focus:not-sr-only focus:underline"
+      <main className="flex-1 max-w-7xl mx-auto px-4 sm:px-6 py-4 w-full space-y-5 sm:space-y-7">
+        <section className="relative overflow-hidden rounded-surface border border-border bg-card p-4 sm:p-7 shadow-surface">
+          <GridPattern
+            squares={[
+              [2, 1],
+              [5, 2],
+              [8, 3],
+            ]}
+          />
+          <div className="relative grid gap-6 items-center lg:grid-cols-12">
+            <div
+              className={
+                banners.length || heroSideBanners.length
+                  ? 'min-w-0 lg:col-span-7'
+                  : 'min-w-0 lg:col-span-12 lg:max-w-3xl'
+              }
             >
-              پرش به فهرست محصولات
-            </a>
-            <SearchInput
-              id="catalog-search"
-              value={heroInputText}
-              onChange={setHeroInputText}
-              onSearch={handleExecuteSearch}
-              loading={isSearching}
-              ariaLabel="جستجوی محصولات"
-              placeholder="نام محصول یا سرویس را بنویسید"
-              inputClassName="!h-12 !text-sm !px-10"
-            />
-            {searchError && (
-              <p role="alert" className="text-sm">
-                جستجو انجام نشد.{' '}
-                <button
-                  type="button"
-                  className="underline"
-                  onClick={() => handleExecuteSearch(heroInputText)}
-                >
-                  تلاش دوباره
-                </button>
+              {themeSettings?.hero_badge_text && (
+                <p className="text-xs text-brand mb-3">
+                  {themeSettings.hero_badge_text}
+                </p>
+              )}
+              <h1 className="text-xl sm:text-3xl text-balance font-black leading-relaxed">
+                {themeSettings?.hero_title ||
+                  'اشتراک ابزارهای هوش مصنوعی و خدمات دیجیتال'}{' '}
+                {themeSettings?.hero_typewriter_words && (
+                  <TypewriterText
+                    words={themeSettings.hero_typewriter_words
+                      .split(',')
+                      .map((w) => w.trim())
+                      .filter(Boolean)}
+                    className="font-latin"
+                  />
+                )}
+              </h1>
+              <p className="mt-2 text-sm leading-7 text-muted-foreground">
+                {themeSettings?.hero_description ||
+                  'قیمت، مدت اشتراک و روش تحویل را مقایسه کنید و پلن مناسب خودتان را انتخاب کنید.'}
               </p>
-            )}
-            <div className="flex items-center gap-2 flex-wrap pt-1">
-              <span className="text-[11px] font-bold text-muted-foreground whitespace-nowrap flex items-center gap-1.5 shrink-0">
-                <Sparkles className="w-3.5 h-3.5 text-brand" />
-                <span>جستجوی سریع</span>
-              </span>
-              {[
-                ...products.slice(0, 3).map((p) => ({
-                  label: p.title_fa,
-                  query: p.title_fa,
-                  link: '',
-                })),
-                { label: 'شماره مجازی', query: '', link: '/virtual-numbers' },
-              ].map((tag) => (
-                <button
-                  key={tag.label}
-                  type="button"
-                  onClick={() => {
-                    if (tag.link) {
-                      navigate(tag.link)
-                    } else {
-                      setHeroInputText(tag.label)
-                      handleExecuteSearch(tag.query ?? tag.label)
-                    }
-                  }}
-                  className={`max-w-full truncate px-3 py-2 rounded-control border text-xs font-bold transition-all duration-motion active:scale-95 whitespace-nowrap cursor-pointer shrink-0 ${
-                    activeSearchQuery &&
-                    activeSearchQuery.toLowerCase() ===
-                      (tag.query || '').toLowerCase()
-                      ? 'bg-primary text-primary-foreground border-primary shadow-control'
-                      : 'bg-muted/30 hover:bg-muted text-foreground border-border/60 hover:border-brand/30'
-                  }`}
+              <div className="mt-4 space-y-3">
+                {' '}
+                <a
+                  href="#products-catalog"
+                  className="sr-only focus:not-sr-only focus:underline"
                 >
-                  {tag.label}
-                </button>
-              ))}
-              {activeSearchQuery && (
-                <button
-                  type="button"
-                  onClick={handleClearSearch}
-                  className="px-2.5 py-1 rounded-control bg-rose-500/10 text-rose-500 hover:bg-rose-500/20 text-xs font-bold transition-colors whitespace-nowrap cursor-pointer shrink-0"
+                  پرش به فهرست محصولات
+                </a>
+                <SearchInput
+                  id="catalog-search"
+                  value={heroInputText}
+                  onChange={setHeroInputText}
+                  onSearch={handleExecuteSearch}
+                  loading={isSearching}
+                  ariaLabel="جستجوی محصولات"
+                  placeholder="نام محصول یا سرویس را بنویسید"
+                  inputClassName="!h-12 !text-sm !px-10"
+                />
+                {searchError && (
+                  <p role="alert" className="text-sm">
+                    جستجو انجام نشد.{' '}
+                    <button
+                      type="button"
+                      className="underline"
+                      onClick={() => handleExecuteSearch(heroInputText)}
+                    >
+                      تلاش دوباره
+                    </button>
+                  </p>
+                )}
+                <div className="flex items-center gap-2 overflow-x-auto pb-1">
+                  <span className="text-[11px] font-bold text-muted-foreground whitespace-nowrap flex items-center gap-1.5 shrink-0">
+                    <Sparkles className="w-3.5 h-3.5 text-brand" />
+                    <span>پیشنهادها</span>
+                  </span>
+                  {products.slice(0, 3).map((tag) => (
+                    <button
+                      type="button"
+                      key={tag.id}
+                      dir="auto"
+                      title={tag.title_fa}
+                      onClick={() => {
+                        setHeroInputText(tag.title_fa)
+                        handleExecuteSearch(tag.title_fa)
+                      }}
+                      className={`max-w-40 truncate px-3 py-2 rounded-control border text-xs font-bold transition-all duration-motion active:scale-95 whitespace-nowrap cursor-pointer shrink-0 ${
+                        activeSearchQuery &&
+                        activeSearchQuery.toLowerCase() ===
+                          (tag.title_fa || '').toLowerCase()
+                          ? 'bg-primary text-primary-foreground border-primary shadow-control'
+                          : 'bg-muted/30 hover:bg-muted text-foreground border-border/60 hover:border-brand/30'
+                      }`}
+                    >
+                      {tag.title_fa}
+                    </button>
+                  ))}
+                  {activeSearchQuery && (
+                    <button
+                      type="button"
+                      onClick={handleClearSearch}
+                      className="px-2.5 py-1 rounded-control bg-rose-500/10 text-rose-500 hover:bg-rose-500/20 text-xs font-bold transition-colors whitespace-nowrap cursor-pointer shrink-0"
+                    >
+                      بستن نتایج ✕
+                    </button>
+                  )}
+                </div>
+              </div>{' '}
+              <div className="mt-5 flex flex-wrap gap-2 text-xs font-bold">
+                <a
+                  href={themeSettings?.hero_btn1_link || '#products-catalog'}
+                  className="inline-flex h-11 items-center px-4 rounded-control bg-primary text-primary-foreground hover:bg-primary-hover"
                 >
-                  بستن نتایج ✕
-                </button>
+                  {themeSettings?.hero_btn1_text || 'دیدن اشتراک‌ها'}{' '}
+                  <span aria-hidden="true" className="ms-2">
+                    ←
+                  </span>
+                </a>
+                <Link
+                  to={themeSettings?.hero_btn2_link || '/virtual-numbers'}
+                  className="inline-flex h-11 items-center px-4 rounded-control border border-border bg-card hover:bg-muted"
+                >
+                  {themeSettings?.hero_btn2_text || 'شماره مجازی'}
+                </Link>
+              </div>
+            </div>
+            <div className="min-w-0 empty:hidden lg:col-span-5 space-y-3">
+              {banners.length > 0 && <BannerCarousel banners={banners} />}
+              {/* Hero Side / Sub-Hero Promotional Cards (Matching Screenshot 1 Layout) */}
+              {heroSideBanners.length > 0 && (
+                <div className="space-y-2.5">
+                  {heroSideBanners.slice(0, 2).map((sb) => (
+                    <div
+                      key={sb.id}
+                      className="group relative overflow-hidden rounded-surface border border-border/80 bg-card p-3 sm:p-3.5 shadow-surface hover:border-brand/40 duration-motion transition-all flex items-center justify-between gap-3 select-none"
+                    >
+                      {/* Action Link Button with Arrow on the left */}
+                      <Link
+                        to={sb.link_url || '#'}
+                        className="h-8 px-3 rounded-control border border-border/60 bg-secondary/80 hover:bg-muted text-xs font-bold text-foreground inline-flex items-center gap-1.5 shadow-control duration-motion active:scale-95 cursor-pointer shrink-0"
+                      >
+                        <span>{sb.button_text || 'لذت ببر'}</span>
+                        <ArrowLeft className="w-3.5 h-3.5" />
+                      </Link>
+
+                      {/* Title, Amber Badge & Thumbnail on the right */}
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div className="min-w-0 text-right">
+                          <div className="flex items-center justify-end gap-1.5 flex-wrap">
+                            {sb.badge_text && (
+                              <span className="text-[10px] px-2 py-0.5 rounded-control bg-amber-500/10 text-amber-500 border border-amber-500/20 font-black shrink-0">
+                                {sb.badge_text}
+                              </span>
+                            )}
+                            <span className="font-black text-xs sm:text-sm text-foreground truncate">
+                              {sb.title}
+                            </span>
+                          </div>
+                          {sb.subtitle && (
+                            <p className="text-[11px] text-muted-foreground truncate mt-0.5">
+                              {sb.subtitle}
+                            </p>
+                          )}
+                        </div>
+
+                        {sb.image_url && (
+                          <EditorialImage
+                            loading="lazy"
+                            decoding="async"
+                            src={sb.image_url}
+                            alt={sb.title}
+                            className="w-12 h-12 rounded-control object-cover shrink-0 border border-border/60 group-hover:scale-105 transition-transform shadow-xs"
+                          />
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
               )}
             </div>
           </div>
-        </ScrollReveal>
-
+        </section>
         {/* IN-PLACE SEARCH RESULTS EXPANDED VIEW (REQUESTED: DO NOT SCROLL TO BOTTOM) */}
         {searchResults !== null && (
           <ScrollReveal>
@@ -561,47 +660,54 @@ export const StorefrontPage: React.FC<StorefrontPageProps> = ({
           </ScrollReveal>
         )}
 
-        {/* ========================================================================= */}
-        {/* SECTION 2: TRUST & ASSURANCE TICKER WITH LIVE STATUS PULSE                */}
-        {/* ========================================================================= */}
-        {Boolean(themeSettings?.trust_ticker_enabled) &&
-          parsedTrustTicker.length > 0 && (
-            <ScrollReveal>
-              <div className="rounded-surface border border-border/70 bg-card/75 backdrop-blur-md p-3 sm:p-4 shadow-surface">
-                <div
-                  className={`grid gap-2.5 sm:gap-4 text-xs select-none ${
-                    parsedTrustTicker.length === 1
-                      ? 'grid-cols-1 max-w-xs mx-auto'
-                      : parsedTrustTicker.length === 2
-                        ? 'grid-cols-2'
-                        : parsedTrustTicker.length === 3
-                          ? 'grid-cols-1 sm:grid-cols-3'
-                          : 'grid-cols-2 md:grid-cols-4'
-                  }`}
-                >
-                  {parsedTrustTicker.map((item) => (
-                    <div
-                      key={item.id}
-                      className="flex items-center gap-2.5 p-2 rounded-control bg-muted/20 border border-border/40 hover:border-brand/30 transition-colors"
-                    >
-                      <div className="flex h-8 w-8 items-center justify-center rounded-control bg-secondary border border-border/60 shrink-0">
-                        {getTrustIcon(item.icon)}
-                      </div>
-                      <div className="min-w-0">
-                        <span className="font-black text-foreground block text-xs truncate">
-                          {item.title}
-                        </span>
-                        <span className="text-[10px] text-muted-foreground block truncate">
-                          {item.desc}
-                        </span>
-                      </div>
-                    </div>
-                  ))}
-                </div>
+        <nav
+          aria-label="مسیرهای فروشگاه"
+          className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3"
+        >
+          {[
+            {
+              to: '/category/all',
+              label: 'همه محصولات',
+              icon: ShoppingBag,
+              detail: 'فیلتر قیمت و روش تحویل',
+            },
+            {
+              to: '/offers',
+              label: 'پیشنهادهای ویژه',
+              icon: Tag,
+              detail: 'تخفیف‌های فروشگاه',
+            },
+            {
+              to: '/best-sellers',
+              label: 'پرفروش‌ها',
+              icon: Flame,
+              detail: 'انتخاب خریداران',
+            },
+            {
+              to: '/track',
+              label: 'پیگیری سفارش',
+              icon: Package,
+              detail: 'وضعیت پرداخت و تحویل',
+            },
+          ].map(({ to, label, detail, icon: Icon }) => (
+            <Link
+              key={to}
+              to={to}
+              className="group rounded-surface bg-card border border-border hover:border-brand/60 flex items-center gap-2 sm:gap-3 px-2 sm:px-4 py-3 sm:py-4 transition-colors"
+            >
+              <span className="grid place-items-center size-8 sm:size-10 rounded-control bg-muted group-hover:bg-primary group-hover:text-primary-foreground shrink-0">
+                <Icon className="size-4 sm:size-5" />
+              </span>
+              <div>
+                <span className="font-bold text-xs sm:text-sm">{label}</span>
+                <span className="hidden sm:block text-xs text-muted-foreground mt-1">
+                  {detail}
+                </span>
               </div>
-            </ScrollReveal>
-          )}
-
+              <ChevronLeft className="ms-auto hidden sm:block size-4 text-muted-foreground" />
+            </Link>
+          ))}
+        </nav>
         {/* ========================================================================= */}
         {/* SECTION 3: SCROLLING FESTIVAL & LIVE SALES ANNOUNCEMENT TICKER            */}
         {/* ========================================================================= */}
@@ -638,118 +744,101 @@ export const StorefrontPage: React.FC<StorefrontPageProps> = ({
             </ScrollReveal>
           )}
 
-        <section className="relative overflow-hidden rounded-surface border border-border bg-card p-5 sm:p-8">
-          <GridPattern
-            squares={[
-              [2, 1],
-              [5, 2],
-              [8, 3],
-            ]}
-          />
-          <div className="relative grid gap-6 items-center lg:grid-cols-12">
-            <div
-              className={
-                banners.length || heroSideBanners.length
-                  ? 'lg:col-span-7'
-                  : 'lg:col-span-12'
-              }
-            >
-              {themeSettings?.hero_badge_text && (
-                <p className="text-xs text-brand mb-3">
-                  {themeSettings.hero_badge_text}
+        {/* MAIN PRODUCTS CATALOG (Horizontal Scroll with hidden scrollbar) */}
+        <ScrollReveal>
+          <section
+            id="products-catalog"
+            tabIndex={-1}
+            className="space-y-4 scroll-mt-24"
+          >
+            <div className="flex items-center justify-between">
+              <div>
+                <h2 className="text-base sm:text-lg font-black text-foreground flex items-center gap-2">
+                  <Sparkles className="h-5 w-5 text-brand" />
+                  <span>اشتراک‌ها و خدمات دیجیتال</span>
+                </h2>
+                <p className="text-xs text-muted-foreground mt-0.5">
+                  برای بررسی پلن‌ها، نام محصول را انتخاب کنید.
                 </p>
-              )}
-              <h1 className="text-xl sm:text-3xl font-black leading-relaxed">
-                {themeSettings?.hero_title ||
-                  'اشتراک ابزارهای هوش مصنوعی و خدمات دیجیتال'}{' '}
-                {themeSettings?.hero_typewriter_words && (
-                  <TypewriterText
-                    words={themeSettings.hero_typewriter_words
-                      .split(',')
-                      .map((w) => w.trim())
-                      .filter(Boolean)}
-                    className="font-latin"
-                  />
-                )}
-              </h1>
-              <p className="mt-2 text-sm leading-7 text-muted-foreground">
-                {themeSettings?.hero_description ||
-                  'قیمت، مدت اشتراک و روش تحویل را مقایسه کنید و پلن مناسب خودتان را انتخاب کنید.'}
-              </p>
-              <div className="mt-5 flex flex-wrap gap-2 text-xs font-bold">
-                <a
-                  href={themeSettings?.hero_btn1_link || '#products-catalog'}
-                  className="inline-flex h-11 items-center px-4 rounded-control bg-primary text-primary-foreground hover:bg-primary-hover"
-                >
-                  {themeSettings?.hero_btn1_text || 'دیدن اشتراک‌ها'}{' '}
-                  <span aria-hidden="true" className="ms-2">
-                    ←
-                  </span>
-                </a>
-                <Link
-                  to={themeSettings?.hero_btn2_link || '/virtual-numbers'}
-                  className="inline-flex h-11 items-center px-4 rounded-control border border-border bg-card hover:bg-muted"
-                >
-                  {themeSettings?.hero_btn2_text || 'شماره مجازی'}
-                </Link>
+              </div>
+
+              <div className="flex items-center gap-3">
+                {/* Desktop Left/Right Scroll Chevrons */}
+                <div className="hidden sm:flex items-center gap-1.5 bg-muted/40 p-1 rounded-control border border-border/40">
+                  <button
+                    type="button"
+                    onClick={() => scrollCatalog('right')}
+                    className="w-7 h-7 flex items-center justify-center rounded-control hover:bg-card text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+                    title="اسکرول به راست"
+                    aria-label="اسکرول به راست"
+                  >
+                    <ChevronRight className="w-4 h-4" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => scrollCatalog('left')}
+                    className="w-7 h-7 flex items-center justify-center rounded-control hover:bg-card text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+                    title="اسکرول به چپ"
+                    aria-label="اسکرول به چپ"
+                  >
+                    <ChevronLeft className="w-4 h-4" />
+                  </button>
+                </div>
+
+                <ArrowLink to="/category/all">مشاهده اشتراک‌ها</ArrowLink>
               </div>
             </div>
-            <div className="empty:hidden lg:col-span-5 space-y-3">
-              {banners.length > 0 && <BannerCarousel banners={banners} />}
-              {/* Hero Side / Sub-Hero Promotional Cards (Matching Screenshot 1 Layout) */}
-              {heroSideBanners.length > 0 && (
-                <div className="space-y-2.5">
-                  {heroSideBanners.slice(0, 2).map((sb) => (
+
+            {/* Horizontal Scroller (Hidden Scrollbar) */}
+            <div>
+              {loading ? (
+                <LoadingState message="در حال بارگذاری اشتراک‌ها و موجودی لایسنس‌ها..." />
+              ) : catalogError ? (
+                <div
+                  role="alert"
+                  className="rounded-surface bg-card border p-6 text-center"
+                >
+                  <p>فهرست محصولات بارگذاری نشد.</p>
+                  <button
+                    type="button"
+                    onClick={() => retry((n) => n + 1)}
+                    className="mt-3 h-11 px-5 rounded-control bg-primary text-primary-foreground"
+                  >
+                    تلاش دوباره
+                  </button>
+                </div>
+              ) : filteredProducts.length === 0 ? (
+                <div className="rounded-surface border border-border/80 bg-card p-8 sm:p-10 text-center space-y-3 shadow-surface max-w-md mx-auto">
+                  <div className="w-12 h-12 rounded-control bg-secondary text-brand border border-border/60 flex items-center justify-center mx-auto shadow-xs">
+                    <Package className="h-6 w-6 text-brand" />
+                  </div>
+                  <div className="font-bold text-sm text-foreground">
+                    محصولی در این کاتالوگ یافت نشد
+                  </div>
+                  <p className="text-xs text-muted-foreground">
+                    در حال حاضر محصول یا اشتراک فعالی در این دسته‌بندی موجود
+                    نیست.
+                  </p>
+                </div>
+              ) : (
+                <div
+                  ref={catalogScrollRef}
+                  className="flex items-stretch gap-5 overflow-x-auto pb-4 scrollbar-none snap-x snap-mandatory scroll-smooth -mx-4 px-4 sm:mx-0 sm:px-0"
+                >
+                  {filteredProducts.map((product) => (
                     <div
-                      key={sb.id}
-                      className="group relative overflow-hidden rounded-surface border border-border/80 bg-card p-3 sm:p-3.5 shadow-surface hover:border-brand/40 duration-motion transition-all flex items-center justify-between gap-3 select-none"
+                      key={product.id}
+                      className="w-[285px] sm:w-[320px] md:w-[340px] shrink-0 snap-start flex flex-col"
                     >
-                      {/* Action Link Button with Arrow on the left */}
-                      <Link
-                        to={sb.link_url || '#'}
-                        className="h-8 px-3 rounded-control border border-border/60 bg-secondary/80 hover:bg-muted text-xs font-bold text-foreground inline-flex items-center gap-1.5 shadow-control duration-motion active:scale-95 cursor-pointer shrink-0"
-                      >
-                        <span>{sb.button_text || 'لذت ببر'}</span>
-                        <ArrowLeft className="w-3.5 h-3.5" />
-                      </Link>
-
-                      {/* Title, Amber Badge & Thumbnail on the right */}
-                      <div className="flex items-center gap-3 min-w-0">
-                        <div className="min-w-0 text-right">
-                          <div className="flex items-center justify-end gap-1.5 flex-wrap">
-                            {sb.badge_text && (
-                              <span className="text-[10px] px-2 py-0.5 rounded-control bg-amber-500/10 text-amber-500 border border-amber-500/20 font-black shrink-0">
-                                {sb.badge_text}
-                              </span>
-                            )}
-                            <span className="font-black text-xs sm:text-sm text-foreground truncate">
-                              {sb.title}
-                            </span>
-                          </div>
-                          {sb.subtitle && (
-                            <p className="text-[11px] text-muted-foreground truncate mt-0.5">
-                              {sb.subtitle}
-                            </p>
-                          )}
-                        </div>
-
-                        {sb.image_url && (
-                          <img
-                            loading="lazy"
-                            decoding="async"
-                            src={sb.image_url}
-                            alt={sb.title}
-                            className="w-12 h-12 rounded-control object-cover shrink-0 border border-border/60 group-hover:scale-105 transition-transform shadow-xs"
-                          />
-                        )}
-                      </div>
+                      <ProductCard product={product} onSelect={() => {}} />
                     </div>
                   ))}
                 </div>
               )}
             </div>
-          </div>
-        </section>
+          </section>
+        </ScrollReveal>
+
         {/* FLASH SALE / TIMED DISCOUNTS SECTION */}
         {(flashSaleProducts.length > 0 || flashSaleBanners.length > 0) && (
           <ScrollReveal>
@@ -821,7 +910,7 @@ export const StorefrontPage: React.FC<StorefrontPageProps> = ({
                             isLastOdd ? 'h-40 sm:h-52' : 'h-36 sm:h-44'
                           }`}
                         >
-                          <img
+                          <EditorialImage
                             loading="lazy"
                             decoding="async"
                             src={fb.image_url}
@@ -948,100 +1037,46 @@ export const StorefrontPage: React.FC<StorefrontPageProps> = ({
           </ScrollReveal>
         )}
 
-        {/* MAIN PRODUCTS CATALOG (Horizontal Scroll with hidden scrollbar) */}
-        <ScrollReveal>
-          <section
-            id="products-catalog"
-            tabIndex={-1}
-            className="space-y-4 scroll-mt-24"
-          >
-            <div className="flex items-center justify-between">
-              <div>
-                <h2 className="text-base sm:text-lg font-black text-foreground flex items-center gap-2">
-                  <Sparkles className="h-5 w-5 text-brand" />
-                  <span>کاتالوگ اشتراک‌ها و سرویس‌های هوش مصنوعی</span>
-                </h2>
-                <p className="text-xs text-muted-foreground mt-0.5">
-                  برای بررسی پلن‌ها، نام محصول را انتخاب کنید.
-                </p>
-              </div>
-
-              <div className="flex items-center gap-3">
-                {/* Desktop Left/Right Scroll Chevrons */}
-                <div className="hidden sm:flex items-center gap-1.5 bg-muted/40 p-1 rounded-control border border-border/40">
-                  <button
-                    type="button"
-                    onClick={() => scrollCatalog('right')}
-                    className="w-7 h-7 flex items-center justify-center rounded-control hover:bg-card text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
-                    title="اسکرول به راست"
-                    aria-label="اسکرول به راست"
-                  >
-                    <ChevronRight className="w-4 h-4" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => scrollCatalog('left')}
-                    className="w-7 h-7 flex items-center justify-center rounded-control hover:bg-card text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
-                    title="اسکرول به چپ"
-                    aria-label="اسکرول به چپ"
-                  >
-                    <ChevronLeft className="w-4 h-4" />
-                  </button>
-                </div>
-
-                <ArrowLink to="/category/all">مشاهده اشتراک‌ها</ArrowLink>
-              </div>
-            </div>
-
-            {/* Horizontal Scroller (Hidden Scrollbar) */}
-            <div>
-              {loading ? (
-                <LoadingState message="در حال بارگذاری اشتراک‌ها و موجودی لایسنس‌ها..." />
-              ) : catalogError ? (
+        {/* ========================================================================= */}
+        {/* SECTION 2: TRUST & ASSURANCE TICKER WITH LIVE STATUS PULSE                */}
+        {/* ========================================================================= */}
+        {Boolean(themeSettings?.trust_ticker_enabled) &&
+          parsedTrustTicker.length > 0 && (
+            <ScrollReveal>
+              <div className="rounded-surface border border-border/70 bg-card/75 backdrop-blur-md p-3 sm:p-4 shadow-surface">
                 <div
-                  role="alert"
-                  className="rounded-surface bg-card border p-6 text-center"
+                  className={`grid gap-2.5 sm:gap-4 text-xs select-none ${
+                    parsedTrustTicker.length === 1
+                      ? 'grid-cols-1 max-w-xs mx-auto'
+                      : parsedTrustTicker.length === 2
+                        ? 'grid-cols-2'
+                        : parsedTrustTicker.length === 3
+                          ? 'grid-cols-1 sm:grid-cols-3'
+                          : 'grid-cols-2 md:grid-cols-4'
+                  }`}
                 >
-                  <p>فهرست محصولات بارگذاری نشد.</p>
-                  <button
-                    type="button"
-                    onClick={() => retry((n) => n + 1)}
-                    className="mt-3 h-11 px-5 rounded-control bg-primary text-primary-foreground"
-                  >
-                    تلاش دوباره
-                  </button>
-                </div>
-              ) : filteredProducts.length === 0 ? (
-                <div className="rounded-surface border border-border/80 bg-card p-8 sm:p-10 text-center space-y-3 shadow-surface max-w-md mx-auto">
-                  <div className="w-12 h-12 rounded-control bg-secondary text-brand border border-border/60 flex items-center justify-center mx-auto shadow-xs">
-                    <Package className="h-6 w-6 text-brand" />
-                  </div>
-                  <div className="font-bold text-sm text-foreground">
-                    محصولی در این کاتالوگ یافت نشد
-                  </div>
-                  <p className="text-xs text-muted-foreground">
-                    در حال حاضر محصول یا اشتراک فعالی در این دسته‌بندی موجود
-                    نیست.
-                  </p>
-                </div>
-              ) : (
-                <div
-                  ref={catalogScrollRef}
-                  className="flex items-stretch gap-5 overflow-x-auto pb-4 scrollbar-none snap-x snap-mandatory scroll-smooth -mx-4 px-4 sm:mx-0 sm:px-0"
-                >
-                  {filteredProducts.map((product) => (
+                  {parsedTrustTicker.map((item) => (
                     <div
-                      key={product.id}
-                      className="w-[285px] sm:w-[320px] md:w-[340px] shrink-0 snap-start flex flex-col"
+                      key={item.id}
+                      className="flex items-center gap-2.5 p-2 rounded-control bg-muted/20 border border-border/40 hover:border-brand/30 transition-colors"
                     >
-                      <ProductCard product={product} onSelect={() => {}} />
+                      <div className="flex h-8 w-8 items-center justify-center rounded-control bg-secondary border border-border/60 shrink-0">
+                        {getTrustIcon(item.icon)}
+                      </div>
+                      <div className="min-w-0">
+                        <span className="font-black text-foreground block text-xs break-words">
+                          {item.title}
+                        </span>
+                        <span className="text-[10px] text-muted-foreground block break-words">
+                          {item.desc}
+                        </span>
+                      </div>
                     </div>
                   ))}
                 </div>
-              )}
-            </div>
-          </section>
-        </ScrollReveal>
+              </div>
+            </ScrollReveal>
+          )}
 
         {/* PROMOTIONAL MIDDLE BANNERS (HORIZONTAL SCROLLER IF > 2 WITH VIBE FARSI HEADER) */}
         {middleBanners.length > 0 && (
@@ -1111,7 +1146,7 @@ export const StorefrontPage: React.FC<StorefrontPageProps> = ({
                       className="group relative overflow-hidden rounded-surface border border-border/80 bg-card shadow-surface hover:border-brand/40 duration-motion ease-motion transition-all block h-full select-none"
                     >
                       <div className="relative h-44 sm:h-52 w-full overflow-hidden">
-                        <img
+                        <EditorialImage
                           loading="lazy"
                           decoding="async"
                           src={mb.image_url}
@@ -1209,7 +1244,7 @@ export const StorefrontPage: React.FC<StorefrontPageProps> = ({
                       <Link to={`/blog/${art.slug}`} className="block">
                         {art.cover_image && (
                           <div className="relative h-44 w-full overflow-hidden bg-muted">
-                            <img
+                            <EditorialImage
                               loading="lazy"
                               decoding="async"
                               src={art.cover_image}
