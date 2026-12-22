@@ -426,6 +426,12 @@ export const StorefrontPage: React.FC<StorefrontPageProps> = ({
         {/* ========================================================================= */}
         <ScrollReveal>
           <div className="rounded-surface border border-border/80 bg-card p-4 sm:p-5 shadow-surface space-y-3 duration-motion ease-motion">
+            <a
+              href="#products-catalog"
+              className="sr-only focus:not-sr-only focus:underline"
+            >
+              پرش به فهرست محصولات
+            </a>
             <SearchInput
               id="catalog-search"
               value={heroInputText}
@@ -509,7 +515,10 @@ export const StorefrontPage: React.FC<StorefrontPageProps> = ({
                     <h2 className="font-black text-sm sm:text-base text-foreground">
                       نتایج جستجو برای «{activeSearchQuery}»
                     </h2>
-                    <p className="text-xs text-muted-foreground mt-0.5">
+                    <p
+                      aria-live="polite"
+                      className="text-xs text-muted-foreground mt-0.5"
+                    >
                       {toPersianDigits(searchResults.length)} محصول و اشتراک
                       یافت شد
                     </p>
@@ -941,7 +950,11 @@ export const StorefrontPage: React.FC<StorefrontPageProps> = ({
 
         {/* MAIN PRODUCTS CATALOG (Horizontal Scroll with hidden scrollbar) */}
         <ScrollReveal>
-          <section id="products-catalog" className="space-y-4">
+          <section
+            id="products-catalog"
+            tabIndex={-1}
+            className="space-y-4 scroll-mt-24"
+          >
             <div className="flex items-center justify-between">
               <div>
                 <h2 className="text-base sm:text-lg font-black text-foreground flex items-center gap-2">

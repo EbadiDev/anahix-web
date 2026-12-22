@@ -30,6 +30,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Link, useLocation } from 'react-router-dom'
 import { useCart } from '../lib/cartStore'
+import { useDialogFocus } from '../lib/useDialogFocus'
 import { api, apiService } from '../services/api'
 import type {
   ContentCategory,
@@ -115,6 +116,15 @@ export const Header: React.FC<HeaderProps> = ({
     string | null
   >(null)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  const mobileFocus = useDialogFocus(mobileMenuOpen && !isAdminPage)
+  useEffect(() => {
+    if (!mobileMenuOpen) return
+    const prev = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => {
+      document.body.style.overflow = prev
+    }
+  }, [mobileMenuOpen])
 
   const [notifDropdownOpen, setNotifDropdownOpen] = useState(false)
   const [selectedHeaderAnnounce, setSelectedHeaderAnnounce] = useState<
@@ -692,7 +702,7 @@ export const Header: React.FC<HeaderProps> = ({
                           </Link>
 
                           {/* Submenu Dropdown */}
-                          <div className="absolute right-0 top-full pt-1.5 hidden group-hover/customnav:block z-[120] min-w-[220px] animate-in fade-in zoom-in-95">
+                          <div className="absolute right-0 top-full pt-1.5 hidden group-hover/customnav:block group-focus-within/customnav:block z-[120] min-w-[220px] animate-in fade-in zoom-in-95">
                             <div className="rounded-surface border border-border bg-popover p-2 shadow-2xl space-y-1 text-right">
                               {item.children.map((sub: any) => (
                                 <Link
@@ -1279,12 +1289,20 @@ export const Header: React.FC<HeaderProps> = ({
               />
 
               {/* Drawer Content Panel */}
-              <div className="relative w-80 max-w-[85vw] h-full bg-popover border-l border-border shadow-2xl z-10 flex flex-col p-5 overflow-y-auto space-y-5 animate-in slide-in-from-right duration-200 text-popover-foreground">
+              <div
+                ref={mobileFocus}
+                role="dialog"
+                aria-modal="true"
+                aria-label="منوی فروشگاه"
+                tabIndex={-1}
+                className="relative w-80 max-w-[85vw] h-full bg-popover border-l border-border shadow-2xl z-10 flex flex-col p-5 overflow-y-auto space-y-5 animate-in slide-in-from-right duration-200 text-popover-foreground"
+              >
                 {/* Drawer Header */}
                 <div className="flex items-center justify-between pb-3 border-b border-border">
                   <div className="flex items-center gap-2">
                     <div className="flex h-8 w-8 items-center justify-center rounded-control bg-primary text-primary-foreground font-black text-sm shadow-control">
-                      A
+                      {' '}
+                      {themeSettings?.site_name_fa?.charAt(0) || 'آ'}
                     </div>
                     <span className="font-black text-popover-foreground text-sm">
                       منوی فروشگاه{' '}

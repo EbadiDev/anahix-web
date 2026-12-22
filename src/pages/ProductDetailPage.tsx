@@ -33,6 +33,7 @@ import { PrePurchaseNoticeModal } from '../components/PrePurchaseNoticeModal'
 import { DeliveryBadge, ProductArt } from '../components/ProductIdentity'
 import { RelatedProducts } from '../components/RelatedProducts'
 import { ProductReviewsSection } from '../components/reviews/ProductReviewsSection'
+import { SaveProduct } from '../components/SavedProducts'
 import { TelegramIcon } from '../components/SocialIcons'
 import { StockAlertModal } from '../components/StockAlertModal'
 import { Badge } from '../components/ui/badge'
@@ -444,6 +445,9 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                     <ShieldCheck className="h-3.5 w-3.5 text-primary" />
                     <span>
                       {selectedPlan?.duration_text ||
+                        (selectedPlan?.duration_days
+                          ? `${toPersianDigits(selectedPlan.duration_days)} روز`
+                          : '') ||
                         (product.duration_days
                           ? `${toPersianDigits(product.duration_days)} روز`
                           : 'مشخصات اشتراک')}
@@ -452,6 +456,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                 </div>
 
                 <DeliveryBadge product={product} />
+                <SaveProduct product={product} plan={selectedPlan} />
                 {/* Custom Badges from Admin */}
                 {(() => {
                   if (!product.badges_json) return null
@@ -668,7 +673,11 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                                   )}
                                 </div>
                                 <span className="text-[11px] text-muted-foreground block mt-0.5">
-                                  مدت اعتبار: {plan.duration_text}
+                                  مدت اعتبار:{' '}
+                                  {plan.duration_text ||
+                                    (plan.duration_days
+                                      ? `${toPersianDigits(plan.duration_days)} روز`
+                                      : 'اعلام نشده')}
                                 </span>
                               </div>
                             </div>

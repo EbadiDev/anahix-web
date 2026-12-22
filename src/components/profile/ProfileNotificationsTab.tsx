@@ -25,6 +25,7 @@ import { MarkdownRenderer } from '../content/MarkdownRenderer'
 import { LoadingState } from '../vibefarsi/LoadingState'
 import { ModalCloseButton } from '../vibefarsi/ModalCloseButton'
 import { useNotification } from '../vibefarsi/NotificationContext'
+import { SearchInput } from '../vibefarsi/SearchInput'
 
 export const ProfileNotificationsTab: React.FC = () => {
   const { success, error } = useNotification()
@@ -203,14 +204,31 @@ export const ProfileNotificationsTab: React.FC = () => {
     return [...p, ...a].sort((x, y) => y.date.getTime() - x.date.getTime())
   }, [notifications, announcements, seenAnnounceIds])
 
+  const [keyword, setKeyword] = useState('')
+  const [topic, setTopic] = useState('')
+  const topics = Array.from(
+    new Set(notifications.map((n) => n.type).filter(Boolean)),
+  )
   const filteredItems = useMemo(() => {
     return unifiedList.filter((item) => {
+      if (topic && (item.kind !== 'personal' || item.data.type !== topic))
+        return false
+      const body =
+        item.kind === 'personal' ? item.data.message : item.data.content
+      if (
+        keyword.trim() &&
+        ![item.data.title, body]
+          .join(' ')
+          .toLowerCase()
+          .includes(keyword.trim().toLowerCase())
+      )
+        return false
       if (filter === 'unread') return !item.isRead
       if (filter === 'system') return item.kind === 'announcement'
       if (filter === 'personal') return item.kind === 'personal'
       return true
     })
-  }, [unifiedList, filter])
+  }, [unifiedList, filter, topic, keyword])
 
   const totalUnreadAll =
     unreadCount +
@@ -241,12 +259,11 @@ export const ProfileNotificationsTab: React.FC = () => {
               <Bell className="w-4 h-4 text-brand" />
             </div>
             <h3 className="text-base font-black text-foreground">
-              صندوق اعلان‌ها و اطلاع‌رسانی سیستم (In-App Notifications)
+              اعلان‌های حساب
             </h3>
           </div>
           <p className="text-xs text-muted-foreground mt-0.5">
-            پیام‌های تحویل سفارش، هشدارهای امنیتی سشن و تخفیف‌های خودکار باشگاه
-            مشتریان
+            پیام‌های تحویل سفارش، هشدارهای ورود و تخفیف‌های خودکار باشگاه مشتریان
           </p>
         </div>
 
@@ -262,7 +279,47 @@ export const ProfileNotificationsTab: React.FC = () => {
         )}
       </div>
 
-      {/* 2. Notifications & Announcements List */}
+      <div className="flex flex-wrap gap-2">
+        <div className="flex-1 min-w-40">
+          <SearchInput
+            value={keyword}
+            ariaLabel="جستجو در پیام‌ها"
+            placeholder="جستجو در پیام‌ها"
+            onChange={(v) => {
+              setKeyword(v)
+              setCurrentPage(1)
+            }}
+          />
+        </div>
+        {topics.length > 0 && (
+          <select
+            className="p-2 text-xs bg-card border rounded-field"
+            aria-label="موضوع اعلان"
+            value={topic}
+            onChange={(e) => {
+              setTopic(e.target.value)
+              setFilter('all')
+              setCurrentPage(1)
+            }}
+          >
+            <option value="">همه موضوع‌ها</option>
+            {topics.map((t) => (
+              <option key={t} value={t}>
+                {(
+                  {
+                    order: 'سفارش',
+                    security: 'امنیت',
+                    ticket: 'پشتیبانی',
+                    wallet: 'کیف پول',
+                    promotion: 'پیشنهادها',
+                    system: 'سامانه',
+                  } as Record<string, string>
+                )[t] ?? t}
+              </option>
+            ))}
+          </select>
+        )}
+      </div>
       <div className="rounded-surface border border-border/60 bg-card p-4 sm:p-5 shadow-surface space-y-4 duration-motion ease-motion">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-border/40">
           <div className="flex items-center gap-2">
@@ -280,6 +337,7 @@ export const ProfileNotificationsTab: React.FC = () => {
             <button
               type="button"
               onClick={() => {
+                setTopic('')
                 setFilter('all')
                 setCurrentPage(1)
               }}
@@ -294,6 +352,7 @@ export const ProfileNotificationsTab: React.FC = () => {
             <button
               type="button"
               onClick={() => {
+                setTopic('')
                 setFilter('system')
                 setCurrentPage(1)
               }}

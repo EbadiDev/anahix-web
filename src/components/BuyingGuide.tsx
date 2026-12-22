@@ -49,7 +49,7 @@ export function BuyingGuide({
         <>
           <h3 className="font-bold">مقایسهٔ پلن‌ها</h3>
           <div className="overflow-x-auto">
-            <table className="w-full text-start whitespace-nowrap">
+            <table className="w-full text-start whitespace-nowrap plan-comparison">
               <thead>
                 <tr>
                   {[
@@ -67,7 +67,11 @@ export function BuyingGuide({
               </thead>
               <tbody>
                 {product.plans.map((plan) => (
-                  <tr key={plan.id} className="border-t">
+                  <tr
+                    key={plan.id}
+                    data-selected={selected?.id === plan.id}
+                    className="border-t"
+                  >
                     <td>
                       <button
                         type="button"
@@ -78,14 +82,16 @@ export function BuyingGuide({
                         {plan.title}
                       </button>
                     </td>
-                    <td className="p-2">
+                    <td className="p-2" data-label="دوره">
                       {plan.duration_text ||
                         (plan.duration_days > 0
                           ? `${toPersianDigits(plan.duration_days)} روز`
                           : '—')}
                     </td>
-                    <td className="p-2">{formatToman(plan.price_toman)}</td>
-                    <td className="p-2">
+                    <td className="p-2" data-label="مبلغ (تومان)">
+                      {formatToman(plan.price_toman)}
+                    </td>
+                    <td className="p-2" data-label="هر ۳۰ روز (تقریبی)">
                       {plan.duration_days > 0
                         ? formatToman(
                             Math.round(
@@ -94,7 +100,9 @@ export function BuyingGuide({
                           )
                         : '—'}
                     </td>
-                    <td className="p-2">{timing(product, plan)}</td>
+                    <td className="p-2" data-label="تحویل">
+                      {timing(product, plan)}
+                    </td>
                   </tr>
                 ))}
               </tbody>

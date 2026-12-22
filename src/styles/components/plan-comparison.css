@@ -1,0 +1,39 @@
+@media (max-width: 639px) {
+  .plan-comparison,
+  .plan-comparison tbody {
+    display: block;
+    white-space: normal;
+  }
+  .plan-comparison thead {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .plan-comparison tr {
+    display: block;
+    border: var(--line) solid var(--border);
+    border-radius: var(--shape-control);
+    padding: calc(var(--padding-unit) * 2);
+    margin-block-end: calc(var(--margin-unit) * 2);
+  }
+  .plan-comparison tr[data-selected="true"] {
+    border-color: var(--brand);
+  }
+  .plan-comparison td {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--spacing);
+    overflow-wrap: anywhere;
+    flex-wrap: wrap;
+  }
+  .plan-comparison td[data-label]::before {
+    content: attr(data-label);
+    color: var(--muted-foreground);
+  }
+  .plan-comparison button {
+    width: 100%;
+    min-height: 2.75rem;
+  }
+}

@@ -17,6 +17,24 @@ await page.route('**/*', (route) => {
   const url = new URL(route.request().url())
   if (url.origin !== base) return route.abort()
   if (!url.pathname.startsWith('/api/')) return route.continue()
+  if (url.pathname === '/api/v1/products')
+    return route.fulfill({
+      json: {
+        code: 200,
+        data: [
+          {
+            slug: 'sample',
+            id: 'demo',
+            title: 'نمونه',
+            price_toman: 40000,
+            in_stock: true,
+            stock_mode: 'always_in_stock',
+            stock_count: 12,
+            available_stock: 12,
+          },
+        ],
+      },
+    })
   if (url.pathname.endsWith('/wallet/ledger'))
     return route.fulfill({
       json: {
@@ -73,6 +91,14 @@ try {
   await page.goto(base)
   await checkTheme(page, 'footer')
   await checkHeader(page, false)
+  const nav = page.getByRole('button', { name: 'باز کردن منو', exact: true })
+  await nav.click()
+  const drawer = page.getByRole('dialog', { name: 'منوی فروشگاه' })
+  await drawer.waitFor()
+  await page.keyboard.press('Tab')
+  assert.ok(await drawer.evaluate((el) => el.contains(document.activeElement)))
+  await page.keyboard.press('Escape')
+  await drawer.waitFor({ state: 'hidden' })
   await page.getByRole('button', { name: 'تغییر تم' }).first().click()
   await page.getByRole('button', { name: 'ورود', exact: true }).first().click()
   const dialog = page.getByRole('dialog').first()
@@ -106,6 +132,10 @@ try {
           amount_toman: 32000,
         },
       ]),
+    )
+    localStorage.setItem(
+      'anahix:ui:product-marks',
+      JSON.stringify([{ slug: 'sample', title: 'نمونه', price: 50000 }]),
     )
     localStorage.setItem('anahix_customer_token', 'fixture-only')
     localStorage.setItem('anahix_customer_user', JSON.stringify(user))
@@ -315,6 +345,11 @@ try {
         }
         if (id === 'wallet')
           await page.getByText('خریدهای موفق ماهانه').waitFor()
+        if (id === 'favorites')
+          await page
+            .getByText(/تومان کاهش/)
+            .first()
+            .waitFor()
         if (id === 'reviews')
           await page.getByRole('img', { name: 'امتیاز ۴ از ۵' }).waitFor()
         if (id === 'settings') {

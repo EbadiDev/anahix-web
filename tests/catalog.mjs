@@ -55,6 +55,30 @@ try {
   const annual = guide.getByRole('button', { name: 'سالانه' })
   await annual.click()
   assert.equal(await annual.getAttribute('aria-pressed'), 'true')
+  const save = page.getByRole('button', {
+    name: 'ذخیره در این مرورگر',
+    exact: true,
+  })
+  await save.click()
+  assert.equal(
+    await page.evaluate(
+      () =>
+        JSON.parse(localStorage.getItem('anahix:ui:product-marks'))[0].price,
+    ),
+    900000,
+  )
+  await page.getByRole('button', { name: 'حذف از ذخیره‌های این مرورگر' }).click()
+  assert.equal(
+    await page.evaluate(
+      () => JSON.parse(localStorage.getItem('anahix:ui:product-marks')).length,
+    ),
+    0,
+  )
+  assert.ok(
+    await guide
+      .locator('table')
+      .evaluate((t) => t.scrollWidth <= t.clientWidth + 1),
+  )
   await guide.locator('summary').click()
   await guide.getByText('دعوت به خانواده', { exact: true }).waitFor()
   assert.ok(
