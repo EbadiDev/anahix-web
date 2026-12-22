@@ -659,54 +659,6 @@ export const StorefrontPage: React.FC<StorefrontPageProps> = ({
           </ScrollReveal>
         )}
 
-        <nav
-          aria-label="مسیرهای فروشگاه"
-          className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3"
-        >
-          {[
-            {
-              to: '/category/all',
-              label: 'همه محصولات',
-              icon: ShoppingBag,
-              detail: 'فیلتر قیمت و روش تحویل',
-            },
-            {
-              to: '/offers',
-              label: 'پیشنهادهای ویژه',
-              icon: Tag,
-              detail: 'تخفیف‌های فروشگاه',
-            },
-            {
-              to: '/best-sellers',
-              label: 'پرفروش‌ها',
-              icon: Flame,
-              detail: 'انتخاب خریداران',
-            },
-            {
-              to: '/track',
-              label: 'پیگیری سفارش',
-              icon: Package,
-              detail: 'وضعیت پرداخت و تحویل',
-            },
-          ].map(({ to, label, detail, icon: Icon }) => (
-            <Link
-              key={to}
-              to={to}
-              className="group rounded-surface bg-card border border-border hover:border-brand/60 flex items-center gap-2 sm:gap-3 px-2 sm:px-4 py-3 sm:py-4 transition-colors"
-            >
-              <span className="grid place-items-center size-8 sm:size-10 rounded-control bg-muted group-hover:bg-primary group-hover:text-primary-foreground shrink-0">
-                <Icon className="size-4 sm:size-5" />
-              </span>
-              <div>
-                <span className="font-bold text-xs sm:text-sm">{label}</span>
-                <span className="hidden sm:block text-xs text-muted-foreground mt-1">
-                  {detail}
-                </span>
-              </div>
-              <ChevronLeft className="ms-auto hidden sm:block size-4 text-muted-foreground" />
-            </Link>
-          ))}
-        </nav>
         {/* ========================================================================= */}
         {/* SECTION 3: SCROLLING FESTIVAL & LIVE SALES ANNOUNCEMENT TICKER            */}
         {/* ========================================================================= */}
