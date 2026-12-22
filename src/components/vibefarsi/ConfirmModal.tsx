@@ -1,6 +1,7 @@
 import { AlertTriangle, Loader2, Trash2 } from 'lucide-react'
 import type React from 'react'
 import { createPortal } from 'react-dom'
+import { useDialogFocus } from '../../lib/useDialogFocus'
 import { ModalCloseButton } from './ModalCloseButton'
 
 interface ConfirmModalProps {
@@ -30,6 +31,7 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
   loading = false,
   icon,
 }) => {
+  const focus = useDialogFocus(isOpen)
   if (!isOpen) return null
 
   const isDanger = variant === 'danger'
@@ -37,6 +39,17 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
 
   return createPortal(
     <div
+      ref={focus}
+      role="alertdialog"
+      aria-modal="true"
+      aria-label={title}
+      tabIndex={-1}
+      onKeyDown={(e) => {
+        if (e.key === 'Escape') {
+          e.stopPropagation()
+          if (!loading) onClose()
+        }
+      }}
       className="fixed inset-0 overflow-y-auto bg-black/80 backdrop-blur-md p-3 sm:p-6 animate-in fade-in duration-200"
       style={{
         position: 'fixed',
@@ -45,13 +58,13 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
         right: 0,
         bottom: 0,
         width: '100vw',
-        height: '100vh',
+        height: '100dvh',
         zIndex: 2147483647,
       }}
       dir="rtl"
     >
       <div className="min-h-full w-full flex items-center justify-center">
-        <div className="relative w-full max-w-md my-auto overflow-hidden rounded-surface border border-border/80 bg-card p-6 shadow-overlay text-foreground animate-in zoom-in-95 space-y-5 text-right">
+        <div className="relative w-full max-w-md my-auto overflow-hidden rounded-surface border border-border/80 bg-card p-4 sm:p-6 shadow-overlay text-foreground animate-in zoom-in-95 space-y-5 text-right">
           {/* Header */}
           <div className="flex items-center justify-between pb-3 border-b border-border/60">
             <div className="flex items-center gap-2.5">
@@ -73,7 +86,7 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
                 {title}
               </h3>
             </div>
-            <ModalCloseButton onClick={onClose} size="sm" />
+            {!loading && <ModalCloseButton onClick={onClose} size="sm" />}
           </div>
 
           {/* Description */}
@@ -82,12 +95,12 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
           </p>
 
           {/* Actions */}
-          <div className="pt-2 flex items-center justify-end gap-2.5 border-t border-border/60">
+          <div className="pt-3 flex flex-wrap items-center justify-end gap-2.5 border-t border-border/60">
             <button
               type="button"
               disabled={loading}
               onClick={onClose}
-              className="h-9 px-4 rounded-control border border-border/60 bg-secondary/80 hover:bg-muted text-xs font-bold text-foreground duration-motion ease-motion active:scale-[0.98] cursor-pointer disabled:opacity-50"
+              className="min-h-11 px-3 rounded-control border border-border/60 bg-secondary/80 hover:bg-muted text-xs font-bold text-foreground duration-motion ease-motion active:scale-[0.98] cursor-pointer disabled:opacity-50"
             >
               {cancelText}
             </button>
@@ -96,7 +109,7 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
               type="button"
               disabled={loading}
               onClick={onConfirm}
-              className={`h-9 px-4 rounded-control font-black text-xs duration-motion ease-motion active:scale-[0.98] shadow-control flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50 ${
+              className={`min-h-11 px-3 rounded-control font-black text-xs duration-motion ease-motion active:scale-[0.98] shadow-control flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50 ${
                 isDanger
                   ? 'bg-rose-600 hover:bg-rose-700 text-white'
                   : 'bg-primary hover:bg-primary-hover text-primary-foreground'

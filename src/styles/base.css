@@ -22,3 +22,28 @@
   outline: 2px solid var(--ring);
   outline-offset: 3px;
 }
+
+@layer base {
+  :where(main, [role="dialog"], [role="alertdialog"])
+    :where(h1, h2, h3, h4, p, dd) {
+    overflow-wrap: anywhere;
+  }
+  :where(main, [role="dialog"], [role="alertdialog"])
+    :where(input, textarea, select) {
+    min-inline-size: 0;
+    max-inline-size: 100%;
+  }
+  :where(main, [role="dialog"], [role="alertdialog"])
+    :where(button, a, summary, select):not(:disabled) {
+    cursor: pointer;
+  }
+  :where(button, input, select, textarea):disabled {
+    cursor: not-allowed;
+  }
+  @media (max-width: 639px) {
+    :where(main, [role="dialog"], [role="alertdialog"])
+      :where(button[type="submit"], summary) {
+      min-block-size: 2.75rem;
+    }
+  }
+}

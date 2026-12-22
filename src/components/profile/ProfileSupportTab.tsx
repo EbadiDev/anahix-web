@@ -26,18 +26,19 @@ import type {
   Order,
   ThemeSettings,
   TicketAttachment,
-  TicketDetailResponse,
   TicketItem,
   TicketPriorityType,
   VirtualNumberOrder,
 } from '../../types'
 import { formatToman, toPersianDigits } from '../../utils/formatters'
+import { departments } from '../support/departments'
 import {
   getStatusBadge,
   states,
   type TicketFilter,
   TicketFilters,
 } from '../support/TicketStates'
+import { useTicketThread } from '../support/useTicketThread'
 import { Button } from '../ui/button'
 import { Input } from '../ui/input'
 import { ConfirmModal } from '../vibefarsi/ConfirmModal'
@@ -52,16 +53,7 @@ interface ProfileSupportTabProps {
   virtualOrders: VirtualNumberOrder[]
 }
 
-const DEPARTMENTS = [
-  { id: 'ai_accounts', label: 'اکانت‌های هوش مصنوعی (ChatGPT, Claude, Gemini)' },
-  {
-    id: 'license_support',
-    label: 'لایسنس و خطای فعال‌سازی اکانت شخصی دستی اپراتور',
-  },
-  { id: 'virtual_numbers', label: 'شماره‌های مجازی و دریافت پیامک (5SIM)' },
-  { id: 'billing', label: 'امور مالی، شارژ کیف پول و تراکنش‌ها' },
-  { id: 'general', label: 'مشاوره خرید، سوالات عمومی و پیگیری' },
-]
+const DEPARTMENTS = departments
 
 const PRIORITIES: { id: TicketPriorityType; label: string; color: string }[] = [
   { id: 'low', label: 'کم', color: 'bg-slate-400' },
@@ -132,10 +124,14 @@ export const ProfileSupportTab: React.FC<ProfileSupportTabProps> = ({
 
   // Active detail modal state
   const [activeTicketId, setActiveTicketId] = useState<string | null>(null)
-  const [ticketDetail, setTicketDetail] = useState<TicketDetailResponse | null>(
-    null,
-  )
-  const [loadingDetail, setLoadingDetail] = useState<boolean>(false)
+  const {
+    ticketDetail,
+    loadingDetail,
+    dialogRef,
+    close,
+    prompts,
+    load: loadTicketDetail,
+  } = useTicketThread(activeTicketId, false)
   const [replyText, setReplyText] = useState('')
   const [replyAttachments, setReplyAttachments] = useState<TicketAttachment[]>(
     [],
@@ -233,60 +229,47 @@ export const ProfileSupportTab: React.FC<ProfileSupportTabProps> = ({
     loadTickets()
   }, [loadTickets])
 
-  // 2. Fetch ticket detail when active
-  const loadTicketDetail = useCallback(
-    async (ticketId: string, quiet = false) => {
-      if (!quiet) setLoadingDetail(true)
-      try {
-        const detail = await apiService.getTicketDetail(ticketId)
-        setTicketDetail(detail)
-        setReplyNotifySMS(Boolean(detail.ticket.notify_via_sms))
-        if (detail.ticket.satisfaction_rating) {
-          setRatingVal(detail.ticket.satisfaction_rating)
-          setRatingComment(detail.ticket.satisfaction_comment || '')
-          setRatedSuccess(true)
-        } else {
-          setRatedSuccess(false)
-        }
-      } catch (err: any) {
-        console.error('Error fetching ticket detail:', err)
-      } finally {
-        if (!quiet) setLoadingDetail(false)
-      }
-    },
-    [],
-  )
-
-  const handleToggleReplyNotifySMS = async (val: boolean) => {
-    setReplyNotifySMS(val)
-    if (ticketDetail) {
-      setTicketDetail({
-        ...ticketDetail,
-        ticket: { ...ticketDetail.ticket, notify_via_sms: val },
-      })
+  useEffect(() => {
+    if (!activeTicketId) {
+      setReplyText('')
+      setReplyAttachments([])
+      setRatingVal(5)
+      setRatingComment('')
+      setRatedSuccess(false)
+    }
+  }, [activeTicketId])
+  const dismissThread = () => setActiveTicketId(null)
+  function closeThread() {
+    if (!sendingReply && !isUploadingReplyAtt)
+      close(!!replyText.trim() || !!replyAttachments.length, dismissThread)
+  }
+  const [updatingSms, setUpdatingSms] = useState(false)
+  useEffect(() => {
+    if (!ticketDetail) return
+    setReplyNotifySMS(Boolean(ticketDetail.ticket.notify_via_sms))
+    const rating = ticketDetail.ticket.satisfaction_rating
+    if (rating) {
+      setRatingVal(rating)
+      setRatingComment(ticketDetail.ticket.satisfaction_comment || '')
+    }
+    setRatedSuccess(!!rating)
+  }, [ticketDetail])
+  async function handleToggleReplyNotifySMS(val: boolean) {
+    if (!ticketDetail || updatingSms) return
+    const id = ticketDetail.ticket.id
+    setUpdatingSms(true)
+    try {
+      await apiService.updateTicketNotifications(id, val)
       setTickets((prev) =>
-        prev.map((t) =>
-          t.id === ticketDetail.ticket.id ? { ...t, notify_via_sms: val } : t,
-        ),
+        prev.map((t) => (t.id === id ? { ...t, notify_via_sms: val } : t)),
       )
-      try {
-        await apiService.updateTicketNotifications(ticketDetail.ticket.id, val)
-      } catch (err) {
-        console.error('Failed to sync notification settings:', err)
-      }
+      await loadTicketDetail(id, true)
+    } catch {
+      notifyError('ذخیره انجام نشد', 'تنظیم پیامک تغییر نکرد.')
+    } finally {
+      setUpdatingSms(false)
     }
   }
-
-  useEffect(() => {
-    if (activeTicketId) {
-      loadTicketDetail(activeTicketId)
-      const interval = setInterval(() => {
-        loadTicketDetail(activeTicketId, true)
-      }, 12000)
-      return () => clearInterval(interval)
-    }
-    setTicketDetail(null)
-  }, [activeTicketId, loadTicketDetail])
 
   useEffect(() => {
     if (ticketDetail) {
@@ -370,6 +353,14 @@ export const ProfileSupportTab: React.FC<ProfileSupportTabProps> = ({
 
   // Submit Reply
   const handleSendReply = async () => {
+    if (
+      sendingReply ||
+      isUploadingReplyAtt ||
+      updatingSms ||
+      ticketDetail?.ticket.id !== activeTicketId ||
+      ticketDetail?.ticket.status === 'closed'
+    )
+      return
     if ((!replyText.trim() && replyAttachments.length === 0) || !activeTicketId)
       return
 
@@ -466,7 +457,7 @@ export const ProfileSupportTab: React.FC<ProfileSupportTabProps> = ({
 
   const getDepartmentLabel = (deptKey: string) => {
     const found = DEPARTMENTS.find((d) => d.id === deptKey)
-    return found ? found.label.split('(')[0].trim() : deptKey
+    return found?.label ?? 'پشتیبانی'
   }
 
   return (
@@ -602,7 +593,7 @@ export const ProfileSupportTab: React.FC<ProfileSupportTabProps> = ({
 
                   <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-muted-foreground">
                     <span className="font-medium text-foreground">
-                      دپارتمان: {getDepartmentLabel(ticket.department)}
+                      بخش: {getDepartmentLabel(ticket.department)}
                     </span>
                     {ticket.related_order_no && (
                       <>
@@ -701,16 +692,22 @@ export const ProfileSupportTab: React.FC<ProfileSupportTabProps> = ({
       )}
 
       {/* 4. Ticket Conversation Thread Modal */}
+      {prompts(dismissThread)}
       {activeTicketId &&
         ticketDetail &&
         createPortal(
           <div
+            ref={dialogRef}
+            tabIndex={-1}
+            role="dialog"
+            aria-modal="true"
+            aria-label="گفت‌وگوی پشتیبانی"
             className="fixed inset-0 z-[99999] overflow-y-auto bg-black/75 backdrop-blur-md p-2 sm:p-4 animate-in fade-in"
             style={{ top: 0, left: 0, right: 0, bottom: 0 }}
             dir="rtl"
           >
             <div className="min-h-full w-full flex items-start sm:items-center justify-center">
-              <div className="w-full max-w-2xl my-auto bg-card text-card-foreground rounded-surface border border-border/80 shadow-overlay overflow-hidden flex flex-col h-[90vh] max-h-[800px] animate-in zoom-in-95">
+              <div className="w-full max-w-2xl my-auto bg-card text-card-foreground rounded-surface border border-border/80 shadow-overlay flex flex-col h-[90dvh] overflow-y-auto max-h-[800px] animate-in zoom-in-95">
                 {/* Modal Header */}
                 <div className="p-4 sm:p-5 border-b border-border/60 bg-card flex items-center justify-between gap-3">
                   <div className="min-w-0">
@@ -726,7 +723,7 @@ export const ProfileSupportTab: React.FC<ProfileSupportTabProps> = ({
 
                     <div className="flex items-center gap-2 text-[11px] text-muted-foreground mt-1 flex-wrap">
                       <span>
-                        دپارتمان:{' '}
+                        بخش:{' '}
                         {getDepartmentLabel(ticketDetail.ticket.department)}
                       </span>
                       {ticketDetail.ticket.related_order_no && (
@@ -770,10 +767,7 @@ export const ProfileSupportTab: React.FC<ProfileSupportTabProps> = ({
                       </button>
                     )}
 
-                    <ModalCloseButton
-                      onClick={() => setActiveTicketId(null)}
-                      size="sm"
-                    />
+                    <ModalCloseButton onClick={closeThread} size="sm" />
                   </div>
                 </div>
 
@@ -813,12 +807,19 @@ export const ProfileSupportTab: React.FC<ProfileSupportTabProps> = ({
                 )}
 
                 {/* Conversation Messages Container */}
-                <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4 bg-muted/20">
+                <div className="min-h-32 flex-1 overflow-y-auto p-3 sm:p-5 space-y-4 bg-muted/20 [overflow-wrap:anywhere]">
                   {loadingDetail ? (
                     <LoadingState
                       message="در حال بارگذاری سابقه پیام‌ها..."
                       size="sm"
                     />
+                  ) : !ticketDetail.messages.length ? (
+                    <p
+                      role="status"
+                      className="text-xs text-muted-foreground text-center py-6"
+                    >
+                      پیامی برای نمایش وجود ندارد.
+                    </p>
                   ) : (
                     ticketDetail.messages.map((msg) => {
                       const isUser = msg.sender_type === 'customer'
@@ -1066,12 +1067,17 @@ export const ProfileSupportTab: React.FC<ProfileSupportTabProps> = ({
                       </button>
 
                       <textarea
+                        disabled={sendingReply}
                         rows={1}
                         placeholder="پاسخ خود را بنویسید (Shift+Enter سطر بعد، Enter ارسال سریع)..."
                         value={replyText}
                         onChange={(e) => setReplyText(e.target.value)}
                         onKeyDown={(e) => {
-                          if (e.key === 'Enter' && !e.shiftKey) {
+                          if (
+                            e.key === 'Enter' &&
+                            !e.shiftKey &&
+                            !e.nativeEvent.isComposing
+                          ) {
                             e.preventDefault()
                             handleSendReply()
                           }
@@ -1085,7 +1091,7 @@ export const ProfileSupportTab: React.FC<ProfileSupportTabProps> = ({
                           )
                         }
                         aria-label="پاسخ به تیکت"
-                        className="min-h-[40px] max-h-32 py-2 text-xs sm:text-sm rounded-field flex-1 border border-border/60 bg-muted/20 px-3 text-foreground outline-none focus:border-brand transition-colors font-sans leading-relaxed resize-none"
+                        className="min-w-0 min-h-[40px] max-h-32 py-2 text-xs sm:text-sm rounded-field flex-1 border border-border/60 bg-muted/20 px-3 text-foreground outline-none focus:border-brand transition-colors font-sans leading-relaxed resize-none"
                       />
 
                       <button
@@ -1108,6 +1114,7 @@ export const ProfileSupportTab: React.FC<ProfileSupportTabProps> = ({
                         <div className="flex items-center gap-2 select-none">
                           <ToggleSwitch
                             size="sm"
+                            disabled={updatingSms}
                             checked={replyNotifySMS}
                             onChange={handleToggleReplyNotifySMS}
                             ariaLabel="ارسال پیامک با دریافت پاسخ جدید"

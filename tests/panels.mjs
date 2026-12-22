@@ -67,6 +67,30 @@ await page.route('**/*', (route) => {
         ],
       },
     })
+  if (url.pathname.startsWith('/api/v1/tickets')) {
+    const items = ['first', 'second', 'closed'].map((id) => ({
+      id,
+      ticket_number: id,
+      subject: `سؤال ${id}`,
+      status: id === 'closed' ? 'closed' : 'awaiting_admin',
+      department: 'general',
+      priority: 'medium',
+      created_at: '2026-01-01T12:00:00Z',
+      messages_count: 0,
+    }))
+    return route.fulfill({
+      json: {
+        code: 200,
+        data:
+          url.pathname === '/api/v1/tickets'
+            ? items
+            : {
+                ticket: items.find((t) => url.pathname.endsWith(t.id)),
+                messages: [],
+              },
+      },
+    })
+  }
   if (url.pathname === '/api/v1/products')
     return route.fulfill({
       json: {
@@ -490,7 +514,32 @@ try {
           await page.getByText('ثبت وضعیت انجام نشد', { exact: true }).waitFor()
           await inbox.getByText('جدید', { exact: true }).waitFor()
         }
-        if (id === 'support') await shot('tickets')
+        if (id === 'support') {
+          await shot('tickets')
+          const dialog = page.getByRole('dialog', { name: 'گفت‌وگوی پشتیبانی' })
+          const close = dialog.getByRole('button', { name: 'بستن پنجره' })
+          const response = dialog.getByLabel('پاسخ به تیکت')
+          for (const key of ['first', 'second', 'closed']) {
+            await page
+              .getByRole('button', { name: `مشاهده گفتگو درباره سؤال ${key}` })
+              .click()
+            await dialog.waitFor()
+            await dialog.getByText('پیامی برای نمایش وجود ندارد.').waitFor()
+            if (key === 'closed') assert.equal(await response.count(), 0)
+            else assert.equal(await response.inputValue(), '')
+            if (key === 'first') {
+              await response.fill('draft')
+              await close.click()
+              await page.keyboard.press('Escape')
+              assert.equal(await response.inputValue(), 'draft')
+              await shot('thread')
+            }
+            await close.click()
+            if (key === 'first')
+              await page.getByRole('button', { name: 'حذف و بستن' }).click()
+            await dialog.waitFor({ state: 'hidden' })
+          }
+        }
         if (id === 'settings') {
           const logout = page.getByRole('button', {
             name: 'خروج از حساب',

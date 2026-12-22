@@ -32,12 +32,12 @@ import {
 import type {
   AdminTicketStats,
   TicketAttachment,
-  TicketDetailResponse,
   TicketItem,
   TicketPriorityType,
   TicketStatusType,
 } from '../../types'
 import { toPersianDigits } from '../../utils/formatters'
+import { departments } from '../support/departments'
 import {
   getStatusBadge,
   states,
@@ -45,6 +45,7 @@ import {
   type TicketFilter,
   TicketFilters,
 } from '../support/TicketStates'
+import { useTicketThread } from '../support/useTicketThread'
 import { Button } from '../ui/button'
 import { ConfirmModal } from '../vibefarsi/ConfirmModal'
 import { ModalCloseButton } from '../vibefarsi/ModalCloseButton'
@@ -59,17 +60,7 @@ interface AdminTicketsViewProps {
   refreshTrigger?: number
 }
 
-const DEPARTMENTS = [
-  { id: 'all', label: 'همه دپارتمان‌ها' },
-  { id: 'ai_accounts', label: 'اکانت‌های هوش مصنوعی (ChatGPT, Claude, Gemini)' },
-  {
-    id: 'license_support',
-    label: 'لایسنس و خطای فعال‌سازی اکانت شخصی دستی اپراتور',
-  },
-  { id: 'virtual_numbers', label: 'شماره‌های مجازی و دریافت پیامک (5SIM)' },
-  { id: 'billing', label: 'امور مالی، شارژ کیف پول و تراکنش‌ها' },
-  { id: 'general', label: 'مشاوره خرید، سوالات عمومی و پیگیری' },
-]
+const DEPARTMENTS = [{ id: 'all', label: 'همه بخش‌ها' }, ...departments]
 
 const PRIORITIES: { id: string; label: string; color: string }[] = [
   { id: 'all', label: 'همه اولویت‌ها', color: 'bg-slate-400' },
@@ -118,10 +109,14 @@ export const AdminTicketsView: React.FC<AdminTicketsViewProps> = ({
 
   // Active Ticket Detail & Workbench
   const [activeTicketId, setActiveTicketId] = useState<string | null>(null)
-  const [ticketDetail, setTicketDetail] = useState<TicketDetailResponse | null>(
-    null,
-  )
-  const [loadingDetail, setLoadingDetail] = useState<boolean>(false)
+  const {
+    ticketDetail,
+    loadingDetail,
+    dialogRef,
+    close,
+    prompts,
+    load: fetchTicketDetail,
+  } = useTicketThread(activeTicketId, true)
 
   // Reply Form State
   const [replyText, setReplyText] = useState('')
@@ -233,32 +228,20 @@ export const AdminTicketsView: React.FC<AdminTicketsViewProps> = ({
     return () => clearInterval(timer)
   }, [fetchTickets])
 
-  // Load active ticket detail
-  const fetchTicketDetail = useCallback(
-    async (ticketId: string, quiet = false) => {
-      if (!quiet) setLoadingDetail(true)
-      try {
-        const detail = await apiService.getAdminTicketDetail(ticketId)
-        setTicketDetail(detail)
-      } catch (err: any) {
-        console.error('Error fetching admin ticket detail:', err)
-      } finally {
-        if (!quiet) setLoadingDetail(false)
-      }
-    },
-    [],
-  )
-
   useEffect(() => {
-    if (activeTicketId) {
-      fetchTicketDetail(activeTicketId)
-      const interval = setInterval(() => {
-        fetchTicketDetail(activeTicketId, true)
-      }, 10000)
-      return () => clearInterval(interval)
+    if (!activeTicketId) {
+      setReplyText('')
+      setReplyAttachments([])
+      setIsInternalNote(false)
+      setNotifySMS(true)
+      setNotifyEmail(true)
     }
-    setTicketDetail(null)
-  }, [activeTicketId, fetchTicketDetail])
+  }, [activeTicketId])
+  const dismissThread = () => setActiveTicketId(null)
+  function closeThread() {
+    if (!sendingReply && !isUploadingAtt)
+      close(!!replyText.trim() || !!replyAttachments.length, dismissThread)
+  }
 
   useEffect(() => {
     if (ticketDetail) {
@@ -300,6 +283,12 @@ export const AdminTicketsView: React.FC<AdminTicketsViewProps> = ({
 
   // Send Admin Reply
   const handleSendReply = async () => {
+    if (
+      sendingReply ||
+      isUploadingAtt ||
+      ticketDetail?.ticket.id !== activeTicketId
+    )
+      return
     if ((!replyText.trim() && replyAttachments.length === 0) || !activeTicketId)
       return
 
@@ -640,7 +629,7 @@ export const AdminTicketsView: React.FC<AdminTicketsViewProps> = ({
                           DEPARTMENTS.find((d) => d.id === t.department)?.label
                         }
                       >
-                        دپارتمان:{' '}
+                        بخش:{' '}
                         {DEPARTMENTS.find(
                           (d) => d.id === t.department,
                         )?.label.split('(')[0] || t.department}
@@ -796,10 +785,16 @@ export const AdminTicketsView: React.FC<AdminTicketsViewProps> = ({
       )}
 
       {/* 5. Ticket Conversation & Reply Workbench Modal */}
+      {prompts(dismissThread)}
       {activeTicketId &&
         ticketDetail &&
         createPortal(
           <div
+            ref={dialogRef}
+            tabIndex={-1}
+            role="dialog"
+            aria-modal="true"
+            aria-label="گفت‌وگوی پشتیبانی"
             className="admin-overlay fixed inset-0 overflow-y-auto bg-black/80 backdrop-blur-md p-2 sm:p-4 animate-in fade-in"
             style={{
               position: 'fixed',
@@ -814,7 +809,7 @@ export const AdminTicketsView: React.FC<AdminTicketsViewProps> = ({
             dir="rtl"
           >
             <div className="min-h-full w-full flex items-start sm:items-center justify-center">
-              <div className="w-full max-w-4xl my-auto bg-card text-card-foreground rounded-surface border border-border/80 shadow-overlay overflow-hidden flex flex-col h-[92vh] max-h-[850px] animate-in zoom-in-95 duration-200">
+              <div className="w-full max-w-4xl my-auto bg-card text-card-foreground rounded-surface border border-border/80 shadow-overlay flex flex-col h-[92dvh] overflow-y-auto max-h-[850px] animate-in zoom-in-95 duration-200">
                 {/* Modal Header */}
                 <div className="p-4 sm:p-5 border-b border-border/60 bg-muted/30 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shrink-0">
                   <div className="min-w-0 space-y-1">
@@ -885,10 +880,7 @@ export const AdminTicketsView: React.FC<AdminTicketsViewProps> = ({
                       <option value="urgent">فوری</option>
                     </select>
 
-                    <ModalCloseButton
-                      onClick={() => setActiveTicketId(null)}
-                      size="sm"
-                    />
+                    <ModalCloseButton onClick={closeThread} size="sm" />
                   </div>
                 </div>
                 <p className="px-4 py-2 text-xs leading-5 text-muted-foreground border-b bg-muted/40">
@@ -941,12 +933,19 @@ export const AdminTicketsView: React.FC<AdminTicketsViewProps> = ({
                 )}
 
                 {/* Conversation History */}
-                <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4 bg-muted/20">
+                <div className="min-h-32 flex-1 overflow-y-auto p-3 sm:p-5 space-y-4 bg-muted/20 [overflow-wrap:anywhere]">
                   {loadingDetail ? (
                     <div className="py-16 text-center text-xs text-muted-foreground">
                       <RefreshCw className="w-6 h-6 text-brand animate-spin mx-auto mb-2" />
                       در حال واکشی پیام‌ها...
                     </div>
+                  ) : !ticketDetail.messages.length ? (
+                    <p
+                      role="status"
+                      className="text-xs text-muted-foreground text-center py-6"
+                    >
+                      پیامی برای نمایش وجود ندارد.
+                    </p>
                   ) : (
                     ticketDetail.messages.map((msg) => {
                       const isUser = msg.sender_type === 'customer'
@@ -1111,7 +1110,19 @@ export const AdminTicketsView: React.FC<AdminTicketsViewProps> = ({
                     <div className="flex items-center gap-2">
                       <button
                         type="button"
-                        onClick={() => setIsInternalNote(false)}
+                        onClick={() => {
+                          if (
+                            isInternalNote &&
+                            (replyText.trim() || replyAttachments.length)
+                          ) {
+                            notifyError(
+                              'یادداشت خصوصی',
+                              'قبل از تغییر به پاسخ عمومی، متن و پیوست یادداشت را پاک یا ثبت کنید.',
+                            )
+                            return
+                          }
+                          setIsInternalNote(false)
+                        }}
                         className={`h-8 px-3.5 rounded-control font-black text-xs transition-all flex items-center gap-1.5 shadow-control cursor-pointer duration-motion active:scale-[0.98] ${
                           !isInternalNote
                             ? 'bg-primary text-primary-foreground'
@@ -1199,6 +1210,10 @@ export const AdminTicketsView: React.FC<AdminTicketsViewProps> = ({
                   {/* Multiline Textarea Input Area */}
                   <div className="space-y-2">
                     <textarea
+                      disabled={sendingReply}
+                      aria-label={
+                        isInternalNote ? 'یادداشت داخلی' : 'پاسخ به مشتری'
+                      }
                       rows={2}
                       placeholder={
                         isInternalNote
@@ -1208,7 +1223,11 @@ export const AdminTicketsView: React.FC<AdminTicketsViewProps> = ({
                       value={replyText}
                       onChange={(e) => setReplyText(e.target.value)}
                       onKeyDown={(e) => {
-                        if (e.key === 'Enter' && !e.shiftKey) {
+                        if (
+                          e.key === 'Enter' &&
+                          !e.shiftKey &&
+                          !e.nativeEvent.isComposing
+                        ) {
                           e.preventDefault()
                           handleSendReply()
                         }
