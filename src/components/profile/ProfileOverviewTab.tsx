@@ -1,8 +1,10 @@
 import { ArrowLeft, Package, Radio, ShoppingCart, Wallet } from 'lucide-react'
 import type React from 'react'
+import { Link } from 'react-router-dom'
 import type { CustomerProfile, Order, VirtualNumberOrder } from '../../types'
 import { formatToman, toPersianDigits } from '../../utils/formatters'
 import { Balance } from './AccountTools'
+import { Upcoming } from './Expiry'
 
 interface ProfileOverviewTabProps {
   customer: CustomerProfile
@@ -34,13 +36,12 @@ export const ProfileOverviewTab: React.FC<ProfileOverviewTabProps> = ({
   return (
     <div className="space-y-5">
       {action && (
-        <button
-          type="button"
-          onClick={() => onSelectTab('orders')}
-          className="w-full text-start p-4 rounded-surface border border-brand/40 bg-brand/10 text-sm"
+        <Link
+          to={`/track?order_no=${encodeURIComponent(action.order_no)}`}
+          className="block w-full text-start p-4 rounded-surface border border-brand/40 bg-brand/10 text-sm"
         >
           برای تکمیل سفارش {action.product_title} کد تأیید را وارد کنید ←
-        </button>
+        </Link>
       )}
       <section className="rounded-surface border border-border bg-card shadow-surface overflow-hidden">
         <div className="flex flex-wrap gap-4 items-center justify-between p-5 sm:p-7">
@@ -118,6 +119,11 @@ export const ProfileOverviewTab: React.FC<ProfileOverviewTabProps> = ({
           </button>
         ))}
       </div>
+      <Upcoming
+        userId={customer.id}
+        orders={completedOrders}
+        open={() => onSelectTab('products')}
+      />
       <section className="p-5 rounded-surface border border-border bg-card">
         <div className="flex justify-between items-center">
           <h2 className="text-sm font-bold">آخرین سفارش‌ها</h2>
@@ -143,10 +149,9 @@ export const ProfileOverviewTab: React.FC<ProfileOverviewTabProps> = ({
           </div>
         )}
         {orders.slice(0, 5).map((o) => (
-          <button
-            type="button"
+          <Link
             key={o.order_no}
-            onClick={() => onSelectTab('orders')}
+            to={`/track?order_no=${encodeURIComponent(o.order_no)}`}
             className="w-full text-start py-4 border-t border-border flex items-center justify-between gap-4 text-xs"
           >
             <div className="min-w-0">
@@ -159,7 +164,7 @@ export const ProfileOverviewTab: React.FC<ProfileOverviewTabProps> = ({
             <span className="shrink-0">
               {formatToman(o.amount_toman)} تومان
             </span>
-          </button>
+          </Link>
         ))}
       </section>
     </div>

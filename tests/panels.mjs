@@ -205,6 +205,16 @@ try {
         )
         if (overflow > 1) errors.push({ title, overflow })
         await page.setViewportSize({ width: 1280, height: 800 })
+        if (page.url().includes('tab=settings')) {
+          await page.setViewportSize({ width: 320, height: 740 })
+          const selector = page
+            .getByLabel('بخش تنظیمات', { exact: false })
+            .filter({ visible: true })
+            .first()
+          await selector.selectOption('auth')
+          await selector.selectOption('branding-seo')
+          await page.setViewportSize({ width: 1280, height: 800 })
+        }
         if (page.url().includes('tab=calendar')) {
           const label = page.getByText(/^رویدادهای روز /).first()
           const day = await label.innerText()
@@ -274,6 +284,16 @@ try {
           await page.setViewportSize({ width: 390, height: 780 })
           await editor.getByText('پیش‌نمایش کارت محصول', { exact: true }).click()
           await editor.locator('[inert]').waitFor()
+          for (const toast of await page
+            .getByRole('button', { name: 'بستن اعلان' })
+            .all()) {
+            if (await toast.isVisible())
+              assert.ok(
+                await toast.evaluate(
+                  (el) => el.getBoundingClientRect().left >= 0,
+                ),
+              )
+          }
           await shot('editor')
           await editor.getByText('۲. شیوه تحویل و اتصال به ربات').click()
           const linkButton = editor.getByRole('button', {
@@ -342,6 +362,30 @@ try {
             .getByRole('button')
             .first()
             .click()
+        }
+        if (id === 'products') {
+          await page
+            .getByText(/ثبت تاریخ پایان اشتراک/)
+            .first()
+            .click()
+          const date = await page.evaluate(() =>
+            new Intl.DateTimeFormat('sv-SE', {
+              timeZone: 'Asia/Tehran',
+              year: 'numeric',
+              month: '2-digit',
+              day: '2-digit',
+            }).format(new Date()),
+          )
+          await page.locator('input[type=date]').first().fill(date)
+          await page.getByText(/پایان اشتراک امروز/).waitFor()
+          await page.getByText('جزئیات تحویل', { exact: true }).first().click()
+          await page.getByRole('dialog', { name: 'جزئیات تحویل' }).waitFor()
+          await page.keyboard.press('Escape')
+          await tabs.selectOption('overview')
+          await page.getByText('پایان اشتراک در ۷ روز آینده').waitFor()
+          await tabs.selectOption('products')
+          await page.getByText(/پایان اشتراک امروز/).click()
+          await page.getByText('حذف تاریخ', { exact: true }).click()
         }
         if (id === 'wallet')
           await page.getByText('خریدهای موفق ماهانه').waitFor()

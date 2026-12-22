@@ -139,14 +139,10 @@ const NotificationContainer: React.FC<{
   return (
     <div
       dir="rtl"
-      className="fixed top-4 right-4 z-[2147483647] flex flex-col gap-2.5 max-w-sm w-full pointer-events-none p-2 sm:p-0"
+      className="fixed top-3 right-3 sm:top-4 sm:right-4 z-[2147483647] flex flex-col gap-2.5 max-w-sm w-[calc(100%-1.5rem)] pointer-events-none"
     >
       {notifications.map((item) => (
-        <ToastItem
-          key={item.id}
-          item={item}
-          onDismiss={() => onRemove(item.id)}
-        />
+        <ToastItem key={item.id} item={item} onDismiss={onRemove} />
       ))}
     </div>
   )
@@ -154,14 +150,14 @@ const NotificationContainer: React.FC<{
 
 const ToastItem: React.FC<{
   item: NotificationItem
-  onDismiss: () => void
+  onDismiss: (id: string) => void
 }> = ({ item, onDismiss }) => {
   useEffect(() => {
     const timer = setTimeout(() => {
-      onDismiss()
+      onDismiss(item.id)
     }, item.duration || 4000)
     return () => clearTimeout(timer)
-  }, [item.duration, onDismiss])
+  }, [item.id, item.duration, onDismiss])
 
   const getIcon = () => {
     switch (item.type) {
@@ -195,6 +191,7 @@ const ToastItem: React.FC<{
 
   return (
     <div
+      role={item.type === 'error' ? 'alert' : 'status'}
       className={`pointer-events-auto flex items-start gap-3 rounded-surface border p-4 shadow-overlay transition-all duration-motion ease-motion animate-fade-in-up ${getBorderColor()}`}
     >
       {item.image ? (
@@ -209,7 +206,7 @@ const ToastItem: React.FC<{
         </div>
       )}
 
-      <div className="flex-1 space-y-0.5 text-right">
+      <div className="flex-1 min-w-0 [overflow-wrap:anywhere] space-y-0.5 text-right">
         <h4 className="text-xs sm:text-sm font-black text-foreground leading-tight">
           {item.title}
         </h4>
@@ -223,7 +220,7 @@ const ToastItem: React.FC<{
             type="button"
             onClick={() => {
               window.dispatchEvent(new CustomEvent('anahix:cart:open'))
-              onDismiss()
+              onDismiss(item.id)
             }}
             className="mt-2 h-7 px-3 rounded-control bg-primary hover:bg-primary-hover text-primary-foreground font-black text-[11px] flex items-center gap-1.5 duration-motion active:scale-95 shadow-control cursor-pointer"
           >
@@ -235,7 +232,7 @@ const ToastItem: React.FC<{
 
       <button
         type="button"
-        onClick={onDismiss}
+        onClick={() => onDismiss(item.id)}
         className="p-1 text-muted-foreground hover:text-foreground transition-colors rounded-control hover:bg-muted duration-motion ease-motion cursor-pointer"
         aria-label="بستن اعلان"
       >

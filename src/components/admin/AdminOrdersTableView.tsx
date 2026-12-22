@@ -10,7 +10,7 @@ import {
   Tag,
 } from 'lucide-react'
 import type React from 'react'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { usePreference } from '../../hooks/usePreference'
 import { apiService } from '../../services/api'
@@ -116,7 +116,9 @@ export const AdminOrdersTableView: React.FC = () => {
   }
 
   // Fetch orders
+  const requestId = useRef(0)
   const loadOrders = async () => {
+    const id = ++requestId.current
     setLoading(true)
     try {
       const res = await apiService.getAdminAllOrders({
@@ -129,11 +131,12 @@ export const AdminOrdersTableView: React.FC = () => {
         page,
         page_size: 20,
       })
-      setData(res)
+      if (id === requestId.current) setData(res)
     } catch (err: any) {
-      showToast('error', err.message || 'خطا در بارگذاری سفارشات')
+      if (id === requestId.current)
+        showToast('error', err.message || 'خطا در بارگذاری سفارشات')
     } finally {
-      setLoading(false)
+      if (id === requestId.current) setLoading(false)
     }
   }
 
@@ -143,8 +146,8 @@ export const AdminOrdersTableView: React.FC = () => {
 
   const handleSearchSubmit = (val?: string) => {
     setPage(1)
+    if (page === 1 && (val === undefined || val === search)) void loadOrders()
     if (val !== undefined) setSearch(val)
-    loadOrders()
   }
 
   // Open Status Changer Modal

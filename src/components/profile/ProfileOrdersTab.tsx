@@ -16,6 +16,7 @@ import type React from 'react'
 import { useMemo, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Link } from 'react-router-dom'
+import { useDialogFocus } from '../../lib/useDialogFocus'
 import type { CustomerProfile, Order, VirtualNumberOrder } from '../../types'
 import { formatToman, toPersianDigits } from '../../utils/formatters'
 import { OfficialInvoiceModal } from '../invoice/OfficialInvoiceModal'
@@ -48,6 +49,7 @@ export const ProfileOrdersTab: React.FC<ProfileOrdersTabProps> = ({
   const [activeFilter, setActiveFilter] = useState<OrderFilterType>('all')
   const [searchQuery, setSearchQuery] = useState('')
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null)
+  const detailRef = useDialogFocus(!!selectedOrder)
   const [copiedKey, setCopiedKey] = useState('')
   const [reviewOrder, setReviewOrder] = useState<Order | null>(null)
   const [invoiceOrder, setInvoiceOrder] = useState<Order | null>(null)
@@ -531,6 +533,14 @@ export const ProfileOrdersTab: React.FC<ProfileOrdersTabProps> = ({
       {selectedOrder &&
         createPortal(
           <div
+            ref={detailRef}
+            role="dialog"
+            aria-modal="true"
+            aria-label="جزئیات سفارش"
+            tabIndex={-1}
+            onKeyDown={(e) => {
+              if (e.key === 'Escape') setSelectedOrder(null)
+            }}
             className="fixed inset-0 overflow-y-auto bg-black/80 backdrop-blur-md p-3 sm:p-6 animate-in fade-in"
             style={{
               position: 'fixed',

@@ -194,11 +194,7 @@ export const UserProfilePage: React.FC = () => {
   // Count pending product orders
   const pendingOrdersCount = useMemo(() => {
     return orders.filter(
-      (o) =>
-        o.status === 'PENDING_PAYMENT' ||
-        o.status === 'PROCESSING' ||
-        o.status === 'OPERATOR_QUEUE' ||
-        o.status === 'WAITING_CUSTOMER_2FA',
+      (o) => !['COMPLETED', 'FAILED', 'REFUNDED'].includes(o.status),
     ).length
   }, [orders])
 
@@ -542,7 +538,7 @@ export const UserProfilePage: React.FC = () => {
                 )}
 
                 {activeTab === 'products' && (
-                  <ProfileProductsTab orders={orders} />
+                  <ProfileProductsTab userId={customer.id} orders={orders} />
                 )}
 
                 {activeTab === 'wallet' && (

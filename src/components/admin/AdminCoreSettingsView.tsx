@@ -937,8 +937,21 @@ export const AdminCoreSettingsView: React.FC<AdminCoreSettingsViewProps> = ({
         badgeText="پیکربندی هسته سیستم"
       />
 
-      {/* Modern Subtabs Navigation with Right & Left Arrow Controls (Image 5 Standard) */}
-      <div className="relative flex items-center">
+      <label className="block sm:hidden text-xs font-semibold">
+        بخش تنظیمات
+        <select
+          className="mt-2 w-full h-11 border rounded-field bg-card px-3"
+          value={activeSubTab}
+          onChange={(e) => setActiveSubTab(e.target.value as SettingsSubTab)}
+        >
+          {subTabs.map((tab) => (
+            <option value={tab.id} key={tab.id}>
+              {tab.label}
+            </option>
+          ))}
+        </select>
+      </label>
+      <div className="relative hidden sm:flex items-center">
         <button
           type="button"
           onClick={() => scrollSettingsTabs('right')}
@@ -960,6 +973,7 @@ export const AdminCoreSettingsView: React.FC<AdminCoreSettingsViewProps> = ({
               <button
                 key={tab.id}
                 type="button"
+                aria-pressed={isActive}
                 onClick={() => setActiveSubTab(tab.id)}
                 className={`flex items-center gap-2 px-3.5 py-2 rounded-control text-xs font-bold transition-all whitespace-nowrap cursor-pointer duration-motion active:scale-[0.98] ${
                   isActive

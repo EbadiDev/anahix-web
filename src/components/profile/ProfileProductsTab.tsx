@@ -3,21 +3,27 @@ import type React from 'react'
 import { useMemo, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Link } from 'react-router-dom'
+import { useDialogFocus } from '../../lib/useDialogFocus'
 import type { Order } from '../../types'
 import { formatToman, toPersianDigits } from '../../utils/formatters'
 import { useNotification } from '../vibefarsi/NotificationContext'
 import { SearchInput } from '../vibefarsi/SearchInput'
+import { ExpiryField, useExpiry } from './Expiry'
 import { DeliveryHelp, Secret } from './OrderTools'
 
 interface ProfileProductsTabProps {
+  userId: string
   orders: Order[]
 }
 
 export const ProfileProductsTab: React.FC<ProfileProductsTabProps> = ({
   orders,
+  userId,
 }) => {
+  const expiry = useExpiry(userId)
   const { error } = useNotification()
   const [selectedProduct, setSelectedProduct] = useState<Order | null>(null)
+  const detailRef = useDialogFocus(!!selectedProduct)
   const [copiedKey, setCopiedKey] = useState('')
   const [searchQuery, setSearchQuery] = useState('')
   const [visibleCount, setVisibleCount] = useState<number>(6)
@@ -176,6 +182,7 @@ export const ProfileProductsTab: React.FC<ProfileProductsTabProps> = ({
                     </div>
                   </div>
 
+                  <ExpiryField order={order} expiry={expiry} />
                   <div className="flex flex-wrap items-center justify-between pt-3 border-t border-border/60 gap-2">
                     {slug && (
                       <Link
@@ -226,6 +233,14 @@ export const ProfileProductsTab: React.FC<ProfileProductsTabProps> = ({
       {selectedProduct &&
         createPortal(
           <div
+            ref={detailRef}
+            role="dialog"
+            aria-modal="true"
+            aria-label="جزئیات تحویل"
+            tabIndex={-1}
+            onKeyDown={(e) => {
+              if (e.key === 'Escape') setSelectedProduct(null)
+            }}
             className="fixed inset-0 z-[99999] overflow-y-auto bg-black/75 backdrop-blur-md p-3 sm:p-6 animate-in fade-in"
             style={{ top: 0, left: 0, right: 0, bottom: 0 }}
             dir="rtl"
@@ -243,6 +258,7 @@ export const ProfileProductsTab: React.FC<ProfileProductsTabProps> = ({
                   </div>
                   <button
                     type="button"
+                    aria-label="بستن جزئیات تحویل"
                     onClick={() => setSelectedProduct(null)}
                     className="p-1 rounded-control text-muted-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer"
                   >
