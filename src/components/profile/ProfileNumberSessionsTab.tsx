@@ -144,8 +144,7 @@ export const ProfileNumberSessionsTab: React.FC<
             </h3>
           </div>
           <p className="text-xs text-muted-foreground mt-0.5">
-            دریافت لحظه‌ای پیامک، کد تایید یکبارمصرف (OTP) و ضمانت بازگشت وجه
-            خودکار
+            وضعیت شماره‌ها و کدهای تأیید دریافتی را اینجا بررسی کنید.
           </p>
         </div>
 

@@ -346,7 +346,7 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({
   const [uploadingProductIcon, setUploadingProductIcon] = useState(false)
   const [pIsFlashSale, setPIsFlashSale] = useState(false)
   const [pFlashSalePriceToman, setPFlashSalePriceToman] = useState<number>(0)
-  const [pFlashSaleStock, setPFlashSaleStock] = useState<number>(50)
+  const [pFlashSaleStock, setPFlashSaleStock] = useState<number>(0)
   const [pFlashSaleSold, setPFlashSaleSold] = useState<number>(0)
   const [pFlashSaleEndAt, setPFlashSaleEndAt] = useState<string>('')
   const [pBadgesText, setPBadgesText] = useState<string>('')
@@ -551,7 +551,7 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({
     setPIconURL('')
     setPIsFlashSale(false)
     setPFlashSalePriceToman(0)
-    setPFlashSaleStock(50)
+    setPFlashSaleStock(0)
     setPFlashSaleSold(0)
     setPFlashSaleEndAt('')
     setPBadgesText('')
@@ -3845,12 +3845,12 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                               <div>
                                 <label className="text-xs font-bold text-foreground block mb-1">
-                                  سقف کل موجودی جشنواره
+                                  سقف موجودی جشنواره (صفر برای بدون سقف)
                                 </label>
                                 <input
                                   type="number"
-                                  min={1}
-                                  value={pFlashSaleStock || 50}
+                                  min={0}
+                                  value={pFlashSaleStock}
                                   onChange={(e) =>
                                     setPFlashSaleStock(Number(e.target.value))
                                   }

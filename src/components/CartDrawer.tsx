@@ -33,55 +33,11 @@ import { apiService } from '../services/api'
 import type { CustomerProfile, Order, PaymentGateway } from '../types'
 import { formatToman, toPersianDigits } from '../utils/formatters'
 import { AuthModal } from './AuthModal'
-import { ClaudeIcon, CursorIcon, GeminiIcon, OpenAIIcon } from './BrandIcons'
+
 import { DeliveryBadge } from './ProductIdentity'
 import { Balance } from './profile/AccountTools'
 import { WalletTopupModal } from './profile/WalletTopupModal'
 import { ModalCloseButton } from './vibefarsi/ModalCloseButton'
-
-function getProductBrandConfig(category: string, title: string) {
-  const t = `${title} ${category}`.toLowerCase()
-  if (category === 'virtual_number' || t.includes('شماره مجازی')) {
-    return {
-      icon: <Smartphone className="w-6 h-6 text-brand" />,
-      bg: 'bg-brand/10 dark:bg-brand/15 border-brand/20 text-brand',
-      badge: 'شماره مجازی',
-    }
-  }
-  if (t.includes('chatgpt') || t.includes('openai')) {
-    return {
-      icon: <OpenAIIcon className="w-6 h-6 text-emerald-500" />,
-      bg: 'bg-emerald-500/10 dark:bg-emerald-500/15 border-emerald-500/20 text-emerald-600 dark:text-emerald-400',
-      badge: 'OpenAI',
-    }
-  }
-  if (t.includes('claude') || t.includes('anthropic')) {
-    return {
-      icon: <ClaudeIcon className="w-6 h-6 text-amber-500" />,
-      bg: 'bg-amber-500/10 dark:bg-amber-500/15 border-amber-500/20 text-amber-600 dark:text-amber-400',
-      badge: 'Anthropic',
-    }
-  }
-  if (t.includes('gemini') || t.includes('google')) {
-    return {
-      icon: <GeminiIcon className="w-6 h-6 text-primary" />,
-      bg: 'bg-primary/10 dark:bg-primary/15 border-primary/20 text-primary',
-      badge: 'Google AI',
-    }
-  }
-  if (t.includes('cursor')) {
-    return {
-      icon: <CursorIcon className="w-6 h-6 text-primary" />,
-      bg: 'bg-primary/10 dark:bg-primary/15 border-primary/20 text-primary',
-      badge: 'Cursor',
-    }
-  }
-  return {
-    icon: <Zap className="w-6 h-6 text-primary" />,
-    bg: 'bg-primary/10 dark:bg-primary/15 border-primary/20 text-primary',
-    badge: 'دیجیتال',
-  }
-}
 
 function getGatewayIcon(
   iconType?: string,
@@ -870,10 +826,25 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
               {/* Products List */}
               <div className="space-y-3">
                 {items.map(({ product, quantity, plan }) => {
-                  const brand = getProductBrandConfig(
-                    product.category,
-                    product.title_fa,
-                  )
+                  const brand = {
+                    badge:
+                      product.group_title_fa ||
+                      (product.category === 'virtual_number'
+                        ? 'شماره مجازی'
+                        : 'محصول دیجیتال'),
+                    icon: product.icon_url ? (
+                      <img
+                        src={product.icon_url}
+                        alt=""
+                        className="size-8 object-contain"
+                      />
+                    ) : product.category === 'virtual_number' ? (
+                      <Smartphone className="size-6" />
+                    ) : (
+                      <Zap className="size-6" />
+                    ),
+                    bg: 'bg-secondary text-foreground',
+                  }
                   const unitPrice = plan?.price_toman ?? product.price_toman
                   const lineTotal = unitPrice * quantity
                   const isModeC = product.delivery_mode === 'UPGRADE_EXISTING'

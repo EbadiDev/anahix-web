@@ -82,14 +82,46 @@ import type {
 } from '../types'
 import { registerPaymentGateways } from '../utils/paymentIcons'
 
+// Older catalog responses expose editor fields as JSON strings.
+function structured(value: unknown) {
+  if (typeof value !== 'string') return value
+  try {
+    return JSON.parse(value)
+  } catch {
+    return undefined
+  }
+}
+function catalogList(value: unknown, source: unknown) {
+  const rows = structured(value) ?? structured(source)
+  return Array.isArray(rows)
+    ? rows.filter((row) => row && typeof row === 'object')
+    : []
+}
 function normalizeProduct(raw: any): Product {
+  const table =
+    structured(raw.comparison_table) ?? structured(raw.comparison_json)
+  const comparison =
+    Array.isArray(table?.columns) && Array.isArray(table?.features)
+      ? {
+          columns: table.columns.filter(
+            (c: any) =>
+              typeof c?.key === 'string' && typeof c.title === 'string',
+          ),
+          features: table.features.filter(
+            (f: any) =>
+              typeof f?.name === 'string' &&
+              f.values &&
+              typeof f.values === 'object',
+          ),
+        }
+      : undefined
   const mode = modeFor(raw)
   return {
     id: raw.id,
-    title_fa: raw.title_fa || raw.title,
-    title_en: raw.title || raw.title_fa,
+    title_fa: raw.title_fa || raw.title || raw.title_en || raw.slug || 'محصول',
+    title_en: raw.title_en || raw.title || '',
     slug: raw.slug || '',
-    category: raw.category || 'ai_chat',
+    category: raw.category || '',
     delivery_mode: mode,
     delivery_type: raw.delivery_type,
     duration_days: raw.duration_days,
@@ -125,23 +157,21 @@ function normalizeProduct(raw: any): Product {
     stock_mode: raw.stock_mode || 'auto',
     manual_stock:
       raw.manual_stock !== undefined ? Number(raw.manual_stock) : undefined,
-    out_of_stock_text:
-      raw.out_of_stock_text &&
-      raw.out_of_stock_text !== 'در حال تهیه و تامین مجدد'
-        ? raw.out_of_stock_text
-        : 'ناموجود',
+    out_of_stock_text: raw.out_of_stock_text?.trim() || 'ناموجود',
     is_out_of_stock:
       raw.is_out_of_stock === true ||
       raw.stock_mode === 'out_of_stock' ||
       (raw.stock_mode !== 'always_in_stock' &&
-        raw.available_stock !== undefined &&
+        raw.available_stock != null &&
         Number(raw.available_stock) <= 0),
     available_stock:
-      raw.available_stock !== undefined
+      raw.available_stock != null
         ? Number(raw.available_stock)
-        : raw.manual_stock !== undefined
+        : raw.stock_mode === 'manual' && raw.manual_stock != null
           ? Number(raw.manual_stock)
-          : undefined,
+          : raw.stock_count != null
+            ? Number(raw.stock_count)
+            : undefined,
     group_tag: raw.group_tag,
     group_title_fa: raw.group_title_fa,
     required_customer_input: raw.required_customer_input,
@@ -156,10 +186,7 @@ function normalizeProduct(raw: any): Product {
     pre_purchase_snooze_days: raw.pre_purchase_snooze_days || 7,
     parent_category_slug: raw.parent_category_slug,
     category_slug: raw.category_slug,
-    image_url:
-      raw.image_url && !raw.image_url.includes('images.unsplash.com')
-        ? raw.image_url
-        : '',
+    image_url: raw.image_url || '',
     icon_url: raw.icon_url,
     banner_url: raw.banner_url,
     badges_json: raw.badges_json,
@@ -184,10 +211,21 @@ function normalizeProduct(raw: any): Product {
     is_featured: Boolean(raw.is_featured),
     rating_average: Number(raw.rating_average ?? 0),
     sales_count: Number(raw.sales_count || 0),
-    plans: raw.plans,
-    comparison_table: raw.comparison_table,
-    activation_guide: raw.activation_guide,
-    faqs: raw.faqs,
+    plans: catalogList(raw.plans, raw.plans_json).filter(
+      (plan) =>
+        plan.id != null &&
+        typeof plan.title === 'string' &&
+        Number.isFinite(plan.price_toman) &&
+        plan.price_toman >= 0,
+    ),
+    comparison_table: comparison,
+    activation_guide: catalogList(raw.activation_guide, raw.guide_json).filter(
+      (step) =>
+        typeof step.title === 'string' && typeof step.description === 'string',
+    ),
+    faqs: catalogList(raw.faqs, raw.faq_json).filter(
+      (f) => typeof f.question === 'string' && typeof f.answer === 'string',
+    ),
     seo: raw.seo,
   }
 }

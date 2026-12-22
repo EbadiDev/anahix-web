@@ -98,6 +98,29 @@ try {
       () => document.documentElement.scrollWidth <= innerWidth + 1,
     ),
   )
+  const editor = {
+    ...demo,
+    slug: 'editor',
+    plans: undefined,
+    faqs: undefined,
+    plans_json: JSON.stringify(demo.plans),
+    faq_json: JSON.stringify(demo.faqs),
+    guide_json: JSON.stringify([
+      { step_number: 1, title: 'مراحل نمونه', description: 'توضیح آزمایشی' },
+    ]),
+    comparison_json: JSON.stringify({
+      columns: [{ key: 'test', title: 'نمونه' }],
+      features: [{ name: 'تعداد نمونه', values: { test: 'یک' } }],
+    }),
+  }
+  await page.route('**/api/v1/products/editor', (r) =>
+    r.fulfill({ json: { code: 200, data: editor } }),
+  )
+  await page.goto(new URL('/products/editor', origin).href)
+  await page.locator('#activation').getByText('مراحل نمونه').waitFor()
+  await page.locator('#comparison').getByText('تعداد نمونه').waitFor()
+  await page.locator('#faq').getByText('روش استفاده؟').waitFor()
+  await annual.click()
   await page.route('**/api/v1/products', (route) =>
     route.fulfill({
       json: {

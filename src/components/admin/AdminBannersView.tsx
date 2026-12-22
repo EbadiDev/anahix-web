@@ -78,54 +78,17 @@ export const AdminBannersView: React.FC = () => {
       desc: string
       active: boolean
     }>
-  >([
-    {
-      id: 't-1',
-      icon: 'zap',
-      title: 'تحویل آنی ۰ ثانیه‌ای',
-      desc: 'صدور بلافاصله پس از پرداخت',
-      active: true,
-    },
-    {
-      id: 't-2',
-      icon: 'credit-card',
-      title: 'پرداخت امن ریالی و تتر',
-      desc: 'شبکه شتاب و تتر TRC20',
-      active: true,
-    },
-    {
-      id: 't-3',
-      icon: 'shield-check',
-      title: 'ضمانت ۳۰ روزه تعویض',
-      desc: 'گارانتی کامل و عدم مسدودی',
-      active: true,
-    },
-    {
-      id: 't-4',
-      icon: 'headphones',
-      title: 'پشتیبانی ۲۴ ساعته تلگرام',
-      desc: 'پاسخگویی سریع کارشناسان',
-      active: true,
-    },
-  ])
+  >([])
   const [scrollingEnabled, setScrollingEnabled] = useState(true)
-  const [scrollingText, setScrollingText] = useState(
-    '🔥 جشنواره تخفیف ویژه هوش مصنوعی: تا ۴۰٪ تخفیف روی اکانت‌های قانونی ChatGPT Plus و Claude با تحویل فوری ⚡ تمامی سرویس‌ها فعال و تحویل خودکار ۰ ثانیه‌ای برقرار است • بیش از ۱۲,۰۰۰ سفارش موفق در سامانه',
-  )
+  const [scrollingText, setScrollingText] = useState('')
   const [scrollingBadge, setScrollingBadge] = useState('رویداد زنده')
   const [scrollingIcon, setScrollingIcon] = useState('flame')
 
   // Hero Section Customizer State (Title, Typewriter, Description, Buttons)
-  const [heroBadgeText, setHeroBadgeText] = useState(
-    'تحویل آنی لایسنس و اکانت‌های هوش مصنوعی',
-  )
-  const [heroTitle, setHeroTitle] = useState('خرید قانونی اشتراک‌های')
-  const [heroTypewriterWords, setHeroTypewriterWords] = useState(
-    'ChatGPT Plus, Claude 3.7 Sonnet, Gemini Advanced, Cursor AI Pro, Google One 2TB',
-  )
-  const [heroDescription, setHeroDescription] = useState(
-    'دسترسی مستقیم و پایدار به قدرتمندترین ابزارهای هوش مصنوعی روز جهان با پرداخت ریالی عضو شتاب و تضمین بدون مسدودی.',
-  )
+  const [heroBadgeText, setHeroBadgeText] = useState('')
+  const [heroTitle, setHeroTitle] = useState('')
+  const [heroTypewriterWords, setHeroTypewriterWords] = useState('')
+  const [heroDescription, setHeroDescription] = useState('')
   const [heroBtn1Text, setHeroBtn1Text] = useState('مشاهده کاتالوگ اشتراک‌ها')
   const [heroBtn1Link, setHeroBtn1Link] = useState('#products-catalog')
   const [heroBtn2Text, setHeroBtn2Text] = useState('شماره مجازی (SMS)')
@@ -972,7 +935,7 @@ export const AdminBannersView: React.FC = () => {
                 <h2 className="text-xl sm:text-2xl font-black text-foreground leading-snug">
                   {heroTitle}{' '}
                   <span className="text-brand font-latin underline decoration-brand/60 underline-offset-4">
-                    {heroTypewriterWords.split(',')[0] || 'ChatGPT Plus'}
+                    {heroTypewriterWords.split(',')[0]}
                   </span>
                 </h2>
 

@@ -222,21 +222,7 @@ export const AdminCoreSettingsView: React.FC<AdminCoreSettingsViewProps> = ({
   ])
 
   // Footer Quick Links state
-  const [footerLinks, setFooterLinks] = useState<FooterMenuItem[]>([
-    { id: '1', title: 'کاتالوگ اشتراک‌ها', link: '#products-catalog' },
-    {
-      id: '2',
-      title: 'شماره مجازی (SMS Verification)',
-      link: '/virtual-numbers',
-    },
-    { id: '3', title: 'وبلاگ و آموزش‌ها (SEO Engine)', link: '/blog' },
-    {
-      id: '4',
-      title: 'پایگاه دانش و رفع ارورها (Help Center)',
-      link: '/help',
-    },
-    { id: '5', title: 'پیگیری سفارش و فاکتورها', link: '/track' },
-  ])
+  const [footerLinks, setFooterLinks] = useState<FooterMenuItem[]>([])
   // Footer Popular Services Links state
   const [footerServices, setFooterServices] = useState<FooterMenuItem[]>([])
   const [footerDescription, setFooterDescription] = useState('')
@@ -308,7 +294,7 @@ export const AdminCoreSettingsView: React.FC<AdminCoreSettingsViewProps> = ({
         if (s.header_menu_json) {
           try {
             const parsed = JSON.parse(s.header_menu_json)
-            if (Array.isArray(parsed) && parsed.length > 0) {
+            if (Array.isArray(parsed)) {
               setHeaderMenus(parsed)
             }
           } catch {}
@@ -317,7 +303,7 @@ export const AdminCoreSettingsView: React.FC<AdminCoreSettingsViewProps> = ({
         if (s.footer_menu_json) {
           try {
             const parsed = JSON.parse(s.footer_menu_json)
-            if (Array.isArray(parsed) && parsed.length > 0) {
+            if (Array.isArray(parsed)) {
               setFooterLinks(parsed)
             }
           } catch {}
@@ -326,7 +312,7 @@ export const AdminCoreSettingsView: React.FC<AdminCoreSettingsViewProps> = ({
         if (s.footer_services_json) {
           try {
             const parsed = JSON.parse(s.footer_services_json)
-            if (Array.isArray(parsed) && parsed.length > 0) {
+            if (Array.isArray(parsed)) {
               setFooterServices(parsed)
             }
           } catch {}
@@ -335,7 +321,7 @@ export const AdminCoreSettingsView: React.FC<AdminCoreSettingsViewProps> = ({
         if (s.footer_badges_json) {
           try {
             const parsed = JSON.parse(s.footer_badges_json)
-            if (Array.isArray(parsed) && parsed.length > 0) {
+            if (Array.isArray(parsed)) {
               setFooterBadges(parsed)
             }
           } catch {}

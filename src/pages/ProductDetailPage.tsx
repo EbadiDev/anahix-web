@@ -7,8 +7,6 @@ import {
   Check,
   CheckCircle2,
   Clock,
-  Copy,
-  Globe,
   HelpCircle,
   Lock,
   Package,
@@ -89,9 +87,6 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
     'buy' | 'add' | null
   >(null)
   const { warning } = useNotification()
-
-  // DNS copy feedback
-  const [copiedDns, setCopiedDns] = useState<string | null>(null)
 
   // Fetch product detail by slug
   useEffect(() => {
@@ -307,13 +302,6 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
     setSuccessOrderModal(newOrder)
   }
 
-  // Copy DNS to clipboard helper
-  const handleCopyDNS = (dns: string, name: string) => {
-    navigator.clipboard.writeText(dns)
-    setCopiedDns(name)
-    setTimeout(() => setCopiedDns(null), 2500)
-  }
-
   if (loading) {
     return (
       <div className="min-h-screen bg-background text-foreground flex flex-col font-sans">
@@ -374,7 +362,8 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
   } = offer(product, selectedPlan)
   const savingsToman = (originalPrice ?? effectivePrice) - effectivePrice
   const comparison =
-    !!product.comparison_table?.columns?.length ||
+    (!!product.comparison_table?.columns?.length &&
+      !!product.comparison_table.features.length) ||
     !!(
       product.comparison_json?.trim() &&
       !product.comparison_json.trim().startsWith('{')
@@ -428,9 +417,10 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
           items={[
             {
               label: product.group_title_fa || 'محصولات',
-              to: product.category
-                ? `/category/${product.category}`
-                : '/category/all',
+              to:
+                product.category_slug || product.category
+                  ? `/category/${product.category_slug || product.category}`
+                  : '/category/all',
             },
             {
               label: product.title_fa,
@@ -514,12 +504,15 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                 <h1 className="text-xl sm:text-3xl font-black text-foreground leading-relaxed">
                   {product.title_fa}
                 </h1>
-                <p
-                  className="text-sm sm:text-base text-muted-foreground font-latin text-left"
-                  dir="ltr"
-                >
-                  {product.title_en}
-                </p>
+                {product.title_en &&
+                  product.title_en.trim() !== product.title_fa.trim() && (
+                    <p
+                      className="text-sm sm:text-base text-muted-foreground font-latin text-left"
+                      dir="ltr"
+                    >
+                      {product.title_en}
+                    </p>
+                  )}
               </div>
 
               {/* Description */}
@@ -956,7 +949,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                             {feat.name}
                           </td>
                           {product.comparison_table?.columns.map((col) => {
-                            const val = feat.values[col.key] || '-'
+                            const val = feat.values[col.key] ?? '-'
                             return (
                               <td
                                 key={`${feat.name}-${col.key}`}
@@ -991,7 +984,6 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
           </ScrollReveal>
         )}
 
-        {/* SECTION 3: STEP-BY-STEP ACTIVATION & ANTI-SANCTION / DNS GUIDE */}
         {guide && (
           <ScrollReveal>
             <section
@@ -1048,95 +1040,6 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                       )}
                     </div>
                   ))}
-                </div>
-              )}
-
-              {/* Anti-Sanction & Recommended DNS Helper Card (Shown only when relevant for AI chat/link services) */}
-              {(product.category === 'ai_chat' ||
-                product.category === 'ai_link') && (
-                <div className="rounded-surface border border-brand/30 bg-brand/5 p-5 sm:p-6 space-y-4">
-                  <div className="flex items-center justify-between flex-wrap gap-2">
-                    <div className="flex items-center gap-2">
-                      <Globe className="h-5 w-5 text-brand" />
-                      <h4 className="font-bold text-sm text-foreground">
-                        راهنمای رفع تحریم و دی‌ان‌اس‌های پیشنهادی (Anti-Sanction
-                        DNS)
-                      </h4>
-                    </div>
-                    <span className="text-[11px] text-primary font-semibold">
-                      بدون نیاز به افت سرعت
-                    </span>
-                  </div>
-
-                  <p className="text-xs text-muted-foreground leading-relaxed">
-                    سرویس‌های بین‌المللی نظیر OpenAI و Google ممکن است دسترسی
-                    آی‌پی‌های ایران را محدود کرده باشند. با تنظیم رایگان DNSهای
-                    زیر روی سیستم، موبایل یا مودم، بدون ارور ۴۰۳ وارد شوید:
-                  </p>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
-                    {/* Shecan */}
-                    <div className="p-3.5 rounded-xl border border-border bg-card flex items-center justify-between gap-3">
-                      <div>
-                        <span className="font-bold text-xs text-foreground block">
-                          سامانه تحریم‌شکن شکن (Shecan)
-                        </span>
-                        <span className="font-mono text-xs text-primary block mt-0.5">
-                          178.22.122.100 | 185.51.200.2
-                        </span>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          handleCopyDNS(
-                            '178.22.122.100, 185.51.200.2',
-                            'shecan',
-                          )
-                        }
-                        className="h-8 px-3 rounded-lg border border-border hover:bg-muted text-xs font-semibold flex items-center gap-1 transition"
-                      >
-                        {copiedDns === 'shecan' ? (
-                          <Check className="h-3.5 w-3.5 text-emerald-600" />
-                        ) : (
-                          <Copy className="h-3.5 w-3.5" />
-                        )}
-                        <span>
-                          {copiedDns === 'shecan' ? 'کپی شد' : 'کپی DNS'}
-                        </span>
-                      </button>
-                    </div>
-
-                    {/* Electro */}
-                    <div className="p-3.5 rounded-xl border border-border bg-card flex items-center justify-between gap-3">
-                      <div>
-                        <span className="font-bold text-xs text-foreground block">
-                          سامانه دی‌ان‌اس الکترو (Electro)
-                        </span>
-                        <span className="font-mono text-xs text-primary block mt-0.5">
-                          78.157.42.101 | 78.157.42.100
-                        </span>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          handleCopyDNS(
-                            '78.157.42.101, 78.157.42.100',
-                            'electro',
-                          )
-                        }
-                        className="h-8 px-3 rounded-lg border border-border hover:bg-muted text-xs font-semibold flex items-center gap-1 transition"
-                      >
-                        {copiedDns === 'electro' ? (
-                          <Check className="h-3.5 w-3.5 text-emerald-600" />
-                        ) : (
-                          <Copy className="h-3.5 w-3.5" />
-                        )}
-                        <span>
-                          {copiedDns === 'electro' ? 'کپی شد' : 'کپی DNS'}
-                        </span>
-                      </button>
-                    </div>
-                  </div>
                 </div>
               )}
             </section>

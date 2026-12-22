@@ -238,12 +238,15 @@ export const ProductCard: React.FC<ProductCardProps> = memo(
                 ) : null}
               </div>
 
-              <p
-                className="text-xs text-muted-foreground font-latin text-left line-clamp-1"
-                dir="ltr"
-              >
-                {product.title_en}
-              </p>
+              {product.title_en &&
+                product.title_en.trim() !== product.title_fa.trim() && (
+                  <p
+                    className="text-xs text-muted-foreground font-latin text-left line-clamp-1"
+                    dir="ltr"
+                  >
+                    {product.title_en}
+                  </p>
+                )}
             </div>
 
             {product.description_fa && (

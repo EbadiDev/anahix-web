@@ -226,7 +226,7 @@ export const FetchBotModal: React.FC<FetchBotModalProps> = ({
   const [titleFA, setTitleFA] = useState('')
   const [titleEN, setTitleEN] = useState('')
   const [slug, setSlug] = useState('')
-  const [category, setCategory] = useState('ai_chat')
+  const [category, setCategory] = useState('')
   const [groupTag, setGroupTag] = useState('ai')
   const [groupTitleFA, setGroupTitleFA] = useState('هوش مصنوعی')
   const [imageURL, _setImageURL] = useState('')
@@ -402,35 +402,13 @@ export const FetchBotModal: React.FC<FetchBotModalProps> = ({
         .replace(/[^a-z0-9]+/g, '-')
         .replace(/^-|-$/g, '') || `bot-${botProd.id}`,
     )
-    setDescription(botProd.description || 'اشتراک قانونی با تحویل آنی')
+    setDescription(botProd.description || '')
     setRequiredInput(botProd.required_input || 'none')
     setPayloadType(botProd.delivered_payload_type || 'license_code')
     setDeliveryStrategy('third_party_instant')
     setStockDisplayMode('show_exact')
 
-    // Pre-Purchase Notice default
-    if (botProd.required_input === 'telegram_username') {
-      setPrePurchaseNotice(
-        `### نکات مهم فعال‌سازی تلگرام
-- لطفاً در توضیحات سفارش، **آیدی عمومی تلگرام خود را بدون @** وارد نمایید.
-- اکانت تلگرام شما نباید در حالت خصوصی کامل باشد تا ربات بتواند فعال‌سازی را انجام دهد.
-- زمان تحویل بین ۱ الی ۳ دقیقه می‌باشد.`,
-      )
-    } else if (botProd.required_input === 'wordpress_admin') {
-      setPrePurchaseNotice(
-        `### راهنمای نصب خودکار پلاگین
-- آدرس وب‌سایت وردپرسی و دسترسی موقت ادمین را در توضیحات سفارش وارد فرمایید.
-- نباید کپچا یا احراز هویت دومرحله‌ای روی صفحه ورود ادمین فعال باشد.
-- کلمه عبور به هیچ عنوان ذخیره نخواهد شد.`,
-      )
-    } else {
-      setPrePurchaseNotice(
-        `### نکات مهم و شرایط تحویل
-- این سرویس دارای **ضمانت ۱۰۰٪ سلامت و عدم قطعی** در طول دوره اشتراک می‌باشد.
-- کد فعال‌سازی یا لایسنس بلافاصله پس از پرداخت به شما نمایش داده می‌شود و از طریق پیامک نیز ارسال می‌گردد.
-- در صورت هرگونه سوال، پشتیبانی ۲۴ ساعته پاسخگوی شماست.`,
-      )
-    }
+    setPrePurchaseNotice('')
 
     setIsConfigureOpen(true)
   }
@@ -1104,6 +1082,7 @@ export const FetchBotModal: React.FC<FetchBotModalProps> = ({
                     دسته‌بندی فروشگاه:
                   </label>
                   <select
+                    required
                     value={category}
                     onChange={(e) => setCategory(e.target.value)}
                     className="w-full h-10 px-3.5 text-xs rounded-field border border-border/60 bg-card text-foreground outline-none focus:border-brand cursor-pointer"
@@ -1115,23 +1094,7 @@ export const FetchBotModal: React.FC<FetchBotModalProps> = ({
                         </option>
                       ))
                     ) : (
-                      <>
-                        <option value="ai_chat">
-                          چت‌بات‌ها و مدل‌های زبانی (AI Chat)
-                        </option>
-                        <option value="ai_link">
-                          لینک‌های فعال‌سازی (AI Link)
-                        </option>
-                        <option value="ai_account">
-                          اکانت‌های آماده (AI Account)
-                        </option>
-                        <option value="personal_upgrade">
-                          ارتقای اکانت شخصی (Personal Upgrade)
-                        </option>
-                        <option value="digital_code">
-                          کد و لایسنس دیجیتال (Digital Code)
-                        </option>
-                      </>
+                      <option value="">ابتدا دسته‌بندی فروشگاه را بسازید</option>
                     )}
                   </select>
                 </div>

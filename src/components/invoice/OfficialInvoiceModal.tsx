@@ -461,8 +461,7 @@ export const OfficialInvoiceModal: React.FC<OfficialInvoiceModalProps> = ({
                   از خرید و اعتماد شما صمیمانه متشکریم!
                 </p>
                 <p className="text-[11px] text-slate-400">
-                  در صورت بروز هرگونه سوال یا نیاز به پشتیبانی، تیم ما ۲۴ ساعته
-                  در کنار شماست. | {getSiteBrandName()}
+                  {invoice.seller?.company_name || getSiteBrandName()}
                 </p>
               </div>
             </div>
