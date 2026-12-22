@@ -12,6 +12,7 @@ import {
 import type React from 'react'
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
+import { usePreference } from '../../hooks/usePreference'
 import { apiService } from '../../services/api'
 import type {
   AdminOrderListResult,
@@ -43,9 +44,17 @@ export const AdminOrdersTableView: React.FC = () => {
   const [loading, setLoading] = useState(false)
   const [data, setData] = useState<AdminOrderListResult | null>(null)
   const [search, setSearch] = useState('')
-  const [statusFilter, setStatusFilter] = useState<string>('all')
-  const [deliveryTypeFilter, setDeliveryTypeFilter] = useState<string>('all')
-  const [paymentMethodFilter, setPaymentMethodFilter] = useState<string>('all')
+  const [statusFilter, setStatusFilter] = usePreference('orders-status', 'all')
+  const [deliveryTypeFilter, setDeliveryTypeFilter] = usePreference(
+    'orders-delivery',
+    'all',
+  )
+  const [paymentMethodFilter, setPaymentMethodFilter] = usePreference(
+    'orders-payment',
+    'all',
+  )
+  const [hidden, hide] = usePreference('orders-columns')
+  const [compact, setCompact] = usePreference('orders-compact')
   const [page, setPage] = useState(1)
   const [copiedOrderNo, setCopiedOrderNo] = useState<string | null>(null)
 
@@ -407,7 +416,61 @@ export const AdminOrdersTableView: React.FC = () => {
 
           {/* Orders Table - Centered with Graphite Tokens */}
           <div className="bg-card rounded-surface border border-border/80 shadow-surface overflow-hidden">
-            <div className="overflow-x-auto">
+            <details className="text-xs p-3 rounded-control border bg-card">
+              <summary className="cursor-pointer font-bold">
+                نمای جدول و فیلترهای ذخیره‌شده
+              </summary>
+              <div className="flex flex-wrap gap-4 my-3">
+                {['محصول', 'مشتری', 'اطلاعات مالی'].map((label, index) => {
+                  const id = String(index + 2)
+                  return (
+                    <label key={label} className="flex gap-1">
+                      <input
+                        type="checkbox"
+                        checked={!hidden.includes(id)}
+                        onChange={(e) =>
+                          hide(
+                            e.target.checked
+                              ? hidden.replace(id, '')
+                              : hidden + id,
+                          )
+                        }
+                      />
+                      {label}
+                    </label>
+                  )
+                })}
+                <label className="flex gap-1">
+                  <input
+                    type="checkbox"
+                    checked={compact === '1'}
+                    onChange={(e) => setCompact(e.target.checked ? '1' : '0')}
+                  />
+                  نمای فشرده
+                </label>
+                <button
+                  type="button"
+                  className="text-brand underline"
+                  onClick={() => {
+                    setStatusFilter('all')
+                    setDeliveryTypeFilter('all')
+                    setPaymentMethodFilter('all')
+                    hide('')
+                    setCompact('')
+                    setPage(1)
+                  }}
+                >
+                  بازنشانی تنظیمات
+                </button>
+              </div>
+              فیلترهای وضعیت، روش تحویل و پرداخت در همین مرورگر حفظ می‌شوند. متن
+              جست‌وجو ذخیره نمی‌شود.
+            </details>
+            <div
+              className="overflow-x-auto orders-grid"
+              data-hidden={hidden}
+              data-dense={compact}
+            >
               <table className="w-full text-center text-xs min-w-[850px] font-sans">
                 <thead>
                   <tr className="border-b border-border/60 bg-muted/30 text-muted-foreground font-semibold select-none text-center">

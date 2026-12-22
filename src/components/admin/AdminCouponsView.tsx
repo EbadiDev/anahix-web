@@ -27,6 +27,7 @@ import { useNotification } from '../vibefarsi/NotificationContext'
 import { SearchInput } from '../vibefarsi/SearchInput'
 import { ToggleSwitch } from '../vibefarsi/ToggleSwitch'
 import { AdminHeaderBanner } from './AdminHeaderBanner'
+import { useEditorGuard } from './EditorTools'
 
 export const AdminCouponsView: React.FC = () => {
   const { success: notifySuccess, error: notifyError } = useNotification()
@@ -109,6 +110,41 @@ export const AdminCouponsView: React.FC = () => {
       window.removeEventListener('anahix:coupon:changed', handleCouponSync)
   }, [])
 
+  const [sample, setSample] = useState(1000000)
+  const discount =
+    sample < formMinSpend
+      ? 0
+      : Math.max(
+          0,
+          Math.min(
+            sample,
+            formMaxDiscount > 0 ? formMaxDiscount : Infinity,
+            formType === 'percentage'
+              ? Math.floor((sample * formValue) / 100)
+              : formValue,
+          ),
+        )
+  const editor = useEditorGuard(
+    isModalOpen,
+    [
+      formCode,
+      formType,
+      formValue,
+      formLabel,
+      formMinSpend,
+      formMaxDiscount,
+      formMaxUsage,
+      formPerUserLimit,
+      formStartsAt,
+      formExpiresAt,
+      formIsActive,
+      formShowInCart,
+      formScopeType,
+      formSelectedGroup,
+      formSelectedProductSlugs,
+    ],
+    () => setIsModalOpen(false),
+  )
   const handleOpenCreate = () => {
     setEditingCouponId(null)
     setFormCode('')
@@ -792,6 +828,7 @@ export const AdminCouponsView: React.FC = () => {
       </div>
 
       {/* CREATE / EDIT MODAL */}
+      {editor.dialog}
       {isModalOpen &&
         createPortal(
           <div
@@ -809,10 +846,7 @@ export const AdminCouponsView: React.FC = () => {
                         : 'ایجاد کد تخفیف جدید'}
                     </span>
                   </h3>
-                  <ModalCloseButton
-                    onClick={() => setIsModalOpen(false)}
-                    size="sm"
-                  />
+                  <ModalCloseButton onClick={editor.request} size="sm" />
                 </div>
 
                 {formError && (
@@ -823,6 +857,28 @@ export const AdminCouponsView: React.FC = () => {
                 )}
 
                 <form onSubmit={handleFormSubmit} className="space-y-4 text-xs">
+                  <details className="p-3 border rounded-control leading-7">
+                    <summary className="cursor-pointer font-semibold">
+                      محاسبه نمونه تخفیف
+                    </summary>
+                    <label>
+                      سبد واجد شرایط (تومان)
+                      <input
+                        type="number"
+                        min="0"
+                        className="block border rounded-field px-2 w-full bg-background"
+                        value={sample}
+                        onChange={(e) =>
+                          setSample(Math.max(0, Number(e.target.value)))
+                        }
+                      />
+                    </label>
+                    <p>
+                      تخفیف {discount.toLocaleString('fa-IR')} تومان · قابل
+                      پرداخت {(sample - discount).toLocaleString('fa-IR')} تومان
+                    </p>
+                    <p>تخمین مبلغ بدون بررسی اعتبار زمانی، کاربر و ظرفیت کد</p>
+                  </details>
                   {/* Code & Type */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-right">
                     <div className="space-y-1.5">

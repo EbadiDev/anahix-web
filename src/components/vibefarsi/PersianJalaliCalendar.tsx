@@ -161,32 +161,28 @@ export const PersianJalaliCalendar: React.FC<PersianJalaliCalendarProps> = ({
   // getDay(): Sunday is 0, Monday 1, ..., Saturday 6
   const startDayOfWeek = (firstDayDate.getDay() + 1) % 7
 
-  const handlePrevMonth = () => {
-    if (currentMonth === 1) {
-      setCurrentMonth(12)
-      setCurrentYear((y) => y - 1)
-    } else {
-      setCurrentMonth((m) => m - 1)
-    }
-  }
-
-  const handleNextMonth = () => {
-    if (currentMonth === 12) {
-      setCurrentMonth(1)
-      setCurrentYear((y) => y + 1)
-    } else {
-      setCurrentMonth((m) => m + 1)
-    }
-  }
-
-  const handleSelectDay = (day: number) => {
+  function choose(year: number, month: number, day: number) {
+    setCurrentYear(year)
+    setCurrentMonth(month)
     setSelectedDay(day)
-    const formatted = `${currentYear}/${String(currentMonth).padStart(2, '0')}/${String(day).padStart(2, '0')}`
-    if (onSelectDate) {
-      onSelectDate(formatted)
-    }
+    onSelectDate?.(
+      `${year}/${String(month).padStart(2, '0')}/${String(day).padStart(2, '0')}`,
+    )
   }
-
+  const handlePrevMonth = () =>
+    choose(
+      currentMonth === 1 ? currentYear - 1 : currentYear,
+      currentMonth === 1 ? 12 : currentMonth - 1,
+      1,
+    )
+  const handleNextMonth = () =>
+    choose(
+      currentMonth === 12 ? currentYear + 1 : currentYear,
+      currentMonth === 12 ? 1 : currentMonth + 1,
+      1,
+    )
+  const handleSelectDay = (day: number) =>
+    choose(currentYear, currentMonth, day)
   const isEventInDay = (e: CalendarEvent, dayStr: string) => {
     if (e.date === dayStr) return true
     if (e.endDate && dayStr >= e.date && dayStr <= e.endDate) return true
@@ -233,9 +229,7 @@ export const PersianJalaliCalendar: React.FC<PersianJalaliCalendarProps> = ({
           <button
             type="button"
             onClick={() => {
-              setCurrentYear(todayJalali.jy)
-              setCurrentMonth(todayJalali.jm)
-              setSelectedDay(todayJalali.jd)
+              choose(todayJalali.jy, todayJalali.jm, todayJalali.jd)
             }}
             className="px-2.5 py-1 text-xs font-bold rounded-lg border border-border text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
           >

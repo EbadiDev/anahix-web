@@ -61,6 +61,12 @@ import { SearchInput } from '../vibefarsi/SearchInput'
 import { ToggleSwitch } from '../vibefarsi/ToggleSwitch'
 import { AdminBotExplorerView } from './AdminBotExplorerView'
 import { AdminHeaderBanner } from './AdminHeaderBanner'
+import {
+  lowStock,
+  ProductDraft,
+  productErrors,
+  useEditorGuard,
+} from './EditorTools'
 import { FetchBotModal } from './FetchBotModal'
 
 interface AdminInventoryViewProps {
@@ -766,21 +772,96 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({
     }
   }
 
+  const [onlyLow, showLow] = useState(false)
+  const editor = useEditorGuard(
+    isProductModalOpen,
+    [
+      pOriginalPriceToman,
+      pDiscountPercent,
+      pCostToman,
+      pTitleFA,
+      pTitleEN,
+      pSlug,
+      pCategory,
+      pDeliveryType,
+      pGroupTag,
+      pGroupTitleFA,
+      pPriceToman,
+      pBaseCostUSD,
+      pSLAMin,
+      pSLAMax,
+      pSLAText,
+      pWarrantyText,
+      pDeliveryMethodText,
+      pOperatingHours,
+      pDescription,
+      pInstructions,
+      pIsActive,
+      pDeliveryStrategy,
+      pExternalProvider,
+      pExternalProductIDStr,
+      pRequiredCustomerInput,
+      pDeliveredPayloadType,
+      pPrePurchaseNotice,
+      pPrePurchaseNoticeMode,
+      pPrePurchaseSnoozeDays,
+      pStockDisplayMode,
+      pStockMode,
+      pManualStock,
+      pOutOfStockText,
+      pShowProgress,
+      pShowSalesCount,
+      pMarginPercent,
+      pImageURL,
+      pIconURL,
+      pIsFlashSale,
+      pFlashSalePriceToman,
+      pFlashSaleStock,
+      pFlashSaleSold,
+      pFlashSaleEndAt,
+      pBadgesText,
+      pRatingAverage,
+      pShowRating,
+      pIsBestSeller,
+      pIsFeatured,
+      pMetaTitle,
+      pMetaDescription,
+      pOgImageURL,
+      pPlans,
+      pPlansJSON,
+      pComparisonJSON,
+      pGuideJSON,
+      pFaqJSON,
+      pFeaturesText,
+    ],
+    () => setIsProductModalOpen(false),
+  )
+  const draftKey = `anahix:product-draft:${apiService.getCustomerUser()?.id}:${editingProduct?.id ?? 'new'}`
+  const validation = productErrors({
+    fa: pTitleFA,
+    en: pTitleEN,
+    price: pPriceToman,
+    min: pSLAMin,
+    max: pSLAMax,
+    plans: pPlans,
+    json: {
+      comparison: pComparisonJSON,
+      guide: pGuideJSON,
+      faq: pFaqJSON,
+      plans: pPlansJSON,
+    },
+  })
   const handleProductSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!pTitleFA.trim()) {
-      setProductFormError('لطفاً عنوان فارسی محصول را وارد کنید')
+    const invalid = Object.keys(validation)[0] as
+      | keyof typeof validation
+      | undefined
+    if (invalid) {
+      setProductModalTab(invalid)
+      setProductFormError(validation[invalid] || '')
+      document.getElementById('product-modal-form')?.scrollTo(0, 0)
       return
     }
-    if (!pTitleEN.trim()) {
-      setProductFormError('لطفاً عنوان انگلیسی محصول را وارد کنید')
-      return
-    }
-    if (pPriceToman <= 0) {
-      setProductFormError('قیمت فروش محصول به تومان باید بیشتر از صفر باشد')
-      return
-    }
-
     const slugFinal = pSlug.trim()
       ? pSlug.trim().toLowerCase().replace(/\s+/g, '-')
       : pTitleEN
@@ -872,6 +953,9 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({
       } else {
         await apiService.adminCreateProduct(payload)
       }
+      try {
+        sessionStorage.removeItem(draftKey)
+      } catch {}
       setIsProductModalOpen(false)
       loadData()
     } catch (err: any) {
@@ -1465,7 +1549,12 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({
     const matchesCategory =
       catalogCategoryFilter === 'all' || p.category === catalogCategoryFilter
 
-    return matchesSearch && matchesGroup && matchesCategory
+    return (
+      (!onlyLow || lowStock(p)) &&
+      matchesSearch &&
+      matchesGroup &&
+      matchesCategory
+    )
   })
 
   const filteredItems = items.filter((it) => {
@@ -1699,7 +1788,15 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({
                 </button>
               </div>
 
-              {/* Search Box with Debounce & Clear */}
+              <button
+                type="button"
+                aria-pressed={onlyLow}
+                className="px-3 h-9 border rounded-control aria-pressed:bg-primary aria-pressed:text-primary-foreground text-xs"
+                onClick={() => showLow(!onlyLow)}
+              >
+                موجودی ۵ یا کمتر (
+                {formatNumber(adminProducts.filter(lowStock).length)})
+              </button>
               <div className="w-56">
                 <SearchInput
                   value={catalogSearch}
@@ -2425,10 +2522,7 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({
                           <span>مشاهده در فروشگاه</span>
                         </a>
                       )}
-                      <ModalCloseButton
-                        onClick={() => setIsProductModalOpen(false)}
-                        size="sm"
-                      />
+                      <ModalCloseButton onClick={editor.request} size="sm" />
                     </div>
                   </div>
 
@@ -2450,7 +2544,11 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({
                     >
                       <button
                         type="button"
-                        onClick={() => setProductModalTab('general')}
+                        title={validation.general}
+                        onClick={() => {
+                          setProductFormError('')
+                          setProductModalTab('general')
+                        }}
                         className={`px-3 py-1.5 rounded-control text-xs font-bold transition flex items-center gap-1.5 whitespace-nowrap cursor-pointer duration-motion active:scale-[0.98] ${
                           productModalTab === 'general'
                             ? 'bg-primary text-primary-foreground font-black shadow-control'
@@ -2458,11 +2556,24 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({
                         }`}
                       >
                         <Package className="h-3.5 w-3.5" />
+                        {validation.general && (
+                          <span
+                            role="img"
+                            aria-label="نیازمند بررسی"
+                            className="text-destructive font-bold"
+                          >
+                            !
+                          </span>
+                        )}
                         <span>۱. مشخصات پایه و فروش</span>
                       </button>
                       <button
                         type="button"
-                        onClick={() => setProductModalTab('delivery')}
+                        title={validation.delivery}
+                        onClick={() => {
+                          setProductFormError('')
+                          setProductModalTab('delivery')
+                        }}
                         className={`px-3 py-1.5 rounded-control text-xs font-bold transition flex items-center gap-1.5 whitespace-nowrap cursor-pointer duration-motion active:scale-[0.98] ${
                           productModalTab === 'delivery'
                             ? 'bg-primary text-primary-foreground font-black shadow-control'
@@ -2470,11 +2581,24 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({
                         }`}
                       >
                         <Zap className="h-3.5 w-3.5" />
+                        {validation.delivery && (
+                          <span
+                            role="img"
+                            aria-label="نیازمند بررسی"
+                            className="text-destructive font-bold"
+                          >
+                            !
+                          </span>
+                        )}
                         <span>۲. شیوه تحویل و اتصال به ربات</span>
                       </button>
                       <button
                         type="button"
-                        onClick={() => setProductModalTab('plans')}
+                        title={validation.plans}
+                        onClick={() => {
+                          setProductFormError('')
+                          setProductModalTab('plans')
+                        }}
                         className={`px-3 py-1.5 rounded-control text-xs font-bold transition flex items-center gap-1.5 whitespace-nowrap cursor-pointer duration-motion active:scale-[0.98] ${
                           productModalTab === 'plans'
                             ? 'bg-primary text-primary-foreground font-black shadow-control'
@@ -2482,6 +2606,15 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({
                         }`}
                       >
                         <Calendar className="h-3.5 w-3.5" />
+                        {validation.plans && (
+                          <span
+                            role="img"
+                            aria-label="نیازمند بررسی"
+                            className="text-destructive font-bold"
+                          >
+                            !
+                          </span>
+                        )}
                         <span>
                           ۳. پلن‌ها و دوره‌ها ({pPlans.length || 'پیش‌فرض'})
                         </span>
@@ -2512,7 +2645,11 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({
                       </button>
                       <button
                         type="button"
-                        onClick={() => setProductModalTab('comparison')}
+                        title={validation.comparison}
+                        onClick={() => {
+                          setProductFormError('')
+                          setProductModalTab('comparison')
+                        }}
                         className={`px-3 py-1.5 rounded-control text-xs font-bold transition flex items-center gap-1.5 whitespace-nowrap cursor-pointer duration-motion active:scale-[0.98] ${
                           productModalTab === 'comparison'
                             ? 'bg-primary text-primary-foreground font-black shadow-control'
@@ -2520,11 +2657,24 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({
                         }`}
                       >
                         <Table className="h-3.5 w-3.5" />
+                        {validation.comparison && (
+                          <span
+                            role="img"
+                            aria-label="نیازمند بررسی"
+                            className="text-destructive font-bold"
+                          >
+                            !
+                          </span>
+                        )}
                         <span>۶. جدول مقایسه</span>
                       </button>
                       <button
                         type="button"
-                        onClick={() => setProductModalTab('guide')}
+                        title={validation.guide}
+                        onClick={() => {
+                          setProductFormError('')
+                          setProductModalTab('guide')
+                        }}
                         className={`px-3 py-1.5 rounded-control text-xs font-bold transition flex items-center gap-1.5 whitespace-nowrap cursor-pointer duration-motion active:scale-[0.98] ${
                           productModalTab === 'guide'
                             ? 'bg-primary text-primary-foreground font-black shadow-control'
@@ -2532,11 +2682,24 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({
                         }`}
                       >
                         <Sparkles className="h-3.5 w-3.5" />
+                        {validation.guide && (
+                          <span
+                            role="img"
+                            aria-label="نیازمند بررسی"
+                            className="text-destructive font-bold"
+                          >
+                            !
+                          </span>
+                        )}
                         <span>۷. راهنمای فعال‌سازی</span>
                       </button>
                       <button
                         type="button"
-                        onClick={() => setProductModalTab('faq')}
+                        title={validation.faq}
+                        onClick={() => {
+                          setProductFormError('')
+                          setProductModalTab('faq')
+                        }}
                         className={`px-3 py-1.5 rounded-control text-xs font-bold transition flex items-center gap-1.5 whitespace-nowrap cursor-pointer duration-motion active:scale-[0.98] ${
                           productModalTab === 'faq'
                             ? 'bg-primary text-primary-foreground font-black shadow-control'
@@ -2544,6 +2707,15 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({
                         }`}
                       >
                         <HelpCircle className="h-3.5 w-3.5" />
+                        {validation.faq && (
+                          <span
+                            role="img"
+                            aria-label="نیازمند بررسی"
+                            className="text-destructive font-bold"
+                          >
+                            !
+                          </span>
+                        )}
                         <span>۸. سوالات متداول (FAQ)</span>
                       </button>
                       <button
@@ -2589,6 +2761,28 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({
                   onSubmit={handleProductSubmit}
                   className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-5 text-xs scrollbar-thin"
                 >
+                  <ProductDraft
+                    storageKey={draftKey}
+                    value={{
+                      fa: pTitleFA,
+                      en: pTitleEN,
+                      slug: pSlug,
+                      price: pPriceToman,
+                      description: pDescription,
+                      seo: pMetaTitle,
+                      summary: pMetaDescription,
+                    }}
+                    restore={(d) => {
+                      setPTitleFA(d.fa)
+                      setPTitleEN(d.en)
+                      setPSlug(d.slug)
+                      setPPriceToman(d.price)
+                      setPDescription(d.description)
+                      setPMetaTitle(d.seo)
+                      setPMetaDescription(d.summary)
+                      setProductFormError('')
+                    }}
+                  />
                   {productFormError && (
                     <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-600 dark:text-rose-400 flex items-center gap-2">
                       <AlertCircle className="h-4 w-4 shrink-0" />
@@ -2728,6 +2922,7 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({
                             type="text"
                             required
                             placeholder="مثال: اکانت چت‌جی‌پی‌تی پلاس ۱ ماهه"
+                            aria-label="نام فارسی محصول"
                             value={pTitleFA}
                             onChange={(e) => setPTitleFA(e.target.value)}
                             className="w-full h-9 px-3 rounded-field border border-border/60 bg-muted/20 text-foreground text-xs outline-none focus:border-brand"
@@ -2746,6 +2941,7 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({
                             type="text"
                             required
                             placeholder="مثال: ChatGPT Plus 1 Month"
+                            aria-label="نام انگلیسی محصول"
                             value={pTitleEN}
                             onChange={(e) => setPTitleEN(e.target.value)}
                             className="w-full h-9 px-3 rounded-field border border-border/60 bg-muted/20 text-foreground text-xs font-mono font-latin outline-none focus:border-brand"
@@ -5239,7 +5435,7 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({
                   <div className="flex items-center gap-2 justify-end">
                     <button
                       type="button"
-                      onClick={() => setIsProductModalOpen(false)}
+                      onClick={editor.request}
                       className="h-10 px-4 rounded-control border border-border/60 bg-secondary hover:bg-muted text-foreground text-xs font-bold transition cursor-pointer"
                     >
                       انصراف
@@ -5267,6 +5463,7 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({
           document.body,
         )}
 
+      {editor.dialog}
       {/* QUICK CREATE CATEGORY MODAL */}
       {isQuickCatModalOpen &&
         createPortal(

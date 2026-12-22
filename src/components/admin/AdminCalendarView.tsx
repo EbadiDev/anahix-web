@@ -88,74 +88,26 @@ export const AdminCalendarView: React.FC = () => {
     error: notifyError,
     info: notifyInfo,
   } = useNotification()
-  const [selectedDate, setSelectedDate] = useState<string>('1405/01/01')
+  const todayJalaliDate = useMemo(() => {
+    const now = new Date()
+    const j = gregorianToJalali(
+      now.getFullYear(),
+      now.getMonth() + 1,
+      now.getDate(),
+    )
+    return `${j.jy}/${String(j.jm).padStart(2, '0')}/${String(j.jd).padStart(2, '0')}`
+  }, [])
+  const [selectedDate, setSelectedDate] = useState(todayJalaliDate)
   const [selectedEndDate, setSelectedEndDate] = useState<string>('')
   const [events, setEvents] = useState<CampaignCalendarEvent[]>(() => {
     const raw = localStorage.getItem('anahix_calendar_events')
     if (raw) {
       try {
         const parsed = JSON.parse(raw)
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed
+        if (Array.isArray(parsed)) return parsed
       } catch {}
     }
-    return [
-      {
-        id: 'evt-1',
-        date: '1405/01/01',
-        endDate: '1405/01/15',
-        title: 'آغاز سال نو و جشنواره بهاره نوروزی آناهیکس',
-        type: 'holiday',
-        badge: 'جشنواره نوروز',
-        color: '#10b981',
-        couponCode: 'NOROOZ1405',
-        couponLabel: '۲۵٪ تخفیف نوروزی',
-        discountPercent: 25,
-        isActive: true,
-      },
-      {
-        id: 'evt-2',
-        date: '1405/01/02',
-        title: 'تخفیف شگفت‌انگیز ۳۵٪ لایسنس‌های ChatGPT Plus',
-        type: 'sale',
-        badge: 'شگفت‌انگیز',
-        color: '#f43f5e',
-        couponCode: 'ANAHIX50',
-        couponLabel: '۳۵٪ تخفیف ویژه',
-        discountPercent: 35,
-        isActive: true,
-      },
-      {
-        id: 'evt-3',
-        date: '1405/01/13',
-        title: 'روز طبیعت و کمپین شارژ هدیه کیف پول',
-        type: 'holiday',
-        badge: 'هدیه شارژ',
-        color: '#10b981',
-        discountPercent: 15,
-        isActive: true,
-      },
-      {
-        id: 'evt-4',
-        date: '1405/07/25',
-        title: 'تمدید دوره‌ای سرورهای اختصاصی و پشتیبانی ۲۴ ساعته',
-        type: 'maintenance',
-        badge: 'عملیاتی',
-        color: '#71717a',
-        isActive: true,
-      },
-      {
-        id: 'evt-5',
-        date: '1405/09/30',
-        title: 'جشنواره شب یلدا و تخفیف اکانت‌های ۱۸ ماهه Gemini',
-        type: 'sale',
-        badge: 'یلدا',
-        color: '#f43f5e',
-        couponCode: 'TELEGRAM20',
-        couponLabel: '۲۰٪ تخفیف یلدایی',
-        discountPercent: 20,
-        isActive: true,
-      },
-    ]
+    return []
   })
 
   const [dbCoupons, setDbCoupons] = useState<CouponItem[]>([])
@@ -211,15 +163,6 @@ export const AdminCalendarView: React.FC = () => {
   const [tableSearch, setTableSearch] = useState('')
 
   // Compute today's Jalali date (YYYY/MM/DD)
-  const todayJalaliDate = useMemo(() => {
-    const now = new Date()
-    const j = gregorianToJalali(
-      now.getFullYear(),
-      now.getMonth() + 1,
-      now.getDate(),
-    )
-    return `${j.jy}/${String(j.jm).padStart(2, '0')}/${String(j.jd).padStart(2, '0')}`
-  }, [])
 
   const getEventSchedulingStatus = (evt: CampaignCalendarEvent) => {
     if (evt.isActive === false) {
@@ -753,6 +696,9 @@ export const AdminCalendarView: React.FC = () => {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
             {/* Interactive Jalali Calendar */}
             <div className="lg:col-span-7 flex flex-col">
+              <p className="text-xs text-muted-foreground mb-2">
+                تقویم برنامه‌ریزی در همین مرورگر ذخیره می‌شود.
+              </p>
               <PersianJalaliCalendar
                 events={events}
                 selectedDate={selectedDate}

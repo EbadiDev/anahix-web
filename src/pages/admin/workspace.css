@@ -52,3 +52,16 @@
     width: 100%;
   }
 }
+
+.orders-grid[data-hidden*="2"] tr > :nth-child(2),
+.orders-grid[data-hidden*="3"] tr > :nth-child(3),
+.orders-grid[data-hidden*="4"] tr > :nth-child(4) {
+  display: none;
+}
+.orders-grid[data-dense="1"] table :is(th, td) {
+  padding-block: calc(var(--padding-unit) * 1.5);
+  padding-inline: calc(var(--padding-unit) * 2);
+}
+.orders-grid[data-hidden]:not([data-hidden=""]) table {
+  min-width: max(100%, 36rem);
+}

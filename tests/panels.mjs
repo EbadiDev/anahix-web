@@ -140,6 +140,13 @@ try {
       await page.keyboard.press('Escape')
       await menu.waitFor({ state: 'hidden' })
       await page.setViewportSize({ width: 1280, height: 800 })
+      await page.keyboard.press('Control+k')
+      assert.ok(
+        await page
+          .locator('aside input')
+          .first()
+          .evaluate((el) => el === document.activeElement),
+      )
       const links = page
         .locator('aside button[title]')
         .filter({ hasNotText: 'خروج' })
@@ -168,6 +175,53 @@ try {
         )
         if (overflow > 1) errors.push({ title, overflow })
         await page.setViewportSize({ width: 1280, height: 800 })
+        if (page.url().includes('tab=calendar')) {
+          const label = page.getByText(/^رویدادهای روز /).first()
+          const day = await label.innerText()
+          await page.getByTitle('ماه بعد').first().click()
+          assert.notEqual(await label.innerText(), day)
+          await page
+            .getByRole('button', { name: 'امروز', exact: true })
+            .first()
+            .click()
+          assert.equal(await label.innerText(), day)
+        }
+        if (page.url().includes('tab=coupons')) {
+          await page
+            .getByRole('button', { name: 'ایجاد کد تخفیف جدید' })
+            .first()
+            .click()
+          await page.getByText('محاسبه نمونه تخفیف').click()
+          await page.getByText(/تومان · قابل پرداخت/).waitFor()
+          await page.reload()
+        }
+        if (page.url().includes('tab=loyalty-tiers')) {
+          await page
+            .getByRole('button', { name: 'تعریف سطح وفاداری جدید' })
+            .first()
+            .click()
+          await page.getByText(/پیش‌نمایش سطح/).waitFor()
+          await page.reload()
+        }
+        if (page.url().includes('tab=all-orders')) {
+          await page.getByText('نمای جدول و فیلترهای ذخیره‌شده').click()
+          await page.getByLabel('نمای فشرده').check()
+          await page.getByLabel('اطلاعات مالی', { exact: true }).uncheck()
+          assert.equal(
+            await page.locator('.orders-grid th:nth-child(4)').isVisible(),
+            false,
+          )
+          await page.getByText('بازنشانی تنظیمات').click()
+        }
+        if (page.url().includes('tab=banners')) {
+          await page
+            .getByRole('button', { name: 'ایجاد بنر جدید' })
+            .first()
+            .click()
+          await page.getByText('پیش‌نمایش موبایل', { exact: true }).click()
+          await page.getByText('پیش‌نمایش دسکتاپ', { exact: true }).waitFor()
+          await page.reload()
+        }
         if (page.url().includes('tab=products')) {
           await page
             .getByText('ایجاد محصول دستی', { exact: true })
@@ -175,6 +229,18 @@ try {
             .click()
           const editor = page.getByRole('dialog', { name: /ایجاد محصول جدید/ })
           await editor.waitFor()
+          const titleInput = editor.getByLabel('نام فارسی محصول', {
+            exact: true,
+          })
+          await titleInput.fill('آزمون پیش‌نویس')
+          await editor.getByText('پیش‌نویس محلی محصول').click()
+          await editor.getByText('ذخیره پیش‌نویس', { exact: true }).click()
+          await titleInput.fill('عنوان دوم')
+          await editor.getByText('بازیابی پیش‌نویس', { exact: true }).click()
+          assert.equal(await titleInput.inputValue(), 'آزمون پیش‌نویس')
+          await editor.getByText('انصراف', { exact: true }).click()
+          await page.getByText('ادامه ویرایش', { exact: true }).click()
+
           await page.setViewportSize({ width: 390, height: 780 })
           await editor.getByText('پیش‌نمایش کارت محصول', { exact: true }).click()
           await editor.locator('[inert]').waitFor()

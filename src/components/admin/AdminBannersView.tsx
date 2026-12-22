@@ -37,9 +37,11 @@ import { SearchInput } from '../vibefarsi/SearchInput'
 import { ToggleSwitch } from '../vibefarsi/ToggleSwitch'
 import { AdminHeaderBanner } from './AdminHeaderBanner'
 import { BannerPositionSelect } from './BannerPositionSelect'
+import { useEditorGuard } from './EditorTools'
 
 export const AdminBannersView: React.FC = () => {
   const { success, error } = useNotification()
+  const [mobilePreview, setMobilePreview] = useState(false)
   const [banners, setBanners] = useState<BannerItem[]>([])
   const [loading, setLoading] = useState(true)
   const [positionFilter, setPositionFilter] = useState<string>('all')
@@ -380,6 +382,9 @@ export const AdminBannersView: React.FC = () => {
     }
   }
 
+  const editor = useEditorGuard(isModalOpen, editingBanner, () =>
+    setIsModalOpen(false),
+  )
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!editingBanner?.title || !editingBanner?.image_url) {
@@ -1367,6 +1372,7 @@ export const AdminBannersView: React.FC = () => {
       )}
 
       {/* CREATE / EDIT MODAL */}
+      {editor.dialog}
       {isModalOpen &&
         editingBanner &&
         createPortal(
@@ -1395,23 +1401,31 @@ export const AdminBannersView: React.FC = () => {
                         : 'ایجاد بنر جدید'}
                     </span>
                   </h3>
-                  <ModalCloseButton
-                    onClick={() => {
-                      setIsModalOpen(false)
-                    }}
-                    size="sm"
-                  />
+                  <ModalCloseButton onClick={editor.request} size="sm" />
                 </div>
 
                 {/* Live Visual Card Preview Box */}
                 <div className="p-3.5 rounded-surface bg-muted/20 border border-border/60 space-y-2">
                   <div className="flex items-center justify-between text-xs font-bold text-muted-foreground">
-                    <span>پیش‌نمایش زنده بنر</span>
+                    <button
+                      type="button"
+                      aria-pressed={mobilePreview}
+                      onClick={() => setMobilePreview(!mobilePreview)}
+                      className="text-brand underline"
+                    >
+                      {mobilePreview ? 'پیش‌نمایش دسکتاپ' : 'پیش‌نمایش موبایل'}
+                    </button>
                     <span className="text-[10px] text-brand font-mono font-latin">
                       {editingBanner.position || 'main_slider'}
                     </span>
                   </div>
-                  <div className="relative h-36 sm:h-40 w-full rounded-control overflow-hidden bg-muted border border-border/40 select-none">
+                  <div
+                    style={{
+                      maxWidth: mobilePreview ? 320 : undefined,
+                      marginInline: 'auto',
+                    }}
+                    className="relative h-36 sm:h-40 w-full rounded-control overflow-hidden bg-muted border border-border/40 select-none"
+                  >
                     {editingBanner.image_url ? (
                       <img
                         src={editingBanner.image_url}

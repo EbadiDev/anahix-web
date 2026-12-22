@@ -35,6 +35,7 @@ import { LoadingState } from '../vibefarsi/LoadingState'
 import { PersianDonutChart } from '../vibefarsi/PersianCharts'
 import { PersianJalaliCalendar } from '../vibefarsi/PersianJalaliCalendar'
 import { AdminHeaderBanner } from './AdminHeaderBanner'
+import { RevenueComparison } from './RevenueComparison'
 
 export const AdminBIAnalyticsView: React.FC = () => {
   const [loading, setLoading] = useState<boolean>(true)
@@ -559,6 +560,11 @@ export const AdminBIAnalyticsView: React.FC = () => {
         </div>
 
         {/* SVG Curve Chart */}
+        <RevenueComparison
+          points={chartPoints}
+          money={formatMoney}
+          usd={currencyUnit === 'usdt'}
+        />
         {chartPoints.length === 0 ? (
           <div className="h-64 flex items-center justify-center text-muted-foreground text-sm border border-dashed border-border/60 rounded-surface">
             هیچ تراکنش یا سفارشی در این بازه زمانی ثبت نشده است.

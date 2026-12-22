@@ -85,6 +85,25 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
     window.addEventListener('keydown', close)
     return () => window.removeEventListener('keydown', close)
   }, [isMobileOpen, onCloseMobile])
+  useEffect(() => {
+    function shortcut(e: KeyboardEvent) {
+      if (
+        !(e.metaKey || e.ctrlKey) ||
+        e.code !== 'KeyK' ||
+        document.querySelector('.admin-overlay,[aria-modal=true]')
+      )
+        return
+      const field = document.querySelector<HTMLInputElement>(
+        'aside input[aria-label="جستجوی بخش‌ها"]',
+      )
+      if (!field?.getClientRects().length) return
+      e.preventDefault()
+      field.focus()
+      field.select()
+    }
+    window.addEventListener('keydown', shortcut)
+    return () => window.removeEventListener('keydown', shortcut)
+  }, [])
   const groups: NavGroup[] = [
     {
       label: 'میز کار',
@@ -227,7 +246,7 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
           value={query}
           onChange={setQuery}
           ariaLabel="جستجوی بخش‌ها"
-          placeholder="جستجوی بخش‌ها"
+          placeholder="جستجوی بخش‌ها · Ctrl K"
           debounceMs={180}
         />
       </div>

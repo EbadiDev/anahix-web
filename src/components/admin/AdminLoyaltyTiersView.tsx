@@ -29,6 +29,7 @@ import { ModalCloseButton } from '../vibefarsi/ModalCloseButton'
 import { useNotification } from '../vibefarsi/NotificationContext'
 import { ToggleSwitch } from '../vibefarsi/ToggleSwitch'
 import { AdminHeaderBanner } from './AdminHeaderBanner'
+import { useEditorGuard } from './EditorTools'
 
 export const AdminLoyaltyTiersView: React.FC = () => {
   const { success: notifySuccess, error: notifyError } = useNotification()
@@ -96,6 +97,24 @@ export const AdminLoyaltyTiersView: React.FC = () => {
     loadData()
   }, [])
 
+  const editor = useEditorGuard(
+    isModalOpen,
+    [
+      formCode,
+      formName,
+      formNameEN,
+      formMinSpend,
+      formDiscount,
+      formPriority,
+      formColor,
+      formIcon,
+      formDesc,
+      formPerks,
+      formIsActive,
+      formOrderIndex,
+    ],
+    () => setIsModalOpen(false),
+  )
   const handleOpenCreateModal = () => {
     setEditingTier(null)
     setFormCode('')
@@ -779,6 +798,7 @@ export const AdminLoyaltyTiersView: React.FC = () => {
       )}
 
       {/* Modal: Create or Edit Loyalty Tier */}
+      {editor.dialog}
       {isModalOpen &&
         createPortal(
           <div
@@ -804,13 +824,21 @@ export const AdminLoyaltyTiersView: React.FC = () => {
                       ? `ویرایش سطح وفاداری: ${editingTier.name}`
                       : 'تعریف سطح وفاداری جدید (VIP Tier)'}
                   </h3>
-                  <ModalCloseButton
-                    onClick={() => setIsModalOpen(false)}
-                    size="sm"
-                  />
+                  <ModalCloseButton onClick={editor.request} size="sm" />
                 </div>
 
                 <form onSubmit={handleSaveTier} className="space-y-4 text-xs">
+                  <aside className="bg-muted/40 rounded-control p-3 leading-6">
+                    <strong>پیش‌نمایش سطح · {formName || 'بدون نام'}</strong>
+                    <p>
+                      از {formatToman(formMinSpend)} تومان خرید ·{' '}
+                      {formatNumber(formDiscount)}٪ تخفیف ·{' '}
+                      {formIsActive ? 'فعال' : 'غیرفعال'}
+                    </p>
+                    {formPerks.map((perk) => (
+                      <p key={perk}>{perk}</p>
+                    ))}
+                  </aside>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="space-y-1.5 text-right">
                       <label className="font-bold text-foreground block">
@@ -1026,7 +1054,7 @@ export const AdminLoyaltyTiersView: React.FC = () => {
                     <div className="flex items-center gap-2">
                       <button
                         type="button"
-                        onClick={() => setIsModalOpen(false)}
+                        onClick={editor.request}
                         className="h-10 px-4 border border-border/60 text-muted-foreground hover:text-foreground hover:bg-muted rounded-control font-bold cursor-pointer"
                       >
                         انصراف

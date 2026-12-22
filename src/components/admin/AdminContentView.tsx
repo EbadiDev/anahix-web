@@ -988,7 +988,20 @@ export const AdminContentView: React.FC<AdminContentViewProps> = ({
                 </div>
               </div>
 
-              {/* Basic Fields */}
+              <details className="p-4 bg-muted/30 border rounded-control text-xs">
+                <summary className="cursor-pointer font-bold">
+                  پیش‌نمایش جست‌وجوی مقاله
+                </summary>
+                <p dir="ltr" className="mt-3 truncate">
+                  {window.location.origin}/blog/{articleForm.slug}
+                </p>
+                <p className="my-2 text-brand font-bold text-base line-clamp-2">
+                  {articleForm.title || 'عنوان مقاله'}
+                </p>
+                <p className="line-clamp-2 leading-6">
+                  {articleForm.excerpt || 'خلاصه مقاله'}
+                </p>
+              </details>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-1.5">
                   <label className="text-xs font-bold text-foreground block">
