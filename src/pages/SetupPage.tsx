@@ -18,7 +18,7 @@ export const SetupPage: React.FC = () => {
   const [initToken, setInitToken] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
-  const [fullName, setFullName] = useState('مدیر کل آناهیکس')
+  const [fullName, setFullName] = useState('مدیر کل')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [result, setResult] = useState<InitResult | null>(null)
@@ -86,7 +86,7 @@ export const SetupPage: React.FC = () => {
       <div className="w-full max-w-lg bg-card border border-border/80 rounded-surface p-6 shadow-overlay space-y-5">
         <div className="flex items-center gap-2">
           <ShieldCheck className="w-6 h-6 text-brand" />
-          <h1 className="text-lg font-black">راه‌اندازی اولیه Anahix</h1>
+          <h1 className="text-lg font-black">راه‌اندازی اولیه</h1>
         </div>
 
         {initialized && !result && (
@@ -128,7 +128,7 @@ export const SetupPage: React.FC = () => {
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="ایمیل مدیر (مثلاً admin@anahix.ir)"
+              placeholder="ایمیل مدیر (مثلاً admin@example.com)"
               required
               className="w-full h-10 px-3 rounded-field border border-border/60 bg-muted/20 text-xs font-latin"
               dir="ltr"

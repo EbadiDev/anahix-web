@@ -330,8 +330,8 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
               <div className="flex items-start gap-2 text-[11px] leading-relaxed text-muted-foreground pt-1">
                 <Lock className="h-3.5 w-3.5 shrink-0 text-primary mt-0.5" />
                 <span>
-                  <b>حریم خصوصی {getSiteBrandName('پلی شاپ')}:</b> اطلاعات حساب
-                  شما فقط برای انجام این سفارش استفاده می‌شود.
+                  <b>حریم خصوصی {getSiteBrandName()}:</b> اطلاعات حساب شما فقط
+                  برای انجام این سفارش استفاده می‌شود.
                 </span>
               </div>
             </div>

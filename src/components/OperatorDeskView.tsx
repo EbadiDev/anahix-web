@@ -45,7 +45,7 @@ export const OperatorDeskView: React.FC<OperatorDeskViewProps> = ({
             </div>
             <div>
               <h2 className="text-lg font-bold text-foreground">
-                میز کار اپراتور آناهیکس (Operator Queue Desk)
+                میز کار اپراتور (Operator Queue Desk)
               </h2>
               <p className="text-xs text-muted-foreground mt-0.5">
                 مدیریت سفارشات نیازمند ورود به اکانت کاربر، تبادل لایو ۲FA و

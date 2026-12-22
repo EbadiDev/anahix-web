@@ -7,7 +7,7 @@ const sections: Record<string, string> = {
   '/offers': 'پیشنهادهای ویژه',
   '/best-sellers': 'محصولات پرفروش',
   '/virtual-numbers': 'شمارهٔ مجازی',
-  '/blog': 'مجلهٔ آناهیکس',
+  '/blog': 'وبلاگ',
   '/help': 'مرکز راهنما',
 }
 export function prerender(
@@ -15,10 +15,11 @@ export function prerender(
   origin: string,
   path: string,
   entries: Map<string, PublicEntry>,
+  brand: string,
 ) {
   const item = entries.get(path)
-  const name = item?.title_fa || item?.title || sections[path] || 'آناهیکس'
-  const title = item?.meta_title || [name, 'آناهیکس'].join(' | ')
+  const name = item?.title_fa || item?.title || sections[path] || brand
+  const title = item?.meta_title || [name, brand].join(' | ')
   const description =
     item?.meta_description || item?.excerpt || item?.description_fa || title
   const url = origin + path
@@ -60,7 +61,7 @@ export function prerender(
   )
   const body = renderToStaticMarkup(
     <main className="mx-auto max-w-5xl p-6 space-y-5">
-      <a href="/">آناهیکس</a>
+      <a href="/">{brand}</a>
       <h1 className="text-2xl font-bold">{name}</h1>
       <p>{description}</p>
       <nav className="flex flex-wrap gap-4">
@@ -92,6 +93,15 @@ if (import.meta.main) {
   const site = fixture ? 'https://example.invalid' : Bun.env.SITE_URL
   if (!site) throw Error('Set SITE_URL to the published origin')
   const origin = new URL(site).origin
+  const theme = fixture
+    ? null
+    : await fetch(new URL('/api/v1/system/theme', origin)).then((res) =>
+        res.json(),
+      )
+  const brand =
+    theme?.data?.site_name_fa?.trim() ||
+    theme?.data?.site_name_en?.trim() ||
+    'فروشگاه'
   const entries = new Map<string, PublicEntry>()
   const xml = await sitemap(
     site,
@@ -121,7 +131,7 @@ if (import.meta.main) {
     const target = decodeURIComponent(path).replace(/\/$/, '')
     await Bun.write(
       `${out + target}/index.html`,
-      prerender(template, origin, path, entries),
+      prerender(template, origin, path, entries, brand),
     )
   }
   await Bun.write(`${out}/sitemap.xml`, xml)

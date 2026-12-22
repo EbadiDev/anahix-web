@@ -9,7 +9,7 @@ import { NotFoundPage } from './pages/NotFoundPage'
 import { StorefrontPage } from './pages/StorefrontPage'
 import { api, apiService } from './services/api'
 import type { Order, ThemeSettings } from './types'
-import { cleanMediaUrl } from './utils/brand'
+import { cleanMediaUrl, getSiteBrandName, updateBrand } from './utils/brand'
 
 // Lazy-loaded route components for optimized bundle size & code-splitting
 const ProductDetailPage = lazy(() =>
@@ -132,22 +132,15 @@ export function App() {
   // Dynamic Site Branding, Favicon & SEO Sync from Database
   useEffect(() => {
     const applyThemeToDocument = (settings: ThemeSettings) => {
-      if (settings.site_name_fa) {
-        try {
-          localStorage.setItem('site_name_fa', settings.site_name_fa)
-        } catch {}
-      }
+      updateBrand(settings)
 
       setHomeMetadata({
         title:
           settings.meta_title ||
-          [
-            settings.site_name_fa || 'آناهیکس',
-            'خرید اشتراک و خدمات دیجیتال',
-          ].join(' | '),
+          [getSiteBrandName(), 'خرید اشتراک و خدمات دیجیتال'].join(' | '),
         description:
           settings.meta_description ||
-          'اشتراک ابزارهای هوش مصنوعی، خدمات دیجیتال و شمارهٔ مجازی را در آناهیکس بررسی کنید.',
+          'اشتراک ابزارهای هوش مصنوعی، خدمات دیجیتال و شمارهٔ مجازی را بررسی کنید.',
       })
       // 2. FavIcon
       if (settings.site_favicon_url) {

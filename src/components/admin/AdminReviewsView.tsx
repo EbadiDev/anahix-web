@@ -55,7 +55,7 @@ export const AdminReviewsView: React.FC<AdminReviewsViewProps> = ({
   // Action states
   const [replyingReviewId, setReplyingReviewId] = useState<string | null>(null)
   const [replyText, setReplyText] = useState('')
-  const [replyAuthor, setReplyAuthor] = useState('پشتیبانی رسمی آناهیکس')
+  const [replyAuthor, setReplyAuthor] = useState('پشتیبانی رسمی')
   const [rejectingReviewId, setRejectingReviewId] = useState<string | null>(
     null,
   )
@@ -584,8 +584,7 @@ export const AdminReviewsView: React.FC<AdminReviewsViewProps> = ({
                       <div className="flex items-center gap-1.5">
                         <Headphones className="h-3.5 w-3.5 text-brand" />
                         <span>
-                          {rev.admin_reply_author ||
-                            'پاسخ رسمی پشتیبانی آناهیکس'}
+                          {rev.admin_reply_author || 'پاسخ رسمی پشتیبانی'}
                         </span>
                       </div>
                       <div className="flex items-center gap-2">
@@ -633,7 +632,7 @@ export const AdminReviewsView: React.FC<AdminReviewsViewProps> = ({
                     <textarea
                       value={replyText}
                       onChange={(e) => setReplyText(e.target.value)}
-                      placeholder="متن پاسخ رسمی پشتیبانی آناهیکس به این نظر را بنویسید..."
+                      placeholder="متن پاسخ رسمی پشتیبانی به این نظر را بنویسید..."
                       rows={3}
                       className="w-full rounded-field border border-border/60 bg-card p-3 text-xs text-foreground placeholder:text-muted-foreground outline-none focus:border-brand leading-relaxed resize-none"
                     />
@@ -642,7 +641,7 @@ export const AdminReviewsView: React.FC<AdminReviewsViewProps> = ({
                         type="text"
                         value={replyAuthor}
                         onChange={(e) => setReplyAuthor(e.target.value)}
-                        placeholder="نام پاسخ‌دهنده (مثال: پشتیبانی رسمی آناهیکس)"
+                        placeholder="نام پاسخ‌دهنده (مثال: پشتیبانی رسمی)"
                         className="rounded-field border border-border/60 bg-card px-3 py-1.5 text-xs text-foreground w-full sm:w-64 outline-none focus:border-brand"
                       />
                       <button

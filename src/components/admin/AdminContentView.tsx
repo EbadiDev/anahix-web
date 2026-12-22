@@ -113,7 +113,7 @@ export const AdminContentView: React.FC<AdminContentViewProps> = ({
     category_slug: 'tutorials',
     category_name: 'آموزش و ترفندها',
     tags: [],
-    author_name: `تحریریه ${getSiteBrandName('پلی شاپ')}`,
+    author_name: `تحریریه ${getSiteBrandName()}`,
     author_role: 'کارشناس هوش مصنوعی و امنیت',
     author_avatar: '',
     reading_time_minutes: 5,
@@ -153,7 +153,7 @@ export const AdminContentView: React.FC<AdminContentViewProps> = ({
     icon: 'AlertTriangle',
     difficulty: 'ساده',
     service_target: 'general',
-    author_name: `تیم پشتیبانی و فنی ${getSiteBrandName('پلی شاپ')}`,
+    author_name: `تیم پشتیبانی و فنی ${getSiteBrandName()}`,
     author_role: 'کارشناس رفع تحریم و شبکه',
     author_avatar: '',
     reading_time_minutes: 3,
@@ -381,7 +381,7 @@ export const AdminContentView: React.FC<AdminContentViewProps> = ({
       category_slug: categories[0]?.slug || 'tutorials',
       category_name: categories[0]?.name || 'آموزش و ترفندها',
       tags: ['هوش مصنوعی', 'آموزش'],
-      author_name: 'تحریریه آناهیکس',
+      author_name: 'تحریریه',
       author_role: 'کارشناس هوش مصنوعی و امنیت',
       author_avatar: '',
       reading_time_minutes: 5,
@@ -499,7 +499,7 @@ export const AdminContentView: React.FC<AdminContentViewProps> = ({
       icon: 'AlertTriangle',
       difficulty: 'ساده',
       service_target: 'general',
-      author_name: 'تیم پشتیبانی و فنی آناهیکس',
+      author_name: 'تیم پشتیبانی و فنی',
       author_role: 'کارشناس رفع تحریم و شبکه',
       author_avatar: '',
       reading_time_minutes: 3,
@@ -532,7 +532,7 @@ export const AdminContentView: React.FC<AdminContentViewProps> = ({
         icon: detail.icon,
         difficulty: detail.difficulty,
         service_target: detail.service_target,
-        author_name: detail.author_name || 'تیم پشتیبانی و فنی آناهیکس',
+        author_name: detail.author_name || 'تیم پشتیبانی و فنی',
         author_role: detail.author_role || 'کارشناس رفع تحریم و شبکه',
         author_avatar: detail.author_avatar || '',
         reading_time_minutes: detail.reading_time_minutes,
@@ -1310,7 +1310,7 @@ export const AdminContentView: React.FC<AdminContentViewProps> = ({
                           author_name: e.target.value,
                         })
                       }
-                      placeholder="تحریریه آناهیکس"
+                      placeholder="تحریریه"
                       className="w-full h-10 px-3 rounded-xl border border-border/60 bg-background text-foreground text-xs outline-none focus:border-brand"
                     />
                   </div>
@@ -2031,7 +2031,7 @@ export const AdminContentView: React.FC<AdminContentViewProps> = ({
                           author_name: e.target.value,
                         })
                       }
-                      placeholder="تیم پشتیبانی و فنی آناهیکس"
+                      placeholder="تیم پشتیبانی و فنی"
                       className="w-full h-10 px-3 rounded-xl border border-border/60 bg-background text-foreground text-xs outline-none focus:border-brand"
                     />
                   </div>

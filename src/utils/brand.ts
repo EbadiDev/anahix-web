@@ -1,13 +1,40 @@
-export function getSiteBrandName(fallback = ''): string {
-  try {
-    const saved = localStorage.getItem('site_name_fa')
-    if (saved !== null) {
-      return saved.trim()
-    }
-  } catch {}
-  return fallback
-}
+import { useSyncExternalStore } from 'react'
+import type { ThemeSettings } from '../types'
 
+const brand: Partial<ThemeSettings> = {}
+const listeners = new Set<() => void>()
+export function updateBrand(settings: Partial<ThemeSettings>) {
+  for (const key of [
+    'site_name_fa',
+    'site_name_en',
+    'support_telegram',
+  ] as const) {
+    if (key in settings) brand[key] = settings[key]
+  }
+  for (const fn of listeners) fn()
+}
+export function getSiteBrandName(fallback = 'فروشگاه') {
+  return brand.site_name_fa?.trim() || brand.site_name_en?.trim() || fallback
+}
+export function supportUrl(raw?: string) {
+  const handle = raw
+    ?.trim()
+    .replace(/^(?:https?:\/\/)?(?:www\.)?t\.me\//i, '')
+    .replace(/^@/, '')
+    .replace(/\/$/, '')
+  return handle && /^[a-z0-9_]{4,32}$/i.test(handle)
+    ? `https://t.me/${handle}`
+    : '/profile?tab=support'
+}
+function subscribe(fn: () => void) {
+  listeners.add(fn)
+  return () => {
+    listeners.delete(fn)
+  }
+}
+const snapshot = () => supportUrl(brand.support_telegram)
+export const useSupportLink = () =>
+  useSyncExternalStore(subscribe, snapshot, snapshot)
 /**
  * Normalizes media and asset URLs:
  * - fixes accidental `.oads/` or missing leading slash `uploads/`

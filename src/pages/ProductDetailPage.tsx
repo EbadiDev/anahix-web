@@ -33,7 +33,6 @@ import { PrePurchaseNoticeModal } from '../components/PrePurchaseNoticeModal'
 import { DeliveryBadge, ProductArt } from '../components/ProductIdentity'
 import { RelatedProducts } from '../components/RelatedProducts'
 import { ProductReviewsSection } from '../components/reviews/ProductReviewsSection'
-
 import { TelegramIcon } from '../components/SocialIcons'
 import { StockAlertModal } from '../components/StockAlertModal'
 import { Badge } from '../components/ui/badge'
@@ -55,7 +54,7 @@ import type {
   ProductDetail,
   ProductPlan,
 } from '../types'
-import { getSiteBrandName } from '../utils/brand'
+import { getSiteBrandName, supportUrl } from '../utils/brand'
 import { formatToman, toPersianDigits } from '../utils/formatters'
 
 interface ProductDetailPageProps {
@@ -132,7 +131,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
         const title =
           prodData.seo?.meta_title ||
           prodData.meta_title ||
-          [prodData.title_fa, getSiteBrandName('آناهیکس')].join(' | ')
+          [prodData.title_fa, getSiteBrandName()].join(' | ')
         const description =
           prodData.seo?.meta_description ||
           prodData.meta_description ||
@@ -864,19 +863,13 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                     <span>انتخاب روش پرداخت</span>
                   </div>
                   <a
-                    href={
-                      themeSettings?.support_telegram
-                        ? themeSettings.support_telegram.startsWith('http')
-                          ? themeSettings.support_telegram
-                          : `https://t.me/${themeSettings.support_telegram.replace('@', '')}`
-                        : 'https://t.me/AnahixSupport'
-                    }
+                    href={supportUrl(themeSettings?.support_telegram)}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="flex flex-col items-center gap-1 hover:text-brand transition-colors cursor-pointer group"
                   >
                     <TelegramIcon className="h-4 w-4 text-brand group-hover:scale-110 transition-transform" />
-                    <span className="font-medium">پشتیبانی در تلگرام</span>
+                    <span className="font-medium">ارتباط با پشتیبانی</span>
                   </a>
                 </div>
               </div>

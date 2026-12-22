@@ -88,8 +88,10 @@ export function RouteMetadata() {
     }
     const label =
       pages[pathname] ??
-      (pathname.startsWith('/category/') ? 'دسته‌بندی اشتراک‌ها' : 'آناهیکس')
-    const brand = getSiteBrandName('آناهیکس')
+      (pathname.startsWith('/category/')
+        ? 'دسته‌بندی اشتراک‌ها'
+        : getSiteBrandName())
+    const brand = getSiteBrandName()
     writeMetadata({
       title: label === brand ? brand : `${label} | ${brand}`,
       description: `${label} در ${brand}`,

@@ -197,7 +197,7 @@ export const OfficialInvoiceModal: React.FC<OfficialInvoiceModalProps> = ({
                           'فروشگاه اشتراک و لایسنس'}
                       </h2>
                       <span className="text-[10px] text-primary font-semibold bg-secondary px-2 py-0.5 rounded-full border border-primary">
-                        anahix.com
+                        {window.location.hostname}
                       </span>
                     </div>
                     <p className="text-xs text-slate-500 mt-0.5 font-medium">

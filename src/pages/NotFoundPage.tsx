@@ -71,7 +71,7 @@ export const NotFoundPage: React.FC = () => {
                 type="text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder={`جستجو در سرویس‌ها و مقالات ${getSiteBrandName('پلی شاپ')}...`}
+                placeholder={`جستجو در سرویس‌ها و مقالات ${getSiteBrandName()}...`}
                 className="w-full h-11 pr-10 pl-24 rounded-field border border-border/60 bg-muted/20 text-xs text-foreground placeholder:text-muted-foreground outline-none focus:border-brand"
               />
               <Search className="w-4 h-4 text-muted-foreground absolute right-3.5 top-3.5 pointer-events-none" />

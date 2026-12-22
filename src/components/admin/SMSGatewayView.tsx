@@ -61,7 +61,7 @@ export const SMSGatewayView: React.FC = () => {
   const [testParamService, setTestParamService] =
     useState<string>('Google One 2TB')
   const [testParamDays, setTestParamDays] = useState<string>('۳')
-  const [testParamLink, setTestParamLink] = useState<string>('anahix.ir/renew')
+  const [testParamLink, setTestParamLink] = useState<string>('')
 
   const fetchSettings = async () => {
     setLoading(true)
@@ -344,7 +344,7 @@ export const SMSGatewayView: React.FC = () => {
                     />
                   </div>
                   <div className="mt-2.5 p-2 rounded-control bg-secondary/60 border border-border/40 text-[10px] text-muted-foreground font-mono font-latin">
-                    کد ورود به آناهیکس: #Code#
+                    کد ورود به: #Code#
                   </div>
                 </div>
 
@@ -776,7 +776,7 @@ export const SMSGatewayView: React.FC = () => {
                         type="text"
                         value={testParamLink}
                         onChange={(e) => setTestParamLink(e.target.value)}
-                        placeholder="anahix.ir/renew"
+                        placeholder=""
                         dir="ltr"
                         className="w-full h-10 px-3 rounded-field border border-border/60 bg-muted/20 text-foreground text-xs font-mono font-latin outline-none focus:border-brand"
                       />

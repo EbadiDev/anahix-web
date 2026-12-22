@@ -237,8 +237,7 @@ export const ProfileReviewsTab: React.FC = () => {
                       <div className="flex items-center gap-1.5">
                         <Headphones className="h-3.5 w-3.5 text-brand" />
                         <span>
-                          {rev.admin_reply_author ||
-                            'پاسخ رسمی پشتیبانی آناهیکس'}
+                          {rev.admin_reply_author || 'پاسخ رسمی پشتیبانی'}
                         </span>
                       </div>
                       {rev.admin_replied_at && (

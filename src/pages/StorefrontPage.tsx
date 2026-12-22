@@ -55,7 +55,7 @@ import type {
   Product,
   ThemeSettings,
 } from '../types'
-import { cleanMediaUrl, getSiteBrandName } from '../utils/brand'
+import { cleanMediaUrl, getSiteBrandName, useSupportLink } from '../utils/brand'
 import { formatNumber, formatToman, toPersianDigits } from '../utils/formatters'
 import { getLocalWishlist, toggleItemFavorite } from '../utils/wishlist'
 
@@ -70,6 +70,7 @@ export const StorefrontPage: React.FC<StorefrontPageProps> = ({
   onOrderCreated,
   setBalance,
 }) => {
+  const supportLink = useSupportLink()
   const cart = useCart()
   const [heroInputText, setHeroInputText] = useState('')
   const [isSearching, setIsSearching] = useState(false)
@@ -86,7 +87,7 @@ export const StorefrontPage: React.FC<StorefrontPageProps> = ({
   const [successOrderModal, setSuccessOrderModal] = useState<Order | null>(null)
   const [customer, setCustomer] = useState<CustomerProfile | null>(null)
   const [themeSettings, setThemeSettings] = useState<ThemeSettings | null>(null)
-  const brandName = themeSettings?.site_name_fa || getSiteBrandName('آناهیکس')
+  const brandName = themeSettings?.site_name_fa || getSiteBrandName()
   const brandNameEn = themeSettings?.site_name_en || ''
   const supportTelegram = themeSettings?.support_telegram || ''
   const [products, setProducts] = useState<Product[]>([])
@@ -640,8 +641,7 @@ export const StorefrontPage: React.FC<StorefrontPageProps> = ({
                     برای «{activeSearchQuery}» محصولی پیدا نشد.
                   </p>
                   <p className="text-xs text-muted-foreground max-w-sm mx-auto">
-                    لطفاً املای کلمه را بررسی کرده یا نام سرویس دیگری نظیر
-                    ChatGPT، Claude یا Gemini را جستجو فرمایید.
+                    املای نام را بررسی کنید یا بخشی از آن را بنویسید.
                   </p>
                 </div>
               ) : (
@@ -1357,13 +1357,13 @@ export const StorefrontPage: React.FC<StorefrontPageProps> = ({
               {supportTelegram && (
                 <div className="pt-1">
                   <a
-                    href={`https://t.me/${supportTelegram.replace('@', '')}`}
+                    href={supportLink}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-2 rounded-control bg-secondary hover:bg-muted text-foreground border border-border/60 px-3.5 py-2 text-xs font-bold transition shadow-xs cursor-pointer group"
                   >
                     <Headphones className="h-4 w-4 text-brand group-hover:scale-110 transition-transform" />
-                    <span>پشتیبانی تلگرام:</span>
+                    <span>ارتباط با پشتیبانی:</span>
                     <span className="font-latin dir-ltr text-brand">
                       {supportTelegram}
                     </span>
@@ -1468,87 +1468,48 @@ export const StorefrontPage: React.FC<StorefrontPageProps> = ({
                 <span>سرویس‌های پرطرفدار</span>
               </h2>
               <ul className="space-y-2 text-xs">
-                {themeSettings?.footer_services_json ? (
-                  (() => {
-                    try {
-                      const parsed = JSON.parse(
-                        themeSettings.footer_services_json,
-                      )
-                      if (Array.isArray(parsed) && parsed.length > 0) {
-                        return parsed.map((item: any) => (
-                          <li key={item.id || item.link}>
-                            {item.link.startsWith('#') ? (
-                              <a
-                                href={item.link}
-                                className="text-muted-foreground hover:text-brand transition-colors inline-flex items-center gap-1"
-                              >
-                                <span>⚡</span>
-                                <span>{item.title}</span>
-                              </a>
-                            ) : (
-                              <Link
-                                to={item.link}
-                                className="text-muted-foreground hover:text-brand transition-colors inline-flex items-center gap-1"
-                              >
-                                <span>⚡</span>
-                                <span>{item.title}</span>
-                              </Link>
-                            )}
-                          </li>
-                        ))
-                      }
-                    } catch {}
-                    return null
-                  })()
-                ) : (
-                  <>
-                    <li>
-                      <Link
-                        to="/products"
-                        className="text-muted-foreground hover:text-brand transition-colors inline-flex items-center gap-1"
-                      >
-                        <span>⚡</span>
-                        <span>اشتراک قانونی ChatGPT Plus</span>
-                      </Link>
-                    </li>
-                    <li>
-                      <Link
-                        to="/products"
-                        className="text-muted-foreground hover:text-brand transition-colors inline-flex items-center gap-1"
-                      >
-                        <span>⚡</span>
-                        <span>اکانت اختصاصی Claude 3.7 Sonnet</span>
-                      </Link>
-                    </li>
-                    <li>
-                      <Link
-                        to="/products"
-                        className="text-muted-foreground hover:text-brand transition-colors inline-flex items-center gap-1"
-                      >
-                        <span>⚡</span>
-                        <span>لایسنس Google Gemini Advanced</span>
-                      </Link>
-                    </li>
-                    <li>
-                      <Link
-                        to="/products"
-                        className="text-muted-foreground hover:text-brand transition-colors inline-flex items-center gap-1"
-                      >
-                        <span>⚡</span>
-                        <span>اکانت Cursor AI ویژه برنامه‌نویسان</span>
-                      </Link>
-                    </li>
-                    <li>
-                      <Link
-                        to="/virtual-numbers"
-                        className="text-muted-foreground hover:text-brand transition-colors inline-flex items-center gap-1"
-                      >
-                        <span>⚡</span>
-                        <span>شماره مجازی ۵SIM سرویس‌های خارجی</span>
-                      </Link>
-                    </li>
-                  </>
-                )}
+                {themeSettings?.footer_services_json
+                  ? (() => {
+                      try {
+                        const parsed = JSON.parse(
+                          themeSettings.footer_services_json,
+                        )
+                        if (Array.isArray(parsed) && parsed.length > 0) {
+                          return parsed.map((item: any) => (
+                            <li key={item.id || item.link}>
+                              {item.link.startsWith('#') ? (
+                                <a
+                                  href={item.link}
+                                  className="text-muted-foreground hover:text-brand transition-colors inline-flex items-center gap-1"
+                                >
+                                  <span>⚡</span>
+                                  <span>{item.title}</span>
+                                </a>
+                              ) : (
+                                <Link
+                                  to={item.link}
+                                  className="text-muted-foreground hover:text-brand transition-colors inline-flex items-center gap-1"
+                                >
+                                  <span>⚡</span>
+                                  <span>{item.title}</span>
+                                </Link>
+                              )}
+                            </li>
+                          ))
+                        }
+                      } catch {}
+                      return null
+                    })()
+                  : products.slice(0, 5).map((item) => (
+                      <li key={item.id}>
+                        <Link
+                          className="text-muted-foreground hover:text-foreground"
+                          to={`/products/${item.slug || item.id}`}
+                        >
+                          {item.title_fa}
+                        </Link>
+                      </li>
+                    ))}
               </ul>
             </div>
 
@@ -1617,9 +1578,13 @@ export const StorefrontPage: React.FC<StorefrontPageProps> = ({
 
           {/* Bottom Copyright Strip */}
           <div className="border-t border-border/60 pt-6 text-center text-xs text-muted-foreground">
-            <Tribute placement="footer" />
+            <Tribute placement="footer" brand={brandName} />
             <p>
-              © ۱۴۰۵ تمامی حقوق محفوظ است {brandName ? `| ${brandName}` : ''}{' '}
+              ©{' '}
+              {new Intl.DateTimeFormat('fa-IR-u-ca-persian', {
+                year: 'numeric',
+              }).format(new Date())}{' '}
+              تمامی حقوق محفوظ است | {brandName}
               {brandNameEn ? `(${brandNameEn})` : ''}
             </p>
           </div>

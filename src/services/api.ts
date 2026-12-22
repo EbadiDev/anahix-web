@@ -1857,7 +1857,7 @@ export const apiService = {
         template_type: templateType,
         template_id: templateId,
         parameters,
-        message: message || 'تست اتصال وب‌سرویس پیامک آناهیکس',
+        message: message || 'تست اتصال وب‌سرویس پیامک',
       }),
     })
     const json = await res.json()
@@ -2489,7 +2489,7 @@ export const apiService = {
       },
       body: JSON.stringify({
         reply,
-        author: author || 'پشتیبانی رسمی آناهیکس',
+        author: author || 'پشتیبانی رسمی',
       }),
     })
     const json = await res.json()

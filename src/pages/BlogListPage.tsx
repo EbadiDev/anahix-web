@@ -148,7 +148,7 @@ export const BlogListPage: React.FC = () => {
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center space-y-4">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-semibold">
               <Sparkles className="h-3.5 w-3.5" />
-              <span>مجلهٔ {getSiteBrandName('آناهیکس')}</span>
+              <span>مجلهٔ {getSiteBrandName()}</span>
             </div>
             <h1 className="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight text-foreground">
               آموزش‌ها، بنچمارک‌ها و تازه‌های{' '}
@@ -288,7 +288,7 @@ export const BlogListPage: React.FC = () => {
                         ) : siteLogoUrl ? (
                           <img
                             src={siteLogoUrl}
-                            alt={`لوگوی ${getSiteBrandName('آناهیکس')}`}
+                            alt={`لوگوی ${getSiteBrandName()}`}
                             className="w-8 h-8 rounded-control object-contain p-0.5 border border-border/60 bg-muted/20"
                           />
                         ) : (

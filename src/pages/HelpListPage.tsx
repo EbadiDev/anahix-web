@@ -30,10 +30,11 @@ import type {
   HelpGuideListItem,
   ServiceTarget,
 } from '../types'
-import { getSiteBrandName } from '../utils/brand'
+import { getSiteBrandName, useSupportLink } from '../utils/brand'
 import { getLocalWishlist, toggleItemFavorite } from '../utils/wishlist'
 
 export const HelpListPage: React.FC = () => {
+  const supportLink = useSupportLink()
   const [searchParams] = useSearchParams()
   const initialCategory = searchParams.get('category') || ''
   const initialService = searchParams.get('service') || ''
@@ -162,7 +163,7 @@ export const HelpListPage: React.FC = () => {
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center space-y-4">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-semibold">
               <LifeBuoy className="h-3.5 w-3.5" />
-              <span>مرکز راهنمای {getSiteBrandName('آناهیکس')}</span>
+              <span>مرکز راهنمای {getSiteBrandName()}</span>
             </div>
             <h1 className="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight text-foreground">
               چگونه می‌توانیم به شما{' '}
@@ -408,9 +409,9 @@ export const HelpListPage: React.FC = () => {
                 هنوز پاسخ سوال یا مشکل خود را پیدا نکرده‌اید؟
               </h3>
               <p className="text-xs text-muted-foreground leading-relaxed max-w-xl">
-                کارشناسان فنی {getSiteBrandName('آناهیکس')} آماده‌اند تا در رفع
-                خطاهای تحریم، راه‌اندازی اکانت و دریافت پیامک شماره‌های مجازی شما
-                را راهنمایی کنند.
+                کارشناسان فنی {getSiteBrandName()} آماده‌اند تا در رفع خطاهای
+                تحریم، راه‌اندازی اکانت و دریافت پیامک شماره‌های مجازی شما را
+                راهنمایی کنند.
               </p>
             </div>
             <div className="flex items-center gap-3 shrink-0">
@@ -421,13 +422,13 @@ export const HelpListPage: React.FC = () => {
                 ثبت تیکت پشتیبانی
               </Link>
               <a
-                href="https://t.me/AnahixSupport"
+                href={supportLink}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="px-5 py-2.5 rounded-xl bg-primary text-primary-foreground font-bold text-xs hover:opacity-90 transition-opacity shadow-sm flex items-center gap-1.5"
               >
                 <Zap className="h-3.5 w-3.5" />
-                <span>پشتیبانی تلگرام</span>
+                <span>ارتباط با پشتیبانی</span>
               </a>
             </div>
           </div>

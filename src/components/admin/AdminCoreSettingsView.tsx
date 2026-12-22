@@ -238,48 +238,9 @@ export const AdminCoreSettingsView: React.FC<AdminCoreSettingsViewProps> = ({
     { id: '5', title: 'پیگیری سفارش و فاکتورها', link: '/track' },
   ])
   // Footer Popular Services Links state
-  const [footerServices, setFooterServices] = useState<FooterMenuItem[]>([
-    { id: '1', title: 'اشتراک قانونی ChatGPT Plus', link: '/products' },
-    { id: '2', title: 'اکانت اختصاصی Claude 3.7 Sonnet', link: '/products' },
-    { id: '3', title: 'لایسنس Google Gemini Advanced', link: '/products' },
-    { id: '4', title: 'اکانت Cursor AI ویژه برنامه‌نویسان', link: '/products' },
-    {
-      id: '5',
-      title: 'شماره مجازی ۵SIM سرویس‌های خارجی',
-      link: '/virtual-numbers',
-    },
-  ])
+  const [footerServices, setFooterServices] = useState<FooterMenuItem[]>([])
   const [footerDescription, setFooterDescription] = useState('')
-  const [footerBadges, setFooterBadges] = useState<FooterTrustBadge[]>([
-    {
-      id: 'enamad',
-      title: 'نماد اعتماد الکترونیکی (اینماد)',
-      image_url: '/images/enamad.svg',
-      link_url: 'https://enamad.ir',
-      is_active: true,
-    },
-    {
-      id: 'torob',
-      title: 'فروشگاه تاییدشده ترب (Torob)',
-      image_url: '/images/torob.svg',
-      link_url: 'https://torob.com',
-      is_active: true,
-    },
-    {
-      id: 'samandehi',
-      title: 'نشان ساماندهی رسانه‌های دیجیتال',
-      image_url: '/images/samandehi.svg',
-      link_url: 'https://samandehi.ir',
-      is_active: true,
-    },
-    {
-      id: 'union',
-      title: 'عضو اتحادیه کشوری کسب‌وکارهای مجازی',
-      image_url: '/images/union.svg',
-      link_url: 'https://ecunion.ir',
-      is_active: true,
-    },
-  ])
+  const [footerBadges, setFooterBadges] = useState<FooterTrustBadge[]>([])
   const [uploadingBadgeIdx, setUploadingBadgeIdx] = useState<number | null>(
     null,
   )
@@ -1161,7 +1122,7 @@ export const AdminCoreSettingsView: React.FC<AdminCoreSettingsViewProps> = ({
                       site_name_fa: e.target.value,
                     }))
                   }
-                  placeholder="اختیاری (مثلاً: پلی شاپ)"
+                  placeholder="اختیاری (مثلاً: نام فروشگاه)"
                   className="w-full h-10 px-3.5 rounded-field border border-border/60 bg-muted/20 text-xs text-foreground focus:outline-none focus:border-brand font-bold"
                 />
               </div>
@@ -1184,7 +1145,7 @@ export const AdminCoreSettingsView: React.FC<AdminCoreSettingsViewProps> = ({
                       site_name_en: e.target.value,
                     }))
                   }
-                  placeholder="اختیاری (e.g. plyshop)"
+                  placeholder="اختیاری (نام انگلیسی)"
                   className="w-full h-10 px-3.5 rounded-field border border-border/60 bg-muted/20 text-xs text-foreground focus:outline-none focus:border-brand font-latin"
                 />
               </div>
@@ -1236,7 +1197,7 @@ export const AdminCoreSettingsView: React.FC<AdminCoreSettingsViewProps> = ({
                         meta_title: e.target.value,
                       }))
                     }
-                    placeholder="آناهیکس | پلتفرم تحویل فوری اشتراک‌های هوش مصنوعی"
+                    placeholder="فروشگاه | پلتفرم تحویل فوری اشتراک‌های هوش مصنوعی"
                     className="w-full h-10 px-3.5 rounded-field border border-border/60 bg-muted/20 text-xs text-foreground focus:outline-none focus:border-brand"
                   />
                 </div>
@@ -1273,7 +1234,7 @@ export const AdminCoreSettingsView: React.FC<AdminCoreSettingsViewProps> = ({
                       meta_description: e.target.value,
                     }))
                   }
-                  placeholder="آناهیکس - تحویل آنی و هوشمند اشتراک‌های Gemini Pro، ChatGPT Plus، Claude Pro، Cursor و ابزارهای پریمیوم با پرداخت ریالی و رمزارز"
+                  placeholder="فروشگاه - تحویل آنی و هوشمند اشتراک‌های Gemini Pro، ChatGPT Plus، Claude Pro، Cursor و ابزارهای پریمیوم با پرداخت ریالی و رمزارز"
                   className="w-full p-3 rounded-field border border-border/60 bg-muted/20 text-xs text-foreground focus:outline-none focus:border-brand resize-none leading-relaxed"
                 />
               </div>
@@ -1330,7 +1291,7 @@ export const AdminCoreSettingsView: React.FC<AdminCoreSettingsViewProps> = ({
                       support_telegram: e.target.value,
                     }))
                   }
-                  placeholder="@AnahixSupport"
+                  placeholder="@support_handle"
                   className="w-full h-10 px-3.5 rounded-field border border-border/60 bg-muted/20 text-xs text-foreground focus:outline-none focus:border-brand font-latin dir-ltr text-left"
                 />
               </div>

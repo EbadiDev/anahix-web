@@ -967,7 +967,7 @@ export const AdminTicketsView: React.FC<AdminTicketsViewProps> = ({
                                   <span className="font-bold font-sans">
                                     {isUser
                                       ? `کاربر (${ticketDetail.ticket.customer_name})`
-                                      : 'پشتیبانی آناهیکس'}
+                                      : 'پشتیبانی'}
                                   </span>
                                 </div>
                                 <span className="text-[10px]">

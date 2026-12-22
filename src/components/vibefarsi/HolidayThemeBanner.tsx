@@ -35,7 +35,7 @@ export const HolidayThemeBanner: React.FC<HolidayThemeBannerProps> = ({
 
   if (!theme?.event_active || dismissed) return null
 
-  const eventName = cleanDisplayText(theme.event_name, 'جشنواره ویژه آناهیکس')
+  const eventName = cleanDisplayText(theme.event_name, 'جشنواره ویژه')
   const announcement = cleanDisplayText(
     theme.header_announcement,
     'پیشنهادهای فروشگاه را ببینید.',

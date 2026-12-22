@@ -223,7 +223,7 @@ export const SubmitReviewModal: React.FC<SubmitReviewModalProps> = ({
             {/* Step 1: Star Rating */}
             <div className="space-y-2 text-center bg-muted/20 p-4 rounded-control border border-border/50">
               <label className="block text-xs font-bold text-foreground">
-                امتیاز کلی شما به این محصول و خدمات آناهیکس
+                امتیاز کلی شما به این محصول و خدمات
               </label>
               <div className="flex items-center justify-center gap-2 py-1">
                 {[1, 2, 3, 4, 5].map((star) => (

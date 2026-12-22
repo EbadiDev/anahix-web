@@ -27,11 +27,12 @@ import { useNotification } from '../components/vibefarsi/NotificationContext'
 import { writeMetadata } from '../lib/seo'
 import { api } from '../services/api'
 import type { ArticleDetail } from '../types'
-import { getSiteBrandName } from '../utils/brand'
+import { getSiteBrandName, useSupportLink } from '../utils/brand'
 import { formatNumber, formatToman, toPersianDigits } from '../utils/formatters'
 import { isItemFavorited, toggleItemFavorite } from '../utils/wishlist'
 
 export const BlogDetailPage: React.FC = () => {
+  const supportLink = useSupportLink()
   const { slug } = useParams<{ slug: string }>()
   const [retry, setRetry] = useState(0)
   const { success: notifySuccess, info: notifyInfo } = useNotification()
@@ -103,8 +104,7 @@ export const BlogDetailPage: React.FC = () => {
         // Set SEO Meta Title and Description
         writeMetadata({
           title:
-            data.meta_title ||
-            [data.title, getSiteBrandName('آناهیکس')].join(' | '),
+            data.meta_title || [data.title, getSiteBrandName()].join(' | '),
           description: data.meta_description || data.excerpt || data.title,
           type: 'article',
           canonical: data.canonical_url,
@@ -303,7 +303,7 @@ export const BlogDetailPage: React.FC = () => {
                 ) : siteLogoUrl ? (
                   <img
                     src={siteLogoUrl}
-                    alt={`لوگوی ${getSiteBrandName('آناهیکس')}`}
+                    alt={`لوگوی ${getSiteBrandName()}`}
                     className="w-10 h-10 rounded-full object-contain p-1 border border-border/80 bg-muted/20 shadow-xs"
                   />
                 ) : (
@@ -455,7 +455,7 @@ export const BlogDetailPage: React.FC = () => {
                   </h4>
                   <p className="text-xs text-muted-foreground">
                     با پسندیدن این مطلب به ارتقای محتوای آموزشی{' '}
-                    {getSiteBrandName('آناهیکس')} کمک می‌کنید.
+                    {getSiteBrandName()} کمک می‌کنید.
                   </p>
                 </div>
                 <div className="flex items-center gap-3 shrink-0">
@@ -479,7 +479,7 @@ export const BlogDetailPage: React.FC = () => {
                     </h3>
                     <p className="text-xs text-muted-foreground leading-relaxed">
                       تحویل آنی اکانت قانونی، گارانتی تعویض تا آخرین روز اشتراک
-                      و پشتیبانی اختصاصی در {getSiteBrandName('آناهیکس')}.
+                      و پشتیبانی اختصاصی در {getSiteBrandName()}.
                     </p>
                     {article.related_product_price &&
                       article.related_product_price > 0 && (
@@ -639,7 +639,7 @@ export const BlogDetailPage: React.FC = () => {
                             {c.admin_reply && (
                               <div className="mr-3 p-3 rounded-xl bg-primary/60 dark:bg-primary/30 border-r-2 border-primary mt-2">
                                 <span className="font-bold text-primary block mb-0.5">
-                                  پاسخ تحریریه {getSiteBrandName('آناهیکس')}:
+                                  پاسخ تحریریه {getSiteBrandName()}:
                                 </span>
                                 <p className="text-slate-600 dark:text-slate-300">
                                   {c.admin_reply}
@@ -729,18 +729,18 @@ export const BlogDetailPage: React.FC = () => {
                     هنوز موفق به حل مشکل نشده‌اید؟
                   </h4>
                   <p className="text-xs text-muted-foreground leading-relaxed max-w-xs mx-auto">
-                    اپراتورهای پشتیبانی فنی {getSiteBrandName('آناهیکس')}{' '}
-                    آماده‌اند خطای شما را به صورت دستی و اختصاصی بررسی نمایند.
+                    اپراتورهای پشتیبانی فنی {getSiteBrandName()} آماده‌اند خطای
+                    شما را به صورت دستی و اختصاصی بررسی نمایند.
                   </p>
                 </div>
                 <div className="pt-1">
                   <a
-                    href="https://t.me/AnahixSupport"
+                    href={supportLink}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center justify-center w-full h-11 px-5 rounded-control bg-primary hover:bg-primary-hover text-primary-foreground font-black text-xs duration-motion ease-motion active:scale-[0.98] shadow-control cursor-pointer"
                   >
-                    <span>گفتگوی فوری در تلگرام</span>
+                    <span>ارتباط با پشتیبانی</span>
                   </a>
                 </div>
               </div>

@@ -184,15 +184,15 @@ export const ProfileLoyaltyTab: React.FC<ProfileLoyaltyTabProps> = ({
         <div className="space-y-1">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-control bg-brand/10 border border-brand/30 text-brand text-xs font-bold">
             <Sparkles className="w-3.5 h-3.5" />
-            <span>باشگاه مشتریان و وفاداری اختصاصی آناهیکس</span>
+            <span>باشگاه مشتریان و وفاداری اختصاصی</span>
           </div>
           <h2 className="text-xl font-black text-foreground flex items-center gap-2">
             امتیازات VIP و تخفیف‌های خودکار
           </h2>
           <p className="text-xs text-muted-foreground leading-relaxed max-w-xl">
-            با افزایش حجم خریدهای خود در آناهیکس، سطح کاربری شما به صورت خودکار
-            ارتقا یافته و از تخفیف‌های دائمی روی تمام سفارش‌ها و اولویت در تحویل
-            اپراتور بهره‌مند می‌شوید.
+            با افزایش حجم خریدهای خود، سطح کاربری شما به صورت خودکار ارتقا
+            یافته و از تخفیف‌های دائمی روی تمام سفارش‌ها و اولویت در تحویل اپراتور
+            بهره‌مند می‌شوید.
           </p>
         </div>
 
@@ -228,7 +228,7 @@ export const ProfileLoyaltyTab: React.FC<ProfileLoyaltyTabProps> = ({
                     </div>
                     <div>
                       <span className="font-black text-xs tracking-wider block font-latin">
-                        ANAHIX VIP
+                        VIP
                       </span>
                       <span className="text-[11px] uppercase tracking-widest opacity-80 font-latin">
                         CLUB MEMBER
@@ -314,7 +314,7 @@ export const ProfileLoyaltyTab: React.FC<ProfileLoyaltyTabProps> = ({
                 {/* Signature Strip & CVV Security */}
                 <div className="space-y-1.5 my-1">
                   <div className="flex items-center justify-between text-[11px] text-white/70 uppercase font-latin">
-                    <span>SECURITY SEAL / VERIFIED BY ANAHIX</span>
+                    <span>MEMBERSHIP</span>
                     <span>CVV / SEC</span>
                   </div>
                   <div className="flex items-center gap-2">
@@ -335,11 +335,11 @@ export const ProfileLoyaltyTab: React.FC<ProfileLoyaltyTabProps> = ({
                 {/* Perks Terms & Seal */}
                 <div className="space-y-1 text-right">
                   <p className="text-[11px] text-white/80 leading-relaxed">
-                    این کارت شناسایی دیجیتال اعضای ویژه آناهیکس است و تخفیف‌های
-                    نقدی آن به صورت خودکار روی هر سفارش اعمال می‌گردد.
+                    این کارت شناسایی دیجیتال اعضای ویژه است و تخفیف‌های نقدی آن
+                    به صورت خودکار روی هر سفارش اعمال می‌گردد.
                   </p>
                   <div className="flex items-center justify-between text-[11px] text-white/60 pt-1 border-t border-white/20 font-latin">
-                    <span>anahix.com</span>
+                    <span>{window.location.hostname}</span>
                     <span>ALL RIGHTS RESERVED</span>
                   </div>
                 </div>
@@ -484,7 +484,7 @@ export const ProfileLoyaltyTab: React.FC<ProfileLoyaltyTabProps> = ({
           <div>
             <h3 className="text-base font-bold text-foreground flex items-center gap-2">
               <Layers className="w-5 h-5 text-brand" />
-              <span>جدول مقایسه سطوح و امکانات باشگاه مشتریان آناهیکس</span>
+              <span>جدول مقایسه سطوح و امکانات باشگاه مشتریان</span>
             </h3>
             <p className="text-xs text-muted-foreground mt-0.5">
               آشنایی با شرایط ارتقا و مزایای اختصاصی هر سطح

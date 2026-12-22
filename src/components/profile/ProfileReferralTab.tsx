@@ -41,7 +41,7 @@ export const ProfileReferralTab: React.FC<ProfileReferralTabProps> = ({
     (customer.phone ? `ANX-${customer.phone.slice(-4)}` : 'ANX-9821')
 
   const referralUrl =
-    stats?.referral_url || `https://anahix.com/ref/${referralCode}`
+    stats?.referral_url || `${window.location.origin}/ref/${referralCode}`
 
   const loadStats = async () => {
     setLoading(true)
@@ -311,7 +311,7 @@ export const ProfileReferralTab: React.FC<ProfileReferralTabProps> = ({
       <div className="rounded-surface border border-border/60 bg-card text-card-foreground p-4 sm:p-5 shadow-surface space-y-3">
         <h3 className="text-sm font-bold text-foreground flex items-center gap-2 pb-3 border-b border-border/40">
           <History className="w-4 h-4 text-brand" />
-          <span>نحوه تسویه و قوانین باشگاه معرفین آناهیکس</span>
+          <span>نحوه تسویه و قوانین باشگاه معرفین</span>
         </h3>
 
         <div className="p-4 rounded-control border border-border/40 bg-muted/20 text-right space-y-2 text-xs text-muted-foreground leading-relaxed">

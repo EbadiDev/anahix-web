@@ -244,7 +244,7 @@ export const AdminVirtualNumbersView: React.FC = () => {
           <div className="border-b border-border/60 pb-4 flex items-center justify-between">
             <div>
               <h3 className="font-black text-foreground text-sm sm:text-base">
-                تنظیمات زیرساخت شماره‌های مجازی آناهیکس
+                تنظیمات زیرساخت شماره‌های مجازی
               </h3>
               <p className="text-xs text-muted-foreground mt-0.5">
                 کلید فعال‌سازی، مارجین سود و ضرایب تبدیل تومان را به صورت کاملاً

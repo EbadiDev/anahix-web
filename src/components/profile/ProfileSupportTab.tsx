@@ -777,7 +777,7 @@ export const ProfileSupportTab: React.FC<ProfileSupportTabProps> = ({
                                   <ShieldCheck className="w-3.5 h-3.5 text-brand shrink-0" />
                                 )}
                                 <span className="font-bold font-sans">
-                                  {isUser ? 'شما (کاربر)' : 'پشتیبانی آناهیکس'}
+                                  {isUser ? 'شما (کاربر)' : 'پشتیبانی'}
                                 </span>
                               </div>
                               <span className="text-[10px]">

@@ -155,7 +155,7 @@ export const OffersPage: React.FC = () => {
               <Flame className="h-3.5 w-3.5 animate-pulse" />
               <span>
                 {themeSettings?.offers_badge_text ||
-                  `جشنواره سراسری تخفیف‌های زمان‌دار ${getSiteBrandName('پلی شاپ')}`}
+                  `جشنواره سراسری تخفیف‌های زمان‌دار ${getSiteBrandName()}`}
               </span>
             </div>
             <h1 className="text-2xl sm:text-3xl font-black text-foreground">

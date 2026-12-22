@@ -9,8 +9,8 @@ import { useNotification } from '../vibefarsi/NotificationContext'
 export const AdminBillingSettingsView: React.FC = () => {
   const { success: notifySuccess, error: notifyError } = useNotification()
   const [settings, setSettings] = useState<BillingSettings>({
-    seller_company_name: 'فروشگاه هوش مصنوعی آناهیکس',
-    seller_brand_fa: 'آناهیکس (Anahix)',
+    seller_company_name: '',
+    seller_brand_fa: '',
     seller_national_id: '',
     seller_economic_code: '',
     seller_registration_no: '',
@@ -18,13 +18,12 @@ export const AdminBillingSettingsView: React.FC = () => {
     seller_province: '',
     seller_city: '',
     seller_address: '',
-    seller_phone: '021-88776655',
-    seller_email: 'support@anahix.com',
-    seller_website: 'https://anahix.com',
+    seller_phone: '',
+    seller_email: '',
+    seller_website: '',
     vat_percent: 0,
     vat_enabled: false,
-    invoice_notes:
-      'از خرید و اعتماد شما به آناهیکس صمیمانه متشکریم! پشتیبانی ۲۴ ساعته در کنار شماست.',
+    invoice_notes: '',
     tax_memory_id: '',
     stamp_signature_url: '',
   })
@@ -135,7 +134,7 @@ export const AdminBillingSettingsView: React.FC = () => {
                 onChange={(e) =>
                   setSettings({ ...settings, seller_brand_fa: e.target.value })
                 }
-                placeholder="مثال: فروشگاه هوش مصنوعی آناهیکس"
+                placeholder="مثال: فروشگاه هوش مصنوعی"
                 className="w-full h-10 px-3.5 rounded-field border border-border/60 bg-muted/20 text-foreground text-xs outline-none focus:border-brand"
                 required
               />
@@ -152,7 +151,7 @@ export const AdminBillingSettingsView: React.FC = () => {
                 onChange={(e) =>
                   setSettings({ ...settings, seller_website: e.target.value })
                 }
-                placeholder="https://anahix.com"
+                placeholder="https://example.com"
                 className="w-full h-10 px-3.5 rounded-field border border-border/60 bg-muted/20 text-foreground text-xs font-mono font-latin outline-none focus:border-brand"
               />
             </div>
@@ -184,7 +183,7 @@ export const AdminBillingSettingsView: React.FC = () => {
                 onChange={(e) =>
                   setSettings({ ...settings, seller_email: e.target.value })
                 }
-                placeholder="support@anahix.com"
+                placeholder="support@example.com"
                 className="w-full h-10 px-3.5 rounded-field border border-border/60 bg-muted/20 text-foreground text-xs font-mono font-latin outline-none focus:border-brand"
               />
             </div>

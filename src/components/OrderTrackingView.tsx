@@ -297,8 +297,7 @@ export const OrderTrackingView: React.FC<OrderTrackingViewProps> = ({
           }
         })
         .catch(() => {
-          if (active)
-            setSearchError('سفارشی با این شماره در سامانه آناهیکس یافت نشد.')
+          if (active) setSearchError('سفارشی با این شماره در سامانه یافت نشد.')
         })
         .finally(() => {
           if (active) setSearchLoading(false)
@@ -465,7 +464,7 @@ export const OrderTrackingView: React.FC<OrderTrackingViewProps> = ({
         selectAndSyncOrder(order.order_no)
       }
     } catch {
-      setSearchError('سفارشی با این شماره در سامانه آناهیکس یافت نشد.')
+      setSearchError('سفارشی با این شماره در سامانه یافت نشد.')
     } finally {
       setSearchLoading(false)
     }

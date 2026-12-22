@@ -310,7 +310,7 @@ export const ProfileSecurityTab: React.FC<ProfileSecurityTabProps> = ({
                 </span>
               </div>
               <p className="text-[11px] text-muted-foreground mt-0.5">
-                دسترسی فعال به امکانات کاربری آناهیکس
+                دسترسی فعال به امکانات کاربری
               </p>
             </div>
           </div>

@@ -353,7 +353,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
       const isNewUser =
         resp.is_new ||
         !resp.customer.full_name ||
-        resp.customer.full_name === 'کاربر آناهیکس'
+        // Legacy placeholder stored by customer_auth_logic.go, never a display default.
+resp.customer.full_name === 'کاربر آناهیکس'
 
       if (isNewUser) {
         setStep('profile_setup')
@@ -415,7 +416,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           'google',
           `google_${Date.now()}`,
           `user.${randNum}@gmail.com`,
-          'کاربر گوگل آناهیکس',
+          'کاربر گوگل',
           'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?q=80&w=200&auto=format&fit=crop',
         )
         success('ورود موفق با گوگل', 'حساب گوگل شما با موفقیت همگام‌سازی شد.')

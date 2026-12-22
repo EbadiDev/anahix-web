@@ -1058,7 +1058,7 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({
               {
                 key: 'plus',
                 title: 'نسخه پلاس (ChatGPT Plus)',
-                subtitle: 'ارائه شده توسط آناهیکس',
+                subtitle: 'ارائه شده توسط',
                 badge: 'پیشنهاد ما',
                 highlight: true,
               },
@@ -1117,7 +1117,7 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({
               },
               {
                 name: 'ضمانت عدم قطعی و پشتیبانی مستقیم ریالی',
-                category: 'گارانتی آناهیکس',
+                category: 'گارانتی',
                 values: {
                   free: 'ندارد',
                   plus: 'ضمانت ۳۰ روزه بازگشت وجه',
@@ -1144,7 +1144,7 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({
               {
                 key: 'advanced',
                 title: 'جمینای ادونس (Gemini Advanced)',
-                subtitle: 'لایسنس ۱۸ ماهه آناهیکس',
+                subtitle: 'لایسنس ۱۸ ماهه',
                 badge: 'ارزش خرید بالا',
                 highlight: true,
               },
@@ -1209,7 +1209,7 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({
               },
               {
                 key: 'premium',
-                title: pTitleFA || 'پلن پریمیوم آناهیکس',
+                title: pTitleFA || 'پلن پریمیوم',
                 subtitle: 'ارائه اختصاصی',
                 badge: 'بهترین انتخاب',
                 highlight: true,
@@ -1245,7 +1245,7 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({
                 category: 'پشتیبانی',
                 values: {
                   standard: 'ندارد',
-                  premium: 'گارانتی طلایی آناهیکس',
+                  premium: 'گارانتی طلایی',
                 },
               },
             ],
@@ -1349,7 +1349,7 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({
           {
             question: 'ضمانت این محصول به چه صورت است؟',
             answer:
-              'تمامی محصولات ارائه شده در آناهیکس دارای ضمانت کامل اصالت و سلامت در طول کل مدت اشتراک هستند و در صورت بروز هرگونه اختلال، پشتیبانی سریعاً تعویض یا رفع اشکال می‌نماید.',
+              'شرایط و مدت ضمانت این محصول را وارد کنید.',
           },
           {
             question: 'تحویل سفارش چقدر زمان می‌برد؟',

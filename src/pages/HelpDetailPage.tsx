@@ -21,11 +21,12 @@ import { useNotification } from '../components/vibefarsi/NotificationContext'
 import { writeMetadata } from '../lib/seo'
 import { api } from '../services/api'
 import type { HelpGuideDetail } from '../types'
-import { getSiteBrandName } from '../utils/brand'
+import { getSiteBrandName, useSupportLink } from '../utils/brand'
 import { formatNumber, formatToman, toPersianDigits } from '../utils/formatters'
 import { isItemFavorited, toggleItemFavorite } from '../utils/wishlist'
 
 export const HelpDetailPage: React.FC = () => {
+  const supportLink = useSupportLink()
   const { slug } = useParams<{ slug: string }>()
   const [retry, setRetry] = useState(0)
   const { success: notifySuccess, info: notifyInfo } = useNotification()
@@ -106,8 +107,7 @@ export const HelpDetailPage: React.FC = () => {
         )
         writeMetadata({
           title:
-            data.meta_title ||
-            [data.title, getSiteBrandName('آناهیکس')].join(' | '),
+            data.meta_title || [data.title, getSiteBrandName()].join(' | '),
           description: data.meta_description || data.excerpt || data.title,
           type: 'article',
           schema: {
@@ -282,7 +282,7 @@ export const HelpDetailPage: React.FC = () => {
               ) : siteLogoUrl ? (
                 <img
                   src={siteLogoUrl}
-                  alt={`لوگوی ${getSiteBrandName('آناهیکس')}`}
+                  alt={`لوگوی ${getSiteBrandName()}`}
                   className="w-6 h-6 rounded-full object-contain p-0.5 border border-border/80 bg-muted/20"
                 />
               ) : (
@@ -292,7 +292,7 @@ export const HelpDetailPage: React.FC = () => {
               )}
               <span className="font-bold text-foreground text-xs">
                 {guide.author_name ||
-                  `تیم پشتیبانی و فنی ${getSiteBrandName('آناهیکس')}`}
+                  `تیم پشتیبانی و فنی ${getSiteBrandName()}`}
               </span>
             </div>
             <span className="flex items-center gap-1 text-muted-foreground">
@@ -495,9 +495,9 @@ export const HelpDetailPage: React.FC = () => {
                       {guide.related_product_title}
                     </h3>
                     <p className="text-xs text-muted-foreground leading-relaxed">
-                      اکانت‌های قانونی {getSiteBrandName('آناهیکس')} همراه با
-                      گارانتی تعویض و سرورهای اختصاصی بدون ریسک بلاک شدن تحویل
-                      داده می‌شوند.
+                      اکانت‌های قانونی {getSiteBrandName()} همراه با گارانتی
+                      تعویض و سرورهای اختصاصی بدون ریسک بلاک شدن تحویل داده
+                      می‌شوند.
                     </p>
                     {guide.related_product_price &&
                       guide.related_product_price > 0 && (
@@ -623,8 +623,8 @@ export const HelpDetailPage: React.FC = () => {
                   هنوز موفق به حل مشکل نشده‌اید؟
                 </h4>
                 <p className="text-[11px] text-muted-foreground leading-relaxed">
-                  اپراتورهای پشتیبانی فنی {getSiteBrandName('آناهیکس')} آماده‌اند
-                  خطای شما را به صورت دستی و اختصاصی بررسی نمایند.
+                  اپراتورهای پشتیبانی فنی {getSiteBrandName()} آماده‌اند خطای شما
+                  را به صورت دستی و اختصاصی بررسی نمایند.
                 </p>
                 <div className="space-y-2 pt-1">
                   <Link
@@ -634,12 +634,12 @@ export const HelpDetailPage: React.FC = () => {
                     ارسال تیکت به پشتیبانی
                   </Link>
                   <a
-                    href="https://t.me/AnahixSupport"
+                    href={supportLink}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="block w-full py-2 rounded-xl bg-primary text-primary-foreground text-xs font-semibold hover:opacity-90 transition-opacity"
                   >
-                    گفتگوی فوری در تلگرام
+                    ارتباط با پشتیبانی
                   </a>
                 </div>
               </div>

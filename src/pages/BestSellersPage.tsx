@@ -145,9 +145,7 @@ export const BestSellersPage: React.FC = () => {
           <div className="relative z-10 text-right space-y-2">
             <div className="inline-flex items-center gap-2 rounded-control border border-amber-500/30 bg-amber-500/10 px-3 py-1 text-xs font-bold text-amber-500">
               <Star className="h-3.5 w-3.5 fill-amber-500" />
-              <span>
-                برترین و محبوب‌ترین اشتراک‌های {getSiteBrandName('پلی شاپ')}
-              </span>
+              <span>برترین و محبوب‌ترین اشتراک‌های {getSiteBrandName()}</span>
             </div>
             <h1 className="text-2xl sm:text-3xl font-black text-foreground">
               پرفروش‌ترین و محبوب‌ترین اشتراک‌های هوش مصنوعی

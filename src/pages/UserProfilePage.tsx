@@ -613,7 +613,7 @@ export const UserProfilePage: React.FC = () => {
                 </div>
                 <div className="space-y-1 max-w-md mx-auto">
                   <h3 className="text-lg font-bold text-foreground">
-                    ورود به حساب کاربری {getSiteBrandName('آناهیکس')}
+                    ورود به حساب کاربری {getSiteBrandName()}
                   </h3>
                   <p className="text-xs text-muted-foreground">
                     جهت مشاهده سفارشات، موجودی کیف پول و بخش‌های مختلف حساب

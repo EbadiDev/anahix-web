@@ -522,8 +522,7 @@ export const ProductReviewsSection: React.FC<ProductReviewsSectionProps> = ({
                         <div className="flex items-center gap-1.5">
                           <Headphones className="h-4 w-4 text-brand" />
                           <span>
-                            {rev.admin_reply_author ||
-                              'پاسخ پشتیبانی رسمی آناهیکس'}
+                            {rev.admin_reply_author || 'پاسخ پشتیبانی رسمی'}
                           </span>
                         </div>
                         {rev.admin_replied_at && (

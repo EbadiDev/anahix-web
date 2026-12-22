@@ -6,7 +6,6 @@ import {
   CheckCircle2,
   ChevronDown,
   ChevronLeft,
-  Code2,
   Crown,
   ExternalLink,
   Heart,
@@ -22,7 +21,6 @@ import {
   User,
   Wallet,
   X,
-  Zap,
 } from 'lucide-react'
 import type React from 'react'
 import { useEffect, useMemo, useRef, useState } from 'react'
@@ -39,7 +37,7 @@ import type {
   CustomerProfile,
   ThemeSettings,
 } from '../types'
-import { cleanMediaUrl, getSiteBrandName } from '../utils/brand'
+import { cleanMediaUrl, getSiteBrandName, useSupportLink } from '../utils/brand'
 import { formatDisplayPhone, toPersianDigits } from '../utils/formatters'
 import { getLocalWishlist } from '../utils/wishlist'
 import { AuthModal } from './AuthModal'
@@ -69,6 +67,7 @@ export const Header: React.FC<HeaderProps> = ({
   onToggleMobileMenu,
   onOpenCart,
 }) => {
+  const supportLink = useSupportLink()
   const location = useLocation()
   const pathname = location.pathname
   const isAdminPage = hideNavLinks || pathname.startsWith('/admin')
@@ -322,87 +321,12 @@ export const Header: React.FC<HeaderProps> = ({
         }))
       : [
           {
-            id: 'ai_chat',
-            title: 'هوش مصنوعی و چت‌بات',
-            desc: 'ChatGPT Plus، Claude 3.7 Sonnet، Gemini',
-            icon: <Bot className="h-4 w-4 text-brand" />,
-            link: '/category/ai_chat',
-            children: [
-              {
-                id: 'chatgpt',
-                title: 'چت‌جی‌پی‌تی پلاس (ChatGPT Plus)',
-                desc: 'دسترسی به GPT-4o و مدل‌های o3',
-                link: '/category/chatgpt',
-              },
-              {
-                id: 'claude',
-                title: 'انتروپیک کلود پرو (Claude 3.7)',
-                desc: 'دستیار کدنویسی و تحلیل عمیق متن',
-                link: '/category/claude',
-              },
-              {
-                id: 'gemini',
-                title: 'گوگل جمینای ادونس (Gemini Advanced)',
-                desc: 'همراه با ۲ ترابایت فضای ابری گوگل وان',
-                link: '/category/gemini',
-              },
-            ],
-          },
-          {
-            id: 'coding_ai',
-            title: 'دستیارهای کدنویسی',
-            desc: 'Cursor AI، GitHub Copilot، Replit Pro',
-            icon: <Code2 className="h-4 w-4 text-brand" />,
-            link: '/category/coding_ai',
-            children: [
-              {
-                id: 'cursor',
-                title: 'کرسر پرو (Cursor AI Pro)',
-                desc: 'ادیتور تخصصی کدنویسی با هوش مصنوعی',
-                link: '/category/cursor',
-              },
-              {
-                id: 'github_copilot',
-                title: 'گیت‌هاب کوپایلوت (GitHub Copilot)',
-                desc: 'دستیار رسمی برنامه‌نویسی مایکروسافت',
-                link: '/category/github_copilot',
-              },
-            ],
-          },
-          {
-            id: 'personal_upgrade',
-            title: 'ارتقای اکانت شخصی',
-            desc: 'فعال‌سازی بدون پسورد و با جیمیل خودتان',
-            icon: <Zap className="h-4 w-4 text-brand" />,
-            link: '/category/personal_upgrade',
+            id: 'all',
+            title: 'همه محصولات',
+            desc: 'مشاهده فروشگاه',
+            icon: <Bot className="size-4" />,
+            link: '/#products-catalog',
             children: [],
-          },
-          {
-            id: 'film_series',
-            title: 'فیلم، سریال و استریم',
-            desc: 'اشتراک‌های نتفلیکس، اسپاتیفای و یوتیوب پریمیوم',
-            icon: <Radio className="h-4 w-4 text-brand" />,
-            link: '/category/film_series',
-            children: [
-              {
-                id: 'netflix',
-                title: 'نتفلیکس پریمیوم (Netflix 4K)',
-                desc: 'پخش فیلم و سریال بدون قطعی',
-                link: '/category/netflix',
-              },
-              {
-                id: 'spotify',
-                title: 'اسپاتیفای پریمیوم (Spotify)',
-                desc: 'موسیقی بدون محدودیت و تبلیغات',
-                link: '/category/spotify',
-              },
-              {
-                id: 'youtube',
-                title: 'یوتیوب پریمیوم (YouTube Premium)',
-                desc: 'حذف تبلیغات و دانلود ویدیوها',
-                link: '/category/youtube',
-              },
-            ],
           },
         ]
 
@@ -426,37 +350,17 @@ export const Header: React.FC<HeaderProps> = ({
                   className="flex-1"
                   textClassName="text-foreground font-medium"
                 />
-                <span className="hidden md:inline text-muted-foreground/70 shrink-0">
-                  ارائه شماره‌های اختصاصی ۱۸۰ کشور با بازگشت وجه خودکار
-                </span>
               </div>
 
               <div className="flex items-center gap-3 shrink-0">
                 <a
-                  href={
-                    themeSettings?.support_telegram
-                      ? themeSettings.support_telegram.startsWith('http')
-                        ? themeSettings.support_telegram
-                        : `https://t.me/${themeSettings.support_telegram.replace('@', '')}`
-                      : 'https://t.me/AnahixSupport'
-                  }
+                  href={supportLink}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex items-center gap-1 hover:text-foreground transition-colors font-medium whitespace-nowrap text-[11px]"
                 >
                   <PhoneCall className="h-3 w-3 text-muted-foreground shrink-0" />
-                  <span className="hidden sm:inline">
-                    {themeSettings?.support_telegram
-                      ? `پشتیبانی تلگرام: ${themeSettings.support_telegram.startsWith('@') ? themeSettings.support_telegram : `@${themeSettings.support_telegram}`}`
-                      : 'پشتیبانی تلگرام: @AnahixSupport'}
-                  </span>
-                  <span className="sm:hidden font-latin">
-                    {themeSettings?.support_telegram
-                      ? themeSettings.support_telegram.startsWith('@')
-                        ? themeSettings.support_telegram
-                        : `@${themeSettings.support_telegram}`
-                      : '@AnahixSupport'}
-                  </span>
+                  <span>پشتیبانی</span>
                 </a>
               </div>
             </div>
@@ -1294,12 +1198,11 @@ export const Header: React.FC<HeaderProps> = ({
                   <div className="flex items-center gap-2">
                     <div className="flex h-8 w-8 items-center justify-center rounded-control bg-primary text-primary-foreground font-black text-sm shadow-control">
                       {' '}
-                      {themeSettings?.site_name_fa?.charAt(0) || 'آ'}
+                      {themeSettings?.site_name_fa?.charAt(0) || '•'}
                     </div>
                     <span className="font-black text-popover-foreground text-sm">
                       منوی فروشگاه{' '}
-                      {themeSettings?.site_name_fa ||
-                        getSiteBrandName('آناهیکس')}
+                      {themeSettings?.site_name_fa || getSiteBrandName()}
                     </span>
                   </div>
                   <button
