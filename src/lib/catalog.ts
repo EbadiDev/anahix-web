@@ -64,3 +64,22 @@ export function catalogPrice(p: Product) {
 export function isBestSeller(p: Product) {
   return Boolean(p.is_best_seller || (p.sales_count ?? 0) > 0)
 }
+
+export function stockLabel(
+  item: Inventory &
+    Pick<Product, 'stock_display_mode' | 'delivery_method_text'>,
+) {
+  if (unavailable(item)) return ''
+  switch (item.stock_display_mode) {
+    case 'show_exact':
+      return item.available_stock && item.available_stock > 0
+        ? `${item.available_stock.toLocaleString('fa-IR')} عدد موجود`
+        : 'موجود'
+    case 'show_status_only':
+      return 'موجود'
+    case 'custom_text':
+      return item.delivery_method_text?.trim() || ''
+    default:
+      return ''
+  }
+}

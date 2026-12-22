@@ -421,7 +421,7 @@ export const Header: React.FC<HeaderProps> = ({
                   {(
                     themeSettings?.site_name_en ||
                     themeSettings?.site_name_fa ||
-                    'آ'
+                    '•'
                   )
                     .charAt(0)
                     .toUpperCase()}

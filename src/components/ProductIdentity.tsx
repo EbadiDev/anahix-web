@@ -13,7 +13,6 @@ import {
 import { useState } from 'react'
 import { method, methods } from '../lib/delivery'
 import type { Product } from '../types'
-import { ClaudeIcon, CursorIcon, GeminiIcon, OpenAIIcon } from './BrandIcons'
 
 const icons = {
   account: KeyRound,
@@ -46,19 +45,13 @@ export function ProductArt({
 }) {
   const [broken, setBroken] = useState('')
   const [badLogo, setBadLogo] = useState('')
-  const src = product.image_url || product.banner_url
+  const src =
+    (product.image_url !== product.icon_url && product.image_url) ||
+    (product.banner_url !== product.icon_url && product.banner_url) ||
+    undefined
   const cover = src && src !== broken
   const logo = product.icon_url
   const title = product.title_en || product.title_fa
-  const Icon = /chatgpt|openai/i.test(title)
-    ? OpenAIIcon
-    : /claude|anthropic/i.test(title)
-      ? ClaudeIcon
-      : /gemini/i.test(title)
-        ? GeminiIcon
-        : /cursor/i.test(title)
-          ? CursorIcon
-          : null
   return (
     <div className="relative aspect-[5/3] overflow-hidden bg-muted/50 border-b border-border/60">
       {cover && (
@@ -91,8 +84,6 @@ export function ProductArt({
               src={logo}
               onError={() => setBadLogo(logo)}
             />
-          ) : Icon ? (
-            <Icon className="size-9" />
           ) : (
             title.trim().slice(0, 1).toUpperCase() || <Package />
           )}

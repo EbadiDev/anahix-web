@@ -39,6 +39,15 @@ try {
   const demo = {
     ...data[0],
     slug: 'sample',
+    in_stock: true,
+    stock_mode: 'manual',
+    available_stock: 37,
+    stock_display_mode: 'show_exact',
+    is_out_of_stock: false,
+    comparison_json: '## مقایسه آزمایشی',
+    guide_json: '## فعال‌سازی آزمایشی',
+    instructions: '## شرایط آزمایشی',
+    faqs: [{ question: 'روش استفاده؟', answer: 'راهنما را بخوانید.' }],
     delivery_method_text: 'لینک تبدیل حساب',
     image_url: '/favicon.svg',
     icon_url: '/favicon.svg',
@@ -51,6 +60,27 @@ try {
     route.fulfill({ json: { code: 200, data: demo } }),
   )
   await page.goto(`${origin}/products/sample`)
+  await page.getByRole('navigation', { name: 'بخش‌های محصول' }).waitFor()
+  for (const id of [
+    'faq',
+    'comparison',
+    'activation',
+    'instructions',
+    'reviews',
+    'product-options',
+  ]) {
+    assert.equal((await page.locator(`a[href="#${id}"]`).count()) > 0, true)
+    assert.equal(await page.locator(`#${id}`).count(), 1)
+  }
+  await page.getByText('۳۷ عدد موجود', { exact: true }).first().waitFor()
+  for (const width of [320, 768, 1280, 390]) {
+    await page.setViewportSize({ width, height: 820 })
+    assert.ok(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth + 1,
+      ),
+    )
+  }
   const guide = page.getByRole('region', { name: 'راهنمای انتخاب' })
   const annual = guide.getByRole('button', { name: 'سالانه' })
   await annual.click()

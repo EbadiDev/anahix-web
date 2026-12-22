@@ -633,7 +633,7 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({
     setPIconURL(p.icon_url || '')
     setPIsFlashSale(p.is_flash_sale || false)
     setPFlashSalePriceToman(p.flash_sale_price_toman || 0)
-    setPFlashSaleStock(p.flash_sale_stock || 50)
+    setPFlashSaleStock(p.flash_sale_stock ?? 0)
     setPFlashSaleSold(p.flash_sale_sold || 0)
     setPFlashSaleEndAt(
       p.flash_sale_end_at ? p.flash_sale_end_at.substring(0, 16) : '',
@@ -1348,8 +1348,7 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({
         [
           {
             question: 'ضمانت این محصول به چه صورت است؟',
-            answer:
-              'شرایط و مدت ضمانت این محصول را وارد کنید.',
+            answer: 'شرایط و مدت ضمانت این محصول را وارد کنید.',
           },
           {
             question: 'تحویل سفارش چقدر زمان می‌برد؟',
@@ -4271,7 +4270,7 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({
                                   فقط نمایش وضعیت (موجود در انبار)
                                 </option>
                                 <option value="custom_text">
-                                  متن سفارشی (مانند تحویل فوری)
+                                  استفاده از متن روش تحویل
                                 </option>
                                 <option value="hide">
                                   مخفی کردن کامل برچسب

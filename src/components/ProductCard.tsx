@@ -3,7 +3,6 @@ import {
   ArrowLeft,
   Bell,
   Boxes,
-  Check,
   Clock,
   Flame,
   ShoppingCart,
@@ -15,7 +14,7 @@ import type React from 'react'
 import { memo, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { cartStore, useCartItemQuantity } from '../lib/cartStore'
-import { offer, unavailable } from '../lib/catalog'
+import { offer, stockLabel, unavailable } from '../lib/catalog'
 import { timing } from '../lib/delivery'
 import type { Product, ProductPlan } from '../types'
 import { formatToman, toPersianDigits } from '../utils/formatters'
@@ -36,9 +35,13 @@ export const ProductCard: React.FC<ProductCardProps> = memo(
 
     // Selected plan state
     const plans = product.plans || []
-    const [selectedPlan, setSelectedPlan] = useState<ProductPlan | null>(() => {
-      return plans.find((p) => p.is_default) || plans[0] || null
-    })
+    const [planId, setPlanId] = useState<ProductPlan['id']>()
+    const selectedPlan =
+      plans.find((p) => p.id === planId) ??
+      plans.find((p) => p.is_default) ??
+      plans[0] ??
+      null
+    const stock = stockLabel(product)
     const [isNoticeOpen, setIsNoticeOpen] = useState(false)
     const [isStockAlertOpen, setIsStockAlertOpen] = useState(false)
 
@@ -148,14 +151,20 @@ export const ProductCard: React.FC<ProductCardProps> = memo(
     return (
       <div
         dir="rtl"
-        className="group relative flex flex-col justify-between overflow-hidden rounded-surface border border-border/80 bg-card text-card-foreground shadow-surface duration-motion ease-motion transition-all hover:-translate-y-1 select-none"
+        className="group relative min-w-0 h-full flex flex-col justify-between overflow-hidden rounded-surface border border-border/80 bg-card text-card-foreground shadow-surface duration-motion ease-motion transition-all hover:border-foreground/30 focus-within:border-foreground/50 [overflow-wrap:anywhere]"
       >
         <div>
           {/* Product Cover Artwork Header */}
           <div className="relative">
-            <ProductArt product={product} />
+            <Link
+              to={`/products/${product.slug || product.id}`}
+              aria-label={product.title_fa}
+              className="block"
+            >
+              <ProductArt product={product} />
+            </Link>
             {/* Floating Top Badges (Never wrap or collide) */}
-            <div className="absolute top-3 inset-x-3 flex items-center justify-between pointer-events-none">
+            <div className="absolute top-3 inset-x-3 flex flex-wrap gap-1 items-center justify-between pointer-events-none">
               {/* Delivery Mode Badge */}
               <div className="flex items-center gap-1.5">
                 <DeliveryBadge product={product} />
@@ -163,14 +172,14 @@ export const ProductCard: React.FC<ProductCardProps> = memo(
               {/* Two Distinct Badge Types */}
               <div className="flex items-center gap-1.5">
                 {hasTimedDiscount && discountPercent > 0 ? (
-                  <span className="inline-flex items-center gap-1 rounded-control bg-rose-600 text-white text-[10px] sm:text-[11px] font-black px-2.5 py-1 shadow-control border border-rose-400/40 animate-pulse">
+                  <span className="inline-flex items-center gap-1 rounded-control bg-rose-600 text-white text-[10px] sm:text-[11px] font-black px-2.5 py-1 shadow-control border border-rose-400/40">
                     <Flame className="h-3.5 w-3.5" />
                     <span>
                       {toPersianDigits(discountPercent)}٪ تخفیف زمان‌دار
                     </span>
                   </span>
                 ) : discountPercent > 0 ? (
-                  <span className="inline-flex items-center gap-1 rounded-control bg-emerald-600 text-white text-[10px] sm:text-[11px] font-black px-2.5 py-1 shadow-control border border-emerald-400/30">
+                  <span className="inline-flex items-center gap-1 rounded-control bg-emerald-800 text-white text-[10px] sm:text-[11px] font-black px-2.5 py-1 shadow-control border border-emerald-400/30">
                     <Tag className="h-3 w-3" />
                     <span>{toPersianDigits(discountPercent)}٪ تخفیف</span>
                   </span>
@@ -202,9 +211,9 @@ export const ProductCard: React.FC<ProductCardProps> = memo(
               <div className="flex items-center justify-between gap-2 mb-1">
                 <Link
                   to={`/products/${product.slug || product.id}`}
-                  className="block hover:text-foreground/80 transition-colors"
+                  className="min-w-0 hover:underline underline-offset-4 transition-colors"
                 >
-                  <h3 className="text-base font-black tracking-tight text-foreground leading-snug line-clamp-1">
+                  <h3 className="text-base font-black tracking-tight text-foreground leading-6 min-h-12 line-clamp-2">
                     {product.title_fa}
                   </h3>
                 </Link>
@@ -277,7 +286,12 @@ export const ProductCard: React.FC<ProductCardProps> = memo(
             {(product.warranty_text || product.delivery_method_text) && (
               <dl className="grid gap-1 text-xs leading-5">
                 {[
-                  ['تحویل', product.delivery_method_text],
+                  [
+                    'تحویل',
+                    product.stock_display_mode === 'custom_text'
+                      ? undefined
+                      : product.delivery_method_text,
+                  ],
                   ['ضمانت', product.warranty_text],
                 ].map(
                   ([name, value]) =>
@@ -292,9 +306,9 @@ export const ProductCard: React.FC<ProductCardProps> = memo(
                 )}
               </dl>
             )}
-            {/* Equal Height Guaranteed Container: Inventory Progress, Stock Mode or SLA text */}
-            <div className="h-7 flex items-center">
+            <div className="flex items-center empty:hidden">
               {!isOutOfStock &&
+              product.stock_display_mode !== 'hide' &&
               isFlashSaleActive &&
               product.flash_sale_stock ? (
                 <div className="w-full space-y-1">
@@ -328,49 +342,12 @@ export const ProductCard: React.FC<ProductCardProps> = memo(
                     />
                   </div>
                 </div>
-              ) : isOutOfStock ? (
-                <div className="text-[11px] font-bold text-rose-500 flex items-center gap-1.5">
-                  <Boxes className="h-3.5 w-3.5" />
-                  <span>
-                    {product.out_of_stock_text &&
-                    product.out_of_stock_text !== 'در حال تهیه و تامین مجدد'
-                      ? product.out_of_stock_text
-                      : 'ناموجود'}
-                  </span>
-                </div>
-              ) : product.stock_display_mode === 'show_exact' &&
-                product.available_stock !== undefined &&
-                product.available_stock > 0 ? (
-                <div className="text-[11px] font-bold flex items-center gap-1.5">
-                  {product.available_stock <= 5 ? (
-                    <span className="text-amber-500 flex items-center gap-1">
-                      <Flame className="h-3.5 w-3.5" />
-                      <span>
-                        تنها {toPersianDigits(product.available_stock)} عدد در
-                        انبار باقی‌مانده
-                      </span>
-                    </span>
-                  ) : (
-                    <span className="text-emerald-500 flex items-center gap-1">
-                      <Boxes className="h-3.5 w-3.5" />
-                      <span>
-                        {toPersianDigits(product.available_stock)} عدد موجود در
-                        انبار
-                      </span>
-                    </span>
-                  )}
-                </div>
-              ) : product.stock_display_mode === 'show_status_only' ? (
-                <div className="text-[11px] text-emerald-500 font-bold flex items-center gap-1.5">
-                  <Check className="h-3.5 w-3.5" />
-                  <span>موجود در انبار</span>
-                </div>
-              ) : (
-                <div className="text-[11px] text-muted-foreground flex items-center gap-1.5">
-                  <Check className="h-3.5 w-3.5 text-emerald-500 shrink-0" />
-                  <span>مشاهده شرایط در صفحه محصول</span>
-                </div>
-              )}
+              ) : stock ? (
+                <span className="inline-flex items-center gap-1.5 rounded-control bg-secondary px-2 py-1 text-xs font-semibold text-foreground">
+                  <Boxes className="size-3.5" />
+                  {stock}
+                </span>
+              ) : null}
             </div>
           </div>
         </div>
@@ -379,19 +356,20 @@ export const ProductCard: React.FC<ProductCardProps> = memo(
         <div className="p-4 sm:p-5 pt-0 space-y-3">
           {/* Plans & Durations Fast Selector */}
           {plans.length > 1 && (
-            <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none pt-1">
+            <div className="flex flex-wrap items-center gap-1.5">
               {plans.map((pl) => {
                 const isSelected = selectedPlan?.id === pl.id
                 return (
                   <button
                     key={pl.id}
                     type="button"
+                    aria-pressed={isSelected}
                     onClick={(e) => {
                       e.preventDefault()
                       e.stopPropagation()
-                      setSelectedPlan(pl)
+                      setPlanId(pl.id)
                     }}
-                    className={`px-2.5 py-1 rounded-control text-[11px] font-bold transition-all whitespace-nowrap cursor-pointer duration-motion active:scale-[0.98] ${
+                    className={`min-h-10 max-w-full px-3 py-1 rounded-control text-xs font-bold transition-colors cursor-pointer duration-motion active:scale-[0.98] ${
                       isSelected
                         ? 'bg-primary text-primary-foreground font-black shadow-control'
                         : 'bg-muted/30 hover:bg-muted text-muted-foreground hover:text-foreground border border-border/60'
@@ -405,13 +383,13 @@ export const ProductCard: React.FC<ProductCardProps> = memo(
           )}
 
           {/* Pricing Row (Unified Graphite Typography & Contrast - Image 2 Fix) */}
-          <div className="flex items-baseline justify-between pt-2.5 border-t border-border/60">
+          <div className="flex flex-wrap gap-1 items-baseline justify-between pt-2.5 border-t border-border/60">
             <span className="text-xs text-muted-foreground font-bold">
-              قیمت سرویس:
+              {selectedPlan ? 'قیمت پلن' : 'قیمت'}
             </span>
             <div className="flex items-baseline gap-2">
               {discountPercent > 0 && originalPrice && (
-                <span className="text-xs text-muted-foreground/50 line-through font-sans font-medium">
+                <span className="text-xs text-muted-foreground line-through font-sans font-medium">
                   {formatToman(originalPrice)}
                 </span>
               )}
@@ -431,14 +409,9 @@ export const ProductCard: React.FC<ProductCardProps> = memo(
             {/* Primary Action Button: Add to Cart or Quantity Selector */}
             {isOutOfStock ? (
               <div className="space-y-1.5">
-                <div className="w-full py-1.5 px-3 rounded-control bg-rose-500/10 text-rose-500 border border-rose-500/30 text-[11px] font-black text-center flex items-center justify-center gap-1.5">
+                <div className="w-full py-1.5 px-3 rounded-control bg-rose-500/10 text-rose-700 dark:text-rose-300 border border-rose-500/30 text-[11px] font-black text-center flex items-center justify-center gap-1.5">
                   <AlertCircle className="w-3.5 h-3.5 shrink-0" />
-                  <span>
-                    {product.out_of_stock_text &&
-                    product.out_of_stock_text !== 'در حال تهیه و تامین مجدد'
-                      ? product.out_of_stock_text
-                      : 'ناموجود (موجودی صفر)'}
-                  </span>
+                  <span>{product.out_of_stock_text?.trim() || 'ناموجود'}</span>
                 </div>
                 <button
                   type="button"

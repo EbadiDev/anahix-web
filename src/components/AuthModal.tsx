@@ -354,7 +354,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         resp.is_new ||
         !resp.customer.full_name ||
         // Legacy placeholder stored by customer_auth_logic.go, never a display default.
-resp.customer.full_name === 'کاربر آناهیکس'
+        resp.customer.full_name === 'کاربر آناهیکس'
 
       if (isNewUser) {
         setStep('profile_setup')

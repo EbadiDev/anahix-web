@@ -8,7 +8,6 @@ import {
   CheckCircle2,
   Clock,
   Copy,
-  CreditCard,
   Globe,
   HelpCircle,
   Lock,
@@ -43,7 +42,7 @@ import { useNotification } from '../components/vibefarsi/NotificationContext'
 import { QuantitySelector } from '../components/vibefarsi/QuantitySelector'
 import { ScrollReveal } from '../components/vibefarsi/ScrollReveal'
 import { cartStore, useCart } from '../lib/cartStore'
-import { offer, unavailable } from '../lib/catalog'
+import { offer, stockLabel, unavailable } from '../lib/catalog'
 import { method, methods, timing } from '../lib/delivery'
 import { isActiveOrder } from '../lib/orderState'
 import { absolute, writeMetadata } from '../lib/seo'
@@ -374,6 +373,27 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
     discountPercent: savingsPercent,
   } = offer(product, selectedPlan)
   const savingsToman = (originalPrice ?? effectivePrice) - effectivePrice
+  const comparison =
+    !!product.comparison_table?.columns?.length ||
+    !!(
+      product.comparison_json?.trim() &&
+      !product.comparison_json.trim().startsWith('{')
+    )
+  const guide =
+    !!product.activation_guide?.length ||
+    !!(product.guide_json?.trim() && !product.guide_json.trim().startsWith('['))
+  const instructions =
+    product.instructions?.trim() &&
+    !['default', 'hide', 'none'].includes(product.instructions.trim())
+  const stock = stockLabel(product)
+  const links = [
+    ['product-options', isOutOfStock ? 'وضعیت موجودی' : 'قیمت و خرید'],
+    ['comparison', comparison ? 'مقایسه' : ''],
+    ['activation', guide ? 'راهنمای فعال‌سازی' : ''],
+    ['faq', product.faqs?.length ? 'پرسش‌ها' : ''],
+    ['instructions', instructions ? 'توضیحات تکمیلی' : ''],
+    ['reviews', 'نظرات'],
+  ]
   return (
     <div className="min-h-screen bg-background text-foreground flex flex-col font-sans transition-colors duration-200">
       <Header
@@ -402,31 +422,39 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
             </a>
           </aside>
         )}
-      <main className="flex-1 max-w-7xl mx-auto px-4 sm:px-6 pt-6 pb-28 lg:pb-6 w-full space-y-12">
+      <main className="flex-1 max-w-7xl mx-auto px-4 sm:px-6 pt-6 pb-28 lg:pb-6 w-full space-y-5 sm:space-y-8 [overflow-wrap:anywhere]">
         {/* Unified Breadcrumb Navigation */}
         <Breadcrumb
           items={[
             {
-              label:
-                product.group_title_fa ||
-                (product.category === 'ai_chat'
-                  ? 'هوش مصنوعی و چت‌بات'
-                  : product.category === 'coding_ai'
-                    ? 'دستیار کدنویسی'
-                    : 'کاتالوگ سرویس‌ها'),
-              to: `/category/${product.category || 'all'}`,
+              label: product.group_title_fa || 'محصولات',
+              to: product.category
+                ? `/category/${product.category}`
+                : '/category/all',
             },
             {
               label: product.title_fa,
             },
           ]}
         />
-
+        <nav aria-label="بخش‌های محصول" className="flex flex-wrap gap-2">
+          {links.map(([id, label]) =>
+            label ? (
+              <a
+                key={id}
+                href={`#${id}`}
+                className="rounded-control border bg-card px-3 py-2.5 text-xs font-semibold hover:bg-muted first:bg-primary first:text-primary-foreground"
+              >
+                {label}
+              </a>
+            ) : null,
+          )}
+        </nav>
         {/* TOP SECTION: PRODUCT HERO & PLAN SWITCHER */}
         <ScrollReveal>
-          <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          <section className="grid grid-cols-1 lg:grid-cols-12 gap-5 xl:gap-8 items-start">
             {/* Right/Main Column: Product Overview & Info (7 cols) */}
-            <div className="lg:col-span-7 space-y-6 text-right">
+            <div className="min-w-0 lg:col-span-7 space-y-6 text-right">
               <div className="rounded-surface overflow-hidden border">
                 <ProductArt product={product} priority />
               </div>
@@ -483,7 +511,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
 
               {/* Titles */}
               <div className="space-y-1.5">
-                <h1 className="text-2xl sm:text-3xl lg:text-4xl font-black tracking-tight text-foreground leading-tight">
+                <h1 className="text-xl sm:text-3xl font-black text-foreground leading-relaxed">
                   {product.title_fa}
                 </h1>
                 <p
@@ -518,7 +546,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
               )}
 
               {/* Delivery & SLA Specifications */}
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
                 <div className="p-3 rounded-xl border border-border bg-card/60 space-y-1">
                   <span className="text-muted-foreground flex items-center gap-1">
                     <Clock className="h-3.5 w-3.5 text-primary" />
@@ -539,7 +567,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                   </span>
                 </div>
 
-                <div className="p-3 rounded-xl border border-border bg-card/60 space-y-1 col-span-2 sm:col-span-1">
+                <div className="p-3 rounded-xl border border-border bg-card/60 space-y-1 col-span-1">
                   <span className="text-muted-foreground flex items-center gap-1">
                     <ShieldCheck className="h-3.5 w-3.5 text-primary" />
                     <span>شرایط ضمانت</span>
@@ -565,7 +593,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                     const tiers = JSON.parse(product.supplier_tiers_json)
                     if (!Array.isArray(tiers) || tiers.length === 0) return null
                     return (
-                      <div className="p-3 rounded-xl border border-border bg-card/60 space-y-1 col-span-2">
+                      <div className="p-3 rounded-xl border border-border bg-card/60 space-y-1 col-span-full">
                         <span className="text-muted-foreground">
                           خرید عمده و تخفیف پله‌ای:
                         </span>
@@ -587,27 +615,20 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                 })()}
 
                 {/* Stock Display Badge */}
-                {product?.stock_display_mode === 'show_exact' &&
-                  product.available_stock !== undefined &&
-                  product.available_stock > 0 && (
-                    <div className="p-3 rounded-xl border border-border bg-card/60 space-y-1 col-span-2 sm:col-span-1">
-                      <span className="text-muted-foreground flex items-center gap-1">
-                        <Package className="h-3.5 w-3.5 text-brand" />
-                        <span>موجودی در انبار:</span>
-                      </span>
-                      <span className="font-bold text-foreground block">
-                        {toPersianDigits(product.available_stock)} عدد موجود
-                      </span>
-                    </div>
-                  )}
+                {stock && product.stock_display_mode !== 'custom_text' && (
+                  <div className="col-span-full flex items-center gap-2 font-semibold">
+                    <Package className="size-4" />
+                    {stock}
+                  </div>
+                )}
               </div>
             </div>
 
             {/* Left Column: Interactive Plan Switcher & Checkout Card (5 cols) */}
-            <div className="lg:col-span-5">
+            <div className="min-w-0 lg:col-span-5 lg:sticky lg:top-6">
               <div
                 id="product-options"
-                className="rounded-surface border border-border/80 bg-card p-5 sm:p-6 shadow-surface space-y-6 lg:sticky lg:top-24 scroll-mt-6"
+                className="rounded-surface border border-border/80 bg-card p-5 sm:p-6 shadow-surface space-y-6 scroll-mt-24"
               >
                 {/* Plan Options Selector Grid (Rendered ONLY if product has multiple plans configured in admin) */}
                 {product.plans && product.plans.length > 1 && (
@@ -631,7 +652,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                             type="button"
                             aria-pressed={isSelected}
                             onClick={() => setSelectedPlan(plan)}
-                            className={`w-full p-3.5 rounded-control border text-right duration-motion ease-motion transition-all flex items-center justify-between gap-3 cursor-pointer ${
+                            className={`w-full p-3.5 rounded-control border text-right duration-motion ease-motion transition-colors flex flex-wrap items-center justify-between gap-3 cursor-pointer ${
                               isSelected
                                 ? 'border-brand bg-brand/5 shadow-control'
                                 : 'border-border/60 bg-card hover:bg-muted/40 hover:border-border/80'
@@ -641,7 +662,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                               <div
                                 className={`h-4.5 w-4.5 rounded-full border flex items-center justify-center transition-colors ${
                                   isSelected
-                                    ? 'border-brand bg-brand text-white shadow-xs'
+                                    ? 'border-brand bg-primary text-primary-foreground shadow-xs'
                                     : 'border-muted-foreground/40 bg-muted/20'
                                 }`}
                               >
@@ -680,7 +701,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                               {plan.original_price_toman &&
                                 plan.original_price_toman >
                                   plan.price_toman && (
-                                  <div className="text-[11px] text-muted-foreground/50 line-through font-sans font-medium">
+                                  <div className="text-[11px] text-muted-foreground line-through font-sans font-medium">
                                     {formatToman(plan.original_price_toman)}
                                   </div>
                                 )}
@@ -699,12 +720,12 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                 )}
 
                 {/* Selected Plan Details & Pricing Banner */}
-                <div className="p-4 rounded-surface bg-muted/20 border border-border/60 space-y-3">
+                <div className="p-4 rounded-surface bg-muted/50 border space-y-3 [&>div]:flex-wrap [&>div]:gap-2">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-bold text-foreground">
-                      پلن انتخابی شما:
+                      {selectedPlan ? 'پلن انتخابی' : 'محصول'}
                     </span>
-                    <span className="text-xs font-black text-brand font-mono font-latin">
+                    <span className="text-sm font-bold text-foreground text-end">
                       {selectedPlan?.title || product.title_fa}
                     </span>
                   </div>
@@ -758,11 +779,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-control bg-rose-500/10 text-rose-500 font-bold text-xs">
                             <AlertCircle className="w-3.5 h-3.5" />
                             <span>
-                              {product?.out_of_stock_text &&
-                              product.out_of_stock_text !==
-                                'در حال تهیه و تامین مجدد'
-                                ? product.out_of_stock_text
-                                : 'ناموجود (موجودی صفر)'}
+                              {product.out_of_stock_text?.trim() || 'ناموجود'}
                             </span>
                           </div>
                           <p className="text-xs text-muted-foreground leading-relaxed">
@@ -852,16 +869,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                   )}
                 </div>
 
-                {/* Guarantee Mini Footer */}
-                <div className="pt-3.5 flex items-center justify-around text-[11px] text-muted-foreground text-center border-t border-border/60">
-                  <div className="flex flex-col items-center gap-1">
-                    <ShieldCheck className="h-4 w-4 text-brand" />
-                    <span>بررسی شرایط ضمانت</span>
-                  </div>
-                  <div className="flex flex-col items-center gap-1">
-                    <CreditCard className="h-4 w-4 text-brand" />
-                    <span>انتخاب روش پرداخت</span>
-                  </div>
+                <div className="border-t pt-4 text-xs flex items-center justify-center">
                   <a
                     href={supportUrl(themeSettings?.support_telegram)}
                     target="_blank"
@@ -878,14 +886,12 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
         </ScrollReveal>
 
         {/* SECTION 2: COMPARISON MATRIX TABLE */}
-        {((product.comparison_table?.columns &&
-          product.comparison_table.columns.length > 0) ||
-          Boolean(
-            product.comparison_json &&
-              !product.comparison_json.trim().startsWith('{'),
-          )) && (
+        {comparison && (
           <ScrollReveal>
-            <section className="rounded-surface border border-border/80 bg-card p-6 sm:p-8 space-y-6 shadow-surface">
+            <section
+              id="comparison"
+              className="scroll-mt-24 rounded-surface border border-border/80 bg-card p-4 sm:p-8 space-y-6 shadow-surface"
+            >
               <div className="text-right space-y-1">
                 <div className="inline-flex items-center gap-1.5 text-xs font-bold text-brand bg-brand/10 px-3 py-1 rounded-control border border-brand/20">
                   <Table className="h-3.5 w-3.5" />
@@ -895,7 +901,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                   جدول مقایسه قابلیت‌ها و نسخه‌های مختلف
                 </h3>
                 <p className="text-xs sm:text-sm text-muted-foreground">
-                  تفاوت دقیق امکانات نسخه رایگان با اشتراک‌های حرفه‌ای و تیمی
+                  ویژگی‌ها را کنار هم بررسی کنید.
                 </p>
               </div>
 
@@ -986,12 +992,12 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
         )}
 
         {/* SECTION 3: STEP-BY-STEP ACTIVATION & ANTI-SANCTION / DNS GUIDE */}
-        {((product.activation_guide && product.activation_guide.length > 0) ||
-          Boolean(
-            product.guide_json && !product.guide_json.trim().startsWith('['),
-          )) && (
+        {guide && (
           <ScrollReveal>
-            <section className="rounded-surface border border-border/80 bg-card p-6 sm:p-8 space-y-6 shadow-surface">
+            <section
+              id="activation"
+              className="scroll-mt-24 rounded-surface border border-border/80 bg-card p-4 sm:p-8 space-y-6 shadow-surface"
+            >
               <div className="text-right space-y-1">
                 <div className="inline-flex items-center gap-1.5 text-xs font-bold text-brand bg-brand/10 px-3 py-1 rounded-control border border-brand/20">
                   <Sparkles className="h-3.5 w-3.5" />
@@ -1001,7 +1007,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                   مراحل فعال‌سازی و آموزش استفاده پس از خرید
                 </h3>
                 <p className="text-xs sm:text-sm text-muted-foreground">
-                  از لحظه پرداخت ریالی تا شروع کار با دستیار هوش مصنوعی
+                  راهنمای استفاده از {product.title_fa}
                 </p>
               </div>
 
@@ -1140,13 +1146,16 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
         {/* SECTION 4: FREQUENTLY ASKED QUESTIONS (FAQ) */}
         {product.faqs && product.faqs.length > 0 && (
           <ScrollReveal>
-            <section className="rounded-surface border border-border/80 bg-card p-6 sm:p-8 space-y-6 shadow-surface">
+            <section
+              id="faq"
+              className="scroll-mt-24 rounded-surface border border-border/80 bg-card p-4 sm:p-8 space-y-6 shadow-surface"
+            >
               <div className="text-right space-y-1">
                 <h3 className="text-xl sm:text-2xl font-black text-foreground">
                   سوالات متداول خریداران {product.title_fa}
                 </h3>
                 <p className="text-xs sm:text-sm text-muted-foreground">
-                  شفاف‌سازی کامل در مورد اصالت لایسنس، گارانتی و نحوه پشتیبانی
+                  پاسخ پرسش‌ها را پیش از خرید بررسی کنید.
                 </p>
               </div>
 
@@ -1162,18 +1171,19 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
           </ScrollReveal>
         )}
 
-        {/* SECTION 4.5: BUYER REVIEWS & SOCIAL PROOF */}
-        <ScrollReveal>
-          <RelatedProducts key={product.id} product={product} />
+        {instructions && product.instructions && (
+          <section
+            id="instructions"
+            className="rounded-surface border bg-card p-5 scroll-mt-24"
+          >
+            <h2 className="mb-4 font-bold">توضیحات تکمیلی</h2>
+            <MarkdownRenderer content={product.instructions} />
+          </section>
+        )}
+        <section id="reviews" className="scroll-mt-24">
           <ProductReviewsSection product={product} customer={customer} />
-        </ScrollReveal>
-
-        {product.instructions?.trim() &&
-          !['default', 'hide', 'none'].includes(product.instructions) && (
-            <section className="rounded-surface border bg-card p-5">
-              <MarkdownRenderer content={product.instructions} />
-            </section>
-          )}
+        </section>
+        <RelatedProducts key={product.id} product={product} />
       </main>
 
       {/* Cart Drawer */}
