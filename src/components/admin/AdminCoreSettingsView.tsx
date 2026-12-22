@@ -221,14 +221,6 @@ export const AdminCoreSettingsView: React.FC<AdminCoreSettingsViewProps> = ({
     },
   ])
 
-  // Notification Channels state
-  const [ticketSMSMode, setTicketSMSMode] = useState<
-    'default_on' | 'default_off' | 'disabled'
-  >('default_on')
-  const [ticketEmailMode, setTicketEmailMode] = useState<
-    'default_on' | 'default_off' | 'disabled'
-  >('default_on')
-  const [savingNotifSettings, setSavingNotifSettings] = useState(false)
   // Footer Quick Links state
   const [footerLinks, setFooterLinks] = useState<FooterMenuItem[]>([
     { id: '1', title: 'کاتالوگ اشتراک‌ها', link: '#products-catalog' },
@@ -360,9 +352,6 @@ export const AdminCoreSettingsView: React.FC<AdminCoreSettingsViewProps> = ({
             }
           } catch {}
         }
-
-        if (s.ticket_sms_mode) setTicketSMSMode(s.ticket_sms_mode)
-        if (s.ticket_email_mode) setTicketEmailMode(s.ticket_email_mode)
 
         if (s.footer_menu_json) {
           try {
@@ -858,29 +847,6 @@ export const AdminCoreSettingsView: React.FC<AdminCoreSettingsViewProps> = ({
       notifyError('خطا در ذخیره منوها', err.message)
     } finally {
       setSavingTheme(false)
-    }
-  }
-
-  const handleSaveNotificationSettings = async () => {
-    setSavingNotifSettings(true)
-    try {
-      const payload: Partial<ThemeSettings> = {
-        ticket_sms_mode: ticketSMSMode,
-        ticket_email_mode: ticketEmailMode,
-      }
-      await api.updateAdminThemeSettings(payload)
-      setThemeSettings((prev) => ({ ...prev, ...payload }))
-      window.dispatchEvent(
-        new CustomEvent('anahix:theme:updated', { detail: payload }),
-      )
-      notifySuccess(
-        'تنظیمات اعلان‌ها ذخیره شد',
-        'پیکربندی کانال‌های پیامک و ایمیل تیکت‌های پشتیبانی با موفقیت اعمال گردید.',
-      )
-    } catch (err: any) {
-      notifyError('خطا در ذخیره تنظیمات اعلان‌ها', err.message)
-    } finally {
-      setSavingNotifSettings(false)
     }
   }
 
@@ -3434,97 +3400,6 @@ export const AdminCoreSettingsView: React.FC<AdminCoreSettingsViewProps> = ({
                 </div>
               </div>
             )}
-          </div>
-
-          {/* SECTION 2: TICKET NOTIFICATION CHANNELS (SMS.ir) */}
-          <div className="rounded-surface border border-border/80 bg-card p-6 shadow-surface space-y-6">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border/60 pb-4">
-              <div>
-                <h3 className="text-base font-black text-foreground flex items-center gap-2">
-                  <Smartphone className="w-5 h-5 text-emerald-500" />
-                  <span>
-                    کانال‌های اطلاع‌رسانی پیامکی تیکت‌ها و پشتیبانی (SMS.ir
-                    Gateway)
-                  </span>
-                </h3>
-                <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
-                  تعیین نحوه ارسال پیامک خودکار به خریداران هنگام پاسخ‌گویی
-                  اپراتور
-                </p>
-              </div>
-
-              <button
-                type="button"
-                onClick={handleSaveNotificationSettings}
-                disabled={savingNotifSettings}
-                className="h-10 px-5 rounded-control bg-primary hover:bg-primary-hover text-primary-foreground font-black text-xs shadow-control transition flex items-center gap-2 cursor-pointer duration-motion active:scale-[0.98] disabled:opacity-50"
-              >
-                {savingNotifSettings ? (
-                  <RefreshCw className="w-4 h-4 animate-spin text-brand" />
-                ) : (
-                  <Save className="w-4 h-4" />
-                )}
-                <span>ذخیره تنظیمات پیامک تیکت</span>
-              </button>
-            </div>
-
-            <div className="p-5 rounded-surface border border-border/80 bg-muted/20 space-y-4 max-w-2xl text-right">
-              <div className="flex items-center gap-2 border-b border-border/40 pb-2">
-                <Smartphone className="w-4 h-4 text-emerald-500" />
-                <span className="font-black text-sm text-foreground">
-                  پیامک خدماتی تیکت‌ها (SMS.ir)
-                </span>
-              </div>
-              <p className="text-xs text-muted-foreground leading-relaxed">
-                رفتار تاگل دریافت پیامک در فرم ایجاد تیکت و پنجره چت مشتری:
-              </p>
-
-              <div className="space-y-2.5">
-                {[
-                  {
-                    id: 'default_on',
-                    label: 'پیش‌فرض فعال (Default ON)',
-                    desc: 'تاگل پیامک به صورت پیش‌فرض روشن است اما کاربر می‌تواند آن را خاموش کند',
-                  },
-                  {
-                    id: 'default_off',
-                    label: 'پیش‌فرض غیرفعال (Default OFF)',
-                    desc: 'تاگل پیامک به صورت پیش‌فرض خاموش است و با تمایل کاربر روشن می‌شود',
-                  },
-                  {
-                    id: 'disabled',
-                    label: 'عدم نمایش و غیرفعال کامل (Disabled)',
-                    desc: 'پیامک تیکت کاملاً خاموش بوده و هیچ تاگل یا گزینه‌ای به کاربر نمایش داده نمی‌شود',
-                  },
-                ].map((opt) => (
-                  <label
-                    key={opt.id}
-                    className={`p-3 rounded-control border flex items-start gap-2.5 cursor-pointer transition select-none ${
-                      ticketSMSMode === opt.id
-                        ? 'border-brand bg-brand/10 shadow-xs'
-                        : 'border-border/60 bg-card hover:border-border'
-                    }`}
-                  >
-                    <input
-                      type="radio"
-                      name="ticket_sms_setting"
-                      value={opt.id}
-                      checked={ticketSMSMode === opt.id}
-                      onChange={() => setTicketSMSMode(opt.id as any)}
-                      className="mt-0.5 accent-brand cursor-pointer"
-                    />
-                    <div className="space-y-0.5">
-                      <span className="text-xs font-bold text-foreground block">
-                        {opt.label}
-                      </span>
-                      <span className="text-[11px] text-muted-foreground block leading-relaxed">
-                        {opt.desc}
-                      </span>
-                    </div>
-                  </label>
-                ))}
-              </div>
-            </div>
           </div>
         </div>
       )}

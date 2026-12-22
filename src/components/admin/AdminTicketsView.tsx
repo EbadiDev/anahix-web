@@ -8,7 +8,6 @@ import {
   FileText,
   Image as ImageIcon,
   Lock,
-  Mail,
   MessageSquare,
   Paperclip,
   Phone,
@@ -51,7 +50,7 @@ import { ConfirmModal } from '../vibefarsi/ConfirmModal'
 import { ModalCloseButton } from '../vibefarsi/ModalCloseButton'
 import { useNotification } from '../vibefarsi/NotificationContext'
 import { SearchInput } from '../vibefarsi/SearchInput'
-import { ToggleSwitch } from '../vibefarsi/ToggleSwitch'
+
 import { AdminCannedRepliesView } from './AdminCannedRepliesView'
 
 interface AdminTicketsViewProps {
@@ -121,8 +120,7 @@ export const AdminTicketsView: React.FC<AdminTicketsViewProps> = ({
   // Reply Form State
   const [replyText, setReplyText] = useState('')
   const [isInternalNote, setIsInternalNote] = useState(false)
-  const [notifySMS, setNotifySMS] = useState(true)
-  const [notifyEmail, setNotifyEmail] = useState(true)
+
   const [replyAttachments, setReplyAttachments] = useState<TicketAttachment[]>(
     [],
   )
@@ -233,8 +231,6 @@ export const AdminTicketsView: React.FC<AdminTicketsViewProps> = ({
       setReplyText('')
       setReplyAttachments([])
       setIsInternalNote(false)
-      setNotifySMS(true)
-      setNotifyEmail(true)
     }
   }, [activeTicketId])
   const dismissThread = () => setActiveTicketId(null)
@@ -303,8 +299,8 @@ export const AdminTicketsView: React.FC<AdminTicketsViewProps> = ({
           : ticketDetail?.ticket.status === 'awaiting_admin'
             ? 'awaiting_user'
             : undefined,
-        notify_sms: isInternalNote ? false : notifySMS,
-        notify_email: isInternalNote ? false : notifyEmail,
+        notify_sms: false,
+        notify_email: false,
       })
 
       setReplyText('')
@@ -328,7 +324,8 @@ export const AdminTicketsView: React.FC<AdminTicketsViewProps> = ({
     try {
       await apiService.adminUpdateTicket(ticketId, {
         status: newStatus,
-        notify_sms: notifySMS,
+        notify_sms: false,
+        notify_email: false,
       })
       notifySuccess('تغییر وضعیت تیکت', 'وضعیت تیکت با موفقیت به‌روزرسانی شد.')
       if (activeTicketId === ticketId) {
@@ -673,36 +670,7 @@ export const AdminTicketsView: React.FC<AdminTicketsViewProps> = ({
                                 </button>
                               )}
                             </div>
-                            <div className="flex items-center justify-between gap-2 p-1.5 rounded-control bg-secondary/50 border border-border/40 text-xs">
-                              <div className="flex items-center gap-1.5 font-mono font-latin text-foreground truncate min-w-0 flex-1">
-                                <Mail className="w-3.5 h-3.5 text-brand shrink-0" />
-                                <span
-                                  className="truncate"
-                                  title={t.customer_email || 'ایمیل ثبت نشده'}
-                                >
-                                  {t.customer_email || 'ایمیل ثبت نشده'}
-                                </span>
-                              </div>
-                              {t.customer_email && (
-                                <button
-                                  type="button"
-                                  onClick={(e) => {
-                                    e.stopPropagation()
-                                    navigator.clipboard.writeText(
-                                      t.customer_email,
-                                    )
-                                    notifySuccess(
-                                      'کپی شد',
-                                      'ایمیل در کلیپ‌بورد کپی شد',
-                                    )
-                                  }}
-                                  className="p-1 rounded-control hover:bg-muted text-muted-foreground hover:text-foreground cursor-pointer transition shrink-0"
-                                  title="کپی ایمیل"
-                                >
-                                  <Copy className="w-3 h-3" />
-                                </button>
-                              )}
-                            </div>
+
                             <div className="absolute bottom-full left-1/2 -translate-x-1/2 border-4 border-transparent border-b-card" />
                           </div>
                         </div>
@@ -830,12 +798,7 @@ export const AdminTicketsView: React.FC<AdminTicketsViewProps> = ({
                         {ticketDetail.ticket.customer_name} (
                         {ticketDetail.ticket.customer_phone})
                       </span>
-                      {ticketDetail.ticket.customer_email && (
-                        <span className="flex items-center gap-1 font-mono font-latin">
-                          <Mail className="w-3.5 h-3.5 text-brand" />
-                          {ticketDetail.ticket.customer_email}
-                        </span>
-                      )}
+
                       {ticketDetail.ticket.related_order_no && (
                         <span className="text-brand font-mono font-latin font-bold bg-brand/10 border border-brand/20 px-2 py-0.2 rounded-control">
                           سفارش مرتبط: #{ticketDetail.ticket.related_order_no}
@@ -1146,33 +1109,6 @@ export const AdminTicketsView: React.FC<AdminTicketsViewProps> = ({
                         <span>یادداشت محرمانه اپراتور</span>
                       </button>
                     </div>
-
-                    {!isInternalNote && (
-                      <div className="flex items-center gap-4 text-[11px] text-muted-foreground">
-                        <div className="flex items-center gap-2 select-none">
-                          <ToggleSwitch
-                            size="sm"
-                            checked={notifySMS}
-                            onChange={setNotifySMS}
-                          />
-                          <span className="flex items-center gap-1 font-semibold text-foreground">
-                            <Phone className="w-3 h-3 text-emerald-500" />
-                            پیامک خودکار SMS.ir
-                          </span>
-                        </div>
-
-                        <div className="flex items-center gap-2 select-none">
-                          <ToggleSwitch
-                            size="sm"
-                            checked={notifyEmail}
-                            onChange={setNotifyEmail}
-                          />
-                          <span className="font-semibold text-foreground">
-                            ارسال ایمیل
-                          </span>
-                        </div>
-                      </div>
-                    )}
                   </div>
 
                   {/* Attachments Chips */}

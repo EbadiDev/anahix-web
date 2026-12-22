@@ -13,8 +13,8 @@ export function ProfileSettingsTab() {
           },
           {
             id: 'support',
-            label: 'اعلان پاسخ پشتیبانی',
-            detail: 'تنظیمات هر گفت‌وگو را داخل همان تیکت تغییر دهید.',
+            label: 'گفت‌وگوهای پشتیبانی',
+            detail: 'پاسخ‌ها را در تیکت خود بخوانید و پیگیری کنید.',
             icon: MessagesSquare,
           },
           {

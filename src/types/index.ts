@@ -694,8 +694,7 @@ export interface ThemeSettings {
   footer_services_json?: string
   footer_badges_json?: string
   footer_description?: string
-  ticket_sms_mode?: 'default_on' | 'default_off' | 'disabled'
-  ticket_email_mode?: 'default_on' | 'default_off' | 'disabled'
+
   trust_ticker_enabled?: boolean
   trust_ticker_json?: string
   scrolling_announcement_enabled?: boolean
@@ -759,7 +758,6 @@ export interface SMSSettings {
   is_sandbox: boolean
   live_credit: number
   lines: string[]
-  ticket_sms_mode?: 'default_on' | 'default_off' | 'disabled'
 }
 
 // Cart & Ecommerce Types

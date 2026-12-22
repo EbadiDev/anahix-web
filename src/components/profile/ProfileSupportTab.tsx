@@ -9,7 +9,6 @@ import {
   LifeBuoy,
   MessageSquare,
   Paperclip,
-  Phone,
   Plus,
   RefreshCw,
   Send,
@@ -24,7 +23,6 @@ import { createPortal } from 'react-dom'
 import { apiService } from '../../services/api'
 import type {
   Order,
-  ThemeSettings,
   TicketAttachment,
   TicketItem,
   TicketPriorityType,
@@ -46,7 +44,6 @@ import { LoadingState } from '../vibefarsi/LoadingState'
 import { ModalCloseButton } from '../vibefarsi/ModalCloseButton'
 import { useNotification } from '../vibefarsi/NotificationContext'
 import { SearchInput } from '../vibefarsi/SearchInput'
-import { ToggleSwitch } from '../vibefarsi/ToggleSwitch'
 
 interface ProfileSupportTabProps {
   orders: Order[]
@@ -140,40 +137,6 @@ export const ProfileSupportTab: React.FC<ProfileSupportTabProps> = ({
   const [sendingReply, setSendingReply] = useState(false)
   const [closeTicketConfirm, setCloseTicketConfirm] = useState(false)
   const [closingTicketLoading, setClosingTicketLoading] = useState(false)
-  const [replyNotifySMS, setReplyNotifySMS] = useState(true)
-
-  // System Theme & Notification Settings
-  const [themeSettings, setThemeSettings] = useState<ThemeSettings | null>(null)
-  const isSmsDisabled = themeSettings?.ticket_sms_mode === 'disabled'
-  const isEmailDisabled = themeSettings?.ticket_email_mode === 'disabled'
-
-  useEffect(() => {
-    apiService
-      .getThemeSettings()
-      .then((ts) => {
-        if (ts) {
-          setThemeSettings(ts)
-          // Handle SMS default mode
-          if (ts.ticket_sms_mode === 'disabled') {
-            setNewNotifySMS(false)
-            setReplyNotifySMS(false)
-          } else if (ts.ticket_sms_mode === 'default_off') {
-            setNewNotifySMS(false)
-          } else {
-            setNewNotifySMS(true)
-          }
-          // Handle Email default mode
-          if (ts.ticket_email_mode === 'disabled') {
-            setNewNotifyEmail(false)
-          } else if (ts.ticket_email_mode === 'default_off') {
-            setNewNotifyEmail(false)
-          } else {
-            setNewNotifyEmail(true)
-          }
-        }
-      })
-      .catch(() => {})
-  }, [])
 
   // Create new ticket modal state
   const [isCreateOpen, setIsCreateOpen] = useState(false)
@@ -182,8 +145,7 @@ export const ProfileSupportTab: React.FC<ProfileSupportTabProps> = ({
   const [newPriority, setNewPriority] = useState<TicketPriorityType>('medium')
   const [newRelatedOrder, setNewRelatedOrder] = useState('')
   const [newMessage, setNewMessage] = useState('')
-  const [newNotifySMS, setNewNotifySMS] = useState(true)
-  const [newNotifyEmail, setNewNotifyEmail] = useState(true)
+
   const [newAttachments, setNewAttachments] = useState<TicketAttachment[]>([])
   const [isUploadingNewAtt, setIsUploadingNewAtt] = useState(false)
   const [submittingTicket, setSubmittingTicket] = useState(false)
@@ -243,10 +205,10 @@ export const ProfileSupportTab: React.FC<ProfileSupportTabProps> = ({
     if (!sendingReply && !isUploadingReplyAtt)
       close(!!replyText.trim() || !!replyAttachments.length, dismissThread)
   }
-  const [updatingSms, setUpdatingSms] = useState(false)
+
   useEffect(() => {
     if (!ticketDetail) return
-    setReplyNotifySMS(Boolean(ticketDetail.ticket.notify_via_sms))
+
     const rating = ticketDetail.ticket.satisfaction_rating
     if (rating) {
       setRatingVal(rating)
@@ -254,22 +216,6 @@ export const ProfileSupportTab: React.FC<ProfileSupportTabProps> = ({
     }
     setRatedSuccess(!!rating)
   }, [ticketDetail])
-  async function handleToggleReplyNotifySMS(val: boolean) {
-    if (!ticketDetail || updatingSms) return
-    const id = ticketDetail.ticket.id
-    setUpdatingSms(true)
-    try {
-      await apiService.updateTicketNotifications(id, val)
-      setTickets((prev) =>
-        prev.map((t) => (t.id === id ? { ...t, notify_via_sms: val } : t)),
-      )
-      await loadTicketDetail(id, true)
-    } catch {
-      notifyError('ذخیره انجام نشد', 'تنظیم پیامک تغییر نکرد.')
-    } finally {
-      setUpdatingSms(false)
-    }
-  }
 
   useEffect(() => {
     if (ticketDetail) {
@@ -328,8 +274,8 @@ export const ProfileSupportTab: React.FC<ProfileSupportTabProps> = ({
         department: newDepartment,
         priority: newPriority,
         related_order_no: newRelatedOrder || undefined,
-        notify_via_sms: newNotifySMS,
-        notify_via_email: newNotifyEmail,
+        notify_via_sms: false,
+        notify_via_email: false,
         message: newMessage.trim(),
         attachments: newAttachments,
       })
@@ -356,7 +302,6 @@ export const ProfileSupportTab: React.FC<ProfileSupportTabProps> = ({
     if (
       sendingReply ||
       isUploadingReplyAtt ||
-      updatingSms ||
       ticketDetail?.ticket.id !== activeTicketId ||
       ticketDetail?.ticket.status === 'closed'
     )
@@ -369,7 +314,8 @@ export const ProfileSupportTab: React.FC<ProfileSupportTabProps> = ({
       await apiService.replyTicket(activeTicketId, {
         message: replyText.trim() || 'ارسال فایل پیوست',
         attachments: replyAttachments,
-        notify_via_sms: replyNotifySMS,
+        notify_via_sms: false,
+        notify_via_email: false,
       })
 
       setReplyText('')
@@ -580,15 +526,6 @@ export const ProfileSupportTab: React.FC<ProfileSupportTabProps> = ({
                     <span className="text-[11px] font-mono font-bold text-brand bg-brand/10 border border-brand/20 px-2 py-0.5 rounded-control shrink-0">
                       #{ticket.ticket_number}
                     </span>
-                    {!isSmsDisabled && ticket.notify_via_sms && (
-                      <span
-                        className="inline-flex items-center gap-1 text-[10px] text-emerald-700 dark:text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-1.5 py-0.5 rounded-control shrink-0 font-medium"
-                        title="اطلاع‌رسانی پیامکی فعال است"
-                      >
-                        <Phone className="w-2.5 h-2.5" />
-                        پیامک
-                      </span>
-                    )}
                   </div>
 
                   <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-muted-foreground">
@@ -731,15 +668,6 @@ export const ProfileSupportTab: React.FC<ProfileSupportTabProps> = ({
                           <span>•</span>
                           <span className="text-brand font-mono font-bold font-latin">
                             سفارش #{ticketDetail.ticket.related_order_no}
-                          </span>
-                        </>
-                      )}
-                      {!isSmsDisabled && ticketDetail.ticket.notify_via_sms && (
-                        <>
-                          <span>•</span>
-                          <span className="text-emerald-700 dark:text-emerald-400 flex items-center gap-1 font-medium">
-                            <Phone className="w-3 h-3" />
-                            اطلاع‌رسانی پیامک فعال
                           </span>
                         </>
                       )}
@@ -1107,27 +1035,6 @@ export const ProfileSupportTab: React.FC<ProfileSupportTabProps> = ({
                         <span>ارسال</span>
                       </button>
                     </div>
-
-                    {/* Preferences footer in reply box */}
-                    <div className="flex items-center justify-between text-[11px] text-muted-foreground px-1 pt-1">
-                      {!isSmsDisabled && (
-                        <div className="flex items-center gap-2 select-none">
-                          <ToggleSwitch
-                            size="sm"
-                            disabled={updatingSms}
-                            checked={replyNotifySMS}
-                            onChange={handleToggleReplyNotifySMS}
-                            ariaLabel="ارسال پیامک با دریافت پاسخ جدید"
-                          />
-                          <span>
-                            ارسال پیامک با دریافت پاسخ جدید از پشتیبانی
-                          </span>
-                        </div>
-                      )}
-                      <span className="hidden sm:inline">
-                        کلید Enter جهت ارسال سریع
-                      </span>
-                    </div>
                   </div>
                 )}
               </div>
@@ -1345,46 +1252,6 @@ export const ProfileSupportTab: React.FC<ProfileSupportTabProps> = ({
                       ))}
                     </div>
                   </div>
-
-                  {/* Notification Toggles */}
-                  {(!isSmsDisabled || !isEmailDisabled) && (
-                    <div className="p-3.5 rounded-control bg-muted/20 border border-border/60 space-y-2">
-                      <span className="text-[11px] font-bold text-foreground block">
-                        تنظیمات اطلاع‌رسانی خودکار:
-                      </span>
-
-                      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs">
-                        {!isSmsDisabled && (
-                          <div className="flex items-center gap-2 select-none">
-                            <ToggleSwitch
-                              size="sm"
-                              checked={newNotifySMS}
-                              onChange={setNewNotifySMS}
-                              ariaLabel="ارسال پیامک به محض پاسخ کارشناس"
-                            />
-                            <span className="text-foreground flex items-center gap-1 font-medium">
-                              <Phone className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400" />
-                              ارسال پیامک به محض پاسخ کارشناس پشتیبانی
-                            </span>
-                          </div>
-                        )}
-
-                        {!isEmailDisabled && (
-                          <div className="flex items-center gap-2 select-none">
-                            <ToggleSwitch
-                              size="sm"
-                              checked={newNotifyEmail}
-                              onChange={setNewNotifyEmail}
-                              ariaLabel="ارسال ایمیل"
-                            />
-                            <span className="text-foreground font-medium">
-                              ارسال ایمیل
-                            </span>
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                  )}
 
                   {/* Modal Buttons */}
                   <div className="pt-2 flex items-center justify-end gap-2.5">

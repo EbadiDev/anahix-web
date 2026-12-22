@@ -45,9 +45,6 @@ export const SMSGatewayView: React.FC = () => {
   const [templateOrderComplete, setTemplateOrderComplete] =
     useState<string>('100002')
   const [templateRenewal, setTemplateRenewal] = useState<string>('100003')
-  const [ticketSMSMode, setTicketSMSMode] = useState<
-    'default_on' | 'default_off' | 'disabled'
-  >('default_on')
 
   // Test Console state
   const [testMobile, setTestMobile] = useState<string>('')
@@ -78,7 +75,6 @@ export const SMSGatewayView: React.FC = () => {
       setTemplate2FA(data.template_2fa || '100001')
       setTemplateOrderComplete(data.template_order_complete || '100002')
       setTemplateRenewal(data.template_renewal || '100003')
-      setTicketSMSMode(data.ticket_sms_mode || 'default_on')
     } catch (err: any) {
       notifyError(
         'خطا در بارگذاری',
@@ -107,7 +103,6 @@ export const SMSGatewayView: React.FC = () => {
         template_order_complete: templateOrderComplete.trim() || undefined,
         template_renewal: templateRenewal.trim() || undefined,
         is_sandbox: isSandbox,
-        ticket_sms_mode: ticketSMSMode,
       })
       notifySuccess(
         'تنظیمات پیامک ذخیره شد',
@@ -475,69 +470,6 @@ export const SMSGatewayView: React.FC = () => {
                     اشتراک #Service# شما #Days# روز دیگر منقضی می‌شود. تمدید:
                     #Link#
                   </div>
-                </div>
-              </div>
-            </div>
-
-            {/* 2. Ticket Support SMS Notification Settings */}
-            <div className="rounded-surface border border-border/80 bg-card p-6 shadow-surface space-y-4 text-foreground">
-              <div className="flex items-center gap-2 pb-3 border-b border-border/60">
-                <BellRing className="w-4 h-4 text-brand" />
-                <h3 className="font-bold text-foreground text-sm">
-                  تنظیمات اطلاع‌رسانی پیامکی تیکت‌های پشتیبانی
-                </h3>
-              </div>
-
-              <div className="space-y-3">
-                <p className="text-xs text-muted-foreground leading-relaxed">
-                  تعیین رفتار پیش‌فرض تاگل اطلاع‌رسانی پیامک هنگام پاسخ به تیکت‌ها
-                  در پنل خریدار و میز ادمین:
-                </p>
-
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                  {[
-                    {
-                      id: 'default_on',
-                      label: 'پیش‌فرض فعال (Default ON)',
-                      desc: 'تاگل در پنل کاربر به طور پیش‌فرض روشن است اما کاربر می‌تواند خاموش کند',
-                    },
-                    {
-                      id: 'default_off',
-                      label: 'پیش‌فرض غیرفعال (Default OFF)',
-                      desc: 'تاگل به طور پیش‌فرض خاموش است و با تمایل کاربر فعال می‌شود',
-                    },
-                    {
-                      id: 'disabled',
-                      label: 'عدم نمایش و غیرفعال کامل (Disabled)',
-                      desc: 'سیستم پیامک تیکت کاملاً خاموش بوده و در پنل کاربر و تیکت‌ها نمایش داده نمی‌شود',
-                    },
-                  ].map((mode) => (
-                    <label
-                      key={mode.id}
-                      className={`p-3.5 rounded-control border flex flex-col justify-between gap-2 cursor-pointer transition select-none ${
-                        ticketSMSMode === mode.id
-                          ? 'border-brand bg-brand/10 shadow-xs'
-                          : 'border-border/60 bg-muted/20 hover:border-border'
-                      }`}
-                    >
-                      <div className="flex items-center gap-2">
-                        <input
-                          type="radio"
-                          name="ticket_sms_mode"
-                          value={mode.id}
-                          checked={ticketSMSMode === mode.id}
-                          onChange={() => setTicketSMSMode(mode.id as any)}
-                          className="accent-brand cursor-pointer"
-                        />
-                        <span className="text-xs font-bold text-foreground">
-                          {mode.label}
-                        </span>
-                      </div>
-                      <p className="text-[11px] text-muted-foreground leading-relaxed pr-5">
-                        {mode.desc}
-                      </p>
-                    </label>
-                  ))}
                 </div>
               </div>
             </div>
