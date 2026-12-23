@@ -31,6 +31,7 @@ import { unavailable as isProductOutOfStock } from '../lib/catalog'
 import { useDialogFocus } from '../lib/useDialogFocus'
 import { apiService } from '../services/api'
 import type { CustomerProfile, Order, PaymentGateway } from '../types'
+import { usePayments } from '../usePayments'
 import { formatToman, toPersianDigits } from '../utils/formatters'
 import { AuthModal } from './AuthModal'
 
@@ -87,7 +88,7 @@ interface CartDrawerProps {
   isOpen: boolean
   onClose: () => void
   customer?: CustomerProfile | null
-  payments?: PaymentGateway[]
+
   onOrdered?: (order: Order) => void
 }
 
@@ -95,7 +96,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
   isOpen,
   onClose,
   customer,
-  payments = [],
+
   onOrdered,
 }) => {
   const {
@@ -153,7 +154,11 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
   const [isCheckingStock, setIsCheckingStock] = useState(false)
   const [internalCustomer, setInternalCustomer] =
     useState<CustomerProfile | null>(customer || null)
-  const [dbPayments, setDbPayments] = useState<PaymentGateway[]>([])
+
+  const { gateways, walletEnabled } = usePayments(isOpen)
+  useEffect(() => {
+    if (!walletEnabled) setIsTopupModalOpen(false)
+  }, [walletEnabled])
   const [promotionalCoupons, setPromotionalCoupons] = useState<
     Array<{ code: string; label: string }>
   >([])
@@ -184,12 +189,6 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
     }
 
     if (isOpen) {
-      // 1. Fetch live payment gateways from DB / Admin
-      apiService.getPayments().then((list) => {
-        if (list && Array.isArray(list)) {
-          setDbPayments(list)
-        }
-      })
       // 2. Fetch live promotional coupons strictly from verified DB/API
       apiService.getPublicCoupons().then((list) => {
         const validList = Array.isArray(list) ? list : []
@@ -302,7 +301,6 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
       setMobileStep('items')
       setItemCreds({})
       setSelectedPlatform('')
-      setDbPayments([])
     }
   }, [isOpen])
 
@@ -437,24 +435,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
   const walletBalance = activeCustomer?.balance_toman || 0
   const isBalanceSufficient = walletBalance >= total
 
-  // Gateways resolved from DB / Admin with CardToCard strictly disabled
-  const availableGateways = useMemo(() => {
-    const sourceList =
-      payments.length > 0 ? payments : dbPayments.length > 0 ? dbPayments : []
-
-    const filtered = sourceList.filter((p) => {
-      // Must not be card_to_card per admin instructions
-      if (p.platform === 'card_to_card') return false
-      // If hidden, do not display
-      if (p.display_mode === 'hidden') return false
-      // If enable flag is false and not disabled_visible, do not display
-      if (p.enable === false && p.display_mode !== 'disabled_visible')
-        return false
-      return true
-    })
-
-    return filtered
-  }, [payments, dbPayments])
+  const availableGateways = gateways ?? []
   const enabled = availableGateways.filter(
     (g) => g.display_mode !== 'disabled_visible' && g.enable !== false,
   )
@@ -1433,8 +1414,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                       <p className="text-[11px] text-muted-foreground leading-relaxed">
                         موجودی شما <Balance amount={walletBalance} /> تومان و
                         مبلغ کل {toPersianDigits(total.toLocaleString('fa-IR'))}{' '}
-                        تومان است. می‌توانید درگاه شاپرک را انتخاب کرده یا کیف
-                        پول خود را به صورت آنی شارژ کنید.
+                        تومان است.
                       </p>
                       <div className="flex items-center gap-2 pt-1">
                         <button
@@ -1452,7 +1432,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                           onClick={() => setIsTopupModalOpen(true)}
                           className="px-3 py-1.5 rounded-control border border-border/80 bg-muted/40 hover:bg-muted text-foreground text-xs font-bold transition duration-motion active:scale-95 cursor-pointer"
                         >
-                          شارژ آنی کیف پول
+                          راهنمای افزایش موجودی
                         </button>
                       </div>
                     </div>

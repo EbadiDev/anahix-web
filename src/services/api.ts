@@ -470,6 +470,12 @@ export const apiService = {
     if (!res.ok || json.code !== 200) {
       throw new Error(json.msg || 'خطا در به‌روزرسانی درگاه پرداخت')
     }
+    window.dispatchEvent(new Event('payments-changed'))
+    try {
+      localStorage.setItem('payments-revision', String(Date.now()))
+    } catch {
+      /* Storage is optional */
+    }
     return json.data
   },
 

@@ -620,7 +620,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           </h2>
           <p className="text-xs text-muted-foreground">
             {authMode === 'login'
-              ? 'دسترسی سریع به سفارش‌ها، کیف پول و شماره‌های مجازی'
+              ? 'دسترسی سریع به سفارش‌ها و شماره‌های مجازی'
               : 'عضویت آنی در سامانه لایسنس‌ها و اشتراک‌های بین‌المللی'}
           </p>
         </div>

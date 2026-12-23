@@ -14,10 +14,25 @@ page.on('pageerror', (err) => {
   errors.push(err.message)
   console.log(err.stack?.slice(0, 250))
 })
+let walletMode = 'active'
 await page.route('**/*', (route) => {
   const url = new URL(route.request().url())
   if (url.origin !== base) return route.abort()
   if (!url.pathname.startsWith('/api/')) return route.continue()
+  if (url.pathname === '/api/v1/payments')
+    return route.fulfill({
+      json: {
+        code: 200,
+        data: [
+          {
+            id: -1,
+            platform: 'balance',
+            enable: walletMode === 'active',
+            display_mode: walletMode,
+          },
+        ],
+      },
+    })
   if (url.pathname === '/api/v1/notifications')
     return route.fulfill({
       json: {
@@ -432,13 +447,26 @@ try {
       }
     }
     if (name === 'profile') {
-      await page
-        .getByText('برای کسی که دنیا را کمی صورتی‌تر کرد', { exact: false })
-        .waitFor()
+      await page.getByLabel('انتخاب بخش حساب').waitFor({ state: 'attached' })
+      assert.equal(await page.locator('.tribute').count(), 0)
       await page.setViewportSize({ width: 480, height: 780 })
-      await checkTheme(page, 'profile')
+      await checkTheme(page)
       await page.setViewportSize({ width: 390, height: 800 })
       const tabs = page.getByLabel('انتخاب بخش حساب')
+      for (const mode of ['disabled_visible', 'hidden', 'active']) {
+        walletMode = mode
+        await page.evaluate(() =>
+          window.dispatchEvent(new Event('payments-changed')),
+        )
+        await tabs
+          .locator('option[value="wallet"]')
+          .waitFor({ state: mode === 'active' ? 'attached' : 'detached' })
+        if (mode !== 'active')
+          assert.equal(
+            await page.getByText('افزایش موجودی', { exact: true }).count(),
+            0,
+          )
+      }
       const options = await tabs
         .locator('option')
         .evaluateAll((items) => items.map((item) => item.value))

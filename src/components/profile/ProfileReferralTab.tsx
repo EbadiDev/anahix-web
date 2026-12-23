@@ -15,6 +15,7 @@ import type React from 'react'
 import { useEffect, useState } from 'react'
 import { apiService } from '../../services/api'
 import type { CustomerProfile, ReferralStats } from '../../types'
+import { usePayments } from '../../usePayments'
 import { formatToman, toPersianDigits } from '../../utils/formatters'
 import { useNotification } from '../vibefarsi/NotificationContext'
 
@@ -27,6 +28,7 @@ export const ProfileReferralTab: React.FC<ProfileReferralTabProps> = ({
   customer,
   onBalanceUpdated,
 }) => {
+  const { walletEnabled } = usePayments()
   const { success, error } = useNotification()
   const [stats, setStats] = useState<ReferralStats | null>(null)
   const [loading, setLoading] = useState(true)
@@ -122,8 +124,7 @@ export const ProfileReferralTab: React.FC<ProfileReferralTabProps> = ({
               با اشتراک‌گذاری لینک اختصاصی خود، به ازای هر خرید اشتراک هوش مصنوعی
               یا شماره مجازی توسط دوستانتان،{' '}
               {toPersianDigits(stats?.commission_rate_percent ?? 10)}٪ از مبلغ
-              سفارش مستقیماً به عنوان پورسانت برای شما محاسبه شده و قابل انتقال
-              به کیف پول است.
+              سفارش به عنوان پورسانت شما محاسبه می‌شود.
             </p>
           </div>
 
@@ -271,40 +272,42 @@ export const ProfileReferralTab: React.FC<ProfileReferralTabProps> = ({
         </div>
 
         {/* KPI 4: Available to withdraw/transfer */}
-        <div className="p-4 rounded-surface border border-border/60 bg-card text-card-foreground shadow-surface flex flex-col justify-between">
-          <div>
-            <div className="flex items-center justify-between mb-2">
-              <span className="text-xs font-semibold text-muted-foreground">
-                موجودی قابل انتقال
-              </span>
-              <div className="w-8 h-8 rounded-control bg-secondary text-secondary-foreground border border-border/60 flex items-center justify-center shadow-control">
-                <Wallet className="w-4 h-4 text-brand" />
+        {walletEnabled && (
+          <div className="p-4 rounded-surface border border-border/60 bg-card text-card-foreground shadow-surface flex flex-col justify-between">
+            <div>
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-xs font-semibold text-muted-foreground">
+                  موجودی قابل انتقال
+                </span>
+                <div className="w-8 h-8 rounded-control bg-secondary text-secondary-foreground border border-border/60 flex items-center justify-center shadow-control">
+                  <Wallet className="w-4 h-4 text-brand" />
+                </div>
+              </div>
+              <div className="text-2xl font-black text-foreground font-sans">
+                {loading ? (
+                  <Loader2 className="w-5 h-5 animate-spin text-muted-foreground" />
+                ) : (
+                  <>
+                    {formatToman(withdrawableCommission)}
+                    <span className="text-xs font-normal text-muted-foreground mr-1.5 font-sans">
+                      تومان
+                    </span>
+                  </>
+                )}
               </div>
             </div>
-            <div className="text-2xl font-black text-foreground font-sans">
-              {loading ? (
-                <Loader2 className="w-5 h-5 animate-spin text-muted-foreground" />
-              ) : (
-                <>
-                  {formatToman(withdrawableCommission)}
-                  <span className="text-xs font-normal text-muted-foreground mr-1.5 font-sans">
-                    تومان
-                  </span>
-                </>
-              )}
-            </div>
-          </div>
 
-          <button
-            type="button"
-            onClick={handleTransferToWallet}
-            disabled={transferring || withdrawableCommission <= 0}
-            className="mt-3 w-full h-8 rounded-control bg-primary hover:bg-primary-hover text-primary-foreground text-xs font-black duration-motion ease-motion active:scale-[0.98] shadow-control flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
-          >
-            {transferring && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
-            <span>انتقال به کیف پول</span>
-          </button>
-        </div>
+            <button
+              type="button"
+              onClick={handleTransferToWallet}
+              disabled={transferring || withdrawableCommission <= 0}
+              className="mt-3 w-full h-8 rounded-control bg-primary hover:bg-primary-hover text-primary-foreground text-xs font-black duration-motion ease-motion active:scale-[0.98] shadow-control flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
+            >
+              {transferring && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+              <span>انتقال به کیف پول</span>
+            </button>
+          </div>
+        )}
       </div>
 
       {/* 3. Referral Information */}
@@ -319,11 +322,13 @@ export const ProfileReferralTab: React.FC<ProfileReferralTabProps> = ({
             • کمیسیون معرفی بلافاصله پس از پرداخت موفق سفارش توسط دوست شما به
             حساب منظور می‌شود.
           </p>
-          <p>
-            • شما در هر زمان می‌توانید با زدن دکمه «انتقال به کیف پول»، پورسانت
-            خود را به موجودی اصلی حساب منتقل کرده و برای خرید اشتراک یا شماره
-            مجازی استفاده کنید.
-          </p>
+          {walletEnabled && (
+            <p>
+              • شما در هر زمان می‌توانید با زدن دکمه «انتقال به کیف پول»، پورسانت
+              خود را به موجودی اصلی حساب منتقل کرده و برای خرید اشتراک یا شماره
+              مجازی استفاده کنید.
+            </p>
+          )}
           <p>
             • هیچ محدودیتی در تعداد کاربران معرفی شده و میزان درآمد وجود ندارد.
           </p>

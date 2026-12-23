@@ -37,6 +37,7 @@ import type {
   CustomerProfile,
   ThemeSettings,
 } from '../types'
+import { usePayments } from '../usePayments'
 import { cleanMediaUrl, getSiteBrandName, useSupportLink } from '../utils/brand'
 import { formatDisplayPhone, toPersianDigits } from '../utils/formatters'
 import { getLocalWishlist } from '../utils/wishlist'
@@ -131,6 +132,7 @@ export const Header: React.FC<HeaderProps> = ({
   const [selectedHeaderAnnounce, setSelectedHeaderAnnounce] = useState<
     any | null
   >(null)
+  const { walletEnabled } = usePayments(!!customer)
   const [inAppNotifs, setInAppNotifs] = useState<CustomerNotificationItem[]>([])
   const [systemAnnouncements, setSystemAnnouncements] = useState<any[]>([])
   const [unreadNotifCount, setUnreadNotifCount] = useState<number>(0)
@@ -751,19 +753,23 @@ export const Header: React.FC<HeaderProps> = ({
                     </span>
                   </div>
 
-                  {/* Divider - only on wide desktop (xl:) to avoid cramped overflow on laptops/tablets */}
-                  <div className="hidden xl:block h-4 w-px bg-border/80 mx-0.5" />
-
-                  {/* Integrated Wallet Balance - shown on xl: wide screens only */}
-                  <div className="hidden xl:flex items-center gap-1.5 text-right font-medium shrink-0">
-                    <Wallet className="h-3.5 w-3.5 text-muted-foreground group-hover:text-foreground transition-colors" />
-                    <span className="text-xs font-bold text-foreground font-sans">
-                      <Balance amount={effectiveBalance} />
-                    </span>
-                    <span className="text-[10px] text-muted-foreground font-sans">
-                      تومان
-                    </span>
-                  </div>
+                  {walletEnabled && (
+                    <>
+                      {' '}
+                      {/* Divider - only on wide desktop (xl:) to avoid cramped overflow on laptops/tablets */}
+                      <div className="hidden xl:block h-4 w-px bg-border/80 mx-0.5" />
+                      {/* Integrated Wallet Balance - shown on xl: wide screens only */}
+                      <div className="hidden xl:flex items-center gap-1.5 text-right font-medium shrink-0">
+                        <Wallet className="h-3.5 w-3.5 text-muted-foreground group-hover:text-foreground transition-colors" />
+                        <span className="text-xs font-bold text-foreground font-sans">
+                          <Balance amount={effectiveBalance} />
+                        </span>
+                        <span className="text-[10px] text-muted-foreground font-sans">
+                          تومان
+                        </span>
+                      </div>
+                    </>
+                  )}
 
                   <ChevronDown
                     className={`h-3 w-3 text-muted-foreground transition-transform duration-200 shrink-0 ${
@@ -787,14 +793,16 @@ export const Header: React.FC<HeaderProps> = ({
                       >
                         {customer.email || formatDisplayPhone(customer.phone)}
                       </p>
-                      <div className="mt-2 pt-2 border-t border-dashed border-border/60 flex items-center justify-between text-xs">
-                        <span className="text-muted-foreground text-[11px]">
-                          موجودی کیف پول:
-                        </span>
-                        <span className="font-bold text-amber-500 font-sans">
-                          <Balance amount={effectiveBalance} /> تومان
-                        </span>
-                      </div>
+                      {walletEnabled && (
+                        <div className="mt-2 pt-2 border-t border-dashed border-border/60 flex items-center justify-between text-xs">
+                          <span className="text-muted-foreground text-[11px]">
+                            موجودی کیف پول:
+                          </span>
+                          <span className="font-bold text-amber-500 font-sans">
+                            <Balance amount={effectiveBalance} /> تومان
+                          </span>
+                        </div>
+                      )}
                     </div>
 
                     <div className="p-1 space-y-1">
@@ -1245,9 +1253,11 @@ export const Header: React.FC<HeaderProps> = ({
                           {customer.full_name ||
                             formatDisplayPhone(customer.phone, customer.email)}
                         </h4>
-                        <p className="text-[11px] text-muted-foreground mt-0.5 font-sans">
-                          موجودی: <Balance amount={effectiveBalance} /> تومان
-                        </p>
+                        {walletEnabled && (
+                          <p className="text-[11px] text-muted-foreground mt-0.5 font-sans">
+                            موجودی: <Balance amount={effectiveBalance} /> تومان
+                          </p>
+                        )}
                       </div>
                     </div>
                     <Link

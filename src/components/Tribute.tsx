@@ -4,7 +4,7 @@ export function Tribute({
   placement,
   brand,
 }: {
-  placement: 'footer' | 'profile' | 'receipt'
+  placement: 'footer' | 'receipt'
   brand?: string
 }) {
   const copy: Record<typeof placement, ReactNode> = {
@@ -13,7 +13,7 @@ export function Tribute({
         ساخته‌شده با مهر توسط <strong>تیم {brand}</strong>
       </>
     ),
-    profile: <>برای کسی که دنیا را کمی صورتی‌تر کرد 🤍</>,
+
     receipt: <>از خریدتان ممنونیم</>,
   }
 

@@ -24,10 +24,8 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { AuthModal } from '../components/AuthModal'
 import { CartDrawer } from '../components/CartDrawer'
 import { Header } from '../components/Header'
-
 import { ProfileOverviewTab } from '../components/profile/ProfileOverviewTab'
 import { WalletTopupModal } from '../components/profile/WalletTopupModal'
-import { Tribute } from '../components/Tribute'
 import { Button } from '../components/ui/button'
 import { LoadingState } from '../components/vibefarsi/LoadingState'
 import {
@@ -37,6 +35,7 @@ import {
 } from '../features/profile/ProfileNavigation'
 import { apiService } from '../services/api'
 import type { CustomerProfile, Order, VirtualNumberOrder } from '../types'
+import { usePayments } from '../usePayments'
 import { getSiteBrandName } from '../utils/brand'
 import { toPersianDigits } from '../utils/formatters'
 
@@ -112,6 +111,7 @@ export const UserProfilePage: React.FC = () => {
   const [customer, setCustomer] = useState<CustomerProfile | null>(null)
   const [loading, setLoading] = useState(true)
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false)
+  const { gateways, walletEnabled } = usePayments()
   const [isWalletModalOpen, setIsWalletModalOpen] = useState(false)
   const [isCartOpen, setIsCartOpen] = useState(false)
 
@@ -262,6 +262,13 @@ export const UserProfilePage: React.FC = () => {
   }, [customer?.phone])
 
   useEffect(() => {
+    if (gateways && !walletEnabled) {
+      setIsWalletModalOpen(false)
+      if (activeTab === 'wallet') {
+        setActiveTab('overview')
+        setSearchParams({ tab: 'overview' }, { replace: true })
+      }
+    }
     if (activeTab === 'loyalty' && loyaltyStatus === 'disabled') {
       setActiveTab('overview')
       setSearchParams({ tab: 'overview' })
@@ -278,7 +285,14 @@ export const UserProfilePage: React.FC = () => {
         text: 'سیستم همکاری در فروش در حال حاضر غیرفعال است.',
       })
     }
-  }, [activeTab, loyaltyStatus, referralStatus])
+  }, [
+    activeTab,
+    loyaltyStatus,
+    referralStatus,
+    gateways,
+    walletEnabled,
+    setSearchParams,
+  ])
 
   useEffect(() => {
     if (customer) {
@@ -357,13 +371,17 @@ export const UserProfilePage: React.FC = () => {
       icon: Sparkles,
       group: 'services',
     },
-    {
-      id: 'wallet',
-      label: 'کیف پول و موجودی',
+    ...(walletEnabled
+      ? ([
+          {
+            id: 'wallet',
+            label: 'کیف پول و موجودی',
 
-      icon: Wallet,
-      group: 'financial',
-    },
+            icon: Wallet,
+            group: 'financial',
+          },
+        ] as TabDefinition[])
+      : []),
     ...(loyaltyStatus !== 'disabled'
       ? [
           {
@@ -537,7 +555,7 @@ export const UserProfilePage: React.FC = () => {
                   <ProfileProductsTab userId={customer.id} orders={orders} />
                 )}
 
-                {activeTab === 'wallet' && (
+                {walletEnabled && activeTab === 'wallet' && (
                   <ProfileWalletTab
                     customer={customer}
                     onOpenTopupModal={() => setIsWalletModalOpen(true)}
@@ -616,8 +634,8 @@ export const UserProfilePage: React.FC = () => {
                     ورود به حساب کاربری {getSiteBrandName()}
                   </h3>
                   <p className="text-xs text-muted-foreground">
-                    جهت مشاهده سفارشات، موجودی کیف پول و بخش‌های مختلف حساب
-                    کاربری لطفا وارد شوید.
+                    جهت مشاهده سفارشات و بخش‌های مختلف حساب کاربری لطفا وارد
+                    شوید.
                   </p>
                 </div>
                 <Button
@@ -630,15 +648,12 @@ export const UserProfilePage: React.FC = () => {
                 </Button>
               </div>
             )}
-            {customer && activeTab === 'overview' && (
-              <Tribute placement="profile" />
-            )}
           </section>
         </div>
       </main>
 
       {/* Online Wallet Top-Up Modal */}
-      {customer && (
+      {customer && walletEnabled && (
         <WalletTopupModal
           isOpen={isWalletModalOpen}
           onClose={() => setIsWalletModalOpen(false)}

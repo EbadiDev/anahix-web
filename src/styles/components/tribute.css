@@ -20,7 +20,7 @@
     color var(--motion),
     border-color var(--motion);
 }
-.tribute[data-placement="profile"] span:first-child,
+
 .tribute strong {
   color: var(--tribute-accent);
 }

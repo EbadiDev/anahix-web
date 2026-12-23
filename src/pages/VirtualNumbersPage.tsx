@@ -47,6 +47,7 @@ import type {
   VirtualNumberOrder,
   VirtualNumberService,
 } from '../types'
+import { usePayments } from '../usePayments'
 
 import { formatToman, toPersianDigits } from '../utils/formatters'
 
@@ -143,6 +144,7 @@ export const VirtualNumbersPage: React.FC = () => {
 
   // Cart state
   const [isCartOpen, setIsCartOpen] = useState(false)
+  const { walletEnabled } = usePayments()
   const [customer, setCustomer] = useState<CustomerProfile | null>(null)
 
   // Services & Countries from live API
@@ -237,7 +239,7 @@ export const VirtualNumbersPage: React.FC = () => {
   // Active Order / Checkout
   const [buyingCountry, setBuyingCountry] =
     useState<VirtualNumberCountry | null>(null)
-  const [customerPhone, setCustomerPhone] = useState('09123456789')
+  const [customerPhone, setCustomerPhone] = useState('')
   const [buyLoading, setBuyLoading] = useState(false)
   const [buyError, setBuyError] = useState<string | null>(null)
 
@@ -510,7 +512,7 @@ export const VirtualNumbersPage: React.FC = () => {
     country: VirtualNumberCountry,
     operatorOverride?: string,
   ) => {
-    if (!selectedService) return
+    if (!selectedService || !walletEnabled) return
 
     setBuyLoading(true)
     setBuyError(null)
@@ -1527,7 +1529,7 @@ export const VirtualNumbersPage: React.FC = () => {
                 <div className="flex flex-col sm:flex-row items-center gap-2.5 pt-2">
                   <button
                     type="button"
-                    disabled={buyLoading}
+                    disabled={buyLoading || !walletEnabled}
                     onClick={() => handleConfirmPurchase(buyingCountry)}
                     className="w-full sm:flex-1 h-10 rounded-control bg-primary hover:bg-primary-hover text-primary-foreground text-xs font-black duration-motion ease-motion active:scale-[0.98] shadow-control disabled:opacity-50 flex items-center justify-center gap-2 cursor-pointer"
                   >
@@ -1539,7 +1541,11 @@ export const VirtualNumbersPage: React.FC = () => {
                     ) : (
                       <>
                         <Zap className="w-4 h-4" />
-                        <span>خرید و دریافت آنی شماره</span>
+                        <span>
+                          {walletEnabled
+                            ? 'خرید و دریافت آنی شماره'
+                            : 'خرید مستقیم غیرفعال است'}
+                        </span>
                       </>
                     )}
                   </button>

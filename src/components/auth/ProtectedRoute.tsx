@@ -29,8 +29,8 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children }) => {
               ورود به حساب کاربری الزامی است
             </h2>
             <p className="text-xs text-muted-foreground leading-relaxed">
-              برای مشاهده سوابق خرید، مدیریت کیف پول و پنل کاربری، لطفاً ابتدا
-              وارد حساب کاربری خود شوید یا ثبت‌نام نمایید.
+              برای مشاهده سوابق خرید و پنل کاربری، لطفاً ابتدا وارد حساب کاربری
+              خود شوید یا ثبت‌نام نمایید.
             </p>
           </div>
 

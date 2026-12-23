@@ -3,6 +3,7 @@ import type React from 'react'
 import { Link } from 'react-router-dom'
 import { isActiveOrder, orderLabels } from '../../lib/orderState'
 import type { CustomerProfile, Order, VirtualNumberOrder } from '../../types'
+import { usePayments } from '../../usePayments'
 import { formatToman, toPersianDigits } from '../../utils/formatters'
 import { Balance } from './AccountTools'
 import { Upcoming } from './Expiry'
@@ -22,6 +23,7 @@ export const ProfileOverviewTab: React.FC<ProfileOverviewTabProps> = ({
   onSelectTab,
   onOpenWalletModal,
 }) => {
+  const { walletEnabled } = usePayments()
   const activeNumbers = virtualOrders.filter(
     (v) => v.status === 'PENDING' || v.status === 'RECEIVED',
   )
@@ -40,27 +42,29 @@ export const ProfileOverviewTab: React.FC<ProfileOverviewTabProps> = ({
         </Link>
       )}
       <section className="rounded-surface border border-border bg-card shadow-surface overflow-hidden">
-        <div className="flex flex-wrap gap-4 items-center justify-between p-5 sm:p-7">
-          <div>
-            <p className="flex items-center gap-2 text-sm text-muted-foreground">
-              <Wallet className="size-4" />
-              موجودی کیف پول
-            </p>
-            <p className="mt-2 text-2xl sm:text-3xl font-black">
-              <Balance control amount={customer.balance_toman || 0} />{' '}
-              <span className="text-sm text-muted-foreground font-normal">
-                تومان
-              </span>
-            </p>
+        {walletEnabled && (
+          <div className="flex flex-wrap gap-4 items-center justify-between p-5 sm:p-7">
+            <div>
+              <p className="flex items-center gap-2 text-sm text-muted-foreground">
+                <Wallet className="size-4" />
+                موجودی کیف پول
+              </p>
+              <p className="mt-2 text-2xl sm:text-3xl font-black">
+                <Balance control amount={customer.balance_toman || 0} />{' '}
+                <span className="text-sm text-muted-foreground font-normal">
+                  تومان
+                </span>
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={onOpenWalletModal}
+              className="rounded-control bg-primary text-primary-foreground h-11 px-4 text-xs font-bold hover:bg-primary-hover"
+            >
+              افزایش موجودی
+            </button>
           </div>
-          <button
-            type="button"
-            onClick={onOpenWalletModal}
-            className="rounded-control bg-primary text-primary-foreground h-11 px-4 text-xs font-bold hover:bg-primary-hover"
-          >
-            افزایش موجودی
-          </button>
-        </div>
+        )}
         <div className="grid grid-cols-3 border-t border-border bg-muted/30">
           {[
             {
@@ -97,12 +101,20 @@ export const ProfileOverviewTab: React.FC<ProfileOverviewTabProps> = ({
           ))}
         </div>
       </section>
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+      <div
+        className={
+          walletEnabled
+            ? 'grid grid-cols-2 sm:grid-cols-4 gap-2'
+            : 'grid grid-cols-3 gap-2'
+        }
+      >
         {[
           { id: 'orders', label: 'سفارش‌ها', icon: ShoppingCart },
           { id: 'products', label: 'اشتراک‌ها', icon: Package },
           { id: 'numbers', label: 'شماره مجازی', icon: Radio },
-          { id: 'wallet', label: 'تراکنش‌ها', icon: Wallet },
+          ...(walletEnabled
+            ? [{ id: 'wallet', label: 'تراکنش‌ها', icon: Wallet }]
+            : []),
         ].map(({ id, label, icon: Icon }) => (
           <button
             key={id}
