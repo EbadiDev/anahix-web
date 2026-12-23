@@ -2,8 +2,6 @@ import {
   ArrowLeft,
   Bookmark,
   BookOpen,
-  ChevronLeft,
-  ChevronRight,
   Clock,
   CreditCard,
   Eye,
@@ -158,48 +156,6 @@ export const StorefrontPage: React.FC<StorefrontPageProps> = ({
       else next.delete(art.slug)
       return next
     })
-  }
-
-  const blogScrollRef = useRef<HTMLDivElement>(null)
-  const middleBannersScrollRef = useRef<HTMLDivElement>(null)
-  const flashSaleScrollRef = useRef<HTMLDivElement>(null)
-  const bestSellersScrollRef = useRef<HTMLDivElement>(null)
-
-  const scrollBlog = (direction: 'left' | 'right') => {
-    if (blogScrollRef.current) {
-      const offset = direction === 'left' ? -350 : 350
-      blogScrollRef.current.scrollBy({ left: offset, behavior: 'smooth' })
-    }
-  }
-
-  const scrollMiddleBanners = (direction: 'left' | 'right') => {
-    if (middleBannersScrollRef.current) {
-      const offset = direction === 'left' ? -420 : 420
-      middleBannersScrollRef.current.scrollBy({
-        left: offset,
-        behavior: 'smooth',
-      })
-    }
-  }
-
-  const scrollFlashSale = (direction: 'left' | 'right') => {
-    if (flashSaleScrollRef.current) {
-      const offset = direction === 'left' ? -350 : 350
-      flashSaleScrollRef.current.scrollBy({
-        left: offset,
-        behavior: 'smooth',
-      })
-    }
-  }
-
-  const scrollBestSellers = (direction: 'left' | 'right') => {
-    if (bestSellersScrollRef.current) {
-      const offset = direction === 'left' ? -350 : 350
-      bestSellersScrollRef.current.scrollBy({
-        left: offset,
-        behavior: 'smooth',
-      })
-    }
   }
 
   useEffect(() => {
@@ -628,7 +584,7 @@ export const StorefrontPage: React.FC<StorefrontPageProps> = ({
                   </p>
                 </div>
               ) : (
-                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-5 pt-1">
+                <div className="catalog-grid pt-1">
                   {searchResults.map((product) => (
                     <ProductCard
                       key={`search-res-${product.id}`}
@@ -813,31 +769,6 @@ export const StorefrontPage: React.FC<StorefrontPageProps> = ({
                 </div>
 
                 <div className="flex items-center gap-3">
-                  {/* Desktop Left/Right Scroll Chevrons if > 2 */}
-                  {(flashSaleProducts.length > 2 ||
-                    flashSaleBanners.length > 2) && (
-                    <div className="hidden sm:flex items-center gap-1.5 bg-muted/40 p-1 rounded-control border border-border/40">
-                      <button
-                        type="button"
-                        onClick={() => scrollFlashSale('right')}
-                        className="w-7 h-7 flex items-center justify-center rounded-control hover:bg-card text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
-                        title="اسکرول به راست"
-                        aria-label="اسکرول به راست"
-                      >
-                        <ChevronRight className="w-4 h-4" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => scrollFlashSale('left')}
-                        className="w-7 h-7 flex items-center justify-center rounded-control hover:bg-card text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
-                        title="اسکرول به چپ"
-                        aria-label="اسکرول به چپ"
-                      >
-                        <ChevronLeft className="w-4 h-4" />
-                      </button>
-                    </div>
-                  )}
-
                   <ArrowLink to="/offers">مشاهده تخفیف‌ها</ArrowLink>
                 </div>
               </div>
@@ -901,22 +832,11 @@ export const StorefrontPage: React.FC<StorefrontPageProps> = ({
               )}
 
               {/* Products in Flash Sale (Scrollable if > 2) */}
-              <div
-                ref={flashSaleScrollRef}
-                className={
-                  flashSaleProducts.length > 2
-                    ? 'flex items-stretch gap-5 overflow-x-auto pb-4 scrollbar-none snap-x snap-mandatory scroll-smooth -mx-4 px-4 sm:mx-0 sm:px-0'
-                    : 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5'
-                }
-              >
+              <div className="catalog-grid">
                 {flashSaleProducts.map((product) => (
                   <div
                     key={`flash-${product.id}`}
-                    className={
-                      flashSaleProducts.length > 2
-                        ? 'w-[285px] sm:w-[320px] md:w-[340px] shrink-0 snap-start flex flex-col'
-                        : 'flex flex-col'
-                    }
+                    className="flex min-w-0 flex-col"
                   >
                     <ProductCard product={product} onSelect={() => {}} />
                   </div>
@@ -942,50 +862,15 @@ export const StorefrontPage: React.FC<StorefrontPageProps> = ({
                 </div>
 
                 <div className="flex items-center gap-3">
-                  {/* Desktop Left/Right Scroll Chevrons (Screenshot 1 Request) */}
-                  {bestSellerProducts.length > 2 && (
-                    <div className="hidden sm:flex items-center gap-1.5 bg-muted/40 p-1 rounded-control border border-border/40">
-                      <button
-                        type="button"
-                        onClick={() => scrollBestSellers('right')}
-                        className="w-7 h-7 flex items-center justify-center rounded-control hover:bg-card text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
-                        title="اسکرول به راست"
-                        aria-label="اسکرول به راست"
-                      >
-                        <ChevronRight className="w-4 h-4" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => scrollBestSellers('left')}
-                        className="w-7 h-7 flex items-center justify-center rounded-control hover:bg-card text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
-                        title="اسکرول به چپ"
-                        aria-label="اسکرول به چپ"
-                      >
-                        <ChevronLeft className="w-4 h-4" />
-                      </button>
-                    </div>
-                  )}
-
                   <ArrowLink to="/best-sellers">مشاهده پرفروش‌ترین‌ها</ArrowLink>
                 </div>
               </div>
 
-              <div
-                ref={bestSellersScrollRef}
-                className={
-                  bestSellerProducts.length > 2
-                    ? 'flex items-stretch gap-5 overflow-x-auto pb-4 scrollbar-none snap-x snap-mandatory scroll-smooth -mx-4 px-4 sm:mx-0 sm:px-0'
-                    : 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6'
-                }
-              >
+              <div className="catalog-grid">
                 {bestSellerProducts.map((product) => (
                   <div
                     key={`bestseller-${product.id}`}
-                    className={
-                      bestSellerProducts.length > 2
-                        ? 'w-[285px] sm:w-[320px] md:w-[340px] shrink-0 snap-start flex flex-col'
-                        : 'flex flex-col'
-                    }
+                    className="flex min-w-0 flex-col"
                   >
                     <ProductCard product={product} onSelect={() => {}} />
                   </div>
@@ -1053,52 +938,14 @@ export const StorefrontPage: React.FC<StorefrontPageProps> = ({
                 </div>
 
                 <div className="flex items-center gap-3">
-                  {/* Desktop Left/Right Scroll Chevrons if > 2 */}
-                  {middleBanners.length > 2 && (
-                    <div className="hidden sm:flex items-center gap-1.5 bg-muted/40 p-1 rounded-control border border-border/40">
-                      <button
-                        type="button"
-                        onClick={() => scrollMiddleBanners('right')}
-                        className="w-7 h-7 flex items-center justify-center rounded-control hover:bg-card text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
-                        title="اسکرول به راست"
-                        aria-label="اسکرول به راست"
-                      >
-                        <ChevronRight className="w-4 h-4" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => scrollMiddleBanners('left')}
-                        className="w-7 h-7 flex items-center justify-center rounded-control hover:bg-card text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
-                        title="اسکرول به چپ"
-                        aria-label="اسکرول به چپ"
-                      >
-                        <ChevronLeft className="w-4 h-4" />
-                      </button>
-                    </div>
-                  )}
-
                   <ArrowLink to="/offers">مشاهده آفرها</ArrowLink>
                 </div>
               </div>
 
               {/* Scroller or Grid */}
-              <div
-                ref={middleBannersScrollRef}
-                className={
-                  middleBanners.length > 2
-                    ? 'flex items-stretch gap-5 overflow-x-auto pb-4 scrollbar-none snap-x snap-mandatory scroll-smooth -mx-4 px-4 sm:mx-0 sm:px-0'
-                    : 'grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6'
-                }
-              >
+              <div className="catalog-grid promo-grid">
                 {middleBanners.map((mb) => (
-                  <div
-                    key={mb.id}
-                    className={
-                      middleBanners.length > 2
-                        ? 'w-[300px] sm:w-[420px] md:w-[480px] shrink-0 snap-start flex flex-col'
-                        : 'flex flex-col'
-                    }
-                  >
+                  <div key={mb.id} className="flex min-w-0 flex-col">
                     <Link
                       to={mb.link_url || '/'}
                       className="group relative overflow-hidden rounded-surface border border-border/80 bg-card shadow-surface hover:border-brand/40 duration-motion ease-motion transition-all block h-full select-none"
@@ -1163,41 +1010,13 @@ export const StorefrontPage: React.FC<StorefrontPageProps> = ({
                 </div>
 
                 <div className="flex items-center gap-3">
-                  {/* Desktop Left/Right Scroll Chevrons */}
-                  <div className="hidden sm:flex items-center gap-1.5 bg-muted/40 p-1 rounded-control border border-border/40">
-                    <button
-                      type="button"
-                      onClick={() => scrollBlog('right')}
-                      className="w-7 h-7 flex items-center justify-center rounded-control hover:bg-card text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
-                      title="اسکرول به راست"
-                      aria-label="اسکرول به راست"
-                    >
-                      <ChevronRight className="w-4 h-4" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => scrollBlog('left')}
-                      className="w-7 h-7 flex items-center justify-center rounded-control hover:bg-card text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
-                      title="اسکرول به چپ"
-                      aria-label="اسکرول به چپ"
-                    >
-                      <ChevronLeft className="w-4 h-4" />
-                    </button>
-                  </div>
-
                   <ArrowLink to="/blog">مشاهده وبلاگ‌ها</ArrowLink>
                 </div>
               </div>
 
-              <div
-                ref={blogScrollRef}
-                className="flex items-stretch gap-5 overflow-x-auto pb-4 scrollbar-none snap-x snap-mandatory scroll-smooth -mx-4 px-4 sm:mx-0 sm:px-0"
-              >
+              <div className="catalog-grid reading-grid">
                 {articles.map((art) => (
-                  <div
-                    key={art.id}
-                    className="w-[285px] sm:w-[320px] md:w-[340px] shrink-0 snap-start flex flex-col"
-                  >
+                  <div key={art.id} className="min-w-0 flex flex-col">
                     <div className="group rounded-surface border border-border/50 bg-card overflow-hidden hover:border-border duration-motion ease-motion transition-all flex flex-col justify-between shadow-surface hover:-translate-y-1">
                       <Link to={`/blog/${art.slug}`} className="block">
                         {art.cover_image && (

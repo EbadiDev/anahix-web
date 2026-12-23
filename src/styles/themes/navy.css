@@ -8,7 +8,7 @@ html[data-navy] {
   --primary-hover: #102e50;
   --pressed: #0b2340;
   --muted: #f1f3f6;
-  --muted-foreground: #5d6977;
+  --muted-foreground: #505f70;
   --border: #dce0e5;
   --input: #78899e;
   --ring: #2367ac;
@@ -36,7 +36,7 @@ html[data-navy].dark {
   --primary-hover: #acd1fa;
   --pressed: #75a8e1;
   --muted: #1a2b3e;
-  --muted-foreground: #aab2bc;
+  --muted-foreground: #c1cedd;
   --border: #2f3e4d;
   --input: #718aa5;
   --ring: #a5ceff;
@@ -100,7 +100,7 @@ html[data-navy] {
     [data-glass],
     [data-toast]
   ) {
-  --opacity: 86%;
+  --opacity: 90%;
   --blur: 12px;
   background-color: var(--card);
   box-shadow: var(--depth-surface);
@@ -314,4 +314,62 @@ html[data-navy] {
 }
 [data-navy] [data-toast] [data-icon] svg {
   color: inherit;
+}
+
+/* Reflective edges stay outside text. Nested popovers need their own solid base. */
+html[data-navy] {
+  --glass-rim: inset 0 1px 0 var(--glint), inset 0 -1px 0 var(--shade);
+  --glass-face: linear-gradient(
+    145deg,
+    color-mix(in srgb, var(--glint) 22%, transparent),
+    transparent 36%,
+    var(--shade)
+  );
+}
+[data-navy]
+  :is(header.sticky, .glass-panel, .shop-product, [data-glass="nav"]) {
+  background-image: var(--glass-face);
+  box-shadow:
+    var(--glass-rim),
+    0 6px 20px var(--shade);
+}
+html[data-navy]
+  :is(
+    .bg-popover,
+    [role="menu"],
+    [data-account-menu],
+    [data-glass="menu"],
+    [data-cart-overlay] > .bg-card
+  ) {
+  background-color: var(--card);
+  background-image: var(--glass-face);
+  color: var(--foreground);
+  box-shadow: var(--glass-rim), var(--depth-overlay);
+  border-color: color-mix(in srgb, var(--input) 48%, var(--card));
+}
+[data-navy] [data-cart-lines] {
+  background: color-mix(in srgb, var(--wash) 9%, var(--background));
+}
+[data-navy] [data-cart-lines] .group.bg-card {
+  background: var(--card);
+  box-shadow:
+    var(--glass-rim),
+    0 4px 12px var(--shade);
+}
+[data-navy] :is(input, textarea, select)::placeholder {
+  color: var(--muted-foreground);
+  opacity: 1;
+}
+[data-navy] :is(.bg-popover, .shop-product) .text-amber-500 {
+  color: var(--warning);
+}
+[data-navy] :is(.bg-popover, .shop-product) .fill-amber-500 {
+  fill: currentColor;
+}
+@media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+  [data-navy]
+    :is(.bg-popover, header.sticky, .glass-panel, .shop-product, [data-glass]) {
+    background-image: none;
+    box-shadow: none;
+  }
 }

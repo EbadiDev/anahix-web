@@ -15,6 +15,7 @@ import { apiService } from '../services/api'
 import type { SystemAnnouncement } from '../types'
 import { toPersianDigits } from '../utils/formatters'
 import { MarkdownRenderer } from './content/MarkdownRenderer'
+import { EditorialImage } from './EditorialImage'
 import { ModalCloseButton } from './vibefarsi/ModalCloseButton'
 
 export const AnnouncementPopupModal: React.FC = () => {
@@ -186,7 +187,7 @@ export const AnnouncementPopupModal: React.FC = () => {
       >
         {activePopup.image_url && (
           <div className="w-full h-44 sm:h-52 overflow-hidden bg-muted relative">
-            <img
+            <EditorialImage
               src={activePopup.image_url}
               alt={activePopup.title}
               className="w-full h-full object-cover"

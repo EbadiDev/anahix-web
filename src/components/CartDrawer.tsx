@@ -766,6 +766,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
           <div className="flex-1 min-h-0 overflow-hidden flex flex-col lg:flex-row relative">
             {/* Items Column (Desktop: visible, Mobile: visible only on mobileStep === 'items') */}
             <div
+              data-cart-lines=""
               className={`flex-1 min-h-0 overflow-y-auto p-4 sm:p-6 space-y-4 overscroll-contain ${
                 mobileStep === 'checkout'
                   ? 'hidden lg:block'
@@ -815,11 +816,26 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                         ? 'شماره مجازی'
                         : 'محصول دیجیتال'),
                     icon: product.icon_url ? (
-                      <img
-                        src={product.icon_url}
-                        alt=""
-                        className="size-8 object-contain"
-                      />
+                      <>
+                        <img
+                          src={product.icon_url}
+                          onError={(e) => {
+                            const img = e.currentTarget
+                            if (
+                              product.image_url &&
+                              img.getAttribute('src') !== product.image_url
+                            ) {
+                              img.src = product.image_url
+                            } else {
+                              img.hidden = true
+                              img.nextElementSibling?.removeAttribute('hidden')
+                            }
+                          }}
+                          alt=""
+                          className="size-8 object-contain"
+                        />
+                        <span hidden>{product.title_fa.slice(0, 1)}</span>
+                      </>
                     ) : product.category === 'virtual_number' ? (
                       <Smartphone className="size-6" />
                     ) : (

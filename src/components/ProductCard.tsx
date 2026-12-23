@@ -141,6 +141,7 @@ export const ProductCard: React.FC<ProductCardProps> = memo(
       onSelect(product)
     }
 
+    const deliveryTime = timing(product, selectedPlan)
     const handleQuantityChange = (newQty: number) => {
       if (newQty <= 0) {
         cartStore.removeItem(product.id, selectedPlan?.id)
@@ -154,7 +155,7 @@ export const ProductCard: React.FC<ProductCardProps> = memo(
         dir="rtl"
         className="shop-product group relative min-w-0 h-full flex flex-col overflow-hidden rounded-surface border bg-card text-card-foreground shadow-surface [overflow-wrap:anywhere]"
       >
-        <div className="grow">
+        <div className="product-body grow">
           {/* Product Cover Artwork Header */}
           <div className="product-cover relative">
             <Link
@@ -164,28 +165,10 @@ export const ProductCard: React.FC<ProductCardProps> = memo(
             >
               <ProductArt product={product} />
             </Link>
-            <div className="absolute top-3 end-3 pointer-events-none">
-              {/* Two Distinct Badge Types */}
-              <div className="flex items-center gap-1.5">
-                {hasTimedDiscount && discountPercent > 0 ? (
-                  <span className="inline-flex items-center gap-1 rounded-control bg-rose-600 text-white text-[10px] sm:text-[11px] font-black px-2.5 py-1 shadow-control border border-rose-400/40">
-                    <Flame className="h-3.5 w-3.5" />
-                    <span>
-                      {toPersianDigits(discountPercent)}٪ تخفیف زمان‌دار
-                    </span>
-                  </span>
-                ) : discountPercent > 0 ? (
-                  <span className="inline-flex items-center gap-1 rounded-control bg-emerald-800 text-white text-[10px] sm:text-[11px] font-black px-2.5 py-1 shadow-control border border-emerald-400/30">
-                    <Tag className="h-3 w-3" />
-                    <span>{toPersianDigits(discountPercent)}٪ تخفیف</span>
-                  </span>
-                ) : null}
-              </div>
-            </div>
 
             {/* Timed Countdown Bar at Bottom of Artwork (100% Responsive, Sleek Vibe Farsi Style, No Wrap) */}
             {hasTimedDiscount && discountPercent > 0 && (
-              <div className="absolute bottom-2.5 inset-x-2.5 flex items-center justify-between p-1.5 px-2.5 rounded-control bg-slate-950/85 backdrop-blur-md border border-white/15 text-white shadow-xs">
+              <div className="product-countdown absolute bottom-2.5 inset-x-2.5 flex items-center justify-between p-1.5 px-2.5 rounded-control bg-slate-950/85 backdrop-blur-md border border-white/15 text-white shadow-xs">
                 <div className="flex items-center gap-1 text-[11px] font-bold text-amber-300">
                   <Clock className="w-3.5 h-3.5 text-amber-400 shrink-0" />
                   <span>مهلت تخفیف:</span>
@@ -201,17 +184,9 @@ export const ProductCard: React.FC<ProductCardProps> = memo(
           </div>
 
           {/* Content Section (Clean, without internal border-t dividing lines) */}
-          <div className="p-4 space-y-3">
-            <div className="flex flex-wrap gap-2 items-center empty:hidden">
-              <DeliveryBadge product={product} />
-              {plans.length > 1 && (
-                <span className="text-xs font-bold text-[var(--copper-ink)]">
-                  {toPersianDigits(plans.length)} پلن
-                </span>
-              )}
-            </div>
+          <div className="product-info min-w-0">
             <div>
-              <div className="flex items-center justify-between gap-2 mb-1">
+              <div>
                 <Link
                   to={`/products/${product.slug || product.id}`}
                   className="min-w-0 hover:underline underline-offset-4 transition-colors"
@@ -220,25 +195,6 @@ export const ProductCard: React.FC<ProductCardProps> = memo(
                     {product.title_fa}
                   </h3>
                 </Link>
-
-                {/* Star Rating Badge (Controlled from Admin, hides when <= 0 - Screenshot Request) */}
-                {product.rating_average !== undefined &&
-                Number(product.rating_average) > 0 ? (
-                  <div className="flex items-center gap-1 text-[11px] font-bold text-amber-500 bg-amber-500/10 border border-amber-500/20 px-2 py-0.5 rounded-control shrink-0">
-                    <Star className="h-3 w-3 fill-amber-500 text-amber-500" />
-                    <span className="font-latin">
-                      {(() => {
-                        const r = Number(product.rating_average)
-                        return r % 1 === 0
-                          ? r.toLocaleString('fa-IR')
-                          : r.toLocaleString('fa-IR', {
-                              minimumFractionDigits: 1,
-                              maximumFractionDigits: 2,
-                            })
-                      })()}
-                    </span>
-                  </div>
-                ) : null}
               </div>
 
               {product.title_en &&
@@ -252,17 +208,60 @@ export const ProductCard: React.FC<ProductCardProps> = memo(
                 )}
             </div>
 
-            {product.description_fa && (
-              <p className="text-xs text-muted-foreground leading-relaxed line-clamp-2">
-                {product.description_fa}
-              </p>
-            )}
-
-            <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-              <Clock className="size-3.5" />
-              {timing(product, selectedPlan)}
+            <div className="product-facts">
+              {' '}
+              {/* Star Rating Badge (Controlled from Admin, hides when <= 0 - Screenshot Request) */}
+              {product.rating_average !== undefined &&
+              Number(product.rating_average) > 0 ? (
+                <div className="flex items-center gap-1 text-[11px] font-bold text-amber-500 bg-amber-500/10 border border-amber-500/20 px-2 py-0.5 rounded-control shrink-0">
+                  <Star className="h-3 w-3 fill-amber-500 text-amber-500" />
+                  <span className="font-latin">
+                    {(() => {
+                      const r = Number(product.rating_average)
+                      return r % 1 === 0
+                        ? r.toLocaleString('fa-IR')
+                        : r.toLocaleString('fa-IR', {
+                            minimumFractionDigits: 1,
+                            maximumFractionDigits: 2,
+                          })
+                    })()}
+                  </span>
+                </div>
+              ) : null}
+              <DeliveryBadge product={product} />
+              {plans.length > 1 && (
+                <span className="text-xs font-bold text-[var(--copper-ink)]">
+                  {toPersianDigits(plans.length)} پلن
+                </span>
+              )}
+              <div className="max-w-full">
+                {/* Two Distinct Badge Types */}
+                <div className="flex items-center gap-1.5">
+                  {hasTimedDiscount && discountPercent > 0 ? (
+                    <span className="inline-flex items-center gap-1 rounded-control bg-rose-600 text-white text-[10px] sm:text-[11px] font-black px-2.5 py-1 shadow-control border border-rose-400/40">
+                      <Flame className="h-3.5 w-3.5" />
+                      <span>
+                        {toPersianDigits(discountPercent)}٪ تخفیف زمان‌دار
+                      </span>
+                    </span>
+                  ) : discountPercent > 0 ? (
+                    <span className="inline-flex items-center gap-1 rounded-control bg-emerald-800 text-white text-[10px] sm:text-[11px] font-black px-2.5 py-1 shadow-control border border-emerald-400/30">
+                      <Tag className="h-3 w-3" />
+                      <span>{toPersianDigits(discountPercent)}٪ تخفیف</span>
+                    </span>
+                  ) : null}
+                </div>
+              </div>
+              {deliveryTime !== 'اعلام نشده' && (
+                <span className="product-time">
+                  <Clock className="size-3.5" />
+                  {deliveryTime}
+                </span>
+              )}
               {selectedPlan?.duration_text && (
-                <span>· {selectedPlan.duration_text}</span>
+                <span className="product-time">
+                  {selectedPlan.duration_text}
+                </span>
               )}
             </div>
             <SupplierNames names={product.storefront?.suppliers} />
@@ -377,7 +376,7 @@ export const ProductCard: React.FC<ProductCardProps> = memo(
             <span className="text-xs text-muted-foreground font-bold">
               {selectedPlan ? 'قیمت پلن' : 'قیمت'}
             </span>
-            <div className="flex items-baseline gap-2">
+            <div className="flex flex-wrap items-baseline gap-2">
               {discountPercent > 0 && originalPrice && (
                 <span className="text-xs text-muted-foreground line-through font-sans font-medium">
                   {formatToman(originalPrice)}

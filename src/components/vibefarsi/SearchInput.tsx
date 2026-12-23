@@ -93,20 +93,20 @@ export const SearchInput: React.FC<SearchInputProps> = ({
   const isSm = size === 'sm'
   const heightClass = isSm ? 'h-8 text-xs' : 'h-9 text-xs'
   const btnSize = isSm ? 'w-6 h-6' : 'w-7 h-7'
-  const iconSize = isSm ? 'w-3 h-3' : 'w-3.5 h-3.5'
+  const iconSize = isSm ? 'size-3.5' : 'size-4'
 
   return (
     <form
       aria-label={ariaLabel}
       onSubmit={handleManualSubmit}
-      className={`relative flex items-center w-full ${className}`}
+      className={`relative isolate flex items-center w-full ${className}`}
     >
       {/* Right Search Action Button */}
       <button
         type="submit"
         aria-label="اجرای جستجو"
         title="اجرای جستجو (یا اینتر)"
-        className={`absolute right-1.5 flex items-center justify-center ${btnSize} rounded-control text-muted-foreground hover:text-brand hover:bg-brand/10 transition-colors cursor-pointer select-none`}
+        className={`absolute z-10 right-1.5 flex items-center justify-center ${btnSize} rounded-control text-muted-foreground hover:text-brand hover:bg-brand/10 transition-colors cursor-pointer select-none`}
       >
         {loading ? (
           <Loader2 className={`${iconSize} animate-spin text-brand`} />
@@ -135,7 +135,7 @@ export const SearchInput: React.FC<SearchInputProps> = ({
           onClick={handleClear}
           aria-label="پاک کردن متن جستجو"
           title="پاک کردن متن"
-          className={`absolute left-1.5 flex items-center justify-center ${btnSize} rounded-control text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors cursor-pointer select-none`}
+          className={`absolute z-10 left-1.5 flex items-center justify-center ${btnSize} rounded-control text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors cursor-pointer select-none`}
         >
           <X className={iconSize} />
         </button>
