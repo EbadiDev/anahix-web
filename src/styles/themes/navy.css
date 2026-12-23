@@ -94,7 +94,7 @@ html[data-navy] {
     .bg-popover,
     header.sticky,
     aside,
-    [role="dialog"],
+    [role="dialog"]:not(.fixed.inset-0),
     [role="menu"],
     [data-account-menu],
     [data-glass],
@@ -115,7 +115,12 @@ html[data-navy] {
   --blur: 16px;
   box-shadow: var(--depth-overlay);
 }
-[data-navy] :is([role="dialog"], [data-glass="dialog"], [data-toast]) {
+[data-navy]
+  :is(
+    [role="dialog"]:not(.fixed.inset-0),
+    [data-glass="dialog"],
+    [data-toast]
+  ) {
   --opacity: 94%;
   --blur: 16px;
   box-shadow: var(--depth-overlay);
@@ -152,7 +157,7 @@ html[data-navy] {
       .bg-popover,
       header.sticky,
       aside,
-      [role="dialog"],
+      [role="dialog"]:not(.fixed.inset-0),
       [role="menu"],
       [data-account-menu],
       [data-glass],
@@ -266,7 +271,7 @@ html[data-navy] {
       .bg-popover,
       header.sticky,
       aside,
-      [role="dialog"],
+      [role="dialog"]:not(.fixed.inset-0),
       [role="menu"],
       [data-account-menu],
       [data-glass],
@@ -282,4 +287,31 @@ html[data-navy] {
 }
 [data-navy] .opaque-surface {
   background: var(--card);
+}
+
+/* Full-screen dialog wrappers are backdrops, the child is the glass surface. */
+[data-navy]
+:is(.admin-overlay, [role="alertdialog"], [role="dialog"]).fixed.inset-0 {
+  background-color: var(--veil);
+}
+[data-navy] .fixed.inset-0[data-cart-overlay] {
+  background-color: transparent;
+}
+[data-navy] [data-cart-overlay] > .fixed.inset-0 {
+  background-color: var(--veil);
+}
+[data-navy]
+  :is([role="dialog"], [role="alertdialog"]).fixed.inset-0
+  > .bg-card {
+  --opacity: 94%;
+  --blur: 16px;
+  box-shadow: var(--depth-overlay);
+}
+[data-navy]
+  [aria-current="page"][class*="bg-primary"]
+  .text-primary-foreground {
+  color: inherit;
+}
+[data-navy] [data-toast] [data-icon] svg {
+  color: inherit;
 }

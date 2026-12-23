@@ -647,6 +647,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
   return createPortal(
     <div
       role="dialog"
+      data-cart-overlay=""
       aria-modal="true"
       aria-label="سبد خرید"
       tabIndex={-1}
