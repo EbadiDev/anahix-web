@@ -14,6 +14,7 @@
 @import "./styles/components/tribute.css";
 
 @import "./styles/themes/navy.css";
+@import "./styles/themes/liquid-glass.css";
 @tailwind base;
 @tailwind components;
 @tailwind utilities;

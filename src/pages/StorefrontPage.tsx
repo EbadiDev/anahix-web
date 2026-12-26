@@ -393,7 +393,10 @@ export const StorefrontPage: React.FC<StorefrontPageProps> = ({
       />
 
       <main className="flex-1 max-w-7xl mx-auto px-4 sm:px-6 py-4 w-full space-y-5 sm:space-y-7">
-        <section className="relative overflow-hidden rounded-surface border border-border bg-card p-4 sm:p-7 shadow-surface">
+        <section
+          data-glass="surface"
+          className="relative overflow-hidden rounded-surface border border-border bg-card p-4 sm:p-7 shadow-surface"
+        >
           <GridPattern
             squares={[
               [2, 1],
@@ -888,7 +891,7 @@ export const StorefrontPage: React.FC<StorefrontPageProps> = ({
         {Boolean(themeSettings?.trust_ticker_enabled) &&
           parsedTrustTicker.length > 0 && (
             <ScrollReveal>
-              <div className="rounded-surface border border-border/70 bg-card/75 backdrop-blur-md p-3 sm:p-4 shadow-surface">
+              <div className="rounded-surface border border-border/70 bg-card p-3 sm:p-4 shadow-surface">
                 <div
                   className={`grid gap-2.5 sm:gap-4 text-xs select-none ${
                     parsedTrustTicker.length === 1
@@ -964,7 +967,7 @@ export const StorefrontPage: React.FC<StorefrontPageProps> = ({
                           {/* Single Clear Promo Badge (No clutter / no redundant badges - Image 1 fix) */}
                           {mb.badge_text && (
                             <div className="flex items-center gap-1.5">
-                              <span className="self-start px-3 py-1 rounded-control bg-slate-950/85 backdrop-blur-md text-amber-300 border border-amber-400/30 font-black text-xs shadow-control flex items-center gap-1.5">
+                              <span className="self-start px-3 py-1 rounded-control media-ink text-amber-300 border border-amber-400/30 font-black text-xs shadow-control flex items-center gap-1.5">
                                 <Sparkles className="w-3.5 h-3.5 text-amber-400" />
                                 <span>{mb.badge_text}</span>
                               </span>
@@ -1031,7 +1034,7 @@ export const StorefrontPage: React.FC<StorefrontPageProps> = ({
                             <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent pointer-events-none" />
                             {art.category_name && (
                               <div className="absolute top-3 right-3">
-                                <span className="px-2.5 py-1 rounded-control bg-slate-950/85 backdrop-blur-md text-white border border-white/20 text-[11px] font-black shadow-control flex items-center gap-1.5">
+                                <span className="px-2.5 py-1 rounded-control media-ink text-white border border-white/20 text-[11px] font-black shadow-control flex items-center gap-1.5">
                                   <span className="w-1.5 h-1.5 rounded-full bg-brand" />
                                   <span>{art.category_name}</span>
                                 </span>
@@ -1422,7 +1425,10 @@ export const StorefrontPage: React.FC<StorefrontPageProps> = ({
           style={{ bottom: `${floatingCartBottom}px` }}
           className="fixed left-4 right-4 sm:left-auto sm:right-6 sm:w-96 z-40 animate-in slide-in-from-bottom duration-150 transition-[bottom] ease-out select-none"
         >
-          <div className="p-3.5 rounded-surface bg-card/95 backdrop-blur-md border border-brand/40 shadow-overlay flex items-center justify-between gap-3">
+          <div
+            data-glass="floating"
+            className="p-3.5 rounded-surface bg-card border border-brand/40 shadow-overlay flex items-center justify-between gap-3"
+          >
             <div className="flex items-center gap-2.5">
               <div className="relative flex h-10 w-10 items-center justify-center rounded-control bg-primary text-primary-foreground font-black shadow-control">
                 <ShoppingBag className="h-5 w-5" />

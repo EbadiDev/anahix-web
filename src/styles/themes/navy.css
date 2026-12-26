@@ -84,112 +84,15 @@ html[data-navy] {
       transparent 50%
     ),
     var(--background);
-  background-attachment: fixed;
-}
-[data-navy]
-  :is(
-    .bg-card:not(.opaque-surface),
-    .graphite-card,
-    .glass-panel,
-    .bg-popover,
-    header.sticky,
-    aside,
-    [role="dialog"]:not(.fixed.inset-0),
-    [role="menu"],
-    [data-account-menu],
-    [data-glass],
-    [data-toast]
-  ) {
-  --opacity: 90%;
-  --blur: 12px;
-  background-color: var(--card);
-  box-shadow: var(--depth-surface);
-}
-[data-navy] :is(header.sticky, aside, [data-glass="nav"]) {
-  --opacity: 80%;
-  --blur: 18px;
-}
-[data-navy]
-  :is(.bg-popover, [role="menu"], [data-account-menu], [data-glass="menu"]) {
-  --opacity: 92%;
-  --blur: 16px;
-  box-shadow: var(--depth-overlay);
-}
-[data-navy]
-  :is(
-    [role="dialog"]:not(.fixed.inset-0),
-    [data-glass="dialog"],
-    [data-toast]
-  ) {
-  --opacity: 94%;
-  --blur: 16px;
-  box-shadow: var(--depth-overlay);
-}
-[data-navy]
-  :is(
-    [data-glass="field"],
-    [data-glass="table"],
-    input:not(
-      [type="checkbox"],
-      [type="radio"],
-      [type="range"],
-      [type="color"],
-      [type="file"],
-      [type="hidden"]
-    ),
-    select,
-    textarea
-  ) {
-  --opacity: 96%;
-  --blur: 0px;
-  background-color: var(--card);
-  border-color: var(--input);
-}
-@supports (
-    (backdrop-filter: blur(1px)) or
-    (-webkit-backdrop-filter: blur(1px))
-  ) {
-  [data-navy]:not([data-solid])
-    :is(
-      .bg-card:not(.opaque-surface),
-      .graphite-card,
-      .glass-panel,
-      .bg-popover,
-      header.sticky,
-      aside,
-      [role="dialog"]:not(.fixed.inset-0),
-      [role="menu"],
-      [data-account-menu],
-      [data-glass],
-      [data-toast],
-      select,
-      textarea,
-      input:not(
-        [type="checkbox"],
-        [type="radio"],
-        [type="range"],
-        [type="color"],
-        [type="file"],
-        [type="hidden"]
-      )
-    ) {
-    background-color: color-mix(
-      in srgb,
-      var(--card) var(--opacity),
-      transparent
-    );
-    -webkit-backdrop-filter: blur(var(--blur));
-    backdrop-filter: blur(var(--blur));
-  }
 }
 [data-navy] :is(.bg-primary, .bg-brand) {
   background-color: var(--primary);
   color: var(--primary-foreground);
 }
-[data-navy] :is(button, a):is(.bg-primary, .bg-brand):hover {
+[data-navy] :is(button, a):is(.bg-primary, .bg-brand):not(:disabled):hover {
   background-color: var(--primary-hover);
 }
-[data-navy] :is(button, a):is(.bg-primary, .bg-brand):active {
+[data-navy] :is(button, a):is(.bg-primary, .bg-brand):not(:disabled):active {
   background-color: var(--pressed);
 }
 [data-navy]
@@ -204,11 +107,6 @@ html[data-navy] {
 [data-navy] :focus-visible {
   outline: 2px solid var(--ring);
   outline-offset: 3px;
-}
-[data-navy] :disabled {
-  color: var(--neutral);
-  background-color: var(--muted);
-  cursor: not-allowed;
 }
 [data-navy] [aria-invalid="true"] {
   border-color: var(--destructive);
@@ -253,61 +151,6 @@ html[data-navy] {
   background: color-mix(in srgb, var(--tone) 10%, var(--card));
 }
 [data-navy]
-  :is(.bg-card:not(.opaque-surface), .glass-panel, [data-glass])
-  :is(
-    .bg-card:not(.opaque-surface),
-    [data-glass="field"],
-    [data-glass="table"]
-  ) {
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-}
-@media (prefers-reduced-transparency: reduce), (forced-colors: active), print {
-  [data-navy]
-    :is(
-      .bg-card:not(.opaque-surface),
-      .graphite-card,
-      .glass-panel,
-      .bg-popover,
-      header.sticky,
-      aside,
-      [role="dialog"]:not(.fixed.inset-0),
-      [role="menu"],
-      [data-account-menu],
-      [data-glass],
-      [data-toast],
-      input,
-      select,
-      textarea
-    ) {
-    background-color: var(--card) !important;
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
-  }
-}
-[data-navy] .opaque-surface {
-  background: var(--card);
-}
-
-/* Full-screen dialog wrappers are backdrops, the child is the glass surface. */
-[data-navy]
-:is(.admin-overlay, [role="alertdialog"], [role="dialog"]).fixed.inset-0 {
-  background-color: var(--veil);
-}
-[data-navy] .fixed.inset-0[data-cart-overlay] {
-  background-color: transparent;
-}
-[data-navy] [data-cart-overlay] > .fixed.inset-0 {
-  background-color: var(--veil);
-}
-[data-navy]
-  :is([role="dialog"], [role="alertdialog"]).fixed.inset-0
-  > .bg-card {
-  --opacity: 94%;
-  --blur: 16px;
-  box-shadow: var(--depth-overlay);
-}
-[data-navy]
   [aria-current="page"][class*="bg-primary"]
   .text-primary-foreground {
   color: inherit;
@@ -316,47 +159,6 @@ html[data-navy] {
   color: inherit;
 }
 
-/* Reflective edges stay outside text. Nested popovers need their own solid base. */
-html[data-navy] {
-  --glass-rim: inset 0 1px 0 var(--glint), inset 0 -1px 0 var(--shade);
-  --glass-face: linear-gradient(
-    145deg,
-    color-mix(in srgb, var(--glint) 22%, transparent),
-    transparent 36%,
-    var(--shade)
-  );
-}
-[data-navy]
-  :is(header.sticky, .glass-panel, .shop-product, [data-glass="nav"]) {
-  background-image: var(--glass-face);
-  box-shadow:
-    var(--glass-rim),
-    0 6px 20px var(--shade);
-}
-html[data-navy]
-  :is(
-    .bg-popover,
-    [role="menu"],
-    [data-account-menu],
-    [data-glass="menu"],
-    [data-cart-overlay] > .bg-card
-  ) {
-  /* Keep a solid reading plane above scrolling text even inside blurred parents. */
-  background-color: var(--card) !important;
-  background-image: var(--glass-face);
-  color: var(--foreground);
-  box-shadow: var(--glass-rim), var(--depth-overlay);
-  border-color: color-mix(in srgb, var(--input) 48%, var(--card));
-}
-[data-navy] [data-cart-lines] {
-  background: color-mix(in srgb, var(--wash) 9%, var(--background));
-}
-[data-navy] [data-cart-lines] .group.bg-card {
-  background-color: var(--card) !important;
-  box-shadow:
-    var(--glass-rim),
-    0 4px 12px var(--shade);
-}
 [data-navy] :is(input, textarea, select)::placeholder {
   color: var(--muted-foreground);
   opacity: 1;
@@ -366,11 +168,4 @@ html[data-navy]
 }
 [data-navy] :is(.bg-popover, .shop-product) .fill-amber-500 {
   fill: currentColor;
-}
-@media (prefers-reduced-transparency: reduce), (forced-colors: active) {
-  [data-navy]
-    :is(.bg-popover, header.sticky, .glass-panel, .shop-product, [data-glass]) {
-    background-image: none;
-    box-shadow: none;
-  }
 }

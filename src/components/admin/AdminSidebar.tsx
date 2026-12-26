@@ -222,7 +222,10 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
     }))
     .filter((g) => g.items.length)
   const sidebarContent = (
-    <div className="flex flex-col h-full bg-card border-l border-border/80 text-foreground select-none">
+    <div
+      data-glass="surface"
+      className="flex flex-col h-full bg-card border-l border-border/80 text-foreground select-none"
+    >
       <div className="hidden lg:flex items-center gap-2 px-5 h-16 shrink-0 border-b border-border">
         <LayoutDashboard className="size-5" />
         <strong className="text-sm">مدیریت فروشگاه</strong>

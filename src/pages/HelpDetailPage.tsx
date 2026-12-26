@@ -414,7 +414,10 @@ export const HelpDetailPage: React.FC = () => {
 
               {/* Guide Content */}
               <div className="bg-card border border-border rounded-3xl p-6 sm:p-8 shadow-xs">
-                <div className="max-w-[75ch] mx-auto leading-8 [&_img]:rounded-surface [&_pre]:overflow-auto">
+                <div
+                  data-glass="reading"
+                  className="max-w-[75ch] mx-auto leading-8 [&_img]:rounded-surface [&_pre]:overflow-auto"
+                >
                   <MarkdownRenderer content={guide.content} />
                 </div>
               </div>

@@ -117,6 +117,7 @@ export const SearchInput: React.FC<SearchInputProps> = ({
 
       {/* Input Field */}
       <input
+        data-glass="field"
         type="text"
         inputMode="search"
         id={id}

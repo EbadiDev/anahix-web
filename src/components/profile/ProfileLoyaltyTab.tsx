@@ -223,7 +223,7 @@ export const ProfileLoyaltyTab: React.FC<ProfileLoyaltyTabProps> = ({
                 {/* Top Row: Brand & Chip */}
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <div className="w-8 h-8 rounded-control bg-black/20 backdrop-blur-md flex items-center justify-center font-black text-sm border border-white/20">
+                    <div className="w-8 h-8 rounded-control bg-black/20 flex items-center justify-center font-black text-sm border border-white/20">
                       AX
                     </div>
                     <div>
@@ -237,7 +237,7 @@ export const ProfileLoyaltyTab: React.FC<ProfileLoyaltyTabProps> = ({
                   </div>
 
                   {/* Tier Badge on Card */}
-                  <div className="px-3 py-1 rounded-control bg-black/30 backdrop-blur-md border border-white/30 text-xs font-bold flex items-center gap-1.5 shadow-sm">
+                  <div className="px-3 py-1 rounded-control bg-black/30 border border-white/30 text-xs font-bold flex items-center gap-1.5 shadow-sm">
                     {renderTierIcon(
                       currentTier?.icon || 'medal',
                       'w-3.5 h-3.5 text-brand',

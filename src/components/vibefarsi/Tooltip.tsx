@@ -36,7 +36,7 @@ export const Tooltip: React.FC<TooltipProps> = ({
         <div
           dir="rtl"
           role="tooltip"
-          className={`absolute z-50 whitespace-nowrap rounded-xl border border-zinc-800 bg-zinc-950/95 px-2.5 py-1.5 text-[11px] font-bold text-zinc-200 shadow-xl backdrop-blur-xl animate-fade-in-up pointer-events-none ${positionClasses[position]}`}
+          className={`absolute z-50 whitespace-nowrap rounded-xl border border-zinc-800 bg-zinc-950 px-2.5 py-1.5 text-[11px] font-bold text-zinc-200 shadow-xl animate-fade-in-up pointer-events-none ${positionClasses[position]}`}
           style={{ boxShadow: 'var(--depth-surface)' }}
         >
           {content}

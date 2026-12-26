@@ -153,6 +153,7 @@ export const ProductCard: React.FC<ProductCardProps> = memo(
     return (
       <div
         dir="rtl"
+        data-glass="interactive"
         className="shop-product group relative min-w-0 h-full flex flex-col overflow-hidden rounded-surface border bg-card text-card-foreground shadow-surface [overflow-wrap:anywhere]"
       >
         <div className="product-body grow">
@@ -168,7 +169,7 @@ export const ProductCard: React.FC<ProductCardProps> = memo(
 
             {/* Timed Countdown Bar at Bottom of Artwork (100% Responsive, Sleek Vibe Farsi Style, No Wrap) */}
             {hasTimedDiscount && discountPercent > 0 && (
-              <div className="product-countdown absolute bottom-2.5 inset-x-2.5 flex items-center justify-between p-1.5 px-2.5 rounded-control bg-slate-950/85 backdrop-blur-md border border-white/15 text-white shadow-xs">
+              <div className="product-countdown absolute bottom-2.5 inset-x-2.5 flex items-center justify-between p-1.5 px-2.5 rounded-control media-ink border border-white/15 text-white shadow-xs">
                 <div className="flex items-center gap-1 text-[11px] font-bold text-amber-300">
                   <Clock className="w-3.5 h-3.5 text-amber-400 shrink-0" />
                   <span>مهلت تخفیف:</span>

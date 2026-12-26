@@ -333,7 +333,7 @@ export const Header: React.FC<HeaderProps> = ({
         ]
 
   return (
-    <div className="w-full relative z-40">
+    <>
       {logout.dialog}
       {/* Top Single Banner: Holiday event if active, otherwise clean announcement */}
       {!isAdminPage &&
@@ -370,10 +370,13 @@ export const Header: React.FC<HeaderProps> = ({
         ) : null)}
 
       {/* Main Navbar */}
-      <header className="sticky top-0 z-50 border-b border-border bg-popover/98 backdrop-blur-md transition-colors select-none">
+      <header
+        data-glass="nav"
+        className="sticky top-0 z-50 border-b border-border bg-popover transition-colors select-none"
+      >
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-1 sm:gap-4 px-2 py-3 sm:px-6">
           {/* Logo & Navigation */}
-          <div className="flex items-center gap-1 sm:gap-6">
+          <div className="flex min-w-0 items-center gap-1 sm:gap-6">
             {/* Mobile & Tablet menu trigger (Responsive: visible below xl to prevent text breaking) */}
             {!isAdminPage && (
               <button
@@ -406,7 +409,7 @@ export const Header: React.FC<HeaderProps> = ({
             <Link
               to="/"
               aria-label="صفحه اصلی"
-              className="flex items-center gap-2.5 group"
+              className="flex min-w-0 items-center gap-2.5 group"
             >
               {themeSettings?.site_logo_url ? (
                 <img
@@ -781,6 +784,7 @@ export const Header: React.FC<HeaderProps> = ({
                 {userDropdownOpen && (
                   <div
                     data-account-menu
+                    data-glass="menu"
                     className="absolute left-0 whitespace-normal [overflow-wrap:anywhere] max-[479px]:left-2 max-[479px]:top-full max-[479px]:max-w-[calc(100vw-1rem)] max-h-[calc(100dvh-6rem)] overflow-y-auto mt-2 w-64 rounded-surface border border-border bg-popover text-popover-foreground p-2 shadow-2xl z-50 animate-in fade-in zoom-in-95"
                   >
                     <div className="px-3 py-2 border-b border-border/60 text-right space-y-0.5">
@@ -967,6 +971,7 @@ export const Header: React.FC<HeaderProps> = ({
                 {notifDropdownOpen && (
                   <div
                     dir="rtl"
+                    data-glass="menu"
                     className="absolute left-0 mt-2 w-80 whitespace-normal max-h-[calc(100dvh-7rem)] overflow-y-auto [overflow-wrap:anywhere] max-w-[calc(100vw-8rem)] sm:w-96 rounded-surface border border-border bg-popover text-popover-foreground shadow-2xl z-[100] p-3 space-y-2 animate-in fade-in zoom-in-95 duration-motion ease-motion"
                   >
                     {/* Header */}
@@ -1563,6 +1568,6 @@ export const Header: React.FC<HeaderProps> = ({
           setCustomer(profile)
         }}
       />
-    </div>
+    </>
   )
 }

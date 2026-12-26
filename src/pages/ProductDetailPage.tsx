@@ -397,6 +397,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
         !isStockAlertOpen && (
           <aside
             aria-label="خلاصه خرید"
+            data-glass="floating"
             className="fixed inset-x-0 bottom-0 z-30 flex items-center justify-between bg-card border-t border-border px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] lg:hidden"
           >
             <strong className="text-sm">
@@ -620,7 +621,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
             </div>
 
             {/* Left Column: Interactive Plan Switcher & Checkout Card (5 cols) */}
-            <div className="min-w-0 lg:col-span-5 lg:sticky lg:top-6">
+            <div className="min-w-0 lg:col-span-5 lg:sticky lg:top-20">
               <div
                 id="product-options"
                 className="rounded-surface border border-border/80 bg-card p-5 sm:p-6 shadow-surface space-y-6 scroll-mt-24"

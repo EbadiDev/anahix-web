@@ -1132,7 +1132,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                 })}
                 {/* Mobile Sticky Bottom Action Dock in Step 1 (< lg only) */}
                 {mobileStep === 'items' && items.length > 0 && (
-                  <div className="lg:hidden fixed inset-x-0 bottom-0 border-t border-border/80 bg-card/98 backdrop-blur-md p-3.5 flex items-center justify-between gap-3 shadow-2xl z-30">
+                  <div className="lg:hidden fixed inset-x-0 bottom-0 border-t border-border/80 bg-card/98 p-3.5 flex items-center justify-between gap-3 shadow-2xl z-30">
                     <div className="space-y-0.5 select-none">
                       <span className="text-[11px] text-muted-foreground block">
                         مجموع کل اقلام

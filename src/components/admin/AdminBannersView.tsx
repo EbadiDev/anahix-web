@@ -1180,7 +1180,7 @@ export const AdminBannersView: React.FC = () => {
 
                         {/* Top Badges: Order on Right, Status on Left (Image 4 logical layout) */}
                         <div className="absolute top-3 inset-x-3 flex items-center justify-between">
-                          <span className="px-2 py-0.5 rounded-control bg-slate-950/80 backdrop-blur-md text-white text-[10px] font-mono font-latin border border-white/20 shadow-xs">
+                          <span className="px-2 py-0.5 rounded-control media-ink text-white text-[10px] font-mono font-latin border border-white/20 shadow-xs">
                             #{b.sort_order}
                           </span>
                           <button
@@ -1209,11 +1209,11 @@ export const AdminBannersView: React.FC = () => {
 
                         {/* Bottom Badges: Position on Right, Promo Badge on Left */}
                         <div className="absolute bottom-3 inset-x-3 flex items-center justify-between gap-1.5">
-                          <span className="px-2.5 py-1 rounded-control bg-slate-950/85 backdrop-blur-md text-primary border border-primary/30 text-[11px] font-black shadow-control flex items-center gap-1">
+                          <span className="px-2.5 py-1 rounded-control media-ink text-white border border-primary/30 text-[11px] font-black shadow-control flex items-center gap-1">
                             <span>{getPositionLabel(b.position)}</span>
                           </span>
                           {b.badge_text ? (
-                            <span className="px-2.5 py-1 rounded-control bg-slate-950/85 backdrop-blur-md text-amber-300 border border-amber-400/30 text-[11px] font-black shadow-control truncate max-w-[140px]">
+                            <span className="px-2.5 py-1 rounded-control media-ink text-amber-300 border border-amber-400/30 text-[11px] font-black shadow-control truncate max-w-[140px]">
                               {b.badge_text}
                             </span>
                           ) : (
@@ -1453,7 +1453,7 @@ export const AdminBannersView: React.FC = () => {
                             <span>←</span>
                           </span>
                           {editingBanner.secondary_button_text && (
-                            <span className="inline-flex items-center h-7 px-2.5 rounded-control border border-white/30 bg-white/10 text-white font-bold text-[10px] backdrop-blur-md">
+                            <span className="inline-flex items-center h-7 px-2.5 rounded-control border border-white/30 media-ink text-white font-bold text-[10px]">
                               {editingBanner.secondary_button_text}
                             </span>
                           )}

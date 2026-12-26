@@ -97,6 +97,27 @@ try {
         (el) => getComputedStyle(el).backgroundColor,
       )
       assert.match(bg, /^rgb[(]/)
+      assert.equal(
+        await menu.evaluate((el) => getComputedStyle(el).backdropFilter),
+        'none',
+      )
+      assert.match(
+        await page
+          .locator('header.sticky')
+          .evaluate((el) => getComputedStyle(el).backdropFilter),
+        /^blur[(]20px[)]/,
+      )
+      assert.ok(
+        await page
+          .locator('.shop-product')
+          .evaluateAll(
+            (cards) =>
+              cards.length > 0 &&
+              cards.every(
+                (card) => getComputedStyle(card).backdropFilter === 'none',
+              ),
+          ),
+      )
       console.log(label, bg)
       await button.click()
     }

@@ -45,8 +45,7 @@ export const Alert: React.FC<AlertProps> = ({
         }
       case 'success':
         return {
-          wrapper:
-            'border-emerald-500/40 bg-emerald-500/10 text-foreground backdrop-blur-md',
+          wrapper: 'border-emerald-500/40 bg-emerald-500/10 text-foreground',
           iconWrapper: 'bg-emerald-500/20 text-emerald-400',
           titleColor: 'text-emerald-500 dark:text-emerald-400',
           bodyColor: 'text-foreground/90',
@@ -54,8 +53,7 @@ export const Alert: React.FC<AlertProps> = ({
         }
       case 'warning':
         return {
-          wrapper:
-            'border-amber-500/40 bg-amber-500/10 text-foreground backdrop-blur-md',
+          wrapper: 'border-amber-500/40 bg-amber-500/10 text-foreground',
           iconWrapper: 'bg-amber-500/20 text-amber-500',
           titleColor: 'text-amber-500 dark:text-amber-400',
           bodyColor: 'text-foreground/90',
@@ -63,8 +61,7 @@ export const Alert: React.FC<AlertProps> = ({
         }
       case 'danger':
         return {
-          wrapper:
-            'border-rose-500/40 bg-rose-500/10 text-foreground backdrop-blur-md',
+          wrapper: 'border-rose-500/40 bg-rose-500/10 text-foreground',
           iconWrapper: 'bg-rose-500/20 text-rose-500',
           titleColor: 'text-rose-500 dark:text-rose-400',
           bodyColor: 'text-foreground/90',
@@ -72,8 +69,7 @@ export const Alert: React.FC<AlertProps> = ({
         }
       default:
         return {
-          wrapper:
-            'border-brand/40 bg-brand/10 text-foreground backdrop-blur-md',
+          wrapper: 'border-brand/40 bg-brand/10 text-foreground',
           iconWrapper: 'bg-brand/20 text-brand',
           titleColor: 'text-brand',
           bodyColor: 'text-foreground/90',

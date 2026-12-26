@@ -80,14 +80,6 @@
     font-weight: var(--type-display-weight);
   }
 
-  .glass-panel {
-    background: color-mix(in oklch, var(--card) 85%, transparent);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    border: 1px solid var(--border);
-    box-shadow: var(--depth-surface);
-  }
-
   .scrollbar-none::-webkit-scrollbar {
     display: none;
   }

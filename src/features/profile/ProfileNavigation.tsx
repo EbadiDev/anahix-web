@@ -46,7 +46,10 @@ export function ProfileNavigation({
 }: Props) {
   const logout = useLogout({ onLogout: handleLogout })
   return (
-    <aside className="rounded-surface border border-border bg-card shadow-surface lg:sticky lg:top-4 lg:max-h-[calc(100dvh-2rem)] lg:overflow-y-auto">
+    <aside
+      data-glass="surface"
+      className="rounded-surface border border-border bg-card shadow-surface lg:sticky lg:top-20 lg:max-h-[calc(100dvh-6rem)] lg:overflow-y-auto"
+    >
       {customer && (
         <div className="p-4">
           <SidebarProfileAvatar

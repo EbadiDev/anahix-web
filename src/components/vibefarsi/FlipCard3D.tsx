@@ -71,7 +71,7 @@ export const FlipCard3D: React.FC<FlipCard3DProps> = ({
           <button
             type="button"
             onClick={toggleFlip}
-            className="absolute bottom-3 left-3 p-1.5 rounded-control bg-black/40 hover:bg-black/60 text-white/80 hover:text-white backdrop-blur-md border border-white/20 text-[10px] flex items-center gap-1 transition-all duration-motion active:scale-[0.95] cursor-pointer z-20"
+            className="absolute bottom-3 left-3 p-1.5 rounded-control media-ink hover:bg-slate-950 text-white/80 hover:text-white border border-white/20 text-[10px] flex items-center gap-1 transition-all duration-motion active:scale-[0.95] cursor-pointer z-20"
             title="چرخش کارت"
           >
             <RotateCw className="w-3 h-3" />
@@ -94,7 +94,7 @@ export const FlipCard3D: React.FC<FlipCard3DProps> = ({
           <button
             type="button"
             onClick={toggleFlip}
-            className="absolute bottom-3 right-3 p-1.5 rounded-control bg-black/40 hover:bg-black/60 text-white/80 hover:text-white backdrop-blur-md border border-white/20 text-[10px] flex items-center gap-1 transition-all duration-motion active:scale-[0.95] cursor-pointer z-20"
+            className="absolute bottom-3 right-3 p-1.5 rounded-control media-ink hover:bg-slate-950 text-white/80 hover:text-white border border-white/20 text-[10px] flex items-center gap-1 transition-all duration-motion active:scale-[0.95] cursor-pointer z-20"
             title="چرخش به روی کارت"
           >
             <RotateCw className="w-3 h-3" />

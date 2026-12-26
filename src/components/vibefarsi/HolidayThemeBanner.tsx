@@ -60,7 +60,7 @@ export const HolidayThemeBanner: React.FC<HolidayThemeBannerProps> = ({
         <ScrollingAnnouncement
           text={announcement}
           icon={
-            <span className="flex h-5 w-5 sm:h-6 sm:w-6 items-center justify-center rounded-lg bg-white/20 backdrop-blur-md shrink-0">
+            <span className="flex h-5 w-5 sm:h-6 sm:w-6 items-center justify-center rounded-lg bg-white/20 shrink-0">
               <Gift className="h-3 w-3 sm:h-3.5 sm:w-3.5 animate-bounce text-white" />
             </span>
           }

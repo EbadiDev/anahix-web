@@ -127,7 +127,7 @@ export const BannerCarousel: React.FC<BannerCarouselProps> = ({
         {/* Text & Action Content */}
         <div className="relative z-10 h-full px-4 pt-3 pb-7 sm:p-7 flex flex-col justify-end text-right text-white space-y-2 max-w-lg">
           {current.badge_text && (
-            <div className="inline-flex self-start items-center gap-1.5 rounded-control bg-slate-950/75 px-2.5 py-0.5 text-xs font-black backdrop-blur-md border border-white/20 text-white shadow-xs">
+            <div className="inline-flex self-start items-center gap-1.5 rounded-control media-ink px-2.5 py-0.5 text-xs font-black border border-white/20 text-white shadow-xs">
               <Sparkles className="h-3.5 w-3.5 text-amber-300" />
               <span>{current.badge_text}</span>
             </div>
@@ -158,7 +158,7 @@ export const BannerCarousel: React.FC<BannerCarouselProps> = ({
             {current.secondary_link_url && (
               <Link
                 to={current.secondary_link_url}
-                className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-control border border-white/30 bg-white/10 hover:bg-white/20 text-white font-bold text-xs backdrop-blur-md duration-motion ease-motion active:scale-[0.98] transition-all"
+                className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-control border border-white/30 media-ink hover:bg-slate-950 text-white font-bold text-xs duration-motion ease-motion active:scale-[0.98] transition-all"
               >
                 <span>{current.secondary_button_text || 'اطلاعات بیشتر'}</span>
               </Link>
@@ -172,7 +172,7 @@ export const BannerCarousel: React.FC<BannerCarouselProps> = ({
             <button
               type="button"
               onClick={handlePrev}
-              className="absolute right-3 top-1/2 -translate-y-1/2 z-20 flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-control bg-slate-950/70 border border-white/20 text-white backdrop-blur-md opacity-0 focus-visible:opacity-100 group-hover:opacity-100 transition-opacity hover:bg-slate-950 cursor-pointer shadow-control"
+              className="absolute right-3 top-1/2 -translate-y-1/2 z-20 flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-control media-ink border border-white/20 text-white opacity-0 focus-visible:opacity-100 group-hover:opacity-100 transition-opacity hover:bg-slate-950 cursor-pointer shadow-control"
               title="بنر قبلی"
               aria-label="بنر قبلی"
             >
@@ -181,7 +181,7 @@ export const BannerCarousel: React.FC<BannerCarouselProps> = ({
             <button
               type="button"
               onClick={handleNext}
-              className="absolute left-3 top-1/2 -translate-y-1/2 z-20 flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-control bg-slate-950/70 border border-white/20 text-white backdrop-blur-md opacity-0 focus-visible:opacity-100 group-hover:opacity-100 transition-opacity hover:bg-slate-950 cursor-pointer shadow-control"
+              className="absolute left-3 top-1/2 -translate-y-1/2 z-20 flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-control media-ink border border-white/20 text-white opacity-0 focus-visible:opacity-100 group-hover:opacity-100 transition-opacity hover:bg-slate-950 cursor-pointer shadow-control"
               title="بنر بعدی"
               aria-label="بنر بعدی"
             >

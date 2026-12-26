@@ -26,10 +26,6 @@
     border-color 0.2s,
     box-shadow 0.2s;
 }
-.shop-product:is(:hover, :focus-within) {
-  border-color: var(--copper);
-  box-shadow: var(--depth-overlay);
-}
 .shop-product .product-cover {
   margin: 0.65rem 0.65rem 0;
   border-radius: calc(var(--radius, 1rem) * 0.8);

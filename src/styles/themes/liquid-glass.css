@@ -1,0 +1,241 @@
+/* Navy optics. Only independent chrome samples the backdrop. */
+html[data-navy] {
+  scroll-padding-block-start: 5rem;
+  --lens-alpha: 82%;
+  --lens-ink: #405166;
+  --veil-blur: 6px;
+  --media-ink: #071528ed;
+  --lens-blur: 20px;
+  --lens-tone: saturate(150%) brightness(1.04) contrast(0.97);
+  --reflection: #ffffff78;
+  --rim: inset 0 1px var(--glint), inset 0 -1px var(--shade);
+  --face: linear-gradient(
+    123deg,
+    var(--reflection),
+    transparent 32%,
+    transparent 78%,
+    var(--shade)
+  );
+  --lift: var(--rim), 0 10px 30px var(--shade);
+  --edge: var(--input);
+}
+html[data-navy].dark {
+  --lens-alpha: 86%;
+  --lens-ink: #c1cedd;
+  --lens-tone: saturate(135%) brightness(0.88) contrast(1.04);
+  --reflection: #c4e4ff12;
+}
+[data-navy]
+  :is(
+    [data-glass="surface"],
+    [data-glass="interactive"],
+    [data-glass="nav"],
+    [data-glass="floating"]
+  ) {
+  background-color: var(--card);
+  background-image: var(--face);
+  box-shadow:
+    var(--rim),
+    0 4px 14px var(--shade);
+}
+[data-navy]
+  [data-glass="interactive"]:is(:focus-within, :hover):not(:disabled) {
+  border-color: var(--copper);
+  box-shadow: var(--lift);
+}
+[data-navy] button[data-glass="interactive"]:active:not(:disabled) {
+  box-shadow: inset 0 2px 6px var(--shade);
+}
+[data-navy] :is([data-glass="nav"], [data-glass="floating"]) {
+  box-shadow: var(--lift);
+  border-color: var(--border);
+}
+@supports (background: color-mix(in srgb, white, transparent)) and
+  ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  [data-navy] :is([data-glass="nav"], [data-glass="floating"]) {
+    background-color: color-mix(
+      in srgb,
+      var(--card) var(--lens-alpha),
+      transparent
+    );
+    -webkit-backdrop-filter: blur(var(--lens-blur)) var(--lens-tone);
+    backdrop-filter: blur(var(--lens-blur)) var(--lens-tone);
+    border-color: color-mix(in srgb, var(--input) 40%, var(--card));
+  }
+  [data-navy] [data-glass="floating"] {
+    --lens-alpha: 94%;
+    --lens-blur: 14px;
+  }
+}
+[data-navy]
+  :is(
+    .opaque-surface,
+    [data-glass="reading"],
+    [data-glass="table"],
+    [data-glass="solid"]
+  ) {
+  background: var(--card);
+  color: var(--foreground);
+}
+[data-navy]
+  :is(
+    [data-glass="field"],
+    select:not([multiple]),
+    textarea,
+    input:where(
+      [type="text"],
+      [type="tel"],
+      [type="search"],
+      [type="email"],
+      [type="password"]
+    )
+  ):not(:disabled):not([aria-invalid="true"]) {
+  background-color: var(--card);
+  border-color: var(--edge);
+}
+[data-navy]
+  :is(
+    .admin-overlay,
+    [role="alertdialog"],
+    [role="dialog"],
+    [data-glass="overlay"]
+  ).fixed.inset-0,
+[data-navy] [data-cart-overlay] > .fixed.inset-0 {
+  background-color: var(--veil);
+}
+[data-navy] .fixed.inset-0[data-cart-overlay] {
+  background-color: transparent;
+}
+html[data-navy]
+  :is(
+    .bg-popover,
+    [role="menu"],
+    [data-account-menu],
+    [data-glass="menu"],
+    [data-glass="dialog"],
+    [data-toast],
+    [data-cart-overlay] > .bg-card,
+    :is([role="dialog"], [role="alertdialog"], .admin-overlay).fixed.inset-0
+      > .bg-card
+  ):not([data-glass="nav"]) {
+  background-color: var(--card);
+  background-image: none;
+  color: var(--foreground);
+  box-shadow: var(--rim), var(--depth-overlay);
+
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+html[data-navy]
+  :is(
+    [data-glass="menu"],
+    [data-glass="dialog"],
+    .bg-popover:not([data-glass="nav"])
+  ) {
+  border-color: color-mix(in srgb, var(--input) 48%, var(--card));
+}
+[data-navy] [data-cart-lines] {
+  background: color-mix(in srgb, var(--wash) 9%, var(--background));
+}
+[data-navy] [data-cart-lines] .group.bg-card {
+  background-color: var(--card);
+  box-shadow:
+    var(--rim),
+    0 4px 12px var(--shade);
+}
+[data-navy]
+  :is([data-glass], table)
+  :is([data-glass], [class*="backdrop-blur"]) {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+html[data-navy] :is(button, input, select, textarea):disabled {
+  color: var(--neutral);
+  background: var(--muted);
+  cursor: not-allowed;
+  opacity: 1;
+  box-shadow: none;
+  transform: none;
+}
+html[data-navy]
+  :is(
+    [data-solid],
+    [data-solid] [data-glass],
+    [data-solid] [class*="backdrop-blur"]
+  ):not(html) {
+  background: var(--card);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
+}
+/* Shared scrim for old utility-based dialogs and new portals. */
+[data-navy]
+:is(
+  [data-glass="overlay"],
+  .admin-overlay,
+  .fixed.inset-0[class*="backdrop-blur"]
+) {
+  -webkit-backdrop-filter: blur(var(--veil-blur));
+  backdrop-filter: blur(var(--veil-blur));
+}
+[data-navy] .media-ink {
+  background-color: var(--media-ink);
+}
+[data-navy] .media-ink:is(button, a):hover {
+  background-color: var(--nav);
+}
+[data-navy] [data-glass="nav"] {
+  --muted-foreground: var(--lens-ink);
+  background-image: linear-gradient(
+    105deg,
+    var(--reflection),
+    transparent 23%,
+    transparent 76%,
+    var(--reflection)
+  );
+}
+html[data-navy] :is([data-solid], [data-solid] *)[class*="backdrop-blur"],
+html[data-navy] [data-solid] .admin-overlay {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more),
+  (forced-colors: active), print {
+  html[data-navy]
+    :is(
+      [data-glass],
+      .bg-popover,
+      [data-toast],
+      [class*="backdrop-blur"],
+      .admin-overlay,
+      .min-h-screen.bg-background,
+      .navy-canvas
+    ) {
+    background: var(--card) !important;
+    box-shadow: none !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  html[data-navy] {
+    --lens-ink: var(--foreground);
+    --media-ink: #071528;
+    --border: var(--input);
+    --muted-foreground: var(--foreground);
+  }
+}
+@media (forced-colors: active) {
+  [data-navy] :focus-visible {
+    outline-color: Highlight;
+  }
+  html[data-navy] button:disabled {
+    color: GrayText;
+    border: 1px solid GrayText;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-navy]
+    :is([data-glass], [data-glass] *, [role="dialog"], [role="dialog"] *) {
+    transition: none !important;
+    animation: none !important;
+  }
+}

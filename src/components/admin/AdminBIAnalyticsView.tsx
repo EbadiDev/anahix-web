@@ -793,7 +793,7 @@ export const AdminBIAnalyticsView: React.FC = () => {
 
             {/* Hover Floating Tooltip */}
             {hoveredPoint && (
-              <div className="absolute z-20 top-2 left-1/2 -translate-x-1/2 bg-card/95 border border-border/80 p-4 rounded-surface shadow-overlay backdrop-blur-md pointer-events-none flex flex-wrap gap-4 text-xs text-foreground font-sans animate-in fade-in duration-150">
+              <div className="absolute z-20 top-2 left-1/2 -translate-x-1/2 bg-card border border-border/80 p-4 rounded-surface shadow-overlay pointer-events-none flex flex-wrap gap-4 text-xs text-foreground font-sans animate-in fade-in duration-150">
                 <div>
                   <span className="text-muted-foreground block font-normal font-sans">
                     بازه زمانی:

@@ -262,7 +262,7 @@ export const BlogDetailPage: React.FC = () => {
 
           <div className="space-y-4">
             <div className="flex flex-wrap items-center gap-2 text-xs">
-              <span className="px-2.5 py-1 rounded-control bg-slate-950/85 backdrop-blur-md text-white border border-white/20 text-xs font-black shadow-control flex items-center gap-1.5">
+              <span className="px-2.5 py-1 rounded-control media-ink text-white border border-white/20 text-xs font-black shadow-control flex items-center gap-1.5">
                 <span className="w-1.5 h-1.5 rounded-full bg-brand" />
                 <span>{article.category_name}</span>
               </span>
@@ -425,7 +425,10 @@ export const BlogDetailPage: React.FC = () => {
 
               {/* Rich Markdown Render - Clean Graphite Container Without Awkward Top Margin */}
               <div className="bg-card border border-border/60 rounded-surface p-5 sm:p-7 shadow-surface">
-                <div className="max-w-[75ch] mx-auto leading-8 [&_img]:rounded-surface [&_pre]:overflow-auto">
+                <div
+                  data-glass="reading"
+                  className="max-w-[75ch] mx-auto leading-8 [&_img]:rounded-surface [&_pre]:overflow-auto"
+                >
                   <MarkdownRenderer content={article.content} />
                 </div>
               </div>

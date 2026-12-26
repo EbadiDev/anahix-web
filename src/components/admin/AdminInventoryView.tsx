@@ -5475,7 +5475,7 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({
                 </form>
 
                 {/* Sticky Responsive Footer Action Bar */}
-                <div className="p-3.5 sm:p-4 border-t border-border/60 bg-card/95 backdrop-blur-md flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-md shrink-0">
+                <div className="p-3.5 sm:p-4 border-t border-border/60 bg-card flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-md shrink-0">
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className="text-xs font-bold text-muted-foreground">
                       وضعیت:
