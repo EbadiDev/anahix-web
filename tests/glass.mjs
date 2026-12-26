@@ -122,6 +122,18 @@ try {
           .evaluate((el) => getComputedStyle(el).backdropFilter),
         /^blur[(]20px[)]/,
       )
+      const optics = await page.locator('header.sticky').evaluate((el) => {
+        const style = getComputedStyle(el)
+        return {
+          dark: document.documentElement.classList.contains('dark'),
+          alpha: style.getPropertyValue('--lens-alpha').trim(),
+          reflection: style.backgroundImage,
+          rtl: style.direction,
+        }
+      })
+      assert.equal(optics.alpha, optics.dark ? '79%' : '74%')
+      assert.equal(optics.rtl, 'rtl')
+      assert.match(optics.reflection, /radial-gradient/)
       assert.ok(
         await page
           .locator('.shop-product')
