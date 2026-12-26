@@ -16,6 +16,7 @@ import {
 import { ConfirmModal } from '../vibefarsi/ConfirmModal'
 import { ModalCloseButton } from '../vibefarsi/ModalCloseButton'
 import { useNotification } from '../vibefarsi/NotificationContext'
+import { useLocalPage } from '../vibefarsi/Pager'
 import { SearchInput } from '../vibefarsi/SearchInput'
 
 interface AdminCannedRepliesViewProps {
@@ -30,6 +31,7 @@ export const AdminCannedRepliesView: React.FC<AdminCannedRepliesViewProps> = ({
   const { success: notifySuccess } = useNotification()
   const [replies, setReplies] = useState<CannedReply[]>([])
   const [searchQuery, setSearchQuery] = useState('')
+  const filteredRepliesPage = useLocalPage(searchQuery)
 
   // Edit / Create modal state
   const [editingReply, setEditingReply] = useState<CannedReply | null>(null)
@@ -224,7 +226,7 @@ export const AdminCannedRepliesView: React.FC<AdminCannedRepliesViewProps> = ({
                 </tr>
               </thead>
               <tbody className="divide-y divide-border/60 font-sans">
-                {filteredReplies.map((item) => (
+                {filteredRepliesPage.rows(filteredReplies).map((item) => (
                   <tr
                     key={item.id}
                     className="hover:bg-muted/30 transition-colors"
@@ -290,6 +292,7 @@ export const AdminCannedRepliesView: React.FC<AdminCannedRepliesViewProps> = ({
                 ))}
               </tbody>
             </table>
+            {filteredRepliesPage.controls(filteredReplies.length)}
           </div>
         </div>
       )}

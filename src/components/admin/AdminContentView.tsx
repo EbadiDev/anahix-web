@@ -49,6 +49,7 @@ import { RichContentEditor } from '../content/RichContentEditor'
 import { ConfirmModal } from '../vibefarsi/ConfirmModal'
 import { ModalCloseButton } from '../vibefarsi/ModalCloseButton'
 import { useNotification } from '../vibefarsi/NotificationContext'
+import { useLocalPage } from '../vibefarsi/Pager'
 import { SearchInput } from '../vibefarsi/SearchInput'
 import { ToggleSwitch } from '../vibefarsi/ToggleSwitch'
 import { AdminHeaderBanner } from './AdminHeaderBanner'
@@ -139,6 +140,8 @@ export const AdminContentView: React.FC<AdminContentViewProps> = ({
   // Guides state
   const [guides, setGuides] = useState<HelpGuideListItem[]>([])
   const [guideSearch, setGuideSearch] = useState('')
+  const articlesPage = useLocalPage(articleSearch)
+  const guidesPage = useLocalPage(guideSearch)
   const [guideCategory, setGuideCategory] = useState('')
   const [guideServiceTarget, setGuideServiceTarget] = useState('')
   const [isEditingGuide, setIsEditingGuide] = useState(false)
@@ -1530,7 +1533,7 @@ export const AdminContentView: React.FC<AdminContentViewProps> = ({
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-border/60">
-                      {articles.map((art) => (
+                      {articlesPage.rows(articles).map((art) => (
                         <tr
                           key={art.id}
                           className="hover:bg-muted/30 transition-colors"
@@ -1694,6 +1697,7 @@ export const AdminContentView: React.FC<AdminContentViewProps> = ({
                       )}
                     </tbody>
                   </table>
+                  {articlesPage.controls(articles.length)}
                 </div>
               </div>
             </div>
@@ -2186,7 +2190,7 @@ export const AdminContentView: React.FC<AdminContentViewProps> = ({
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-border/60">
-                      {guides.map((g) => (
+                      {guidesPage.rows(guides).map((g) => (
                         <tr
                           key={g.id}
                           className="hover:bg-muted/30 transition-colors"
@@ -2282,6 +2286,7 @@ export const AdminContentView: React.FC<AdminContentViewProps> = ({
                       ))}
                     </tbody>
                   </table>
+                  {guidesPage.controls(guides.length)}
                 </div>
               </div>
             </div>

@@ -36,6 +36,7 @@ import { RichContentEditor } from '../content/RichContentEditor'
 import { LoadingState } from '../vibefarsi/LoadingState'
 import { ModalCloseButton } from '../vibefarsi/ModalCloseButton'
 import { useNotification } from '../vibefarsi/NotificationContext'
+import { useLocalPage } from '../vibefarsi/Pager'
 import { SearchInput } from '../vibefarsi/SearchInput'
 import { ToggleSwitch } from '../vibefarsi/ToggleSwitch'
 
@@ -204,6 +205,7 @@ export const FetchBotModal: React.FC<FetchBotModalProps> = ({
   const [catalogItems, setCatalogItems] = useState<BotCatalogProduct[]>([])
   const [loadingCatalog, setLoadingCatalog] = useState(false)
   const [catalogSearch, setCatalogSearch] = useState('')
+  const filteredCatalogPage = useLocalPage(catalogSearch)
   const [inStockOnly, setInStockOnly] = useState(false)
 
   // Live Exchange Rate
@@ -774,7 +776,7 @@ export const FetchBotModal: React.FC<FetchBotModalProps> = ({
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-border/60">
-                      {filteredCatalog.map((prod) => {
+                      {filteredCatalogPage.rows(filteredCatalog).map((prod) => {
                         const isAvailable =
                           prod.in_stock || prod.stock > 0 || prod.unlimited
                         return (
@@ -863,6 +865,7 @@ export const FetchBotModal: React.FC<FetchBotModalProps> = ({
                       })}
                     </tbody>
                   </table>
+                  {filteredCatalogPage.controls(filteredCatalog.length)}
                 </div>
               </div>
             )}

@@ -61,6 +61,21 @@ await page.route('**/*', (route) => {
     themePost = route.request().postDataJSON()
     return route.fulfill({ json: { code: 200, data: {} } })
   }
+  if (url.pathname === '/api/v1/admin/announcements')
+    return route.fulfill({
+      json: {
+        code: 200,
+        data: Array.from({ length: 13 }, (_, i) => ({
+          id: `row-${i}`,
+          title: i === 12 ? 'ویژه' : 'آزمایش',
+          content: 'نمونه',
+          created_at: '2026-01-01T00:00:00Z',
+          is_active: true,
+          display_type: 'banner',
+          severity: 'info',
+        })),
+      },
+    })
   if (url.pathname === '/api/v1/admin/coupons')
     return route.fulfill({
       json: {
@@ -378,6 +393,17 @@ try {
             false,
           )
           await page.getByText('بازنشانی تنظیمات').click()
+        }
+        if (page.url().includes('tab=announcements')) {
+          const table = page.locator('main table:visible').first()
+          const pager = page.getByRole('navigation', { name: 'صفحه‌بندی نتایج' })
+          await pager.getByText('بعدی', { exact: true }).click()
+          await table.getByText('ویژه', { exact: true }).waitFor()
+          assert.equal(await table.locator('tbody tr').count(), 1)
+          const input = page.getByPlaceholder('جستجو در عنوان یا متن اعلان...')
+          await input.fill('آزمایش')
+          await pager.waitFor({ state: 'hidden' })
+          assert.equal(await table.locator('tbody tr').count(), 12)
         }
         if (page.url().includes('tab=banners')) {
           await page

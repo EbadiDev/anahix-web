@@ -1,3 +1,4 @@
+import { useLocalPage } from '../vibefarsi/Pager'
 import { jalaliToGregorian } from '../vibefarsi/PersianJalaliCalendar'
 import { FestivalEditor } from './FestivalEditor'
 
@@ -152,6 +153,7 @@ export const AdminCalendarView: React.FC = () => {
     'all' | 'active' | 'reserved' | 'with_coupon'
   >('all')
   const [tableSearch, setTableSearch] = useState('')
+  const filteredEventsForTablePage = useLocalPage(tableFilter, tableSearch)
 
   // Compute today's Jalali date (YYYY/MM/DD)
 
@@ -1038,175 +1040,180 @@ export const AdminCalendarView: React.FC = () => {
                         </td>
                       </tr>
                     ) : (
-                      filteredEventsForTable.map((evt) => {
-                        const matchedDbCoupon = dbCoupons.find(
-                          (c) =>
-                            c.code.toUpperCase() ===
-                            (evt.couponCode || '').toUpperCase(),
-                        )
-                        const isCurrentlyInHeader = Boolean(
-                          themeSettings?.event_active &&
-                            (themeSettings?.event_name === evt.title ||
-                              (evt.couponCode &&
-                                themeSettings?.header_announcement?.includes(
-                                  evt.couponCode,
-                                ))),
-                        )
-                        return (
-                          <tr
-                            key={`tbl-evt-${evt.id || evt.title}`}
-                            className="hover:bg-muted/20 transition-colors"
-                          >
-                            <td className="p-3.5 font-bold text-foreground text-center">
-                              {evt.title}
-                            </td>
-                            <td className="p-3.5 text-brand font-bold font-latin text-center">
-                              <div className="flex flex-col items-center justify-center gap-0.5">
-                                <span className="font-bold">
-                                  {toPersianDigits(evt.date)}
-                                </span>
-                                {evt.endDate && evt.endDate !== evt.date && (
-                                  <span className="text-[10px] text-muted-foreground font-normal">
-                                    تا {toPersianDigits(evt.endDate)}
+                      filteredEventsForTablePage
+                        .rows(filteredEventsForTable)
+                        .map((evt) => {
+                          const matchedDbCoupon = dbCoupons.find(
+                            (c) =>
+                              c.code.toUpperCase() ===
+                              (evt.couponCode || '').toUpperCase(),
+                          )
+                          const isCurrentlyInHeader = Boolean(
+                            themeSettings?.event_active &&
+                              (themeSettings?.event_name === evt.title ||
+                                (evt.couponCode &&
+                                  themeSettings?.header_announcement?.includes(
+                                    evt.couponCode,
+                                  ))),
+                          )
+                          return (
+                            <tr
+                              key={`tbl-evt-${evt.id || evt.title}`}
+                              className="hover:bg-muted/20 transition-colors"
+                            >
+                              <td className="p-3.5 font-bold text-foreground text-center">
+                                {evt.title}
+                              </td>
+                              <td className="p-3.5 text-brand font-bold font-latin text-center">
+                                <div className="flex flex-col items-center justify-center gap-0.5">
+                                  <span className="font-bold">
+                                    {toPersianDigits(evt.date)}
                                   </span>
-                                )}
-                              </div>
-                            </td>
-                            <td className="p-3.5 text-center">
-                              <div className="flex items-center justify-center">
-                                {evt.badge && (
-                                  <span
-                                    className="px-2 py-0.5 rounded-control text-[10px] font-bold border"
-                                    style={{
-                                      backgroundColor: evt.color
-                                        ? `${evt.color}15`
-                                        : undefined,
-                                      color: evt.color || undefined,
-                                      borderColor: evt.color
-                                        ? `${evt.color}35`
-                                        : undefined,
-                                    }}
-                                  >
-                                    {evt.badge}
-                                  </span>
-                                )}
-                              </div>
-                            </td>
-                            <td className="p-3.5 text-center">
-                              <div className="flex items-center justify-center gap-1.5 flex-wrap">
-                                {evt.couponCode ? (
-                                  <>
-                                    <span className="  font-bold text-foreground bg-muted/40 border border-border/60 px-2 py-0.5 rounded-control font-latin">
-                                      {evt.couponCode}
+                                  {evt.endDate && evt.endDate !== evt.date && (
+                                    <span className="text-[10px] text-muted-foreground font-normal">
+                                      تا {toPersianDigits(evt.endDate)}
                                     </span>
-                                    {(evt.couponLabel ||
-                                      matchedDbCoupon?.label) && (
-                                      <span className="text-[10px] text-emerald-500 font-bold">
-                                        (
-                                        {evt.couponLabel ||
-                                          matchedDbCoupon?.label}
-                                        )
+                                  )}
+                                </div>
+                              </td>
+                              <td className="p-3.5 text-center">
+                                <div className="flex items-center justify-center">
+                                  {evt.badge && (
+                                    <span
+                                      className="px-2 py-0.5 rounded-control text-[10px] font-bold border"
+                                      style={{
+                                        backgroundColor: evt.color
+                                          ? `${evt.color}15`
+                                          : undefined,
+                                        color: evt.color || undefined,
+                                        borderColor: evt.color
+                                          ? `${evt.color}35`
+                                          : undefined,
+                                      }}
+                                    >
+                                      {evt.badge}
+                                    </span>
+                                  )}
+                                </div>
+                              </td>
+                              <td className="p-3.5 text-center">
+                                <div className="flex items-center justify-center gap-1.5 flex-wrap">
+                                  {evt.couponCode ? (
+                                    <>
+                                      <span className="  font-bold text-foreground bg-muted/40 border border-border/60 px-2 py-0.5 rounded-control font-latin">
+                                        {evt.couponCode}
                                       </span>
-                                    )}
-                                    {matchedDbCoupon && (
+                                      {(evt.couponLabel ||
+                                        matchedDbCoupon?.label) && (
+                                        <span className="text-[10px] text-emerald-500 font-bold">
+                                          (
+                                          {evt.couponLabel ||
+                                            matchedDbCoupon?.label}
+                                          )
+                                        </span>
+                                      )}
+                                      {matchedDbCoupon && (
+                                        <button
+                                          type="button"
+                                          onClick={() =>
+                                            handleToggleCouponActive(
+                                              matchedDbCoupon.code,
+                                            )
+                                          }
+                                          className={`px-1.5 py-0.2 rounded-control text-[11px] font-bold border cursor-pointer ${
+                                            matchedDbCoupon.is_active
+                                              ? 'bg-emerald-500/10 text-emerald-500 border-emerald-500/20'
+                                              : 'bg-rose-500/10 text-rose-500 border-rose-500/20'
+                                          }`}
+                                          title="تغییر وضعیت فعال‌بودن کد تخفیف در دیتابیس"
+                                        >
+                                          {matchedDbCoupon.is_active
+                                            ? 'کد تخفیف فعال'
+                                            : 'کد تخفیف غیرفعال'}
+                                        </button>
+                                      )}
+                                    </>
+                                  ) : (
+                                    <span className="text-muted-foreground text-[11px]">
+                                      بدون کد تخفیف
+                                    </span>
+                                  )}
+                                </div>
+                              </td>
+                              <td className="p-3.5 text-center">
+                                <div className="flex items-center justify-center">
+                                  {(() => {
+                                    const sched = getEventSchedulingStatus(evt)
+                                    return (
                                       <button
                                         type="button"
                                         onClick={() =>
-                                          handleToggleCouponActive(
-                                            matchedDbCoupon.code,
-                                          )
+                                          handleToggleEventActive(evt.id)
                                         }
-                                        className={`px-1.5 py-0.2 rounded-control text-[11px] font-bold border cursor-pointer ${
-                                          matchedDbCoupon.is_active
-                                            ? 'bg-emerald-500/10 text-emerald-500 border-emerald-500/20'
-                                            : 'bg-rose-500/10 text-rose-500 border-rose-500/20'
-                                        }`}
-                                        title="تغییر وضعیت فعال‌بودن کد تخفیف در دیتابیس"
+                                        className={`px-2.5 py-0.5 rounded-control text-[10px] font-black cursor-pointer transition-transform active:scale-95 border ${sched.badgeClass}`}
+                                        title="برای تغییر وضعیت رویداد کلیک کنید"
                                       >
-                                        {matchedDbCoupon.is_active
-                                          ? 'کد تخفیف فعال'
-                                          : 'کد تخفیف غیرفعال'}
+                                        {sched.label}
                                       </button>
-                                    )}
-                                  </>
-                                ) : (
-                                  <span className="text-muted-foreground text-[11px]">
-                                    بدون کد تخفیف
-                                  </span>
-                                )}
-                              </div>
-                            </td>
-                            <td className="p-3.5 text-center">
-                              <div className="flex items-center justify-center">
-                                {(() => {
-                                  const sched = getEventSchedulingStatus(evt)
-                                  return (
-                                    <button
-                                      type="button"
-                                      onClick={() =>
-                                        handleToggleEventActive(evt.id)
-                                      }
-                                      className={`px-2.5 py-0.5 rounded-control text-[10px] font-black cursor-pointer transition-transform active:scale-95 border ${sched.badgeClass}`}
-                                      title="برای تغییر وضعیت رویداد کلیک کنید"
-                                    >
-                                      {sched.label}
-                                    </button>
-                                  )
-                                })()}
-                              </div>
-                            </td>
-                            <td className="p-3.5 text-center">
-                              <div className="flex items-center justify-center gap-2">
-                                <button
-                                  type="button"
-                                  onClick={() =>
-                                    handleToggleHeaderAnnouncement(evt)
-                                  }
-                                  className={`p-1.5 rounded-control border transition-all cursor-pointer shadow-xs ${
-                                    isCurrentlyInHeader
-                                      ? 'bg-amber-500 text-white border-amber-600 shadow-control ring-1 ring-amber-400/50'
-                                      : 'border-border/60 bg-secondary hover:bg-muted text-muted-foreground hover:text-foreground'
-                                  }`}
-                                  title={
-                                    isCurrentlyInHeader
-                                      ? 'در حال نمایش در نوار بالای سایت (کلیک برای غیرفعال‌سازی)'
-                                      : 'فعال‌سازی این رویداد در نوار اعلان هدر سایت'
-                                  }
-                                >
-                                  <Zap
-                                    className={`w-3.5 h-3.5 ${
+                                    )
+                                  })()}
+                                </div>
+                              </td>
+                              <td className="p-3.5 text-center">
+                                <div className="flex items-center justify-center gap-2">
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      handleToggleHeaderAnnouncement(evt)
+                                    }
+                                    className={`p-1.5 rounded-control border transition-all cursor-pointer shadow-xs ${
                                       isCurrentlyInHeader
-                                        ? 'fill-current animate-pulse'
-                                        : ''
+                                        ? 'bg-amber-500 text-white border-amber-600 shadow-control ring-1 ring-amber-400/50'
+                                        : 'border-border/60 bg-secondary hover:bg-muted text-muted-foreground hover:text-foreground'
                                     }`}
-                                  />
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() => handleOpenEdit(evt)}
-                                  className="p-1.5 rounded-control border border-border/60 bg-secondary hover:bg-muted text-foreground transition-colors cursor-pointer shadow-xs"
-                                  title="ویرایش رویداد"
-                                >
-                                  <Pencil className="w-3.5 h-3.5 text-brand" />
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() =>
-                                    handleDeleteEvent(evt.id, evt.title)
-                                  }
-                                  className="p-1.5 rounded-control border border-destructive/20 text-destructive hover:bg-destructive/10 transition-colors cursor-pointer"
-                                  title="حذف کامل این رویداد از تقویم"
-                                >
-                                  <Trash2 className="w-3.5 h-3.5" />
-                                </button>
-                              </div>
-                            </td>
-                          </tr>
-                        )
-                      })
+                                    title={
+                                      isCurrentlyInHeader
+                                        ? 'در حال نمایش در نوار بالای سایت (کلیک برای غیرفعال‌سازی)'
+                                        : 'فعال‌سازی این رویداد در نوار اعلان هدر سایت'
+                                    }
+                                  >
+                                    <Zap
+                                      className={`w-3.5 h-3.5 ${
+                                        isCurrentlyInHeader
+                                          ? 'fill-current animate-pulse'
+                                          : ''
+                                      }`}
+                                    />
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => handleOpenEdit(evt)}
+                                    className="p-1.5 rounded-control border border-border/60 bg-secondary hover:bg-muted text-foreground transition-colors cursor-pointer shadow-xs"
+                                    title="ویرایش رویداد"
+                                  >
+                                    <Pencil className="w-3.5 h-3.5 text-brand" />
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      handleDeleteEvent(evt.id, evt.title)
+                                    }
+                                    className="p-1.5 rounded-control border border-destructive/20 text-destructive hover:bg-destructive/10 transition-colors cursor-pointer"
+                                    title="حذف کامل این رویداد از تقویم"
+                                  >
+                                    <Trash2 className="w-3.5 h-3.5" />
+                                  </button>
+                                </div>
+                              </td>
+                            </tr>
+                          )
+                        })
                     )}
                   </tbody>
                 </table>
+                {filteredEventsForTablePage.controls(
+                  filteredEventsForTable.length,
+                )}
               </div>
             </div>
           </section>

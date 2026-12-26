@@ -52,6 +52,8 @@ import { ConfirmModal } from '../vibefarsi/ConfirmModal'
 import { LoadingState } from '../vibefarsi/LoadingState'
 import { ModalCloseButton } from '../vibefarsi/ModalCloseButton'
 import { useNotification } from '../vibefarsi/NotificationContext'
+import { useLocalPage } from '../vibefarsi/Pager'
+import { SearchInput } from '../vibefarsi/SearchInput'
 import { ToggleSwitch } from '../vibefarsi/ToggleSwitch'
 import { AdminActionLogView } from './AdminActionLogView'
 import { AdminBillingSettingsView } from './AdminBillingSettingsView'
@@ -154,6 +156,11 @@ export const AdminCoreSettingsView: React.FC<AdminCoreSettingsViewProps> = ({
 
   // System Announcements State
   const [announcements, setAnnouncements] = useState<SystemAnnouncement[]>([])
+  const [noticeQuery, setTableQuery] = useState('')
+  const announcementsMatching = announcements.filter((item) =>
+    item.title.toLowerCase().includes(noticeQuery.trim().toLowerCase()),
+  )
+  const announcementsPage = useLocalPage(noticeQuery)
   const [loadingAnnounce, setLoadingAnnounce] = useState(false)
   const [isAnnounceModalOpen, setIsAnnounceModalOpen] = useState(false)
   const [editingAnnounce, setEditingAnnounce] =
@@ -3220,6 +3227,12 @@ export const AdminCoreSettingsView: React.FC<AdminCoreSettingsViewProps> = ({
             ) : (
               <div className="rounded-surface border border-border/80 overflow-hidden shadow-surface">
                 <div className="overflow-x-auto">
+                  <SearchInput
+                    value={noticeQuery}
+                    onChange={setTableQuery}
+                    placeholder="جستجو در جدول"
+                    debounceMs={300}
+                  />
                   <table className="w-full text-center text-xs">
                     <thead>
                       <tr className="border-b border-border/60 bg-muted/40 text-muted-foreground font-bold select-none">
@@ -3234,116 +3247,122 @@ export const AdminCoreSettingsView: React.FC<AdminCoreSettingsViewProps> = ({
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-border/60">
-                      {announcements.map((a) => (
-                        <tr
-                          key={a.id}
-                          className="hover:bg-muted/20 transition-colors"
-                        >
-                          <td className="p-3 text-center">
-                            {a.image_url ? (
-                              <img
-                                src={a.image_url}
-                                alt=""
-                                className="w-10 h-10 object-cover rounded-control border border-border/60 mx-auto"
-                              />
-                            ) : (
-                              <span className="text-[10px] text-muted-foreground">
-                                بدون عکس
+                      {announcementsPage
+                        .rows(announcementsMatching)
+                        .map((a) => (
+                          <tr
+                            key={a.id}
+                            className="hover:bg-muted/20 transition-colors"
+                          >
+                            <td className="p-3 text-center">
+                              {a.image_url ? (
+                                <img
+                                  src={a.image_url}
+                                  alt=""
+                                  className="w-10 h-10 object-cover rounded-control border border-border/60 mx-auto"
+                                />
+                              ) : (
+                                <span className="text-[10px] text-muted-foreground">
+                                  بدون عکس
+                                </span>
+                              )}
+                            </td>
+                            <td className="p-3 text-center font-bold text-foreground">
+                              <div>{a.title}</div>
+                              <div className="text-[10px] text-muted-foreground font-normal line-clamp-1 max-w-[200px] mx-auto mt-0.5">
+                                {a.content}
+                              </div>
+                            </td>
+                            <td className="p-3 text-center font-latin text-[11px]">
+                              {a.target_pages === 'all'
+                                ? '🌐 تمام صفحات'
+                                : a.target_pages}
+                            </td>
+                            <td className="p-3 text-center">
+                              <span className="px-2 py-0.5 rounded-control text-[10px] font-bold bg-secondary text-secondary-foreground border border-border/40">
+                                {a.display_type === 'bell_only'
+                                  ? 'زنگوله هدر'
+                                  : a.display_type === 'popup_first_load'
+                                    ? 'پاپ‌آپ لود اول'
+                                    : a.display_type === 'banner_top'
+                                      ? 'بنر بالای صفحه'
+                                      : 'زنگوله + پاپ‌آپ'}
                               </span>
-                            )}
-                          </td>
-                          <td className="p-3 text-center font-bold text-foreground">
-                            <div>{a.title}</div>
-                            <div className="text-[10px] text-muted-foreground font-normal line-clamp-1 max-w-[200px] mx-auto mt-0.5">
-                              {a.content}
-                            </div>
-                          </td>
-                          <td className="p-3 text-center font-latin text-[11px]">
-                            {a.target_pages === 'all'
-                              ? '🌐 تمام صفحات'
-                              : a.target_pages}
-                          </td>
-                          <td className="p-3 text-center">
-                            <span className="px-2 py-0.5 rounded-control text-[10px] font-bold bg-secondary text-secondary-foreground border border-border/40">
-                              {a.display_type === 'bell_only'
-                                ? 'زنگوله هدر'
-                                : a.display_type === 'popup_first_load'
-                                  ? 'پاپ‌آپ لود اول'
-                                  : a.display_type === 'banner_top'
-                                    ? 'بنر بالای صفحه'
-                                    : 'زنگوله + پاپ‌آپ'}
-                            </span>
-                          </td>
-                          <td className="p-3 text-center">
-                            <span
-                              className={`px-2 py-0.5 rounded-control text-[10px] font-bold border ${
-                                a.severity === 'discount'
-                                  ? 'bg-rose-500/10 text-rose-500 border-rose-500/20'
+                            </td>
+                            <td className="p-3 text-center">
+                              <span
+                                className={`px-2 py-0.5 rounded-control text-[10px] font-bold border ${
+                                  a.severity === 'discount'
+                                    ? 'bg-rose-500/10 text-rose-500 border-rose-500/20'
+                                    : a.severity === 'warning'
+                                      ? 'bg-amber-500/10 text-amber-500 border-amber-500/20'
+                                      : a.severity === 'success'
+                                        ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20'
+                                        : 'bg-brand/10 text-brand border-brand/20'
+                                }`}
+                              >
+                                {a.severity === 'discount'
+                                  ? '🔥 تخفیف'
                                   : a.severity === 'warning'
-                                    ? 'bg-amber-500/10 text-amber-500 border-amber-500/20'
+                                    ? '⚠️ هشدار'
                                     : a.severity === 'success'
-                                      ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20'
-                                      : 'bg-brand/10 text-brand border-brand/20'
-                              }`}
-                            >
-                              {a.severity === 'discount'
-                                ? '🔥 تخفیف'
-                                : a.severity === 'warning'
-                                  ? '⚠️ هشدار'
-                                  : a.severity === 'success'
-                                    ? '✅ بروزرسانی'
-                                    : '📢 اطلاعیه'}
-                            </span>
-                          </td>
-                          <td className="p-3 text-center">
-                            <ToggleSwitch
-                              checked={a.is_active}
-                              onChange={async (val) => {
-                                setAnnouncements((prev) =>
-                                  prev.map((item) =>
-                                    item.id === a.id
-                                      ? { ...item, is_active: val }
-                                      : item,
-                                  ),
-                                )
-                                await apiService.adminUpdateAnnouncement(a.id, {
-                                  is_active: val,
-                                })
-                              }}
-                              size="sm"
-                            />
-                          </td>
-                          <td className="p-3 text-center text-muted-foreground font-latin text-[11px]">
-                            {a.expires_at
-                              ? new Date(a.expires_at).toLocaleDateString(
-                                  'fa-IR',
-                                )
-                              : 'نامحدود'}
-                          </td>
-                          <td className="p-3 text-center">
-                            <div className="flex items-center justify-center gap-1.5">
-                              <button
-                                type="button"
-                                onClick={() => handleOpenEditAnnounce(a)}
-                                className="p-1.5 rounded-control border border-border/60 bg-secondary hover:bg-muted text-foreground hover:text-brand transition shadow-xs cursor-pointer"
-                                title="ویرایش اعلان"
-                              >
-                                <Edit2 className="w-3.5 h-3.5 text-brand" />
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => setDeleteAnnounceId(a.id)}
-                                className="p-1.5 rounded-control border border-destructive/20 text-destructive hover:bg-destructive/10 transition shadow-xs cursor-pointer"
-                                title="حذف اعلان"
-                              >
-                                <Trash2 className="w-3.5 h-3.5" />
-                              </button>
-                            </div>
-                          </td>
-                        </tr>
-                      ))}
+                                      ? '✅ بروزرسانی'
+                                      : '📢 اطلاعیه'}
+                              </span>
+                            </td>
+                            <td className="p-3 text-center">
+                              <ToggleSwitch
+                                checked={a.is_active}
+                                onChange={async (val) => {
+                                  setAnnouncements((prev) =>
+                                    prev.map((item) =>
+                                      item.id === a.id
+                                        ? { ...item, is_active: val }
+                                        : item,
+                                    ),
+                                  )
+                                  await apiService.adminUpdateAnnouncement(
+                                    a.id,
+                                    {
+                                      is_active: val,
+                                    },
+                                  )
+                                }}
+                                size="sm"
+                              />
+                            </td>
+                            <td className="p-3 text-center text-muted-foreground font-latin text-[11px]">
+                              {a.expires_at
+                                ? new Date(a.expires_at).toLocaleDateString(
+                                    'fa-IR',
+                                  )
+                                : 'نامحدود'}
+                            </td>
+                            <td className="p-3 text-center">
+                              <div className="flex items-center justify-center gap-1.5">
+                                <button
+                                  type="button"
+                                  onClick={() => handleOpenEditAnnounce(a)}
+                                  className="p-1.5 rounded-control border border-border/60 bg-secondary hover:bg-muted text-foreground hover:text-brand transition shadow-xs cursor-pointer"
+                                  title="ویرایش اعلان"
+                                >
+                                  <Edit2 className="w-3.5 h-3.5 text-brand" />
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => setDeleteAnnounceId(a.id)}
+                                  className="p-1.5 rounded-control border border-destructive/20 text-destructive hover:bg-destructive/10 transition shadow-xs cursor-pointer"
+                                  title="حذف اعلان"
+                                >
+                                  <Trash2 className="w-3.5 h-3.5" />
+                                </button>
+                              </div>
+                            </td>
+                          </tr>
+                        ))}
                     </tbody>
                   </table>
+                  {announcementsPage.controls(announcementsMatching.length)}
                 </div>
               </div>
             )}

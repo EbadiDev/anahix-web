@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { toPersianDigits } from '../../utils/formatters'
 
 interface Props {
@@ -46,4 +47,28 @@ export function Pager({ total, size, page, onChange, busy }: Props) {
       </button>
     </nav>
   )
+}
+
+// Only for lists fetched in full. Server-paginated tables use Pager directly.
+export function useLocalPage(...filters: string[]) {
+  const key = JSON.stringify(filters)
+  const [state, setState] = useState({ key, page: 1 })
+  if (state.key !== key) setState({ key, page: 1 })
+  const page = state.key === key ? state.page : 1
+  const size = 12
+  function current(total: number) {
+    return Math.max(1, Math.min(page, Math.ceil(total / size)))
+  }
+  return {
+    rows: <T,>(data: T[]) => pageRows(data, page, size),
+    offset: (total: number) => (current(total) - 1) * size,
+    controls: (total: number) => (
+      <Pager
+        size={size}
+        total={total}
+        page={current(total)}
+        onChange={(value) => setState({ key, page: value })}
+      />
+    ),
+  }
 }

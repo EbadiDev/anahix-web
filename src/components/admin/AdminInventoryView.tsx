@@ -57,6 +57,7 @@ import { ProductCard } from '../ProductCard'
 import { ConfirmModal } from '../vibefarsi/ConfirmModal'
 import { ModalCloseButton } from '../vibefarsi/ModalCloseButton'
 import { useNotification } from '../vibefarsi/NotificationContext'
+import { useLocalPage } from '../vibefarsi/Pager'
 import { SearchInput } from '../vibefarsi/SearchInput'
 import { ToggleSwitch } from '../vibefarsi/ToggleSwitch'
 import { AdminBotExplorerView } from './AdminBotExplorerView'
@@ -230,6 +231,12 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({
   const [catalogSearch, setCatalogSearch] = useState('')
   const [catalogGroupFilter, setCatalogGroupFilter] = useState('all')
   const [catalogCategoryFilter, setCatalogCategoryFilter] = useState('all')
+  const filteredAdminProductsPage = useLocalPage(
+    catalogSearch,
+    catalogGroupFilter,
+    catalogCategoryFilter,
+  )
+  const filteredItemsPage = useLocalPage(searchQuery)
 
   // Product Modal (Create / Edit) state
   const [isProductModalOpen, setIsProductModalOpen] = useState(false)
@@ -1950,276 +1957,290 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-border/60">
-                      {filteredAdminProducts.map((p) => (
-                        <tr key={p.id} className="hover:bg-muted/30 transition">
-                          <td className="p-3.5 text-center">
-                            <div className="flex items-center justify-center gap-3">
-                              <div className="relative w-12 h-12 rounded-control bg-secondary border border-border/60 overflow-hidden shrink-0 flex items-center justify-center">
-                                {p.image_url ? (
-                                  <img
-                                    src={p.image_url}
-                                    alt={p.title_fa}
-                                    className="w-full h-full object-cover"
-                                  />
-                                ) : (
-                                  <Package className="w-6 h-6 text-muted-foreground/50" />
-                                )}
-                                {p.icon_url && (
-                                  <img
-                                    src={p.icon_url}
-                                    alt="آیکون"
-                                    className="absolute bottom-0.5 right-0.5 w-4 h-4 rounded-full bg-card p-0.5 border border-border/60 shadow-xs"
-                                  />
-                                )}
-                              </div>
-                              <div className="text-right min-w-0">
-                                <div className="font-bold text-foreground flex items-center gap-2">
-                                  <span>{p.title_fa}</span>
-                                  {p.group_tag && (
-                                    <span className="text-[10px] px-2 py-0.5 rounded-control bg-brand/10 text-brand font-mono font-latin">
-                                      {p.group_tag}
-                                    </span>
+                      {filteredAdminProductsPage
+                        .rows(filteredAdminProducts)
+                        .map((p) => (
+                          <tr
+                            key={p.id}
+                            className="hover:bg-muted/30 transition"
+                          >
+                            <td className="p-3.5 text-center">
+                              <div className="flex items-center justify-center gap-3">
+                                <div className="relative w-12 h-12 rounded-control bg-secondary border border-border/60 overflow-hidden shrink-0 flex items-center justify-center">
+                                  {p.image_url ? (
+                                    <img
+                                      src={p.image_url}
+                                      alt={p.title_fa}
+                                      className="w-full h-full object-cover"
+                                    />
+                                  ) : (
+                                    <Package className="w-6 h-6 text-muted-foreground/50" />
+                                  )}
+                                  {p.icon_url && (
+                                    <img
+                                      src={p.icon_url}
+                                      alt="آیکون"
+                                      className="absolute bottom-0.5 right-0.5 w-4 h-4 rounded-full bg-card p-0.5 border border-border/60 shadow-xs"
+                                    />
                                   )}
                                 </div>
-                                <div className="text-[11px] text-muted-foreground mt-0.5 flex items-center gap-1.5 font-latin">
-                                  <span>{p.title}</span>
-                                  <span className="text-[10px] text-muted-foreground/70">
-                                    ({p.slug})
-                                  </span>
+                                <div className="text-right min-w-0">
+                                  <div className="font-bold text-foreground flex items-center gap-2">
+                                    <span>{p.title_fa}</span>
+                                    {p.group_tag && (
+                                      <span className="text-[10px] px-2 py-0.5 rounded-control bg-brand/10 text-brand font-mono font-latin">
+                                        {p.group_tag}
+                                      </span>
+                                    )}
+                                  </div>
+                                  <div className="text-[11px] text-muted-foreground mt-0.5 flex items-center gap-1.5 font-latin">
+                                    <span>{p.title}</span>
+                                    <span className="text-[10px] text-muted-foreground/70">
+                                      ({p.slug})
+                                    </span>
+                                  </div>
                                 </div>
                               </div>
-                            </div>
-                          </td>
-                          <td className="p-3.5 text-center">
-                            <div className="flex flex-col gap-1 items-center justify-center">
-                              <span className="px-2 py-0.5 rounded-full text-[10px] font-medium bg-secondary text-secondary-foreground">
-                                {p.category === 'ai_chat'
-                                  ? 'هوش مصنوعی'
-                                  : p.category === 'coding_ai'
-                                    ? 'دستیار کد'
-                                    : p.category === 'personal_upgrade'
-                                      ? 'ارتقای اکانت'
-                                      : p.category === 'vpn'
-                                        ? 'شبکه و VPN'
-                                        : p.category}
-                              </span>
-                              <span
-                                className={`text-[10px] font-semibold flex items-center gap-1 ${
-                                  p.delivery_type === 'instant'
-                                    ? 'text-emerald-500'
-                                    : 'text-amber-500'
-                                }`}
-                              >
-                                {p.delivery_type === 'instant'
-                                  ? '⚡ تحویل آنی خودکار'
-                                  : '👤 دستی اپراتور'}
-                              </span>
-                            </div>
-                          </td>
+                            </td>
+                            <td className="p-3.5 text-center">
+                              <div className="flex flex-col gap-1 items-center justify-center">
+                                <span className="px-2 py-0.5 rounded-full text-[10px] font-medium bg-secondary text-secondary-foreground">
+                                  {p.category === 'ai_chat'
+                                    ? 'هوش مصنوعی'
+                                    : p.category === 'coding_ai'
+                                      ? 'دستیار کد'
+                                      : p.category === 'personal_upgrade'
+                                        ? 'ارتقای اکانت'
+                                        : p.category === 'vpn'
+                                          ? 'شبکه و VPN'
+                                          : p.category}
+                                </span>
+                                <span
+                                  className={`text-[10px] font-semibold flex items-center gap-1 ${
+                                    p.delivery_type === 'instant'
+                                      ? 'text-emerald-500'
+                                      : 'text-amber-500'
+                                  }`}
+                                >
+                                  {p.delivery_type === 'instant'
+                                    ? '⚡ تحویل آنی خودکار'
+                                    : '👤 دستی اپراتور'}
+                                </span>
+                              </div>
+                            </td>
 
-                          {/* Vertical Price, Cost & Profit Stacked Column */}
-                          <td className="p-3.5 text-center font-sans">
-                            <div className="font-bold text-xs text-foreground">
-                              فروش: {formatToman(p.price_toman)} تومان
-                            </div>
-                            {p.base_cost_usd > 0 ? (
-                              (() => {
-                                const costToman = Math.round(
-                                  p.base_cost_usd * pLiveUSDTRate,
-                                )
-                                const profitToman = p.price_toman - costToman
+                            {/* Vertical Price, Cost & Profit Stacked Column */}
+                            <td className="p-3.5 text-center font-sans">
+                              <div className="font-bold text-xs text-foreground">
+                                فروش: {formatToman(p.price_toman)} تومان
+                              </div>
+                              {p.base_cost_usd > 0 ? (
+                                (() => {
+                                  const costToman = Math.round(
+                                    p.base_cost_usd * pLiveUSDTRate,
+                                  )
+                                  const profitToman = p.price_toman - costToman
+                                  return (
+                                    <>
+                                      <div className="text-[10px] text-muted-foreground mt-0.5">
+                                        خرید: {formatToman(costToman)} تومان ($
+                                        {p.base_cost_usd.toFixed(2)})
+                                      </div>
+                                      <div className="text-[10px] font-bold mt-0.5">
+                                        {profitToman >= 0 ? (
+                                          <span className="text-emerald-400">
+                                            سود: +{formatToman(profitToman)}{' '}
+                                            تومان
+                                          </span>
+                                        ) : (
+                                          <span className="text-rose-500">
+                                            ضرر: -
+                                            {formatToman(Math.abs(profitToman))}{' '}
+                                            تومان
+                                          </span>
+                                        )}
+                                      </div>
+                                    </>
+                                  )
+                                })()
+                              ) : (
+                                <div className="text-[10px] text-muted-foreground/70 mt-0.5">
+                                  بدون هزینه ارزی (۱۰۰٪ سود)
+                                </div>
+                              )}
+                            </td>
+
+                            {/* Vertical Stock & Delivery Stacked Column */}
+                            <td className="p-3.5 text-center font-sans">
+                              {(() => {
+                                const isSupplier =
+                                  Boolean(
+                                    p.external_provider &&
+                                      p.external_provider !== 'manual_vault',
+                                  ) ||
+                                  p.delivery_strategy === 'third_party_instant'
+                                const isZeroOrOut =
+                                  p.stock_mode === 'out_of_stock' ||
+                                  (p.stock_mode !== 'always_in_stock' &&
+                                    (p.stock_mode === 'manual'
+                                      ? (p.manual_stock ?? 0) <= 0
+                                      : (p.available_stock ??
+                                          p.manual_stock ??
+                                          0) <= 0))
+
                                 return (
                                   <>
-                                    <div className="text-[10px] text-muted-foreground mt-0.5">
-                                      خرید: {formatToman(costToman)} تومان ($
-                                      {p.base_cost_usd.toFixed(2)})
+                                    <div className="flex items-center justify-center gap-1.5 font-sans">
+                                      <span
+                                        className={`h-2 w-2 rounded-full ${
+                                          isZeroOrOut
+                                            ? 'bg-rose-500'
+                                            : p.stock_mode === 'always_in_stock'
+                                              ? 'bg-emerald-500 animate-pulse'
+                                              : 'bg-emerald-500'
+                                        }`}
+                                      />
+                                      <span className="font-bold text-xs font-sans">
+                                        {p.stock_mode === 'always_in_stock' ? (
+                                          <span className="text-emerald-500">
+                                            همیشه موجود (نامحدود ∞)
+                                          </span>
+                                        ) : isZeroOrOut ? (
+                                          <span className="text-rose-500 font-black">
+                                            ناموجود (موجودی: ۰ عدد)
+                                          </span>
+                                        ) : p.stock_mode === 'manual' ? (
+                                          <span className="text-emerald-500">
+                                            {formatNumber(p.manual_stock || 0)}{' '}
+                                            عدد در انبار دستی
+                                          </span>
+                                        ) : isSupplier ? (
+                                          <span className="text-emerald-500">
+                                            {formatNumber(
+                                              p.available_stock || 0,
+                                            )}{' '}
+                                            عدد موجود در ربات
+                                          </span>
+                                        ) : (
+                                          <span className="text-emerald-500">
+                                            {formatNumber(
+                                              p.available_stock || 0,
+                                            )}{' '}
+                                            کلید آماده در مخزن
+                                          </span>
+                                        )}
+                                      </span>
                                     </div>
-                                    <div className="text-[10px] font-bold mt-0.5">
-                                      {profitToman >= 0 ? (
-                                        <span className="text-emerald-400">
-                                          سود: +{formatToman(profitToman)} تومان
+
+                                    {/* Supplier / Fulfillment Source */}
+                                    <div className="mt-1 flex items-center justify-center gap-1">
+                                      {isSupplier ? (
+                                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-control text-[10px] font-black bg-primary/10 text-primary border border-primary/20">
+                                          <Bot className="w-3 h-3 text-brand" />
+                                          <span>
+                                            {getBotDisplayName(
+                                              p.external_provider,
+                                            )}
+                                          </span>
+                                        </span>
+                                      ) : p.delivery_type === 'instant' ? (
+                                        <span className="text-[10px] text-muted-foreground flex items-center gap-1 font-bold">
+                                          <ShieldCheck className="w-3 h-3 text-emerald-500" />
+                                          <span>انبار محلی</span>
                                         </span>
                                       ) : (
-                                        <span className="text-rose-500">
-                                          ضرر: -
-                                          {formatToman(Math.abs(profitToman))}{' '}
-                                          تومان
+                                        <span className="text-[10px] text-muted-foreground flex items-center gap-1 font-bold">
+                                          <Clock className="w-3 h-3 text-amber-500" />
+                                          <span>دستی اپراتور</span>
+                                        </span>
+                                      )}
+                                    </div>
+
+                                    {/* Customer Display Status */}
+                                    <div className="text-[10px] font-medium text-muted-foreground/80 mt-0.5">
+                                      {isZeroOrOut ? (
+                                        <span className="text-rose-400 font-bold">
+                                          نمایش به خریدار: ناموجود (غیرقابل
+                                          خرید)
+                                        </span>
+                                      ) : (
+                                        <span>
+                                          نمایش به خریدار:{' '}
+                                          {p.stock_display_mode === 'hide'
+                                            ? 'مخفی'
+                                            : p.stock_display_mode ===
+                                                'show_status_only'
+                                              ? 'فقط وضعیت'
+                                              : p.stock_display_mode ===
+                                                  'custom_text'
+                                                ? 'متن دلخواه'
+                                                : 'عدد دقیق'}
                                         </span>
                                       )}
                                     </div>
                                   </>
                                 )
-                              })()
-                            ) : (
-                              <div className="text-[10px] text-muted-foreground/70 mt-0.5">
-                                بدون هزینه ارزی (۱۰۰٪ سود)
+                              })()}
+                            </td>
+
+                            {/* Active Status */}
+                            <td className="p-3.5 text-center">
+                              <button
+                                type="button"
+                                onClick={() => handleToggleProductActive(p)}
+                                className={`px-2.5 py-1 rounded-control text-[10px] font-bold transition flex items-center justify-center gap-1 mx-auto cursor-pointer border ${
+                                  p.is_active
+                                    ? 'bg-emerald-500/10 text-emerald-500 border-emerald-500/30'
+                                    : 'bg-muted text-muted-foreground border-border/60 hover:bg-muted/80'
+                                }`}
+                                title="کلیک برای تغییر وضعیت"
+                              >
+                                <span
+                                  className={`h-1.5 w-1.5 rounded-full ${p.is_active ? 'bg-emerald-500' : 'bg-muted-foreground'}`}
+                                />
+                                <span>
+                                  {p.is_active ? 'فعال در فروشگاه' : 'غیرفعال'}
+                                </span>
+                              </button>
+                            </td>
+
+                            {/* Actions (Unified with Blog / Content style) */}
+                            <td className="p-3.5 text-center">
+                              <div className="flex items-center justify-center gap-1.5">
+                                <a
+                                  href={`/products/${p.slug}`}
+                                  target="_blank"
+                                  rel="noreferrer"
+                                  className="p-1.5 rounded-control border border-border/60 bg-secondary hover:bg-muted text-foreground hover:text-primary transition-colors cursor-pointer shadow-control"
+                                  title="مشاهده در فروشگاه"
+                                >
+                                  <ExternalLink className="w-3.5 h-3.5 text-primary" />
+                                </a>
+                                <button
+                                  type="button"
+                                  onClick={() => openEditProductModal(p)}
+                                  className="p-1.5 rounded-control border border-border/60 bg-secondary hover:bg-muted text-foreground hover:text-brand transition-colors cursor-pointer shadow-control"
+                                  title="ویرایش کامل محصول"
+                                >
+                                  <Edit2 className="w-3.5 h-3.5 text-brand" />
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => openDeleteModal(p)}
+                                  className="p-1.5 rounded-control border border-destructive/20 text-destructive hover:bg-destructive/10 transition-colors cursor-pointer shadow-control"
+                                  title="حذف محصول"
+                                >
+                                  <Trash2 className="w-3.5 h-3.5" />
+                                </button>
                               </div>
-                            )}
-                          </td>
-
-                          {/* Vertical Stock & Delivery Stacked Column */}
-                          <td className="p-3.5 text-center font-sans">
-                            {(() => {
-                              const isSupplier =
-                                Boolean(
-                                  p.external_provider &&
-                                    p.external_provider !== 'manual_vault',
-                                ) ||
-                                p.delivery_strategy === 'third_party_instant'
-                              const isZeroOrOut =
-                                p.stock_mode === 'out_of_stock' ||
-                                (p.stock_mode !== 'always_in_stock' &&
-                                  (p.stock_mode === 'manual'
-                                    ? (p.manual_stock ?? 0) <= 0
-                                    : (p.available_stock ??
-                                        p.manual_stock ??
-                                        0) <= 0))
-
-                              return (
-                                <>
-                                  <div className="flex items-center justify-center gap-1.5 font-sans">
-                                    <span
-                                      className={`h-2 w-2 rounded-full ${
-                                        isZeroOrOut
-                                          ? 'bg-rose-500'
-                                          : p.stock_mode === 'always_in_stock'
-                                            ? 'bg-emerald-500 animate-pulse'
-                                            : 'bg-emerald-500'
-                                      }`}
-                                    />
-                                    <span className="font-bold text-xs font-sans">
-                                      {p.stock_mode === 'always_in_stock' ? (
-                                        <span className="text-emerald-500">
-                                          همیشه موجود (نامحدود ∞)
-                                        </span>
-                                      ) : isZeroOrOut ? (
-                                        <span className="text-rose-500 font-black">
-                                          ناموجود (موجودی: ۰ عدد)
-                                        </span>
-                                      ) : p.stock_mode === 'manual' ? (
-                                        <span className="text-emerald-500">
-                                          {formatNumber(p.manual_stock || 0)}{' '}
-                                          عدد در انبار دستی
-                                        </span>
-                                      ) : isSupplier ? (
-                                        <span className="text-emerald-500">
-                                          {formatNumber(p.available_stock || 0)}{' '}
-                                          عدد موجود در ربات
-                                        </span>
-                                      ) : (
-                                        <span className="text-emerald-500">
-                                          {formatNumber(p.available_stock || 0)}{' '}
-                                          کلید آماده در مخزن
-                                        </span>
-                                      )}
-                                    </span>
-                                  </div>
-
-                                  {/* Supplier / Fulfillment Source */}
-                                  <div className="mt-1 flex items-center justify-center gap-1">
-                                    {isSupplier ? (
-                                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-control text-[10px] font-black bg-primary/10 text-primary border border-primary/20">
-                                        <Bot className="w-3 h-3 text-brand" />
-                                        <span>
-                                          {getBotDisplayName(
-                                            p.external_provider,
-                                          )}
-                                        </span>
-                                      </span>
-                                    ) : p.delivery_type === 'instant' ? (
-                                      <span className="text-[10px] text-muted-foreground flex items-center gap-1 font-bold">
-                                        <ShieldCheck className="w-3 h-3 text-emerald-500" />
-                                        <span>انبار محلی</span>
-                                      </span>
-                                    ) : (
-                                      <span className="text-[10px] text-muted-foreground flex items-center gap-1 font-bold">
-                                        <Clock className="w-3 h-3 text-amber-500" />
-                                        <span>دستی اپراتور</span>
-                                      </span>
-                                    )}
-                                  </div>
-
-                                  {/* Customer Display Status */}
-                                  <div className="text-[10px] font-medium text-muted-foreground/80 mt-0.5">
-                                    {isZeroOrOut ? (
-                                      <span className="text-rose-400 font-bold">
-                                        نمایش به خریدار: ناموجود (غیرقابل خرید)
-                                      </span>
-                                    ) : (
-                                      <span>
-                                        نمایش به خریدار:{' '}
-                                        {p.stock_display_mode === 'hide'
-                                          ? 'مخفی'
-                                          : p.stock_display_mode ===
-                                              'show_status_only'
-                                            ? 'فقط وضعیت'
-                                            : p.stock_display_mode ===
-                                                'custom_text'
-                                              ? 'متن دلخواه'
-                                              : 'عدد دقیق'}
-                                      </span>
-                                    )}
-                                  </div>
-                                </>
-                              )
-                            })()}
-                          </td>
-
-                          {/* Active Status */}
-                          <td className="p-3.5 text-center">
-                            <button
-                              type="button"
-                              onClick={() => handleToggleProductActive(p)}
-                              className={`px-2.5 py-1 rounded-control text-[10px] font-bold transition flex items-center justify-center gap-1 mx-auto cursor-pointer border ${
-                                p.is_active
-                                  ? 'bg-emerald-500/10 text-emerald-500 border-emerald-500/30'
-                                  : 'bg-muted text-muted-foreground border-border/60 hover:bg-muted/80'
-                              }`}
-                              title="کلیک برای تغییر وضعیت"
-                            >
-                              <span
-                                className={`h-1.5 w-1.5 rounded-full ${p.is_active ? 'bg-emerald-500' : 'bg-muted-foreground'}`}
-                              />
-                              <span>
-                                {p.is_active ? 'فعال در فروشگاه' : 'غیرفعال'}
-                              </span>
-                            </button>
-                          </td>
-
-                          {/* Actions (Unified with Blog / Content style) */}
-                          <td className="p-3.5 text-center">
-                            <div className="flex items-center justify-center gap-1.5">
-                              <a
-                                href={`/products/${p.slug}`}
-                                target="_blank"
-                                rel="noreferrer"
-                                className="p-1.5 rounded-control border border-border/60 bg-secondary hover:bg-muted text-foreground hover:text-primary transition-colors cursor-pointer shadow-control"
-                                title="مشاهده در فروشگاه"
-                              >
-                                <ExternalLink className="w-3.5 h-3.5 text-primary" />
-                              </a>
-                              <button
-                                type="button"
-                                onClick={() => openEditProductModal(p)}
-                                className="p-1.5 rounded-control border border-border/60 bg-secondary hover:bg-muted text-foreground hover:text-brand transition-colors cursor-pointer shadow-control"
-                                title="ویرایش کامل محصول"
-                              >
-                                <Edit2 className="w-3.5 h-3.5 text-brand" />
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => openDeleteModal(p)}
-                                className="p-1.5 rounded-control border border-destructive/20 text-destructive hover:bg-destructive/10 transition-colors cursor-pointer shadow-control"
-                                title="حذف محصول"
-                              >
-                                <Trash2 className="w-3.5 h-3.5" />
-                              </button>
-                            </div>
-                          </td>
-                        </tr>
-                      ))}
+                            </td>
+                          </tr>
+                        ))}
                     </tbody>
                   </table>
+                  {filteredAdminProductsPage.controls(
+                    filteredAdminProducts.length,
+                  )}
                 </div>
               )}
             </div>
@@ -2396,7 +2417,7 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-border/60">
-                    {filteredItems.map((it) => (
+                    {filteredItemsPage.rows(filteredItems).map((it) => (
                       <tr
                         key={it.id}
                         className="hover:bg-muted/30 transition-colors"
@@ -2483,6 +2504,7 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({
                     ))}
                   </tbody>
                 </table>
+                {filteredItemsPage.controls(filteredItems.length)}
               </div>
             )}
           </div>

@@ -30,6 +30,7 @@ import { ConfirmModal } from '../vibefarsi/ConfirmModal'
 import { LoadingState } from '../vibefarsi/LoadingState'
 import { ModalCloseButton } from '../vibefarsi/ModalCloseButton'
 import { useNotification } from '../vibefarsi/NotificationContext'
+import { useLocalPage } from '../vibefarsi/Pager'
 import { SearchInput } from '../vibefarsi/SearchInput'
 import { ToggleSwitch } from '../vibefarsi/ToggleSwitch'
 import { AdminHeaderBanner } from './AdminHeaderBanner'
@@ -95,6 +96,13 @@ export const AdminAnnouncementsView: React.FC = () => {
     null,
   )
   const [custSearchQuery, setCustSearchQuery] = useState('')
+  const filteredAnnouncementsPage = useLocalPage(
+    searchQuery,
+    filterStatus,
+    filterDisplayType,
+    filterSeverity,
+  )
+  const filteredCustomerMessagesPage = useLocalPage(custSearchQuery)
 
   const loadCustomerMessages = async () => {
     setLoadingCustMessages(true)
@@ -678,168 +686,179 @@ export const AdminAnnouncementsView: React.FC = () => {
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-border/60">
-                      {filteredAnnouncements.map((a, idx) => (
-                        <tr
-                          key={a.id}
-                          className="hover:bg-muted/20 transition-colors"
-                        >
-                          <td className="p-3 text-center text-muted-foreground font-latin font-bold">
-                            {toPersianDigits(idx + 1)}
-                          </td>
-                          <td className="p-3 text-center">
-                            {a.image_url ? (
-                              <img
-                                src={a.image_url}
-                                alt=""
-                                className="w-10 h-10 object-cover rounded-control border border-border/60 mx-auto shadow-xs"
-                              />
-                            ) : (
-                              <div className="w-10 h-10 rounded-control bg-muted/40 border border-border/60 flex items-center justify-center mx-auto text-muted-foreground/60">
-                                <Megaphone className="w-4 h-4" />
+                      {filteredAnnouncementsPage
+                        .rows(filteredAnnouncements)
+                        .map((a, idx) => (
+                          <tr
+                            key={a.id}
+                            className="hover:bg-muted/20 transition-colors"
+                          >
+                            <td className="p-3 text-center text-muted-foreground font-latin font-bold">
+                              {toPersianDigits(
+                                filteredAnnouncementsPage.offset(
+                                  filteredAnnouncements.length,
+                                ) +
+                                  idx +
+                                  1,
+                              )}
+                            </td>
+                            <td className="p-3 text-center">
+                              {a.image_url ? (
+                                <img
+                                  src={a.image_url}
+                                  alt=""
+                                  className="w-10 h-10 object-cover rounded-control border border-border/60 mx-auto shadow-xs"
+                                />
+                              ) : (
+                                <div className="w-10 h-10 rounded-control bg-muted/40 border border-border/60 flex items-center justify-center mx-auto text-muted-foreground/60">
+                                  <Megaphone className="w-4 h-4" />
+                                </div>
+                              )}
+                            </td>
+                            <td className="p-3 text-right">
+                              <div className="font-black text-foreground text-xs leading-snug">
+                                {a.title}
                               </div>
-                            )}
-                          </td>
-                          <td className="p-3 text-right">
-                            <div className="font-black text-foreground text-xs leading-snug">
-                              {a.title}
-                            </div>
-                            <div className="text-[11px] text-muted-foreground font-normal line-clamp-1 max-w-[320px] mt-0.5 leading-relaxed">
-                              {a.content}
-                            </div>
-                          </td>
-                          <td className="p-3 text-center">
-                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-control text-[11px] font-bold bg-muted/40 text-foreground border border-border/60">
-                              <Globe2 className="w-3 h-3 text-brand" />
-                              <span>
-                                {a.target_pages === 'all'
-                                  ? 'تمام صفحات'
-                                  : a.target_pages}
-                              </span>
-                            </span>
-                          </td>
-                          <td className="p-3 text-center">
-                            <span className="px-2 py-0.5 rounded-control text-[10px] font-bold bg-secondary text-secondary-foreground border border-border/40 font-sans">
-                              {a.display_type === 'bell_only'
-                                ? 'زنگوله هدر'
-                                : a.display_type === 'popup_first_load'
-                                  ? 'پاپ‌آپ لود اول'
-                                  : a.display_type === 'banner_top'
-                                    ? 'بنر بالای صفحه'
-                                    : 'زنگوله + پاپ‌آپ'}
-                            </span>
-                          </td>
-                          <td className="p-3 text-center">
-                            <span
-                              className={`px-2 py-0.5 rounded-control text-[10px] font-bold border font-sans ${
-                                a.severity === 'discount'
-                                  ? 'bg-rose-500/10 text-rose-500 border-rose-500/30'
-                                  : a.severity === 'warning'
-                                    ? 'bg-amber-500/10 text-amber-500 border-amber-500/30'
-                                    : a.severity === 'success'
-                                      ? 'bg-emerald-500/10 text-emerald-500 border-emerald-500/30'
-                                      : 'bg-primary/10 text-primary border-primary/30'
-                              }`}
-                            >
-                              {a.severity === 'discount'
-                                ? '🔥 تخفیف'
-                                : a.severity === 'warning'
-                                  ? '⚠️ هشدار'
-                                  : a.severity === 'success'
-                                    ? '✅ موفق'
-                                    : '📢 اطلاع‌رسانی'}
-                            </span>
-                          </td>
-                          <td className="p-3 text-center text-[11px] text-muted-foreground font-sans">
-                            {expired(a) && (
-                              <span className="text-destructive">منقضی</span>
-                            )}
-                            {a.expires_at ? (
-                              <span className="inline-flex items-center gap-1">
-                                <Calendar className="w-3 h-3 text-muted-foreground" />
+                              <div className="text-[11px] text-muted-foreground font-normal line-clamp-1 max-w-[320px] mt-0.5 leading-relaxed">
+                                {a.content}
+                              </div>
+                            </td>
+                            <td className="p-3 text-center">
+                              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-control text-[11px] font-bold bg-muted/40 text-foreground border border-border/60">
+                                <Globe2 className="w-3 h-3 text-brand" />
                                 <span>
-                                  {toPersianDigits(
-                                    new Date(a.expires_at).toLocaleDateString(
-                                      'fa-IR',
-                                    ),
-                                  )}
+                                  {a.target_pages === 'all'
+                                    ? 'تمام صفحات'
+                                    : a.target_pages}
                                 </span>
                               </span>
-                            ) : (
-                              <span className="text-muted-foreground/60">
-                                نامحدود
+                            </td>
+                            <td className="p-3 text-center">
+                              <span className="px-2 py-0.5 rounded-control text-[10px] font-bold bg-secondary text-secondary-foreground border border-border/40 font-sans">
+                                {a.display_type === 'bell_only'
+                                  ? 'زنگوله هدر'
+                                  : a.display_type === 'popup_first_load'
+                                    ? 'پاپ‌آپ لود اول'
+                                    : a.display_type === 'banner_top'
+                                      ? 'بنر بالای صفحه'
+                                      : 'زنگوله + پاپ‌آپ'}
                               </span>
-                            )}
-                          </td>
-                          <td className="p-3 text-center">
-                            <div className="flex items-center justify-center">
-                              <ToggleSwitch
-                                size="sm"
-                                checked={published(a)}
-                                onChange={() => handleToggleActive(a)}
-                              />
-                            </div>
-                          </td>
-                          <td className="p-3.5 text-center whitespace-nowrap">
-                            <div className="flex items-center justify-center gap-1.5">
-                              <button
-                                type="button"
-                                onClick={() => setPreviewAnnounce(a)}
-                                className="p-1.5 rounded-control border border-border/60 bg-secondary hover:bg-muted text-foreground hover:text-amber-500 transition-colors cursor-pointer shadow-control"
-                                title="پیش‌نمایش زنده در قالب خریدار"
+                            </td>
+                            <td className="p-3 text-center">
+                              <span
+                                className={`px-2 py-0.5 rounded-control text-[10px] font-bold border font-sans ${
+                                  a.severity === 'discount'
+                                    ? 'bg-rose-500/10 text-rose-500 border-rose-500/30'
+                                    : a.severity === 'warning'
+                                      ? 'bg-amber-500/10 text-amber-500 border-amber-500/30'
+                                      : a.severity === 'success'
+                                        ? 'bg-emerald-500/10 text-emerald-500 border-emerald-500/30'
+                                        : 'bg-primary/10 text-primary border-primary/30'
+                                }`}
                               >
-                                <Eye className="w-3.5 h-3.5 text-amber-500" />
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => handleDuplicateAnnounce(a)}
-                                className="p-1.5 rounded-control border border-border/60 bg-secondary hover:bg-muted text-foreground hover:text-emerald-500 transition-colors cursor-pointer shadow-control"
-                                title="کپی و ایجاد نمونه مشابه از این اعلان"
-                              >
-                                <Copy className="w-3.5 h-3.5 text-emerald-500" />
-                              </button>
-                              {a.target_pages && a.target_pages !== 'all' ? (
-                                <a
-                                  href={`/${a.target_pages.replace(/^\//, '')}`}
-                                  target="_blank"
-                                  rel="noreferrer"
-                                  className="p-1.5 rounded-control border border-border/60 bg-secondary hover:bg-muted text-foreground hover:text-primary transition-colors cursor-pointer shadow-control"
-                                  title="مشاهده صفحه هدف"
-                                >
-                                  <ExternalLink className="w-3.5 h-3.5 text-primary" />
-                                </a>
-                              ) : (
-                                <a
-                                  href="/"
-                                  target="_blank"
-                                  rel="noreferrer"
-                                  className="p-1.5 rounded-control border border-border/60 bg-secondary hover:bg-muted text-foreground hover:text-primary transition-colors cursor-pointer shadow-control"
-                                  title="مشاهده در سایت"
-                                >
-                                  <ExternalLink className="w-3.5 h-3.5 text-primary" />
-                                </a>
+                                {a.severity === 'discount'
+                                  ? '🔥 تخفیف'
+                                  : a.severity === 'warning'
+                                    ? '⚠️ هشدار'
+                                    : a.severity === 'success'
+                                      ? '✅ موفق'
+                                      : '📢 اطلاع‌رسانی'}
+                              </span>
+                            </td>
+                            <td className="p-3 text-center text-[11px] text-muted-foreground font-sans">
+                              {expired(a) && (
+                                <span className="text-destructive">منقضی</span>
                               )}
-                              <button
-                                type="button"
-                                onClick={() => handleOpenEditAnnounce(a)}
-                                className="p-1.5 rounded-control border border-border/60 bg-secondary hover:bg-muted text-foreground hover:text-brand transition-colors cursor-pointer shadow-control"
-                                title="ویرایش کامل اعلان"
-                              >
-                                <Edit2 className="w-3.5 h-3.5 text-brand" />
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => setDeleteAnnounceId(a.id)}
-                                className="p-1.5 rounded-control border border-destructive/20 text-destructive hover:bg-destructive/10 transition-colors cursor-pointer shadow-control"
-                                title="حذف اعلان"
-                              >
-                                <Trash2 className="w-3.5 h-3.5" />
-                              </button>
-                            </div>
-                          </td>
-                        </tr>
-                      ))}
+                              {a.expires_at ? (
+                                <span className="inline-flex items-center gap-1">
+                                  <Calendar className="w-3 h-3 text-muted-foreground" />
+                                  <span>
+                                    {toPersianDigits(
+                                      new Date(a.expires_at).toLocaleDateString(
+                                        'fa-IR',
+                                      ),
+                                    )}
+                                  </span>
+                                </span>
+                              ) : (
+                                <span className="text-muted-foreground/60">
+                                  نامحدود
+                                </span>
+                              )}
+                            </td>
+                            <td className="p-3 text-center">
+                              <div className="flex items-center justify-center">
+                                <ToggleSwitch
+                                  size="sm"
+                                  checked={published(a)}
+                                  onChange={() => handleToggleActive(a)}
+                                />
+                              </div>
+                            </td>
+                            <td className="p-3.5 text-center whitespace-nowrap">
+                              <div className="flex items-center justify-center gap-1.5">
+                                <button
+                                  type="button"
+                                  onClick={() => setPreviewAnnounce(a)}
+                                  className="p-1.5 rounded-control border border-border/60 bg-secondary hover:bg-muted text-foreground hover:text-amber-500 transition-colors cursor-pointer shadow-control"
+                                  title="پیش‌نمایش زنده در قالب خریدار"
+                                >
+                                  <Eye className="w-3.5 h-3.5 text-amber-500" />
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => handleDuplicateAnnounce(a)}
+                                  className="p-1.5 rounded-control border border-border/60 bg-secondary hover:bg-muted text-foreground hover:text-emerald-500 transition-colors cursor-pointer shadow-control"
+                                  title="کپی و ایجاد نمونه مشابه از این اعلان"
+                                >
+                                  <Copy className="w-3.5 h-3.5 text-emerald-500" />
+                                </button>
+                                {a.target_pages && a.target_pages !== 'all' ? (
+                                  <a
+                                    href={`/${a.target_pages.replace(/^\//, '')}`}
+                                    target="_blank"
+                                    rel="noreferrer"
+                                    className="p-1.5 rounded-control border border-border/60 bg-secondary hover:bg-muted text-foreground hover:text-primary transition-colors cursor-pointer shadow-control"
+                                    title="مشاهده صفحه هدف"
+                                  >
+                                    <ExternalLink className="w-3.5 h-3.5 text-primary" />
+                                  </a>
+                                ) : (
+                                  <a
+                                    href="/"
+                                    target="_blank"
+                                    rel="noreferrer"
+                                    className="p-1.5 rounded-control border border-border/60 bg-secondary hover:bg-muted text-foreground hover:text-primary transition-colors cursor-pointer shadow-control"
+                                    title="مشاهده در سایت"
+                                  >
+                                    <ExternalLink className="w-3.5 h-3.5 text-primary" />
+                                  </a>
+                                )}
+                                <button
+                                  type="button"
+                                  onClick={() => handleOpenEditAnnounce(a)}
+                                  className="p-1.5 rounded-control border border-border/60 bg-secondary hover:bg-muted text-foreground hover:text-brand transition-colors cursor-pointer shadow-control"
+                                  title="ویرایش کامل اعلان"
+                                >
+                                  <Edit2 className="w-3.5 h-3.5 text-brand" />
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => setDeleteAnnounceId(a.id)}
+                                  className="p-1.5 rounded-control border border-destructive/20 text-destructive hover:bg-destructive/10 transition-colors cursor-pointer shadow-control"
+                                  title="حذف اعلان"
+                                >
+                                  <Trash2 className="w-3.5 h-3.5" />
+                                </button>
+                              </div>
+                            </td>
+                          </tr>
+                        ))}
                     </tbody>
                   </table>
+                  {filteredAnnouncementsPage.controls(
+                    filteredAnnouncements.length,
+                  )}
                 </div>
               </div>
             )}
@@ -969,106 +988,117 @@ export const AdminAnnouncementsView: React.FC = () => {
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-border/60">
-                      {filteredCustomerMessages.map((msg, idx) => (
-                        <tr
-                          key={msg.id}
-                          className="hover:bg-muted/20 transition-colors"
-                        >
-                          <td className="p-3 text-center text-muted-foreground font-latin font-bold">
-                            {toPersianDigits(idx + 1)}
-                          </td>
-                          <td className="p-3 text-right">
-                            {msg.customer_phone ? (
-                              <div>
-                                <span className="font-bold text-foreground block font-latin">
-                                  {msg.customer_phone}
-                                </span>
-                                {msg.customer_name && (
-                                  <span className="text-[10px] text-muted-foreground block mt-0.5">
-                                    {msg.customer_name}
+                      {filteredCustomerMessagesPage
+                        .rows(filteredCustomerMessages)
+                        .map((msg, idx) => (
+                          <tr
+                            key={msg.id}
+                            className="hover:bg-muted/20 transition-colors"
+                          >
+                            <td className="p-3 text-center text-muted-foreground font-latin font-bold">
+                              {toPersianDigits(
+                                filteredCustomerMessagesPage.offset(
+                                  filteredCustomerMessages.length,
+                                ) +
+                                  idx +
+                                  1,
+                              )}
+                            </td>
+                            <td className="p-3 text-right">
+                              {msg.customer_phone ? (
+                                <div>
+                                  <span className="font-bold text-foreground block font-latin">
+                                    {msg.customer_phone}
                                   </span>
-                                )}
+                                  {msg.customer_name && (
+                                    <span className="text-[10px] text-muted-foreground block mt-0.5">
+                                      {msg.customer_name}
+                                    </span>
+                                  )}
+                                </div>
+                              ) : (
+                                <span className="px-2 py-0.5 rounded-control bg-emerald-500/10 text-emerald-500 border border-emerald-500/30 text-[10px] font-bold">
+                                  همگانی (تمام کاربران)
+                                </span>
+                              )}
+                            </td>
+                            <td className="p-3 text-right">
+                              <div className="font-black text-foreground text-xs leading-snug">
+                                {msg.title}
                               </div>
-                            ) : (
-                              <span className="px-2 py-0.5 rounded-control bg-emerald-500/10 text-emerald-500 border border-emerald-500/30 text-[10px] font-bold">
-                                همگانی (تمام کاربران)
-                              </span>
-                            )}
-                          </td>
-                          <td className="p-3 text-right">
-                            <div className="font-black text-foreground text-xs leading-snug">
-                              {msg.title}
-                            </div>
-                            <div className="text-[11px] text-muted-foreground font-normal line-clamp-1 max-w-[300px] mt-0.5 leading-relaxed">
-                              {msg.message}
-                            </div>
-                          </td>
-                          <td className="p-3 text-center">
-                            <span
-                              className={`px-2 py-0.5 rounded-control text-[10px] font-bold border font-sans ${
-                                msg.type === 'security'
-                                  ? 'bg-rose-500/10 text-rose-500 border-rose-500/30'
-                                  : msg.type === 'loyalty'
-                                    ? 'bg-amber-500/10 text-amber-500 border-amber-500/30'
-                                    : msg.type === 'order'
-                                      ? 'bg-primary/10 text-primary border-primary/30'
-                                      : 'bg-secondary text-secondary-foreground border-border/40'
-                              }`}
-                            >
-                              {msg.type === 'security'
-                                ? '🛡️ امنیت'
-                                : msg.type === 'loyalty'
-                                  ? '✨ وفاداری'
-                                  : msg.type === 'order'
-                                    ? '📦 سفارش'
-                                    : '🔔 سیستمی'}
-                            </span>
-                          </td>
-                          <td className="p-3 text-center text-[11px] font-latin font-mono text-muted-foreground">
-                            {msg.link ? (
-                              <span className="text-brand truncate max-w-[120px] inline-block">
-                                {msg.link}
-                              </span>
-                            ) : (
-                              '-'
-                            )}
-                          </td>
-                          <td className="p-3 text-center">
-                            <span
-                              className={`px-2 py-0.5 rounded-control text-[10px] font-bold border font-sans ${
-                                msg.is_read
-                                  ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30'
-                                  : 'bg-amber-500/10 text-amber-500 border-amber-500/30'
-                              }`}
-                            >
-                              {msg.is_read ? 'خوانده شده ✓' : 'خوانده نشده'}
-                            </span>
-                          </td>
-                          <td className="p-3 text-center text-[11px] text-muted-foreground font-sans">
-                            {msg.created_at
-                              ? toPersianDigits(
-                                  new Date(msg.created_at).toLocaleDateString(
-                                    'fa-IR',
-                                  ),
-                                )
-                              : '-'}
-                          </td>
-                          <td className="p-3.5 text-center whitespace-nowrap">
-                            <div className="flex items-center justify-center">
-                              <button
-                                type="button"
-                                onClick={() => setDeleteCustMessageId(msg.id)}
-                                className="p-1.5 rounded-control border border-destructive/20 text-destructive hover:bg-destructive/10 transition-colors cursor-pointer shadow-control"
-                                title="حذف پیام کاربر"
+                              <div className="text-[11px] text-muted-foreground font-normal line-clamp-1 max-w-[300px] mt-0.5 leading-relaxed">
+                                {msg.message}
+                              </div>
+                            </td>
+                            <td className="p-3 text-center">
+                              <span
+                                className={`px-2 py-0.5 rounded-control text-[10px] font-bold border font-sans ${
+                                  msg.type === 'security'
+                                    ? 'bg-rose-500/10 text-rose-500 border-rose-500/30'
+                                    : msg.type === 'loyalty'
+                                      ? 'bg-amber-500/10 text-amber-500 border-amber-500/30'
+                                      : msg.type === 'order'
+                                        ? 'bg-primary/10 text-primary border-primary/30'
+                                        : 'bg-secondary text-secondary-foreground border-border/40'
+                                }`}
                               >
-                                <Trash2 className="w-3.5 h-3.5" />
-                              </button>
-                            </div>
-                          </td>
-                        </tr>
-                      ))}
+                                {msg.type === 'security'
+                                  ? '🛡️ امنیت'
+                                  : msg.type === 'loyalty'
+                                    ? '✨ وفاداری'
+                                    : msg.type === 'order'
+                                      ? '📦 سفارش'
+                                      : '🔔 سیستمی'}
+                              </span>
+                            </td>
+                            <td className="p-3 text-center text-[11px] font-latin font-mono text-muted-foreground">
+                              {msg.link ? (
+                                <span className="text-brand truncate max-w-[120px] inline-block">
+                                  {msg.link}
+                                </span>
+                              ) : (
+                                '-'
+                              )}
+                            </td>
+                            <td className="p-3 text-center">
+                              <span
+                                className={`px-2 py-0.5 rounded-control text-[10px] font-bold border font-sans ${
+                                  msg.is_read
+                                    ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30'
+                                    : 'bg-amber-500/10 text-amber-500 border-amber-500/30'
+                                }`}
+                              >
+                                {msg.is_read ? 'خوانده شده ✓' : 'خوانده نشده'}
+                              </span>
+                            </td>
+                            <td className="p-3 text-center text-[11px] text-muted-foreground font-sans">
+                              {msg.created_at
+                                ? toPersianDigits(
+                                    new Date(msg.created_at).toLocaleDateString(
+                                      'fa-IR',
+                                    ),
+                                  )
+                                : '-'}
+                            </td>
+                            <td className="p-3.5 text-center whitespace-nowrap">
+                              <div className="flex items-center justify-center">
+                                <button
+                                  type="button"
+                                  onClick={() => setDeleteCustMessageId(msg.id)}
+                                  className="p-1.5 rounded-control border border-destructive/20 text-destructive hover:bg-destructive/10 transition-colors cursor-pointer shadow-control"
+                                  title="حذف پیام کاربر"
+                                >
+                                  <Trash2 className="w-3.5 h-3.5" />
+                                </button>
+                              </div>
+                            </td>
+                          </tr>
+                        ))}
                     </tbody>
                   </table>
+                  {filteredCustomerMessagesPage.controls(
+                    filteredCustomerMessages.length,
+                  )}
                 </div>
               </div>
             )}

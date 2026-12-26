@@ -19,6 +19,8 @@ import type { BotProviderSetting, InstantDeliverySettings } from '../../types'
 import { formatToman } from '../../utils/formatters'
 import { ModalCloseButton } from '../vibefarsi/ModalCloseButton'
 import { useNotification } from '../vibefarsi/NotificationContext'
+import { useLocalPage } from '../vibefarsi/Pager'
+import { SearchInput } from '../vibefarsi/SearchInput'
 import { ToggleSwitch } from '../vibefarsi/ToggleSwitch'
 
 const BOT_DOCS_GUIDE: Record<
@@ -175,6 +177,13 @@ export const AdminBotSettingsView: React.FC = () => {
   const [isAddModalOpen, setIsAddModalOpen] = useState(false)
   const [supplierAlerts, setSupplierAlerts] = useState<any[]>([])
   const [supplierProducts, setSupplierProducts] = useState<any[]>([])
+  const [supplierSearch, setTableQuery] = useState('')
+  const supplierProductsMatching = supplierProducts.filter((item) =>
+    `${String(item.name)} ${String(item.external_id)}`
+      .toLowerCase()
+      .includes(supplierSearch.trim().toLowerCase()),
+  )
+  const supplierProductsPage = useLocalPage(supplierSearch)
   const [pricingRules, setPricingRules] = useState<any[]>([])
   const [selectedSourceProducts, setSelectedSourceProducts] = useState('aisubs')
   const [syncingAll, setSyncingAll] = useState(false)
@@ -951,6 +960,12 @@ export const AdminBotSettingsView: React.FC = () => {
 
         {supplierProducts.length > 0 && (
           <div className="overflow-x-auto max-h-72 overflow-y-auto border border-border/60 rounded-control">
+            <SearchInput
+              value={supplierSearch}
+              onChange={setTableQuery}
+              placeholder="جستجو در جدول"
+              debounceMs={300}
+            />
             <table className="w-full text-[11px] text-right">
               <thead className="bg-muted/30 text-muted-foreground sticky top-0">
                 <tr>
@@ -966,31 +981,34 @@ export const AdminBotSettingsView: React.FC = () => {
                 </tr>
               </thead>
               <tbody>
-                {supplierProducts.slice(0, 200).map((sp) => (
-                  <tr key={sp.id} className="border-t border-border/40">
-                    <td className="p-2 font-bold">{sp.name}</td>
-                    <td className="p-2 font-mono font-latin" dir="ltr">
-                      {sp.external_id}
-                    </td>
-                    <td className="p-2">{sp.delivery_kind || '-'}</td>
-                    <td className="p-2">{sp.warranty || '-'}</td>
-                    <td className="p-2 font-mono font-latin">{sp.stock}</td>
-                    <td className="p-2 font-mono font-latin">
-                      {sp.shop_stock}
-                    </td>
-                    <td className="p-2 font-mono font-latin">
-                      ${(sp.cost_usd || 0).toFixed(2)}
-                    </td>
-                    <td className="p-2 font-mono font-latin">
-                      {formatToman(sp.price_toman || 0)}
-                    </td>
-                    <td className="p-2">
-                      {sp.is_active ? '🟢 فعال' : '⚪ غیرفعال'}
-                    </td>
-                  </tr>
-                ))}
+                {supplierProductsPage
+                  .rows(supplierProductsMatching)
+                  .map((sp) => (
+                    <tr key={sp.id} className="border-t border-border/40">
+                      <td className="p-2 font-bold">{sp.name}</td>
+                      <td className="p-2 font-mono font-latin" dir="ltr">
+                        {sp.external_id}
+                      </td>
+                      <td className="p-2">{sp.delivery_kind || '-'}</td>
+                      <td className="p-2">{sp.warranty || '-'}</td>
+                      <td className="p-2 font-mono font-latin">{sp.stock}</td>
+                      <td className="p-2 font-mono font-latin">
+                        {sp.shop_stock}
+                      </td>
+                      <td className="p-2 font-mono font-latin">
+                        ${(sp.cost_usd || 0).toFixed(2)}
+                      </td>
+                      <td className="p-2 font-mono font-latin">
+                        {formatToman(sp.price_toman || 0)}
+                      </td>
+                      <td className="p-2">
+                        {sp.is_active ? '🟢 فعال' : '⚪ غیرفعال'}
+                      </td>
+                    </tr>
+                  ))}
               </tbody>
             </table>
+            {supplierProductsPage.controls(supplierProductsMatching.length)}
           </div>
         )}
       </div>

@@ -24,6 +24,7 @@ import { ConfirmModal } from '../vibefarsi/ConfirmModal'
 import { LoadingState } from '../vibefarsi/LoadingState'
 import { ModalCloseButton } from '../vibefarsi/ModalCloseButton'
 import { useNotification } from '../vibefarsi/NotificationContext'
+import { useLocalPage } from '../vibefarsi/Pager'
 import { SearchInput } from '../vibefarsi/SearchInput'
 import { ToggleSwitch } from '../vibefarsi/ToggleSwitch'
 import { AdminHeaderBanner } from './AdminHeaderBanner'
@@ -41,6 +42,11 @@ export const AdminCouponsView: React.FC = () => {
   >('all')
   const [typeFilter, setTypeFilter] = useState<'all' | 'percentage' | 'fixed'>(
     'all',
+  )
+  const filteredCouponsPage = useLocalPage(
+    searchQuery,
+    statusFilter,
+    typeFilter,
   )
 
   // Create / Edit Modal State
@@ -625,7 +631,7 @@ export const AdminCouponsView: React.FC = () => {
                   </td>
                 </tr>
               ) : (
-                filteredCoupons.map((c) => {
+                filteredCouponsPage.rows(filteredCoupons).map((c) => {
                   const isExpired =
                     c.expires_at && new Date(c.expires_at) < new Date()
                   const usagePercent =
@@ -824,6 +830,7 @@ export const AdminCouponsView: React.FC = () => {
               )}
             </tbody>
           </table>
+          {filteredCouponsPage.controls(filteredCoupons.length)}
         </div>
       </div>
 
