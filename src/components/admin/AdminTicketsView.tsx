@@ -49,6 +49,7 @@ import { Button } from '../ui/button'
 import { ConfirmModal } from '../vibefarsi/ConfirmModal'
 import { ModalCloseButton } from '../vibefarsi/ModalCloseButton'
 import { useNotification } from '../vibefarsi/NotificationContext'
+import { Pager } from '../vibefarsi/Pager'
 import { SearchInput } from '../vibefarsi/SearchInput'
 
 import { AdminCannedRepliesView } from './AdminCannedRepliesView'
@@ -506,30 +507,16 @@ export const AdminTicketsView: React.FC<AdminTicketsViewProps> = ({
           </div>
         </div>
       </div>
-      {total > pageSize && !errorMsg && (
-        <div className="flex items-center justify-between gap-2 text-xs">
-          <button
-            type="button"
-            className="rounded-control border p-3 disabled:opacity-50"
-            disabled={loading || page === 1}
-            onClick={() => setPage(page - 1)}
-          >
-            قبلی
-          </button>
-          <span>
-            صفحه {toPersianDigits(page)} از{' '}
-            {toPersianDigits(Math.ceil(total / pageSize))}
-          </span>
-          <button
-            type="button"
-            disabled={loading || page * pageSize >= total}
-            className="rounded-control border p-3 disabled:opacity-50"
-            onClick={() => setPage(page + 1)}
-          >
-            بعدی
-          </button>
-        </div>
+      {!errorMsg && (
+        <Pager
+          total={total}
+          size={pageSize}
+          page={page}
+          onChange={setPage}
+          busy={loading}
+        />
       )}
+
       {/* 4. Tickets Table & Listing */}
       {loading ? (
         <div className="p-16 rounded-surface border border-border/80 bg-card text-center space-y-3 shadow-surface">

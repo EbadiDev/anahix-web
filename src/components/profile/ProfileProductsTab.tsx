@@ -5,8 +5,9 @@ import { createPortal } from 'react-dom'
 import { Link } from 'react-router-dom'
 import { useDialogFocus } from '../../lib/useDialogFocus'
 import type { Order } from '../../types'
-import { formatToman, toPersianDigits } from '../../utils/formatters'
+import { formatToman } from '../../utils/formatters'
 import { useNotification } from '../vibefarsi/NotificationContext'
+import { Pager, pageRows } from '../vibefarsi/Pager'
 import { SearchInput } from '../vibefarsi/SearchInput'
 import { ExpiryField, useExpiry } from './Expiry'
 import { DeliveryHelp, Secret } from './OrderTools'
@@ -26,7 +27,7 @@ export const ProfileProductsTab: React.FC<ProfileProductsTabProps> = ({
   const detailRef = useDialogFocus(!!selectedProduct)
   const [copiedKey, setCopiedKey] = useState('')
   const [searchQuery, setSearchQuery] = useState('')
-  const [visibleCount, setVisibleCount] = useState<number>(6)
+  const [recordPage, setRecordPage] = useState(1)
 
   // Filter completed and digital product orders
   const digitalProducts = useMemo(() => {
@@ -81,7 +82,7 @@ export const ProfileProductsTab: React.FC<ProfileProductsTabProps> = ({
               ariaLabel="جستجو در اشتراک‌ها..."
               onChange={(q) => {
                 setSearchQuery(q)
-                setVisibleCount(6)
+                setRecordPage(1)
               }}
             />
           </div>
@@ -122,7 +123,7 @@ export const ProfileProductsTab: React.FC<ProfileProductsTabProps> = ({
       ) : (
         <div className="space-y-4">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {filteredProducts.slice(0, visibleCount).map((order) => {
+            {pageRows(filteredProducts, recordPage, 6).map((order) => {
               const slug =
                 order.product_slug || order.delivered_items?.[0]?.product_slug
 
@@ -208,24 +209,12 @@ export const ProfileProductsTab: React.FC<ProfileProductsTabProps> = ({
           </div>
 
           {/* Load More Products Button */}
-          {visibleCount < filteredProducts.length && (
-            <div className="pt-2 text-center">
-              <button
-                type="button"
-                onClick={() => setVisibleCount((prev) => prev + 6)}
-                className="h-10 px-5 rounded-control border border-border/60 bg-card hover:bg-muted text-foreground font-black text-xs duration-motion ease-motion active:scale-[0.98] shadow-control cursor-pointer inline-flex items-center gap-2"
-              >
-                <span>بارگذاری اشتراک‌های بیشتر</span>
-                <span className="text-[11px] text-muted-foreground font-latin">
-                  (نمایش{' '}
-                  {toPersianDigits(
-                    Math.min(visibleCount, filteredProducts.length),
-                  )}{' '}
-                  از {toPersianDigits(filteredProducts.length)})
-                </span>
-              </button>
-            </div>
-          )}
+          <Pager
+            total={filteredProducts.length}
+            size={6}
+            page={recordPage}
+            onChange={setRecordPage}
+          />
         </div>
       )}
 

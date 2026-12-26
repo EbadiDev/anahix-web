@@ -1,4 +1,5 @@
 @import "./styles/components/catalog.css";
+@import "./styles/components/records.css";
 @import "./styles/components/plan-comparison.css";
 @import "./styles/themes/graphite.css";
 @import "./styles/tokens/border.css";

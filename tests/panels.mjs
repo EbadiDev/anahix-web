@@ -83,16 +83,18 @@ await page.route('**/*', (route) => {
       },
     })
   if (url.pathname.startsWith('/api/v1/tickets')) {
-    const items = ['first', 'second', 'closed'].map((id) => ({
-      id,
-      ticket_number: id,
-      subject: `سؤال ${id}`,
-      status: id === 'closed' ? 'closed' : 'awaiting_admin',
-      department: 'general',
-      priority: 'medium',
-      created_at: '2026-01-01T12:00:00Z',
-      messages_count: 0,
-    }))
+    const items = ['first', 'second', 'closed', 'four', 'five', 'six'].map(
+      (id) => ({
+        id,
+        ticket_number: id,
+        subject: `سؤال ${id}`,
+        status: id === 'closed' ? 'closed' : 'awaiting_admin',
+        department: 'general',
+        priority: 'medium',
+        created_at: '2026-01-01T12:00:00Z',
+        messages_count: 0,
+      }),
+    )
     return route.fulfill({
       json: {
         code: 200,
@@ -128,16 +130,14 @@ await page.route('**/*', (route) => {
     return route.fulfill({
       json: {
         code: 200,
-        data: [
-          {
-            id: 'x',
-            transaction_number: 'A',
-            type: 'PURCHASE_PRODUCT',
-            status: 'SUCCESS',
-            amount_toman: -32000,
-            created_at: '2026-12-21T12:00:00Z',
-          },
-        ],
+        data: Array.from({ length: 7 }, (_, i) => ({
+          id: String(i),
+          transaction_number: `A${i}`,
+          type: 'PURCHASE_PRODUCT',
+          status: 'SUCCESS',
+          amount_toman: -32000,
+          created_at: '2026-12-21T12:00:00Z',
+        })),
       },
     })
   const data = url.pathname.endsWith('/auth/my-reviews')
@@ -549,6 +549,17 @@ try {
           await tabs.selectOption('products')
           await page.getByText(/پایان اشتراک امروز/).click()
           await page.getByText('حذف تاریخ', { exact: true }).click()
+        }
+        if (id === 'support' || id === 'wallet') {
+          const table = page.locator('.account-records')
+          const pager = page.getByRole('navigation', { name: 'صفحه‌بندی نتایج' })
+          await pager.getByText('بعدی', { exact: true }).click()
+          assert.equal(await table.locator('tbody tr').count(), 1)
+          await pager.getByText('قبلی', { exact: true }).click()
+          assert.equal(
+            await table.locator('tbody tr').count(),
+            id === 'wallet' ? 6 : 5,
+          )
         }
         if (id === 'wallet')
           await page.getByText('خریدهای موفق ماهانه').waitFor()

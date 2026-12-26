@@ -43,6 +43,7 @@ import { ConfirmModal } from '../vibefarsi/ConfirmModal'
 import { LoadingState } from '../vibefarsi/LoadingState'
 import { ModalCloseButton } from '../vibefarsi/ModalCloseButton'
 import { useNotification } from '../vibefarsi/NotificationContext'
+import { Pager, pageRows } from '../vibefarsi/Pager'
 import { SearchInput } from '../vibefarsi/SearchInput'
 
 interface ProfileSupportTabProps {
@@ -160,7 +161,7 @@ export const ProfileSupportTab: React.FC<ProfileSupportTabProps> = ({
   const [ratedSuccess, setRatedSuccess] = useState(false)
 
   // Chunked pagination / Load more state
-  const [visibleTicketsCount, setVisibleTicketsCount] = useState<number>(5)
+  const [recordPage, setRecordPage] = useState(1)
 
   const messagesEndRef = useRef<HTMLDivElement | null>(null)
   const replyFileInputRef = useRef<HTMLInputElement | null>(null)
@@ -415,7 +416,7 @@ export const ProfileSupportTab: React.FC<ProfileSupportTabProps> = ({
           }
           onChange={(key) => {
             setStatusFilter(key)
-            setVisibleTicketsCount(5)
+            setRecordPage(1)
           }}
         />
         <div>
@@ -428,7 +429,7 @@ export const ProfileSupportTab: React.FC<ProfileSupportTabProps> = ({
                 ariaLabel="جستجو در شناسه یا موضوع تیکت..."
                 onChange={(q) => {
                   setSearchQuery(q)
-                  setVisibleTicketsCount(5)
+                  setRecordPage(1)
                 }}
               />
             </div>
@@ -490,7 +491,7 @@ export const ProfileSupportTab: React.FC<ProfileSupportTabProps> = ({
               onClick={() => {
                 setSearchQuery('')
                 setStatusFilter('all')
-                setVisibleTicketsCount(5)
+                setRecordPage(1)
               }}
             >
               حذف فیلترها
@@ -504,123 +505,119 @@ export const ProfileSupportTab: React.FC<ProfileSupportTabProps> = ({
         </div>
       ) : (
         <div className="space-y-3">
-          {filteredTickets.slice(0, visibleTicketsCount).map((ticket) => (
-            <div
-              key={ticket.id}
-              className="relative p-4 rounded-surface border border-border bg-card text-card-foreground shadow-surface hover:border-brand/50 transition-colors flex flex-col md:flex-row items-start md:items-center justify-between gap-4 group [overflow-wrap:anywhere]"
-            >
-              <div className="flex items-start gap-3.5 flex-1 min-w-0">
-                <div className="w-11 h-11 rounded-control bg-secondary text-secondary-foreground border border-border/60 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform shadow-control">
-                  <MessageSquare className="w-5 h-5 text-brand" />
-                </div>
+          <table className="account-records" aria-label="تیکت‌های پشتیبانی">
+            <thead>
+              <tr>
+                <th scope="col">موضوع و آخرین فعالیت</th>
+                <th scope="col">وضعیت و گفتگو</th>
+              </tr>
+            </thead>
+            <tbody>
+              {pageRows(filteredTickets, recordPage, 5).map((ticket) => (
+                <tr key={ticket.id} className="group">
+                  <td>
+                    <div className="flex items-start gap-3.5 flex-1 min-w-0">
+                      <div className="w-11 h-11 rounded-control bg-secondary text-secondary-foreground border border-border/60 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform shadow-control">
+                        <MessageSquare className="w-5 h-5 text-brand" />
+                      </div>
 
-                <div className="space-y-1 min-w-0 flex-1">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <h4 className="text-xs sm:text-sm font-bold text-foreground group-hover:text-foreground/80 transition-colors">
-                      {ticket.subject}
-                    </h4>
-                    <span className="text-[11px] font-mono font-bold text-brand bg-brand/10 border border-brand/20 px-2 py-0.5 rounded-control shrink-0">
-                      #{ticket.ticket_number}
-                    </span>
-                  </div>
+                      <div className="space-y-1 min-w-0 flex-1">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <h4 className="text-xs sm:text-sm font-bold text-foreground group-hover:text-foreground/80 transition-colors">
+                            {ticket.subject}
+                          </h4>
+                          <span className="text-[11px] font-mono font-bold text-brand bg-brand/10 border border-brand/20 px-2 py-0.5 rounded-control shrink-0">
+                            #{ticket.ticket_number}
+                          </span>
+                        </div>
 
-                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-muted-foreground">
-                    <span className="font-medium text-foreground">
-                      بخش: {getDepartmentLabel(ticket.department)}
-                    </span>
-                    {ticket.related_order_no && (
-                      <>
-                        <span>•</span>
-                        <span className="text-brand font-mono font-bold">
-                          سفارش #{ticket.related_order_no}
-                        </span>
-                      </>
-                    )}
-                    <span>•</span>
-                    <span className="flex items-center gap-1 font-mono font-latin">
-                      <Clock className="w-3 h-3 text-brand" />
-                      آخرین پاسخ:{' '}
-                      {formatPersianDate(
-                        ticket.last_reply_at || ticket.created_at,
-                      )}
-                    </span>
-                    {ticket.satisfaction_rating ? (
-                      <>
-                        <span>•</span>
-                        <span className="inline-flex items-center gap-0.5 text-brand font-bold font-latin">
-                          <Star className="w-3 h-3 fill-brand text-brand" />
-                          {toPersianDigits(ticket.satisfaction_rating)}/۵
-                        </span>
-                      </>
-                    ) : null}
-                  </div>
+                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-muted-foreground">
+                          <span className="font-medium text-foreground">
+                            بخش: {getDepartmentLabel(ticket.department)}
+                          </span>
+                          {ticket.related_order_no && (
+                            <>
+                              <span>•</span>
+                              <span className="text-brand font-mono font-bold">
+                                سفارش #{ticket.related_order_no}
+                              </span>
+                            </>
+                          )}
+                          <span>•</span>
+                          <span className="flex items-center gap-1 font-mono font-latin">
+                            <Clock className="w-3 h-3 text-brand" />
+                            آخرین پاسخ:{' '}
+                            {formatPersianDate(
+                              ticket.last_reply_at || ticket.created_at,
+                            )}
+                          </span>
+                          {ticket.satisfaction_rating ? (
+                            <>
+                              <span>•</span>
+                              <span className="inline-flex items-center gap-0.5 text-brand font-bold font-latin">
+                                <Star className="w-3 h-3 fill-brand text-brand" />
+                                {toPersianDigits(ticket.satisfaction_rating)}/۵
+                              </span>
+                            </>
+                          ) : null}
+                        </div>
 
-                  {/* 7-Day Auto-close Notice if awaiting user */}
-                  {ticket.status === 'awaiting_user' && (
-                    <div className="pt-1 flex items-center gap-1.5 text-[11px] font-bold text-amber-500">
-                      <Clock className="w-3.5 h-3.5 text-amber-500 shrink-0 animate-pulse" />
-                      <span>
-                        مهلت پاسخ:{' '}
-                        {
-                          getAwaitingUserRemainingDays(
-                            ticket.last_reply_at || ticket.updated_at,
-                          ).text
-                        }{' '}
-                        تا بسته‌شدن خودکار
-                      </span>
+                        {/* 7-Day Auto-close Notice if awaiting user */}
+                        {ticket.status === 'awaiting_user' && (
+                          <div className="pt-1 flex items-center gap-1.5 text-[11px] font-bold text-amber-500">
+                            <Clock className="w-3.5 h-3.5 text-amber-500 shrink-0 animate-pulse" />
+                            <span>
+                              مهلت پاسخ:{' '}
+                              {
+                                getAwaitingUserRemainingDays(
+                                  ticket.last_reply_at || ticket.updated_at,
+                                ).text
+                              }{' '}
+                              تا بسته‌شدن خودکار
+                            </span>
+                          </div>
+                        )}
+
+                        {/* 3-Day Auto-close Notice if resolved */}
+                        {ticket.status === 'resolved' && (
+                          <div className="pt-1 flex items-center gap-1.5 text-[11px] font-bold text-emerald-500">
+                            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
+                            <span>
+                              حل شده • بسته‌شدن خودکار تا{' '}
+                              {getResolvedRemainingDays(ticket.updated_at).text}{' '}
+                              در صورت عدم ارسال پیام جدید
+                            </span>
+                          </div>
+                        )}
+                      </div>
                     </div>
-                  )}
+                  </td>
+                  <td>
+                    <div className="flex flex-wrap items-center justify-end gap-2">
+                      <div className="shrink-0 whitespace-nowrap">
+                        {getStatusBadge(ticket.status)}
+                      </div>
 
-                  {/* 3-Day Auto-close Notice if resolved */}
-                  {ticket.status === 'resolved' && (
-                    <div className="pt-1 flex items-center gap-1.5 text-[11px] font-bold text-emerald-500">
-                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
-                      <span>
-                        حل شده • بسته‌شدن خودکار تا{' '}
-                        {getResolvedRemainingDays(ticket.updated_at).text} در
-                        صورت عدم ارسال پیام جدید
-                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setActiveTicketId(ticket.id)}
+                        aria-label={`مشاهده گفتگو درباره ${ticket.subject}`}
+                        className="min-h-11 text-xs rounded-control px-3 border border-border hover:bg-muted font-bold"
+                      >
+                        مشاهده گفتگو ({toPersianDigits(ticket.messages_count)})
+                      </button>
                     </div>
-                  )}
-                </div>
-              </div>
-
-              <div className="w-full md:w-auto flex flex-wrap items-center justify-between md:justify-end gap-2 pt-3 md:pt-0 border-t md:border-0 border-border shrink-0">
-                <div className="shrink-0 whitespace-nowrap">
-                  {getStatusBadge(ticket.status)}
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => setActiveTicketId(ticket.id)}
-                  aria-label={`مشاهده گفتگو درباره ${ticket.subject}`}
-                  className="after:absolute after:inset-0 min-h-10 text-xs rounded-control px-3 border border-border hover:bg-muted font-bold"
-                >
-                  مشاهده گفتگو ({toPersianDigits(ticket.messages_count)})
-                </button>
-              </div>
-            </div>
-          ))}
-
-          {/* Load More Tickets Button */}
-          {visibleTicketsCount < filteredTickets.length && (
-            <div className="pt-3 text-center">
-              <button
-                type="button"
-                onClick={() => setVisibleTicketsCount((prev) => prev + 5)}
-                className="h-10 px-5 rounded-control border border-border/60 bg-card hover:bg-muted text-foreground font-black text-xs duration-motion ease-motion active:scale-[0.98] shadow-control cursor-pointer inline-flex items-center gap-2"
-              >
-                <span>بارگذاری تیکت‌های بیشتر</span>
-                <span className="text-[11px] text-muted-foreground font-latin">
-                  (نمایش{' '}
-                  {toPersianDigits(
-                    Math.min(visibleTicketsCount, filteredTickets.length),
-                  )}{' '}
-                  از {toPersianDigits(filteredTickets.length)})
-                </span>
-              </button>
-            </div>
-          )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <Pager
+            total={filteredTickets.length}
+            size={5}
+            page={recordPage}
+            onChange={setRecordPage}
+          />
         </div>
       )}
 

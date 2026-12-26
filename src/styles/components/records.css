@@ -1,0 +1,72 @@
+:is(.admin-workspace, .profile-workspace) table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 0.8125rem;
+  line-height: 1.75;
+}
+:is(.admin-workspace, .profile-workspace) table thead th {
+  background: var(--muted);
+  color: var(--foreground);
+  padding: 0.75rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+:is(.admin-workspace, .profile-workspace) table :is(td, th) {
+  border-bottom: 1px solid var(--border);
+}
+:is(.admin-workspace, .profile-workspace) tbody tr:is(:hover, :focus-within) {
+  background-color: color-mix(in srgb, var(--primary) 6%, var(--card));
+}
+.account-records {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  table-layout: fixed;
+  text-align: start;
+}
+.account-records th,
+.account-records td {
+  padding: 0.875rem;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+.account-records :is(th, td):last-child {
+  text-align: end;
+  width: 38%;
+}
+@media (max-width: 48rem) {
+  .account-records thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .account-records,
+  .account-records tbody,
+  .account-records tr {
+    display: block;
+  }
+  .account-records tr {
+    padding: 0.875rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .profile-workspace .account-records tr td {
+    display: block;
+    width: 100%;
+    border: 0;
+    padding: 0;
+  }
+  .profile-workspace .account-records tr td + td {
+    margin-top: 0.75rem;
+  }
+  .account-records td:last-child > div {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+  }
+}

@@ -14,6 +14,7 @@ import { MarkdownRenderer } from '../content/MarkdownRenderer'
 import { EditorialImage } from '../EditorialImage'
 import { LoadingState } from '../vibefarsi/LoadingState'
 import { useNotification } from '../vibefarsi/NotificationContext'
+import { Pager, pageRows } from '../vibefarsi/Pager'
 import { SearchInput } from '../vibefarsi/SearchInput'
 
 const topics: Record<string, string> = {
@@ -49,7 +50,7 @@ export function ProfileNotificationsTab() {
   const [filter, setFilter] = useState<Filter>('all')
   const [keyword, setKeyword] = useState('')
   const [topic, setTopic] = useState('')
-  const [limit, setLimit] = useState(8)
+  const [recordPage, setRecordPage] = useState(1)
   const [loading, setLoading] = useState(true)
   const [issue, setIssue] = useState('')
   const [busy, setBusy] = useState(false)
@@ -155,7 +156,7 @@ export function ProfileNotificationsTab() {
     setKeyword('')
     setTopic('')
     setFilter('all')
-    setLimit(8)
+    setRecordPage(1)
   }
   return (
     <div className="space-y-4">
@@ -169,7 +170,7 @@ export function ProfileNotificationsTab() {
               onClick={() => {
                 setFilter(k)
                 setTopic('')
-                setLimit(8)
+                setRecordPage(1)
               }}
               className="flex items-center justify-between gap-1 rounded-control min-h-11 px-3 border border-border hover:bg-muted aria-pressed:bg-primary aria-pressed:text-primary-foreground text-xs font-bold"
             >
@@ -186,7 +187,7 @@ export function ProfileNotificationsTab() {
               value={keyword}
               onChange={(q) => {
                 setKeyword(q)
-                setLimit(8)
+                setRecordPage(1)
               }}
             />
           </div>
@@ -197,7 +198,7 @@ export function ProfileNotificationsTab() {
               value={topic}
               onChange={(e) => {
                 setTopic(e.target.value)
-                setLimit(8)
+                setRecordPage(1)
               }}
             >
               <option value="">همه موضوع‌ها</option>
@@ -263,7 +264,7 @@ export function ProfileNotificationsTab() {
           )}
         </div>
       ) : null}
-      {results.slice(0, limit).map((item) => (
+      {pageRows(results, recordPage, 8).map((item) => (
         <article
           key={item.key}
           className="rounded-surface border border-border bg-card shadow-surface p-4 space-y-3 [overflow-wrap:anywhere]"
@@ -339,15 +340,12 @@ export function ProfileNotificationsTab() {
           </div>
         </article>
       ))}
-      {results.length > limit && (
-        <button
-          type="button"
-          onClick={() => setLimit((l) => l + 8)}
-          className="rounded-control border w-full h-11 text-xs"
-        >
-          نمایش پیام‌های بیشتر
-        </button>
-      )}
+      <Pager
+        total={results.length}
+        size={8}
+        page={recordPage}
+        onChange={setRecordPage}
+      />
     </div>
   )
 }

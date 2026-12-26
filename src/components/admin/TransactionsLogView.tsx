@@ -13,7 +13,7 @@ import {
   Wallet,
 } from 'lucide-react'
 import type React from 'react'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { apiService } from '../../services/api'
 import type {
@@ -21,15 +21,12 @@ import type {
   TransactionStatus,
   TransactionType,
 } from '../../types'
-import {
-  formatNumber,
-  formatToman,
-  toPersianDigits,
-} from '../../utils/formatters'
+import { formatToman, toPersianDigits } from '../../utils/formatters'
 import { getGatewayDisplay } from '../../utils/paymentIcons'
 import { LoadingState } from '../vibefarsi/LoadingState'
 import { ModalCloseButton } from '../vibefarsi/ModalCloseButton'
 import { useNotification } from '../vibefarsi/NotificationContext'
+import { Pager } from '../vibefarsi/Pager'
 import { SearchInput } from '../vibefarsi/SearchInput'
 
 interface TransactionsLogViewProps {
@@ -80,7 +77,9 @@ export const TransactionsLogView: React.FC<TransactionsLogViewProps> = ({
   const [newStatus, setNewStatus] = useState<string>('SUCCESS')
   const [updatingStatus, setUpdatingStatus] = useState<boolean>(false)
 
+  const request = useRef(0)
   const fetchTransactions = async () => {
+    const id = ++request.current
     setLoading(true)
     try {
       const res = await apiService.getTransactionLogs({
@@ -90,12 +89,19 @@ export const TransactionsLogView: React.FC<TransactionsLogViewProps> = ({
         status: statusFilter || undefined,
         order_type: typeFilter || undefined,
       })
+      if (id !== request.current) return
+      const last = Math.max(1, Math.ceil(res.total / pageSize))
+      if (page > last) {
+        setPage(last)
+        return
+      }
       setTransactions(res.items || [])
       setTotal(res.total || 0)
     } catch (err: any) {
-      notifyError('خطا در بارگذاری تراکنش‌ها', err.message)
+      if (id === request.current)
+        notifyError('خطا در بارگذاری تراکنش‌ها', err.message)
     } finally {
-      setLoading(false)
+      if (id === request.current) setLoading(false)
     }
   }
 
@@ -223,8 +229,6 @@ export const TransactionsLogView: React.FC<TransactionsLogViewProps> = ({
     }
   }
 
-  const totalPages = Math.max(1, Math.ceil(total / pageSize))
-
   return (
     <div className="space-y-4" dir="rtl">
       {/* Header & Stats Banner (Omitted if embedded in parent tab) */}
@@ -270,7 +274,10 @@ export const TransactionsLogView: React.FC<TransactionsLogViewProps> = ({
         <div className="w-full md:w-80">
           <SearchInput
             value={searchQuery}
-            onChange={setSearchQuery}
+            onChange={(value) => {
+              setSearchQuery(value)
+              setPage(1)
+            }}
             placeholder="جستجو با شناسه تراکنش، موبایل، پیگیری..."
             debounceMs={300}
           />
@@ -703,39 +710,13 @@ export const TransactionsLogView: React.FC<TransactionsLogViewProps> = ({
           </table>
         </div>
 
-        {/* Pagination Footer */}
-        <div className="p-4 border-t border-border/60 bg-muted/20 flex items-center justify-between text-xs text-muted-foreground">
-          <div className="font-sans">
-            نمایش{' '}
-            {toPersianDigits(
-              transactions.length > 0 ? (page - 1) * pageSize + 1 : 0,
-            )}{' '}
-            تا {toPersianDigits(Math.min(page * pageSize, total))} از{' '}
-            {formatNumber(total)} تراکنش
-          </div>
-
-          <div className="flex items-center gap-1.5">
-            <button
-              type="button"
-              onClick={() => setPage((p) => Math.max(1, p - 1))}
-              disabled={page <= 1 || loading}
-              className="px-3 py-1.5 rounded-control border border-border/60 bg-card disabled:opacity-40 disabled:cursor-not-allowed hover:bg-muted transition-colors cursor-pointer duration-motion active:scale-[0.98] font-bold"
-            >
-              صفحه قبل
-            </button>
-            <span className="px-2.5 py-1 font-semibold text-foreground font-latin">
-              {toPersianDigits(page)} از {toPersianDigits(totalPages)}
-            </span>
-            <button
-              type="button"
-              onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-              disabled={page >= totalPages || loading}
-              className="px-3 py-1.5 rounded-control border border-border/60 bg-card disabled:opacity-40 disabled:cursor-not-allowed hover:bg-muted transition-colors cursor-pointer duration-motion active:scale-[0.98] font-bold"
-            >
-              صفحه بعد
-            </button>
-          </div>
-        </div>
+        <Pager
+          total={total}
+          size={pageSize}
+          page={page}
+          onChange={setPage}
+          busy={loading}
+        />
       </div>
 
       {/* Transaction Status Changer Modal */}

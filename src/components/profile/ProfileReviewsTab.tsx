@@ -16,6 +16,7 @@ import { apiService } from '../../services/api'
 import type { ReviewItem } from '../../types'
 import { toPersianDigits } from '../../utils/formatters'
 import { LoadingState } from '../vibefarsi/LoadingState'
+import { Pager, pageRows } from '../vibefarsi/Pager'
 import { SearchInput } from '../vibefarsi/SearchInput'
 import { StarRating } from '../vibefarsi/StarRating'
 
@@ -24,7 +25,7 @@ export const ProfileReviewsTab: React.FC = () => {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [searchQuery, setSearchQuery] = useState('')
-  const [visibleCount, setVisibleCount] = useState<number>(4)
+  const [recordPage, setRecordPage] = useState(1)
 
   const loadReviews = async () => {
     setLoading(true)
@@ -81,7 +82,7 @@ export const ProfileReviewsTab: React.FC = () => {
                 ariaLabel="جستجو در نظرات من..."
                 onChange={(q) => {
                   setSearchQuery(q)
-                  setVisibleCount(4)
+                  setRecordPage(1)
                 }}
               />
             </div>
@@ -151,7 +152,7 @@ export const ProfileReviewsTab: React.FC = () => {
           </div>
         ) : filteredReviews.length > 0 ? (
           <div className="space-y-4">
-            {filteredReviews.slice(0, visibleCount).map((rev) => (
+            {pageRows(filteredReviews, recordPage, 4).map((rev) => (
               <div
                 key={rev.id}
                 className="rounded-surface border border-border/60 bg-card p-5 space-y-3.5 shadow-surface duration-motion ease-motion"
@@ -257,24 +258,12 @@ export const ProfileReviewsTab: React.FC = () => {
             ))}
 
             {/* Load More Reviews Button */}
-            {visibleCount < filteredReviews.length && (
-              <div className="pt-2 text-center">
-                <button
-                  type="button"
-                  onClick={() => setVisibleCount((prev) => prev + 4)}
-                  className="h-9 px-5 rounded-control border border-border/60 bg-secondary/80 hover:bg-muted text-foreground font-bold text-xs duration-motion ease-motion active:scale-[0.98] shadow-control cursor-pointer inline-flex items-center gap-2"
-                >
-                  <span>بارگذاری نظرات بیشتر</span>
-                  <span className="text-[11px] text-muted-foreground font-latin">
-                    (نمایش{' '}
-                    {toPersianDigits(
-                      Math.min(visibleCount, filteredReviews.length),
-                    )}{' '}
-                    از {toPersianDigits(filteredReviews.length)})
-                  </span>
-                </button>
-              </div>
-            )}
+            <Pager
+              total={filteredReviews.length}
+              size={4}
+              page={recordPage}
+              onChange={setRecordPage}
+            />
           </div>
         ) : (
           <div className="py-16 text-center bg-card border border-border/60 rounded-surface p-8 space-y-3.5 shadow-surface">

@@ -6,6 +6,7 @@ import { apiService } from '../../services/api'
 import type { VirtualNumberOrder } from '../../types'
 import { formatDisplayPhone, toPersianDigits } from '../../utils/formatters'
 import { useNotification } from '../vibefarsi/NotificationContext'
+import { Pager, pageRows } from '../vibefarsi/Pager'
 import { SearchInput } from '../vibefarsi/SearchInput'
 import { Countdown } from './AccountTools'
 
@@ -22,7 +23,7 @@ export const ProfileNumberSessionsTab: React.FC<
   const [copiedKey, setCopiedKey] = useState('')
   const [actionLoading, setActionLoading] = useState<string | null>(null)
   const [searchQuery, setSearchQuery] = useState('')
-  const [visibleHistoryCount, setVisibleHistoryCount] = useState<number>(4)
+  const [recordPage, setRecordPage] = useState(1)
 
   // Sync if prop updates
   useEffect(() => {
@@ -344,7 +345,7 @@ export const ProfileNumberSessionsTab: React.FC<
                 value={searchQuery}
                 onChange={(val) => {
                   setSearchQuery(val)
-                  setVisibleHistoryCount(4)
+                  setRecordPage(1)
                 }}
                 placeholder="جستجو در تاریخچه..."
                 size="sm"
@@ -354,7 +355,7 @@ export const ProfileNumberSessionsTab: React.FC<
           </div>
 
           <div className="space-y-2">
-            {historySessions.slice(0, visibleHistoryCount).map((hist) => (
+            {pageRows(historySessions, recordPage, 4).map((hist) => (
               <div
                 key={hist.id}
                 className="p-3 rounded-control border border-border/40 bg-muted/20 flex items-center justify-between text-xs"
@@ -395,24 +396,12 @@ export const ProfileNumberSessionsTab: React.FC<
           </div>
 
           {/* Load More History Button */}
-          {visibleHistoryCount < historySessions.length && (
-            <div className="pt-2 text-center">
-              <button
-                type="button"
-                onClick={() => setVisibleHistoryCount((prev) => prev + 4)}
-                className="h-9 px-4 rounded-control border border-border/60 bg-card hover:bg-muted text-foreground font-black text-xs duration-motion ease-motion active:scale-[0.98] shadow-control cursor-pointer inline-flex items-center gap-2"
-              >
-                <span>بارگذاری تاریخچه بیشتر</span>
-                <span className="text-[11px] text-muted-foreground font-sans">
-                  (نمایش{' '}
-                  {toPersianDigits(
-                    Math.min(visibleHistoryCount, historySessions.length),
-                  )}{' '}
-                  از {toPersianDigits(historySessions.length)})
-                </span>
-              </button>
-            </div>
-          )}
+          <Pager
+            total={historySessions.length}
+            size={4}
+            page={recordPage}
+            onChange={setRecordPage}
+          />
         </div>
       )}
     </div>

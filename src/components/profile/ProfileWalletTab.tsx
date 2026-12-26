@@ -14,6 +14,7 @@ import type { CustomerProfile, WalletLedgerItem } from '../../types'
 import { getSiteBrandName } from '../../utils/brand'
 import { formatToman, toPersianDigits } from '../../utils/formatters'
 import { LoadingState } from '../vibefarsi/LoadingState'
+import { Pager, pageRows } from '../vibefarsi/Pager'
 import { SearchInput } from '../vibefarsi/SearchInput'
 import { Balance, Spending } from './AccountTools'
 
@@ -30,7 +31,7 @@ export const ProfileWalletTab: React.FC<ProfileWalletTabProps> = ({
   const [ledger, setLedger] = useState<WalletLedgerItem[]>([])
   const [loading, setLoading] = useState(true)
   const [searchQuery, setSearchQuery] = useState('')
-  const [visibleCount, setVisibleCount] = useState<number>(6)
+  const [recordPage, setRecordPage] = useState(1)
   const balance = customer.balance_toman || 0
 
   const fetchLedger = async () => {
@@ -170,7 +171,7 @@ export const ProfileWalletTab: React.FC<ProfileWalletTabProps> = ({
                 ariaLabel="جستجو در تراکنش‌ها..."
                 onChange={(q) => {
                   setSearchQuery(q)
-                  setVisibleCount(6)
+                  setRecordPage(1)
                 }}
               />
             </div>
@@ -181,7 +182,7 @@ export const ProfileWalletTab: React.FC<ProfileWalletTabProps> = ({
                 type="button"
                 onClick={() => {
                   setFilter('all')
-                  setVisibleCount(6)
+                  setRecordPage(1)
                 }}
                 className={`text-xs px-2.5 py-1 rounded-control font-bold duration-motion ease-motion transition-all cursor-pointer ${
                   filter === 'all'
@@ -195,7 +196,7 @@ export const ProfileWalletTab: React.FC<ProfileWalletTabProps> = ({
                 type="button"
                 onClick={() => {
                   setFilter('deposit')
-                  setVisibleCount(6)
+                  setRecordPage(1)
                 }}
                 className={`text-xs px-2.5 py-1 rounded-control font-bold duration-motion ease-motion transition-all cursor-pointer ${
                   filter === 'deposit'
@@ -209,7 +210,7 @@ export const ProfileWalletTab: React.FC<ProfileWalletTabProps> = ({
                 type="button"
                 onClick={() => {
                   setFilter('expense')
-                  setVisibleCount(6)
+                  setRecordPage(1)
                 }}
                 className={`text-xs px-2.5 py-1 rounded-control font-bold duration-motion ease-motion transition-all cursor-pointer ${
                   filter === 'expense'
@@ -239,78 +240,76 @@ export const ProfileWalletTab: React.FC<ProfileWalletTabProps> = ({
           </div>
         ) : (
           <div className="space-y-3">
-            <div className="space-y-2">
-              {filteredLedger.slice(0, visibleCount).map((item) => {
-                const isPlus = item.amount_toman > 0
-                return (
-                  <div
-                    key={item.id}
-                    className="p-3.5 rounded-control border border-border/40 bg-muted/20 flex items-center justify-between text-xs duration-motion ease-motion"
-                  >
-                    <div className="flex items-center gap-3">
-                      <div
-                        className={`w-9 h-9 rounded-control flex items-center justify-center shrink-0 border ${
-                          isPlus
-                            ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-400'
-                            : 'bg-muted border-border/60 text-muted-foreground'
-                        }`}
-                      >
-                        {isPlus ? (
-                          <ArrowDownLeft className="w-4 h-4" />
-                        ) : (
-                          <ArrowUpRight className="w-4 h-4" />
-                        )}
-                      </div>
-                      <div>
-                        <span className="font-bold text-foreground block">
-                          {item.title ||
-                            (isPlus ? 'شارژ / استرداد کیف پول' : 'خرید سرویس')}
-                        </span>
-                        <span className="text-[10px] text-muted-foreground font-mono">
-                          {new Date(item.created_at).toLocaleString('fa-IR')}
-                        </span>
-                      </div>
-                    </div>
-
-                    <div className="text-left font-sans">
-                      <span
-                        className={`font-black text-sm block ${
-                          isPlus
-                            ? 'text-emerald-700 dark:text-emerald-400'
-                            : 'text-foreground'
-                        }`}
-                      >
-                        {isPlus ? '+' : '-'}
-                        {formatToman(Math.abs(item.amount_toman))} تومان
-                      </span>
-                      <span className="text-[10px] text-muted-foreground block font-sans">
-                        پیگیری: #{toPersianDigits(item.transaction_number)}
-                      </span>
-                    </div>
-                  </div>
-                )
-              })}
-            </div>
-
-            {/* Load More Transactions Button */}
-            {visibleCount < filteredLedger.length && (
-              <div className="pt-2 text-center">
-                <button
-                  type="button"
-                  onClick={() => setVisibleCount((prev) => prev + 6)}
-                  className="h-10 px-5 rounded-control border border-border/60 bg-card hover:bg-muted text-foreground font-black text-xs duration-motion ease-motion active:scale-[0.98] shadow-control cursor-pointer inline-flex items-center gap-2"
-                >
-                  <span>بارگذاری تراکنش‌های بیشتر</span>
-                  <span className="text-[11px] text-muted-foreground font-latin">
-                    (نمایش{' '}
-                    {toPersianDigits(
-                      Math.min(visibleCount, filteredLedger.length),
-                    )}{' '}
-                    از {toPersianDigits(filteredLedger.length)})
-                  </span>
-                </button>
-              </div>
-            )}
+            <table className="account-records" aria-label="تراکنش‌های کیف پول">
+              <thead>
+                <tr>
+                  <th scope="col">تراکنش و تاریخ</th>
+                  <th scope="col">مبلغ و پیگیری</th>
+                </tr>
+              </thead>
+              <tbody>
+                {pageRows(filteredLedger, recordPage, 6).map((item) => {
+                  const isPlus = item.amount_toman > 0
+                  return (
+                    <tr key={item.id}>
+                      <td>
+                        <div className="flex items-center gap-3">
+                          <div
+                            className={`w-9 h-9 rounded-control flex items-center justify-center shrink-0 border ${
+                              isPlus
+                                ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-400'
+                                : 'bg-muted border-border/60 text-muted-foreground'
+                            }`}
+                          >
+                            {isPlus ? (
+                              <ArrowDownLeft className="w-4 h-4" />
+                            ) : (
+                              <ArrowUpRight className="w-4 h-4" />
+                            )}
+                          </div>
+                          <div>
+                            <span className="font-bold text-foreground block">
+                              {item.title ||
+                                (isPlus
+                                  ? 'شارژ / استرداد کیف پول'
+                                  : 'خرید سرویس')}
+                            </span>
+                            <span className="text-[10px] text-muted-foreground font-mono">
+                              {new Date(item.created_at).toLocaleString(
+                                'fa-IR',
+                              )}
+                            </span>
+                          </div>
+                        </div>
+                      </td>
+                      <td>
+                        <div className="text-left font-sans">
+                          <span
+                            className={`font-black text-sm block ${
+                              isPlus
+                                ? 'text-emerald-700 dark:text-emerald-400'
+                                : 'text-foreground'
+                            }`}
+                          >
+                            {isPlus ? '+' : '-'}
+                            {formatToman(Math.abs(item.amount_toman))} تومان
+                          </span>
+                          <span className="text-[10px] text-muted-foreground block font-sans">
+                            پیگیری: #{toPersianDigits(item.transaction_number)}
+                          </span>
+                        </div>
+                      </td>
+                    </tr>
+                  )
+                })}
+              </tbody>
+            </table>
+            <Pager
+              total={filteredLedger.length}
+              size={6}
+              page={recordPage}
+              onChange={setRecordPage}
+            />
           </div>
         )}
       </div>
