@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import type { AdminProduct } from '../../types'
+import { SupplierNames } from '../SupplierNames'
 import { SearchInput } from '../vibefarsi/SearchInput'
 export function StorefrontFields({
   products,
@@ -43,6 +44,7 @@ export function StorefrontFields({
           سفارش را تغییر نمی‌دهد.
         </span>
       </label>
+      <SupplierNames names={names.split(/\r?\n/)} />
       <div className="space-y-2">
         <h4 className="font-bold">محصولات مشابه</h4>
         <p className="text-xs text-muted-foreground">

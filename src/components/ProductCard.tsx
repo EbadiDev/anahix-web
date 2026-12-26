@@ -265,7 +265,7 @@ export const ProductCard: React.FC<ProductCardProps> = memo(
                 </span>
               )}
             </div>
-            <SupplierNames names={product.storefront?.suppliers} />
+            <SupplierNames compact names={product.storefront?.suppliers} />
 
             {/* Custom Badges entered by Admin (in each line) */}
             <ProductBadges raw={product.badges_json} compact />
