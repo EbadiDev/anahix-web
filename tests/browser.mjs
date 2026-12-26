@@ -234,6 +234,12 @@ try {
   await page.keyboard.press('Tab')
   assert.ok(await cart.evaluate((el) => el.contains(document.activeElement)))
   await page.waitForTimeout(400)
+  assert.match(
+    await page
+      .locator('[data-cart-overlay] > .bg-card')
+      .evaluate((el) => getComputedStyle(el).backgroundColor),
+    /^rgb[(]/,
+  )
   if (process.env.REVIEW_PATH === 'cart')
     await page.screenshot({ path: 'node_modules/.cache/review.jpg' })
   await page.keyboard.press('Escape')

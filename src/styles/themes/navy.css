@@ -341,7 +341,8 @@ html[data-navy]
     [data-glass="menu"],
     [data-cart-overlay] > .bg-card
   ) {
-  background-color: var(--card);
+  /* Keep a solid reading plane above scrolling text even inside blurred parents. */
+  background-color: var(--card) !important;
   background-image: var(--glass-face);
   color: var(--foreground);
   box-shadow: var(--glass-rim), var(--depth-overlay);
@@ -351,7 +352,7 @@ html[data-navy]
   background: color-mix(in srgb, var(--wash) 9%, var(--background));
 }
 [data-navy] [data-cart-lines] .group.bg-card {
-  background: var(--card);
+  background-color: var(--card) !important;
   box-shadow:
     var(--glass-rim),
     0 4px 12px var(--shade);

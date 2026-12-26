@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { chromium } from 'playwright-core'
 import { localOrigin } from './origin.mjs'
+import { customer } from './panel-data.mjs'
 
 const browser = await chromium.launch({ channel: 'chrome' })
 try {
@@ -65,6 +66,42 @@ try {
       }),
     )
     await page.getByLabel('تغییر تم').first().click()
+  }
+
+  await page.route('**/api/v1/auth/me', (r) =>
+    r.fulfill({ json: { code: 200, data: customer } }),
+  )
+  await page.route('**/api/v1/payments', (r) =>
+    r.fulfill({ json: { code: 200, data: [] } }),
+  )
+  await page.evaluate((u) => {
+    localStorage.setItem('anahix_customer_token', 'fixture-only')
+    localStorage.setItem('anahix_customer_user', JSON.stringify(u))
+  }, customer)
+  await page.setViewportSize({ width: 1091, height: 894 })
+  await page.goto(localOrigin)
+  for (let i = 0; i < 2; i++) {
+    for (const label of ['منوی حساب کاربری', 'اعلان‌ها و اطلاعیه‌ها']) {
+      const button = page
+        .getByRole('button', { name: label, exact: true })
+        .first()
+      await button.click({ timeout: 5000 })
+      const menu = page.locator('header .bg-popover:visible').last()
+      await menu.waitFor({ timeout: 4000 })
+      await page.waitForTimeout(400)
+      assert.equal(
+        await menu.getByText('موجودی کیف پول:', { exact: true }).count(),
+        0,
+      )
+      const bg = await menu.evaluate(
+        (el) => getComputedStyle(el).backgroundColor,
+      )
+      assert.match(bg, /^rgb[(]/)
+      console.log(label, bg)
+      await button.click()
+    }
+    await page.getByLabel('تغییر تم').first().click()
+    await page.waitForTimeout(400)
   }
 } finally {
   await browser.close()

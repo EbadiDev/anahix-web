@@ -781,7 +781,7 @@ export const Header: React.FC<HeaderProps> = ({
                 {userDropdownOpen && (
                   <div
                     data-account-menu
-                    className="absolute left-0 max-[479px]:left-2 max-[479px]:top-full max-[479px]:max-w-[calc(100vw-1rem)] max-h-[calc(100dvh-6rem)] overflow-y-auto mt-2 w-64 rounded-surface border border-border bg-popover text-popover-foreground p-2 shadow-2xl z-50 animate-in fade-in zoom-in-95"
+                    className="absolute left-0 whitespace-normal [overflow-wrap:anywhere] max-[479px]:left-2 max-[479px]:top-full max-[479px]:max-w-[calc(100vw-1rem)] max-h-[calc(100dvh-6rem)] overflow-y-auto mt-2 w-64 rounded-surface border border-border bg-popover text-popover-foreground p-2 shadow-2xl z-50 animate-in fade-in zoom-in-95"
                   >
                     <div className="px-3 py-2 border-b border-border/60 text-right space-y-0.5">
                       <p className="text-xs font-black text-foreground">
@@ -967,7 +967,7 @@ export const Header: React.FC<HeaderProps> = ({
                 {notifDropdownOpen && (
                   <div
                     dir="rtl"
-                    className="absolute left-0 mt-2 w-80 max-w-[calc(100vw-7rem)] sm:w-96 rounded-surface border border-border bg-popover text-popover-foreground shadow-2xl z-[100] p-3 space-y-2 animate-in fade-in zoom-in-95 duration-motion ease-motion"
+                    className="absolute left-0 mt-2 w-80 whitespace-normal max-h-[calc(100dvh-7rem)] overflow-y-auto [overflow-wrap:anywhere] max-w-[calc(100vw-8rem)] sm:w-96 rounded-surface border border-border bg-popover text-popover-foreground shadow-2xl z-[100] p-3 space-y-2 animate-in fade-in zoom-in-95 duration-motion ease-motion"
                   >
                     {/* Header */}
                     <div className="flex items-center justify-between pb-2 border-b border-border/60 px-1">
