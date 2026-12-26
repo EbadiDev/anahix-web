@@ -27,13 +27,13 @@ import { MarkdownRenderer } from '../components/content/MarkdownRenderer'
 import { Header } from '../components/Header'
 import { OrderSuccessModal } from '../components/OrderSuccessModal'
 import { PrePurchaseNoticeModal } from '../components/PrePurchaseNoticeModal'
+import { ProductBadges } from '../components/ProductBadges'
 import { DeliveryBadge, ProductArt } from '../components/ProductIdentity'
 import { RelatedProducts } from '../components/RelatedProducts'
 import { ProductReviewsSection } from '../components/reviews/ProductReviewsSection'
 import { TelegramIcon } from '../components/SocialIcons'
 import { StockAlertModal } from '../components/StockAlertModal'
 import { SupplierNames } from '../components/SupplierNames'
-import { Badge } from '../components/ui/badge'
 import { Accordion } from '../components/vibefarsi/Accordion'
 import { Breadcrumb } from '../components/vibefarsi/Breadcrumb'
 import { LoadingState } from '../components/vibefarsi/LoadingState'
@@ -472,25 +472,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                 <DeliveryBadge product={product} />
 
                 {/* Custom Badges from Admin */}
-                {(() => {
-                  if (!product.badges_json) return null
-                  try {
-                    const badges = JSON.parse(product.badges_json)
-                    if (Array.isArray(badges) && badges.length > 0) {
-                      return badges.map((b: string) => (
-                        <Badge
-                          key={b}
-                          variant="graphite"
-                          className="gap-1.5 text-xs font-bold py-1 px-3 bg-secondary text-foreground border border-border/60"
-                        >
-                          <Sparkles className="h-3.5 w-3.5 text-brand" />
-                          <span>{b}</span>
-                        </Badge>
-                      ))
-                    }
-                  } catch {}
-                  return null
-                })()}
+                <ProductBadges raw={product.badges_json} />
 
                 <a
                   href="#product-reviews"

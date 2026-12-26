@@ -37,8 +37,8 @@ export const QuantitySelector: React.FC<QuantitySelectorProps> = ({
     }
   }
 
-  const isAtMin = value <= min
-  const isDeleteAction = value === 1 && allowZero
+  const isAtMin = value <= Math.max(min, allowZero ? 0 : 1)
+  const isDeleteAction = value === 1 && allowZero && min === 0
 
   const heightClasses = {
     sm: 'h-8 px-1 text-xs',
@@ -47,13 +47,14 @@ export const QuantitySelector: React.FC<QuantitySelectorProps> = ({
   }
 
   const btnSizes = {
-    sm: 'w-6 h-6',
-    md: 'w-7 h-7',
-    lg: 'w-8 h-8',
+    sm: 'w-8 h-full',
+    md: 'w-9 h-full',
+    lg: 'w-10 h-full',
   }
 
   return (
     <div
+      data-quantity=""
       dir="ltr"
       onClick={(e) => e.stopPropagation()}
       className={`inline-flex items-center justify-between rounded-control border border-border/80 bg-muted/60 text-foreground shadow-control duration-motion ease-motion select-none ${heightClasses[size]} ${className}`}
@@ -61,16 +62,11 @@ export const QuantitySelector: React.FC<QuantitySelectorProps> = ({
       <button
         type="button"
         onClick={handleDecrement}
-        disabled={isAtMin && !allowZero}
+        disabled={isAtMin}
         title={isDeleteAction ? 'حذف از سبد خرید' : 'کاهش تعداد'}
         aria-label={isDeleteAction ? 'حذف از سبد خرید' : 'کاهش تعداد'}
-        className={`flex items-center justify-center rounded-control transition-all duration-motion ease-motion active:scale-[0.92] cursor-pointer ${
-          btnSizes[size]
-        } ${
-          isDeleteAction
-            ? 'hover:bg-rose-500/20 text-rose-500 hover:text-rose-600 dark:hover:text-rose-400'
-            : 'hover:bg-muted text-muted-foreground hover:text-foreground disabled:opacity-30 disabled:cursor-not-allowed'
-        }`}
+        data-action={isDeleteAction ? 'remove' : 'decrease'}
+        className={`quantity-action ${btnSizes[size]}`}
       >
         {isDeleteAction ? (
           <Trash2 className="w-3.5 h-3.5" />
@@ -89,7 +85,8 @@ export const QuantitySelector: React.FC<QuantitySelectorProps> = ({
         disabled={value >= max}
         title="افزایش تعداد"
         aria-label="افزایش تعداد"
-        className={`flex items-center justify-center rounded-control hover:bg-muted text-muted-foreground hover:text-foreground transition-all duration-motion ease-motion active:scale-[0.92] cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed ${btnSizes[size]}`}
+        data-action="increase"
+        className={`quantity-action ${btnSizes[size]}`}
       >
         <Plus className="w-3.5 h-3.5" />
       </button>

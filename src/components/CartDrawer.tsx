@@ -11,9 +11,7 @@ import {
   Landmark,
   Loader2,
   LogIn,
-  Minus,
   Percent,
-  Plus,
   Send,
   ShoppingBag,
   Smartphone,
@@ -26,6 +24,7 @@ import {
 import type React from 'react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
+import { Link } from 'react-router-dom'
 import { useCart } from '../lib/cartStore'
 import { unavailable as isProductOutOfStock } from '../lib/catalog'
 import { useDialogFocus } from '../lib/useDialogFocus'
@@ -34,11 +33,11 @@ import type { CustomerProfile, Order, PaymentGateway } from '../types'
 import { usePayments } from '../usePayments'
 import { formatToman, toPersianDigits } from '../utils/formatters'
 import { AuthModal } from './AuthModal'
-
 import { DeliveryBadge } from './ProductIdentity'
 import { Balance } from './profile/AccountTools'
 import { WalletTopupModal } from './profile/WalletTopupModal'
 import { ModalCloseButton } from './vibefarsi/ModalCloseButton'
+import { QuantitySelector } from './vibefarsi/QuantitySelector'
 
 function getGatewayIcon(
   iconType?: string,
@@ -291,9 +290,21 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
   // Mobile navigation step: 'items' | 'checkout'
   const [mobileStep, setMobileStep] = useState<'items' | 'checkout'>('items')
 
-  const hasOutOfStockItems = items.some(({ product }) =>
-    isProductOutOfStock(product),
+  // Catalog checkout accepts UUIDs only. Virtual numbers use a separate order endpoint.
+  const requiresSeparatePurchase = (
+    product: (typeof items)[number]['product'],
+  ) =>
+    product.category === 'virtual_number' &&
+    String(product.id).startsWith('vn-')
+  const hasSeparatePurchase = items.some(({ product }) =>
+    requiresSeparatePurchase(product),
   )
+  const checkoutBlocked =
+    hasSeparatePurchase ||
+    items.some(({ product }) => isProductOutOfStock(product))
+  const blockedReason = hasSeparatePurchase
+    ? 'شمارهٔ مجازی جداگانه خریداری می‌شود. برای ادامه، آن را از سبد حذف کنید.'
+    : 'برای ادامه، کالای ناموجود را از سبد حذف کنید.'
 
   // Reset to items view when drawer closes
   useEffect(() => {
@@ -452,10 +463,8 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
     if (isSubmitting || isCheckingStock) return
     setSubmitError(null)
 
-    if (hasOutOfStockItems) {
-      triggerError(
-        'یکی از کالاهای سبد خرید شما ناموجود است (موجودی صفر). امکان ثبت سفارش وجود ندارد.',
-      )
+    if (checkoutBlocked) {
+      triggerError(blockedReason)
       return
     }
 
@@ -597,10 +606,8 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
 
   // Mobile validation for advancing from items to checkout
   const handleProceedToCheckout = () => {
-    if (hasOutOfStockItems) {
-      triggerError(
-        'یکی از کالاهای سبد خرید شما ناموجود است (موجودی صفر). لطفاً کالای ناموجود را حذف فرمایید تا بتوانید ادامه دهید.',
-      )
+    if (checkoutBlocked) {
+      triggerError(blockedReason)
       return
     }
     for (const it of modeCItems) {
@@ -653,7 +660,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
       />
 
       {/* Main Centered Workbench Modal (max-w-5xl) - Graphite Minimal Technical */}
-      <div className="relative w-full h-[100dvh] max-h-[100dvh] sm:h-auto sm:max-h-[88vh] sm:max-w-5xl bg-card border border-border/80 sm:rounded-surface sm:shadow-overlay flex flex-col overflow-hidden animate-in zoom-in-95 fade-in duration-200 z-10 text-foreground">
+      <div className="relative w-full h-[100dvh] max-h-[100dvh] sm:h-auto sm:max-h-[min(88dvh,calc(100dvh-3rem))] sm:max-w-5xl bg-card border border-border/80 sm:rounded-surface sm:shadow-overlay flex flex-col overflow-hidden animate-in zoom-in-95 fade-in duration-200 z-10 text-foreground">
         {/* 1. Modal Top Bar */}
         <div className="px-3 sm:px-6 py-2.5 sm:py-3.5 border-b border-border/60 bg-card flex items-center justify-between gap-2 sm:gap-3 shrink-0">
           <div className="flex items-center gap-2 sm:gap-3 min-w-0">
@@ -767,10 +774,8 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
             {/* Items Column (Desktop: visible, Mobile: visible only on mobileStep === 'items') */}
             <div
               data-cart-lines=""
-              className={`flex-1 min-h-0 overflow-y-auto p-4 sm:p-6 space-y-4 overscroll-contain ${
-                mobileStep === 'checkout'
-                  ? 'hidden lg:block'
-                  : 'block pb-28 lg:pb-6'
+              className={`flex-1 min-w-0 min-h-0 overflow-y-auto p-4 sm:p-6 space-y-4 overscroll-contain ${
+                mobileStep === 'checkout' ? 'hidden lg:block' : 'block'
               }`}
             >
               <div className="flex items-center justify-between pb-2 border-b border-border/60">
@@ -854,7 +859,9 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                   const isCredFilled = Boolean(
                     cred.email?.trim() && cred.password?.trim(),
                   )
-                  const isItemUnavailable = isProductOutOfStock(product)
+                  const separatePurchase = requiresSeparatePurchase(product)
+                  const isItemUnavailable =
+                    separatePurchase || isProductOutOfStock(product)
 
                   return (
                     <div
@@ -867,17 +874,32 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                     >
                       {/* Out of Stock Warning */}
                       {isItemUnavailable && (
-                        <div className="p-2.5 rounded-control bg-rose-500/10 border border-rose-500/30 text-rose-500 text-xs font-bold flex items-center justify-between">
+                        <div className="p-2.5 rounded-control bg-rose-500/10 border border-rose-500/30 text-destructive text-xs font-bold flex flex-wrap items-center justify-between gap-2">
                           <div className="flex items-center gap-1.5">
                             <AlertCircle className="w-4 h-4 shrink-0 text-rose-500" />
                             <span>
-                              این محصول در حال حاضر ناموجود است (موجودی صفر)
+                              {separatePurchase ? (
+                                <>
+                                  این شماره در سبد عادی قابل پرداخت نیست.{' '}
+                                  <Link
+                                    to="/virtual-numbers"
+                                    onClick={onClose}
+                                    className="underline underline-offset-4"
+                                  >
+                                    {walletEnabled
+                                      ? 'خرید جداگانهٔ شماره'
+                                      : 'مشاهدهٔ شماره‌ها (خرید مستقیم غیرفعال)'}
+                                  </Link>
+                                </>
+                              ) : (
+                                'این کالا در حال حاضر ناموجود است.'
+                              )}
                             </span>
                           </div>
                           <button
                             type="button"
                             onClick={() => removeItem(product.id, plan?.id)}
-                            className="text-[11px] underline hover:text-rose-400 font-bold cursor-pointer"
+                            className="text-[11px] underline hover:text-foreground font-bold cursor-pointer"
                           >
                             حذف این آیتم
                           </button>
@@ -1075,40 +1097,21 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                       )}
 
                       {/* Quantity Stepper & Subtotal Row */}
-                      <div className="flex items-center justify-between pt-2 border-t border-border/50">
-                        {/* Stepper with tactile touch */}
-                        <div className="flex items-center border border-border/60 bg-muted/20 rounded-control p-0.5 shadow-xs">
-                          <button
-                            type="button"
-                            onClick={() =>
-                              updateQuantity(product.id, quantity - 1, plan?.id)
-                            }
-                            className="w-7 h-7 sm:w-8 sm:h-8 rounded-control flex items-center justify-center text-muted-foreground hover:bg-card hover:text-foreground transition active:scale-90"
-                            aria-label="کاهش تعداد"
-                          >
-                            {quantity === 1 ? (
-                              <Trash2 className="w-4 h-4 text-rose-500" />
-                            ) : (
-                              <Minus className="w-4 h-4" />
-                            )}
-                          </button>
-
-                          <span className="w-8 sm:w-9 text-center font-black text-xs sm:text-sm text-foreground font-mono font-latin">
-                            {quantity}
-                          </span>
-
-                          <button
-                            type="button"
-                            onClick={() =>
-                              updateQuantity(product.id, quantity + 1, plan?.id)
-                            }
-                            className="w-7 h-7 sm:w-8 sm:h-8 rounded-control flex items-center justify-center text-muted-foreground hover:bg-card hover:text-foreground transition active:scale-90"
-                            aria-label="افزایش تعداد"
-                          >
-                            <Plus className="w-4 h-4" />
-                          </button>
-                        </div>
-
+                      <div className="flex flex-wrap gap-2 items-center justify-between pt-2 border-t border-border/50">
+                        <QuantitySelector
+                          size="sm"
+                          value={quantity}
+                          max={
+                            isItemUnavailable
+                              ? quantity
+                              : product.stock_mode === 'always_in_stock'
+                                ? 99
+                                : Math.min(product.available_stock ?? 99, 99)
+                          }
+                          onChange={(next) =>
+                            updateQuantity(product.id, next, plan?.id)
+                          }
+                        />
                         {/* Calculated Line Total */}
                         <div className="text-left">
                           <div className="flex items-baseline justify-end gap-1.5">
@@ -1130,39 +1133,46 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                     </div>
                   )
                 })}
-                {/* Mobile Sticky Bottom Action Dock in Step 1 (< lg only) */}
-                {mobileStep === 'items' && items.length > 0 && (
-                  <div className="lg:hidden fixed inset-x-0 bottom-0 border-t border-border/80 bg-card/98 p-3.5 flex items-center justify-between gap-3 shadow-2xl z-30">
-                    <div className="space-y-0.5 select-none">
-                      <span className="text-[11px] text-muted-foreground block">
-                        مجموع کل اقلام
-                      </span>
-                      <div className="flex items-baseline gap-1 font-black text-base text-foreground font-sans">
-                        <span>{formatToman(total)}</span>
-                        <span className="text-[10px] font-normal text-muted-foreground font-sans">
-                          تومان
-                        </span>
-                      </div>
-                    </div>
-
-                    <button
-                      type="button"
-                      onClick={handleProceedToCheckout}
-                      className="h-10 px-5 rounded-control bg-primary hover:bg-primary-hover text-primary-foreground font-black text-xs duration-motion ease-motion active:scale-[0.98] shadow-control flex items-center gap-1.5 cursor-pointer"
-                    >
-                      <span>
-                        ادامه به پرداخت ({toPersianDigits(itemCount)})
-                      </span>
-                      <ArrowLeft className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-                )}
               </div>
             </div>
 
+            {/* Keep the step action outside both scroll containers. */}
+            {mobileStep === 'items' && items.length > 0 && (
+              <div
+                data-cart-summary=""
+                className="lg:hidden shrink-0 flex flex-wrap items-center justify-between gap-2 border-t border-border bg-card p-3 pb-[calc(.75rem+env(safe-area-inset-bottom))] sm:px-6"
+              >
+                <div className="min-w-0 space-y-0.5 select-none">
+                  <span className="text-[11px] text-muted-foreground block">
+                    مجموع کل اقلام
+                  </span>
+                  <div className="flex flex-wrap items-baseline gap-1 [overflow-wrap:anywhere] font-black text-base text-foreground font-sans">
+                    <span>{formatToman(total)}</span>
+                    <span className="text-[10px] font-normal text-muted-foreground font-sans">
+                      تومان
+                    </span>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={handleProceedToCheckout}
+                  className="min-h-11 px-3 sm:px-5 grow sm:grow-0 justify-center rounded-control bg-primary hover:bg-primary-hover text-primary-foreground font-black text-xs duration-motion ease-motion active:scale-[0.98] shadow-control flex items-center gap-1.5 cursor-pointer"
+                >
+                  <span>
+                    {checkoutBlocked ? (
+                      'بررسی اقلام سبد'
+                    ) : (
+                      <>ادامه به پرداخت ({toPersianDigits(itemCount)})</>
+                    )}
+                  </span>
+                  <ArrowLeft className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            )}
             {/* Financial & Payment Column (Visible lg:flex on desktop, on mobile visible only when mobileStep === 'checkout') */}
             <div
-              className={`w-full lg:w-[410px] shrink-0 min-h-0 lg:border-r border-border/60 bg-card p-4 sm:p-6 flex flex-col overflow-y-auto space-y-4 pb-28 lg:pb-6 overscroll-contain ${
+              className={`w-full lg:w-[410px] shrink-0 min-h-0 lg:border-r border-border/60 bg-card p-4 sm:p-6 flex flex-col overflow-y-auto space-y-4 pb-[calc(1rem+env(safe-area-inset-bottom))] sm:pb-6 overscroll-contain ${
                 mobileStep === 'checkout' ? 'flex' : 'hidden lg:flex'
               }`}
             >
@@ -1466,13 +1476,13 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                   disabled={
                     isSubmitting ||
                     (isUserLoggedIn && !selectedPlatform) ||
-                    hasOutOfStockItems ||
+                    checkoutBlocked ||
                     (isUserLoggedIn &&
                       selectedPlatform === 'balance' &&
                       !isBalanceSufficient)
                   }
                   className={`w-full h-11 rounded-control font-black text-xs sm:text-sm duration-motion ease-motion active:scale-[0.98] shadow-control flex items-center justify-center gap-2 cursor-pointer ${
-                    hasOutOfStockItems
+                    checkoutBlocked
                       ? 'bg-rose-500/10 text-rose-500 border border-rose-500/30 cursor-not-allowed opacity-80'
                       : !isUserLoggedIn
                         ? 'bg-primary hover:bg-primary-hover text-primary-foreground shadow-control'
@@ -1491,10 +1501,14 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                       <Loader2 className="w-4 h-4 animate-spin" />
                       <span>در حال ثبت و اتصال به پرداخت...</span>
                     </>
-                  ) : hasOutOfStockItems ? (
+                  ) : checkoutBlocked ? (
                     <>
                       <AlertCircle className="w-4 h-4 text-rose-500" />
-                      <span>کالای ناموجود در سبد خرید (امکان پرداخت نیست)</span>
+                      <span>
+                        {hasSeparatePurchase
+                          ? 'شمارهٔ مجازی را جداگانه بخرید'
+                          : 'کالای ناموجود در سبد خرید'}
+                      </span>
                     </>
                   ) : !isUserLoggedIn ? (
                     <>

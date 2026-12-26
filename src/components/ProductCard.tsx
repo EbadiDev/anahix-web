@@ -6,7 +6,6 @@ import {
   Clock,
   Flame,
   ShoppingCart,
-  Sparkles,
   Star,
   Tag,
 } from 'lucide-react'
@@ -19,6 +18,7 @@ import { timing } from '../lib/delivery'
 import type { Product, ProductPlan } from '../types'
 import { formatToman, toPersianDigits } from '../utils/formatters'
 import { PrePurchaseNoticeModal } from './PrePurchaseNoticeModal'
+import { ProductBadges } from './ProductBadges'
 import { DeliveryBadge, ProductArt } from './ProductIdentity'
 import { StockAlertModal } from './StockAlertModal'
 import { SupplierNames } from './SupplierNames'
@@ -268,28 +268,7 @@ export const ProductCard: React.FC<ProductCardProps> = memo(
             <SupplierNames names={product.storefront?.suppliers} />
 
             {/* Custom Badges entered by Admin (in each line) */}
-            {(() => {
-              if (!product.badges_json) return null
-              try {
-                const badges = JSON.parse(product.badges_json)
-                if (Array.isArray(badges) && badges.length > 0) {
-                  return (
-                    <div className="flex flex-wrap gap-1 pt-0.5">
-                      {badges.map((b: string) => (
-                        <span
-                          key={b}
-                          className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-control bg-secondary/80 text-foreground border border-border/60"
-                        >
-                          <Sparkles className="h-2.5 w-2.5 text-brand" />
-                          <span>{b}</span>
-                        </span>
-                      ))}
-                    </div>
-                  )
-                }
-              } catch {}
-              return null
-            })()}
+            <ProductBadges raw={product.badges_json} compact />
 
             {product.warranty_text && (
               <p className="text-xs text-muted-foreground leading-5">
