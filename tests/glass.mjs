@@ -68,8 +68,23 @@ try {
     await page.getByLabel('تغییر تم').first().click()
   }
 
+  const account = { ...customer, avatar_url: '/missing-avatar.png' }
+  await page.route('**/api/v1/system/theme*', (r) =>
+    r.fulfill({
+      json: {
+        code: 200,
+        data: {
+          site_name_fa: 'فروشگاه آزمایشی',
+          site_logo_url: '/missing-logo.png',
+        },
+      },
+    }),
+  )
+  await page.route('**/missing-*.png', (r) =>
+    r.fulfill({ status: 404, body: '' }),
+  )
   await page.route('**/api/v1/auth/me', (r) =>
-    r.fulfill({ json: { code: 200, data: customer } }),
+    r.fulfill({ json: { code: 200, data: account } }),
   )
   await page.route('**/api/v1/payments', (r) =>
     r.fulfill({ json: { code: 200, data: [] } }),
@@ -77,7 +92,7 @@ try {
   await page.evaluate((u) => {
     localStorage.setItem('anahix_customer_token', 'fixture-only')
     localStorage.setItem('anahix_customer_user', JSON.stringify(u))
-  }, customer)
+  }, account)
   await page.setViewportSize({ width: 1091, height: 894 })
   await page.goto(localOrigin)
   for (let i = 0; i < 2; i++) {
@@ -124,6 +139,38 @@ try {
     await page.getByLabel('تغییر تم').first().click()
     await page.waitForTimeout(400)
   }
+  assert.equal(await page.locator('header img[src*="missing-"]').count(), 0)
+  await page.route('**/api/v1/announcements', (r) =>
+    r.fulfill({
+      json: {
+        code: 200,
+        data: [1, 2].map((id) => ({
+          id,
+          title: `اعلان ${id}`,
+          content: 'متن نمونه',
+          is_active: true,
+          display_type: 'popup_first_load',
+          image_url: '/missing-media.png',
+        })),
+      },
+    }),
+  )
+  await page.setViewportSize({ width: 320, height: 400 })
+  await page.goto(localOrigin)
+  const popup = page.locator('[data-announcement] [role=dialog]')
+  await popup.waitFor()
+  await popup.locator('img').waitFor({ state: 'detached' })
+  assert.ok(
+    await popup.evaluate(
+      (el) =>
+        el.contains(document.activeElement) &&
+        el.scrollWidth <= el.clientWidth + 1,
+    ),
+  )
+  await page.keyboard.press('Escape')
+  await popup.getByText('اعلان 2', { exact: true }).waitFor()
+  await popup.getByRole('button', { name: 'متوجه شدم', exact: true }).click()
+  await popup.waitFor({ state: 'hidden' })
 } finally {
   await browser.close()
 }

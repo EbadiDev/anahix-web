@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { chromium } from 'playwright-core'
+import { auditLayout } from './layout-audit.mjs'
 import { localOrigin } from './origin.mjs'
 
 const origin = localOrigin
@@ -19,7 +20,21 @@ try {
     await page.request.get(`${origin}/api/v1/products`)
   ).json()
   assert.ok(data.length)
-  for (const p of data.slice(0, 3)) {
+  if (process.env.LAYOUT_AUDIT) {
+    // Exercise local announcement dismissal before photographing live content.
+    await page.goto(origin)
+    await page.waitForTimeout(1000)
+    const popup = page.locator('[data-announcement]')
+    if (await popup.isVisible()) {
+      await auditLayout(page, 'live-announcement', errors)
+      for (let n = 0; n < 20 && (await popup.isVisible()); n++) {
+        await popup.getByRole('button', { name: /متوجه شدم/ }).click()
+        await page.waitForTimeout(100)
+      }
+      await popup.waitFor({ state: 'hidden' })
+    }
+  }
+  for (const p of process.env.LAYOUT_AUDIT ? data : data.slice(0, 3)) {
     await page.goto(`${origin}/products/${p.slug}`)
     await page
       .getByRole('heading', { name: p.title_fa, exact: true })
@@ -31,7 +46,39 @@ try {
         () => document.documentElement.scrollWidth <= innerWidth + 1,
       ),
     )
+    await auditLayout(page, `live-product-${p.slug}`, errors)
     console.log('live', p.slug)
+  }
+  if (process.env.LAYOUT_AUDIT) {
+    for (const [section, endpoint] of [
+      ['blog', 'articles'],
+      ['help', 'help/guides'],
+    ]) {
+      const {
+        data: { items },
+      } = await (await page.request.get(`${origin}/api/v1/${endpoint}`)).json()
+      assert.ok(items.length)
+      await page.goto(`${origin}/${section}`)
+      await page.locator(`main a[href^="/${section}/"]`).first().waitFor()
+      await auditLayout(page, `live-${section}`, errors)
+      for (const row of items) {
+        await page.goto(`${origin}/${section}/${encodeURIComponent(row.slug)}`)
+        await page.locator('[data-glass="reading"]').waitFor()
+        await auditLayout(page, `live-${section}-${row.slug}`, errors)
+      }
+    }
+    for (const path of [
+      '/',
+      '/category/all',
+      '/offers',
+      '/best-sellers',
+      '/virtual-numbers',
+    ]) {
+      await page.goto(origin + path)
+      await page.locator('main').first().waitFor()
+      await page.waitForTimeout(650)
+      await auditLayout(page, `live${path}`, errors)
+    }
   }
   await page.route('**/api/v1/**', (r) =>
     r.fulfill({ json: { code: 200, data: [] } }),

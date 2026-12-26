@@ -2,6 +2,7 @@ import { Loader2, Mail, Save, Smartphone, User } from 'lucide-react'
 import type React from 'react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import { useImageSource } from '../../hooks/useImageSource'
 import { apiService } from '../../services/api'
 import type { CustomerProfile } from '../../types'
 import { formatDisplayPhone } from '../../utils/formatters'
@@ -19,6 +20,7 @@ export const ProfilePersonalTab: React.FC<ProfilePersonalTabProps> = ({
 }) => {
   const { success, error } = useNotification()
 
+  const avatar = useImageSource(customer?.avatar_url)
   const [firstName, setFirstName] = useState(() => {
     if (customer.first_name) return customer.first_name
     if (customer.full_name) {
@@ -89,9 +91,9 @@ export const ProfilePersonalTab: React.FC<ProfilePersonalTabProps> = ({
 
           <div className="flex items-center gap-3">
             <div className="w-11 h-11 rounded-control bg-secondary text-secondary-foreground border border-border/60 flex items-center justify-center font-bold text-base shadow-control overflow-hidden">
-              {customer.avatar_url ? (
+              {avatar ? (
                 <img
-                  src={customer.avatar_url}
+                  {...avatar}
                   alt={customer.full_name || 'کاربر'}
                   className="w-full h-full object-cover rounded-control"
                 />

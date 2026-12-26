@@ -42,6 +42,7 @@ import { ScrollingAnnouncement } from '../components/vibefarsi/ScrollingAnnounce
 import { ScrollReveal } from '../components/vibefarsi/ScrollReveal'
 import { SearchInput } from '../components/vibefarsi/SearchInput'
 import { TypewriterText } from '../components/vibefarsi/TypewriterText'
+import { useImageSource } from '../hooks/useImageSource'
 import { useCart } from '../lib/cartStore'
 import { catalogOffer, isBestSeller, unavailable } from '../lib/catalog'
 import { deliveryLabel } from '../lib/delivery'
@@ -87,6 +88,9 @@ export const StorefrontPage: React.FC<StorefrontPageProps> = ({
   const [successOrderModal, setSuccessOrderModal] = useState<Order | null>(null)
   const [customer, setCustomer] = useState<CustomerProfile | null>(null)
   const [themeSettings, setThemeSettings] = useState<ThemeSettings | null>(null)
+  const logo = useImageSource(
+    themeSettings?.site_logo_url && cleanMediaUrl(themeSettings.site_logo_url),
+  )
   const brandName = themeSettings?.site_name_fa || getSiteBrandName()
   const brandNameEn = themeSettings?.site_name_en || ''
   const supportTelegram = themeSettings?.support_telegram || ''
@@ -1149,11 +1153,11 @@ export const StorefrontPage: React.FC<StorefrontPageProps> = ({
             {/* Column 1: Brand Info & About */}
             <div className="space-y-4">
               <div className="flex items-center gap-2.5">
-                {themeSettings?.site_logo_url ? (
+                {logo ? (
                   <img
                     loading="lazy"
                     decoding="async"
-                    src={cleanMediaUrl(themeSettings.site_logo_url)}
+                    {...logo}
                     alt={brandName || 'Logo'}
                     className="h-9 w-auto max-w-[130px] object-contain"
                   />

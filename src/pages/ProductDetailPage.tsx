@@ -502,7 +502,10 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
 
               {/* Description */}
               {(product.description || product.description_fa) && (
-                <p className="text-sm text-muted-foreground/90 leading-relaxed">
+                <p
+                  dir="auto"
+                  className="text-start text-sm text-muted-foreground leading-relaxed"
+                >
                   {product.description || product.description_fa}
                 </p>
               )}

@@ -1,6 +1,7 @@
 import { Camera, CheckCircle2, Crown, Loader2 } from 'lucide-react'
 import type React from 'react'
 import { useState } from 'react'
+import { useImageSource } from '../../hooks/useImageSource'
 import { apiService } from '../../services/api'
 import type { CustomerProfile } from '../../types'
 import { formatDisplayPhone } from '../../utils/formatters'
@@ -18,6 +19,8 @@ export const SidebarProfileAvatar: React.FC<SidebarProfileAvatarProps> = ({
   onNavigateToPersonal,
 }) => {
   const { success, error } = useNotification()
+
+  const avatar = useImageSource(customer?.avatar_url)
   const [uploading, setUploading] = useState(false)
 
   // Verification status logic: considers phone, email & auth provider
@@ -71,9 +74,9 @@ export const SidebarProfileAvatar: React.FC<SidebarProfileAvatarProps> = ({
   return (
     <div className="flex items-center gap-3 min-w-0">
       <label className="relative grid size-12 place-items-center rounded-2xl bg-secondary border border-border shrink-0 cursor-pointer focus-within:ring-2 focus-within:ring-ring">
-        {customer.avatar_url ? (
+        {avatar ? (
           <img
-            src={customer.avatar_url}
+            {...avatar}
             alt=""
             className="size-full rounded-2xl object-cover"
           />

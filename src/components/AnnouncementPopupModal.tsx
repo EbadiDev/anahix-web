@@ -10,12 +10,13 @@ import {
 import type React from 'react'
 import { useEffect, useState } from 'react'
 import { useLocation } from 'react-router-dom'
+import { useImageSource } from '../hooks/useImageSource'
 import { published } from '../lib/inbox'
+import { useDialogFocus } from '../lib/useDialogFocus'
 import { apiService } from '../services/api'
 import type { SystemAnnouncement } from '../types'
 import { toPersianDigits } from '../utils/formatters'
 import { MarkdownRenderer } from './content/MarkdownRenderer'
-import { EditorialImage } from './EditorialImage'
 import { ModalCloseButton } from './vibefarsi/ModalCloseButton'
 
 export const AnnouncementPopupModal: React.FC = () => {
@@ -26,6 +27,15 @@ export const AnnouncementPopupModal: React.FC = () => {
     null,
   )
   const [isOpen, setIsOpen] = useState(false)
+
+  const dialog = useDialogFocus(isOpen)
+  const image = useImageSource(activePopup?.image_url)
+  useEffect(() => {
+    if (isOpen && activePopup) {
+      dialog.current?.scrollTo(0, 0)
+      dialog.current?.focus({ preventScroll: true })
+    }
+  }, [activePopup, isOpen, dialog])
 
   useEffect(() => {
     // Strictly suppress storefront marketing popups on administrative routes
@@ -160,10 +170,10 @@ export const AnnouncementPopupModal: React.FC = () => {
         }
       case 'success':
         return {
-          icon: <Sparkles className="w-5 h-5 text-emerald-400" />,
+          icon: <Sparkles className="w-5 h-5 text-emerald-500" />,
           badge: 'بروزرسانی',
           badgeClass:
-            'bg-emerald-500/10 text-emerald-400 border-emerald-500/20',
+            'bg-emerald-500/10 text-emerald-500 border-emerald-500/20',
         }
       default:
         return {
@@ -175,20 +185,29 @@ export const AnnouncementPopupModal: React.FC = () => {
   }
 
   const sev = getSeverityDetails(activePopup.severity)
-
   return (
     <div
       data-announcement=""
-      className="fixed inset-0 z-[250] flex items-center justify-center p-4 bg-background/85 backdrop-blur-md animate-in fade-in duration-200"
+      data-glass="overlay"
+      className="fixed inset-0 z-[250] flex items-center justify-center p-4 animate-in fade-in duration-200"
     >
       <div
         dir="rtl"
-        className="w-full max-w-lg max-h-[92dvh] overflow-y-auto bg-card rounded-surface border border-border/80 shadow-surface space-y-4 text-right animate-in zoom-in-95 duration-200 text-foreground"
+        data-glass="dialog"
+        ref={dialog}
+        role="dialog"
+        aria-modal="true"
+        aria-label={activePopup.title}
+        tabIndex={-1}
+        onKeyDown={(event) => {
+          if (event.key === 'Escape') handleDismiss()
+        }}
+        className="w-full max-w-lg max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain [overflow-wrap:anywhere] bg-card rounded-surface border border-border/80 shadow-surface space-y-4 text-right animate-in zoom-in-95 duration-200 text-foreground"
       >
-        {activePopup.image_url && (
-          <div className="w-full h-44 sm:h-52 overflow-hidden bg-muted relative">
-            <EditorialImage
-              src={activePopup.image_url}
+        {image && (
+          <div className="w-full h-[min(11rem,30dvh)] sm:h-[min(13rem,30dvh)] overflow-hidden bg-muted relative">
+            <img
+              {...image}
               alt={activePopup.title}
               className="w-full h-full object-cover"
             />
@@ -203,8 +222,8 @@ export const AnnouncementPopupModal: React.FC = () => {
           </div>
         )}
 
-        <div className="p-5 sm:p-6 space-y-4 pt-2">
-          {!activePopup.image_url && (
+        <div className="p-4 sm:p-6 space-y-4">
+          {!image && (
             <div className="flex items-center justify-between border-b border-border/60 pb-3">
               <div className="flex items-center gap-2">
                 <div className="w-9 h-9 rounded-control bg-secondary flex items-center justify-center border border-border/60 shadow-xs">
@@ -225,7 +244,7 @@ export const AnnouncementPopupModal: React.FC = () => {
             </div>
           )}
 
-          {activePopup.image_url && (
+          {image && (
             <div className="flex items-center justify-between">
               <h3 className="font-bold text-sm sm:text-base text-foreground">
                 {activePopup.title}
@@ -238,11 +257,11 @@ export const AnnouncementPopupModal: React.FC = () => {
             </div>
           )}
 
-          <div className="text-xs text-muted-foreground leading-relaxed max-h-60 overflow-y-auto">
+          <div className="text-xs text-muted-foreground leading-relaxed ">
             <MarkdownRenderer content={activePopup.content} />
           </div>
 
-          <div className="pt-3 border-t border-border/60 flex items-center justify-between gap-3">
+          <div className="pt-3 border-t border-border/60 flex flex-wrap items-center justify-between gap-2">
             {popupQueue.length > 1 ? (
               <span className="text-[11px] font-bold text-muted-foreground font-sans">
                 اعلان {toPersianDigits(queueIndex + 1)} از{' '}
@@ -255,7 +274,7 @@ export const AnnouncementPopupModal: React.FC = () => {
             <button
               type="button"
               onClick={handleDismiss}
-              className="h-10 px-6 rounded-control bg-primary hover:bg-primary-hover text-primary-foreground font-black text-xs shadow-control flex items-center justify-center gap-1.5 cursor-pointer duration-motion active:scale-[0.98]"
+              className="min-h-11 px-3 grow sm:grow-0 rounded-control bg-primary hover:bg-primary-hover text-primary-foreground font-black text-xs shadow-control flex items-center justify-center gap-1.5 cursor-pointer duration-motion active:scale-[0.98]"
             >
               {queueIndex < popupQueue.length - 1 ? (
                 <>

@@ -26,6 +26,7 @@ import type React from 'react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Link, useLocation } from 'react-router-dom'
+import { useImageSource } from '../hooks/useImageSource'
 import { useCart } from '../lib/cartStore'
 import { changeSeen, inInbox } from '../lib/inbox'
 import { useDialogFocus } from '../lib/useDialogFocus'
@@ -101,7 +102,12 @@ export const Header: React.FC<HeaderProps> = ({
       window.removeEventListener('anahix:wishlist:updated', handleWishlistSync)
   }, [])
   const [customer, setCustomer] = useState<CustomerProfile | null>(null)
+  const avatar = useImageSource(customer?.avatar_url)
+
   const [themeSettings, setThemeSettings] = useState<ThemeSettings | null>(null)
+  const logo = useImageSource(
+    themeSettings?.site_logo_url && cleanMediaUrl(themeSettings.site_logo_url),
+  )
   const [dynamicCategories, setDynamicCategories] = useState<ContentCategory[]>(
     [],
   )
@@ -411,9 +417,9 @@ export const Header: React.FC<HeaderProps> = ({
               aria-label="صفحه اصلی"
               className="flex min-w-0 items-center gap-2.5 group"
             >
-              {themeSettings?.site_logo_url ? (
+              {logo ? (
                 <img
-                  src={cleanMediaUrl(themeSettings.site_logo_url)}
+                  {...logo}
                   alt={
                     themeSettings?.site_name_fa ||
                     getSiteBrandName('') ||
@@ -735,9 +741,9 @@ export const Header: React.FC<HeaderProps> = ({
                 >
                   {/* Customer Avatar or Chip */}
                   <div className="flex items-center gap-1.5 px-1.5 py-0.5 rounded-control bg-secondary text-secondary-foreground font-bold shrink-0">
-                    {customer.avatar_url ? (
+                    {avatar ? (
                       <img
-                        src={customer.avatar_url}
+                        {...avatar}
                         alt={customer.full_name || 'کاربر'}
                         className="h-5 w-5 rounded-full object-cover border border-border shrink-0"
                       />
