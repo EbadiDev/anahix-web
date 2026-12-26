@@ -38,6 +38,7 @@ import { SearchInput } from '../components/vibefarsi/SearchInput'
 import { CountryFlag } from '../components/virtual/CountryFlag'
 import { ServiceBrandIcon } from '../components/virtual/ServiceBrandIcon'
 import { cartStore, useCart } from '../lib/cartStore'
+import { useDialogFocus } from '../lib/useDialogFocus'
 import { apiService } from '../services/api'
 import type {
   CustomerProfile,
@@ -138,6 +139,10 @@ const SERVICE_CATEGORY_TABS: {
   { id: 'shopping', label: 'تاکسی، خرید و سفر', icon: ShoppingBag },
 ]
 
+const stockFormat = new Intl.NumberFormat('fa-IR')
+function isPurchasable(op: VirtualNumberCountry['operators'][number]) {
+  return op.count > 0 && op.price_toman > 0
+}
 export const VirtualNumbersPage: React.FC = () => {
   const { success, error } = useNotification()
   const { items: cartItems, removeItem, updateQuantity } = useCart()
@@ -243,6 +248,13 @@ export const VirtualNumbersPage: React.FC = () => {
   const [buyLoading, setBuyLoading] = useState(false)
   const [buyError, setBuyError] = useState<string | null>(null)
 
+  const dialog = useDialogFocus(Boolean(buyingCountry))
+  const purchaseOp = buyingCountry?.operators.find(
+    (op) =>
+      op.operator ===
+      (selectedOperators[buyingCountry.country] ||
+        buyingCountry.default_operator),
+  )
   // Live order tracking
   const [activeOrder, setActiveOrder] = useState<VirtualNumberOrder | null>(
     () => {
@@ -297,9 +309,7 @@ export const VirtualNumbersPage: React.FC = () => {
         // Initialize default operator selections
         const initialOps: Record<string, string> = {}
         for (const c of countryList) {
-          const available = c.operators.filter(
-            (op) => op.count > 0 && op.price_toman > 0,
-          )
+          const available = c.operators.filter(isPurchasable)
           initialOps[c.country] =
             available.find((op) => op.operator === c.default_operator)
               ?.operator ||
@@ -393,7 +403,7 @@ export const VirtualNumbersPage: React.FC = () => {
     let list = [...countries]
 
     if (countryStockFilter === 'in_stock') {
-      list = list.filter((c) => c.total_stock > 0)
+      list = list.filter((c) => c.operators.some(isPurchasable))
     }
 
     if (q) {
@@ -463,9 +473,8 @@ export const VirtualNumbersPage: React.FC = () => {
       operatorOverride ||
       selectedOperators[country.country] ||
       country.default_operator
-    const opObj =
-      country.operators.find((o) => o.operator === op) || country.operators[0]
-    if (!opObj || opObj.count <= 0 || !(opObj.price_toman > 0)) return
+    const opObj = country.operators.find((o) => o.operator === op)
+    if (!opObj || !isPurchasable(opObj)) return
     const price = opObj.price_toman
 
     const vnProduct: Product = {
@@ -514,13 +523,19 @@ export const VirtualNumbersPage: React.FC = () => {
   ) => {
     if (!selectedService || !walletEnabled) return
 
-    setBuyLoading(true)
-    setBuyError(null)
-
     const op =
       operatorOverride ||
       selectedOperators[country.country] ||
       country.default_operator
+
+    if (
+      !country.operators.some(
+        (item) => item.operator === op && isPurchasable(item),
+      )
+    )
+      return
+    setBuyLoading(true)
+    setBuyError(null)
 
     try {
       const order = await apiService.buyVirtualNumber({
@@ -978,6 +993,7 @@ export const VirtualNumbersPage: React.FC = () => {
                       key={service.slug}
                       type="button"
                       onClick={() => setSelectedService(service)}
+                      data-glass="interactive"
                       className="text-right min-w-0 [overflow-wrap:anywhere] p-4 rounded-surface border border-border/60 bg-card hover:border-brand/50 duration-motion ease-motion transition-colors focus-visible:ring-2 focus-visible:ring-primary group flex flex-col justify-between space-y-4 shadow-surface cursor-pointer relative overflow-hidden"
                     >
                       <div className="flex items-start justify-between w-full">
@@ -1012,7 +1028,7 @@ export const VirtualNumbersPage: React.FC = () => {
                       </div>
                       <span className="text-xs rounded-control bg-secondary px-2 py-1 self-start">
                         {service.total_qty > 0
-                          ? `${toPersianDigits(service.total_qty)} شماره موجود`
+                          ? `${stockFormat.format(service.total_qty)} شماره موجود`
                           : service.total_qty === 0
                             ? 'ناموجود'
                             : 'استعلام موجودی'}
@@ -1225,19 +1241,19 @@ export const VirtualNumbersPage: React.FC = () => {
                   {displayedCountries.map((c) => {
                     const currentOpName =
                       selectedOperators[c.country] || c.default_operator
-                    const activeOp =
-                      c.operators.find((op) => op.operator === currentOpName) ||
-                      c.operators[0]
-                    const isAvailable =
-                      activeOp && activeOp.count > 0 && activeOp.price_toman > 0
+                    const activeOp = c.operators.find(
+                      (op) => op.operator === currentOpName,
+                    )
+                    const isAvailable = activeOp && isPurchasable(activeOp)
 
                     return (
                       <div
                         key={c.country}
-                        className="p-4 sm:p-5 rounded-surface border border-border/60 bg-card shadow-surface duration-motion ease-motion hover:border-border transition-all flex flex-col justify-between space-y-4"
+                        data-glass="interactive"
+                        className="min-w-0 p-4 rounded-surface border border-border bg-card transition-colors flex flex-col gap-4"
                       >
                         {/* Country Flag & Title */}
-                        <div className="flex items-start justify-between gap-3">
+                        <div className="flex items-center flex-wrap justify-between gap-3">
                           <div className="flex items-center gap-3 min-w-0">
                             <CountryFlag
                               country={c.country}
@@ -1246,7 +1262,7 @@ export const VirtualNumbersPage: React.FC = () => {
                               countryFlag={c.country_flag}
                             />
                             <div className="min-w-0">
-                              <h3 className="text-sm font-black text-foreground truncate">
+                              <h3 className="text-sm font-black text-foreground [overflow-wrap:anywhere]">
                                 {c.country_name_fa}
                               </h3>
                               <span className="text-[11px] text-muted-foreground font-latin block">
@@ -1255,62 +1271,86 @@ export const VirtualNumbersPage: React.FC = () => {
                             </div>
                           </div>
 
-                          <div className="text-left shrink-0">
-                            <span className="text-[10px] font-bold px-2 py-0.5 rounded-control bg-muted text-muted-foreground border border-border/40 block font-latin">
-                              {c.total_stock > 0
-                                ? `${toPersianDigits(c.total_stock)} شماره`
-                                : 'ناموجود'}
+                          <span className="inline-flex flex-wrap items-center gap-1.5 rounded-full px-2.5 py-1 text-xs text-muted-foreground bg-muted border border-border">
+                            کل کشور{' '}
+                            <bdi className="font-bold text-foreground tabular-nums">
+                              {stockFormat.format(c.total_stock)}
+                            </bdi>
+                          </span>
+                        </div>
+                        <div className="space-y-2">
+                          {c.operators.length > 1 ? (
+                            <>
+                              <label
+                                htmlFor={`tier-${c.country}`}
+                                className="text-xs text-muted-foreground"
+                              >
+                                انتخاب اپراتور
+                              </label>
+                              <div className="relative">
+                                <select
+                                  data-glass="field"
+                                  id={`tier-${c.country}`}
+                                  aria-label="انتخاب اپراتور"
+                                  value={currentOpName}
+                                  onChange={(e) => {
+                                    const value = e.target.value
+                                    setSelectedOperators((prev) => ({
+                                      ...prev,
+                                      [c.country]: value,
+                                    }))
+                                  }}
+                                  className="w-full min-h-11 rounded-control border pr-3 pl-8 text-sm text-foreground appearance-none cursor-pointer"
+                                >
+                                  {c.operators.map((op) => (
+                                    <option
+                                      key={op.operator}
+                                      value={op.operator}
+                                    >
+                                      {'\u2066'}
+                                      {op.operator}
+                                      {'\u2069'} ·{' '}
+                                      {isPurchasable(op)
+                                        ? `${stockFormat.format(op.count)} عدد`
+                                        : 'ناموجود'}
+                                    </option>
+                                  ))}
+                                </select>
+                                <ChevronDown className="size-4 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                              </div>
+                            </>
+                          ) : (
+                            <div className="flex justify-between gap-2 flex-wrap text-sm">
+                              اپراتور{' '}
+                              <bdi className="font-latin">
+                                {activeOp?.operator || '—'}
+                              </bdi>
+                            </div>
+                          )}
+                          <div
+                            aria-live="polite"
+                            aria-atomic="true"
+                            className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground"
+                          >
+                            <span>
+                              موجودی اپراتور{' '}
+                              <strong className="text-foreground tabular-nums">
+                                {stockFormat.format(activeOp?.count ?? 0)}
+                              </strong>
                             </span>
-                            {c.best_rate > 0 && (
-                              <span className="text-[10px] text-emerald-800 dark:text-emerald-300 font-bold block mt-0.5 font-latin">
-                                موفقیت:{' '}
-                                {toPersianDigits(Math.round(c.best_rate))}٪
+                            {activeOp && activeOp.rate > 0 && (
+                              <span data-status="success">
+                                موفقیت{' '}
+                                {stockFormat.format(Math.round(activeOp.rate))}٪
                               </span>
                             )}
                           </div>
                         </div>
 
-                        {/* Operator / Tier Selection */}
-                        <div className="space-y-1.5 pt-1">
-                          <label className="text-[10px] font-bold text-muted-foreground block">
-                            اپراتور و رده شماره:
-                          </label>
-
-                          {c.operators.length > 1 ? (
-                            <div className="relative">
-                              <select
-                                aria-label="انتخاب اپراتور"
-                                value={currentOpName}
-                                onChange={(e) =>
-                                  setSelectedOperators((prev) => ({
-                                    ...prev,
-                                    [c.country]: e.target.value,
-                                  }))
-                                }
-                                className="w-full text-xs font-latin py-2 pr-3 pl-8 rounded-control border border-border/60 bg-muted/30 text-foreground appearance-none outline-none focus:border-foreground/40 cursor-pointer"
-                              >
-                                {c.operators.map((op) => (
-                                  <option key={op.operator} value={op.operator}>
-                                    {op.operator} |{' '}
-                                    {formatToman(op.price_toman)} تومان (موجودی:{' '}
-                                    {toPersianDigits(op.count)})
-                                  </option>
-                                ))}
-                              </select>
-                              <ChevronDown className="w-3.5 h-3.5 text-muted-foreground absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-                            </div>
-                          ) : (
-                            <div className="text-xs font-latin text-muted-foreground px-3 py-1.5 rounded-control bg-muted/20 border border-border/40">
-                              {activeOp?.operator || 'اپراتور استاندارد'}{' '}
-                              (موجودی: {toPersianDigits(activeOp?.count || 0)})
-                            </div>
-                          )}
-                        </div>
-
                         {/* Price & Action Buttons */}
-                        <div className="pt-2 flex items-center justify-between gap-2">
-                          <div>
-                            <span className="text-[10px] text-muted-foreground block font-bold">
+                        <div className="mt-auto pt-3 border-t border-border space-y-3">
+                          <div className="flex items-center justify-between gap-2 flex-wrap">
+                            <span className="text-xs text-muted-foreground">
                               قیمت نهایی
                             </span>
                             <span className="text-sm font-black text-foreground font-sans">
@@ -1320,7 +1360,7 @@ export const VirtualNumbersPage: React.FC = () => {
                             </span>
                           </div>
 
-                          <div className="flex items-center gap-1.5 shrink-0">
+                          <div className="grid grid-cols-2 gap-2 [&_button]:justify-center">
                             {(() => {
                               const itemQty = getCartItemQuantity(
                                 selectedService.slug,
@@ -1332,6 +1372,10 @@ export const VirtualNumbersPage: React.FC = () => {
                                 return (
                                   <QuantitySelector
                                     value={itemQty}
+                                    max={Math.min(
+                                      99,
+                                      isAvailable ? activeOp.count : 0,
+                                    )}
                                     onChange={(newQty) =>
                                       handleQuantityChange(
                                         c,
@@ -1352,7 +1396,7 @@ export const VirtualNumbersPage: React.FC = () => {
                                   onClick={() =>
                                     handleAddToCart(c, currentOpName)
                                   }
-                                  className={`h-9 px-3 rounded-control text-xs font-bold duration-motion ease-motion active:scale-[0.98] transition-all flex items-center gap-1 border ${
+                                  className={`min-h-11 px-2 rounded-control text-xs font-bold duration-motion ease-motion active:scale-[0.98] transition-all flex items-center gap-1 border ${
                                     isAvailable
                                       ? 'border-border/80 bg-muted/40 hover:bg-muted text-foreground cursor-pointer shadow-xs'
                                       : 'border-border/40 bg-muted/20 text-muted-foreground cursor-not-allowed opacity-50'
@@ -1360,9 +1404,7 @@ export const VirtualNumbersPage: React.FC = () => {
                                   title="افزودن به سبد خرید"
                                 >
                                   <ShoppingCart className="w-3.5 h-3.5" />
-                                  <span className="hidden sm:inline">
-                                    افزودن
-                                  </span>
+                                  <span>افزودن</span>
                                 </button>
                               )
                             })()}
@@ -1370,8 +1412,11 @@ export const VirtualNumbersPage: React.FC = () => {
                             <button
                               type="button"
                               disabled={!isAvailable}
-                              onClick={() => setBuyingCountry(c)}
-                              className={`h-9 px-3.5 rounded-control text-xs font-black duration-motion ease-motion active:scale-[0.98] transition-all flex items-center gap-1.5 shadow-control ${
+                              onClick={() => {
+                                setBuyError(null)
+                                setBuyingCountry(c)
+                              }}
+                              className={`min-h-11 px-2 rounded-control text-xs font-black duration-motion ease-motion active:scale-[0.98] transition-all flex items-center gap-1.5 shadow-control ${
                                 isAvailable
                                   ? 'bg-primary hover:bg-primary-hover text-primary-foreground cursor-pointer'
                                   : 'bg-muted text-muted-foreground cursor-not-allowed opacity-50'
@@ -1423,10 +1468,22 @@ export const VirtualNumbersPage: React.FC = () => {
           selectedService &&
           createPortal(
             <div
-              className="fixed inset-0 z-[99999] flex items-center justify-center p-4 bg-black/75 backdrop-blur-md animate-in fade-in"
+              data-glass="overlay"
+              className="fixed inset-0 z-[99999] flex items-center justify-center p-4  animate-in fade-in"
               style={{ top: 0, left: 0, right: 0, bottom: 0 }}
             >
-              <div className="w-full max-w-md rounded-surface bg-card border border-border/80 p-6 shadow-overlay space-y-5 text-foreground animate-in zoom-in-95">
+              <div
+                data-glass="dialog"
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="number-confirm"
+                tabIndex={-1}
+                ref={dialog}
+                onKeyDown={(e) => {
+                  if (e.key === 'Escape' && !buyLoading) setBuyingCountry(null)
+                }}
+                className="w-full max-w-md max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain rounded-surface bg-card border p-4 sm:p-6 space-y-4 text-foreground"
+              >
                 <div className="flex items-center justify-between pb-3 border-b border-border/60">
                   <div className="flex items-center gap-2.5">
                     <CountryFlag
@@ -1436,7 +1493,10 @@ export const VirtualNumbersPage: React.FC = () => {
                       countryFlag={buyingCountry.country_flag}
                     />
                     <div>
-                      <h3 className="text-sm font-black text-foreground">
+                      <h3
+                        id="number-confirm"
+                        className="text-sm font-black text-foreground"
+                      >
                         تایید خرید شماره {selectedService.name_fa}
                       </h3>
                       <p className="text-xs text-muted-foreground">
@@ -1449,6 +1509,8 @@ export const VirtualNumbersPage: React.FC = () => {
                   </div>
 
                   <button
+                    aria-label="بستن"
+                    disabled={buyLoading}
                     type="button"
                     onClick={() => setBuyingCountry(null)}
                     className="p-1 rounded-control text-muted-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer"
@@ -1487,26 +1549,25 @@ export const VirtualNumbersPage: React.FC = () => {
                       مبلغ قابل پرداخت:
                     </span>
                     <span className="font-black text-foreground font-sans">
-                      {formatToman(
-                        buyingCountry.operators.find(
-                          (op) =>
-                            op.operator ===
-                            (selectedOperators[buyingCountry.country] ||
-                              buyingCountry.default_operator),
-                        )?.price_toman || buyingCountry.cheapest_price_toman,
-                      )}{' '}
-                      تومان
+                      {purchaseOp && isPurchasable(purchaseOp)
+                        ? `${formatToman(purchaseOp.price_toman)} تومان`
+                        : 'ناموجود'}
                     </span>
                   </div>
                 </div>
 
                 {/* Customer Phone for Receipt */}
                 <div className="space-y-1.5">
-                  <label className="text-xs font-bold text-foreground block">
+                  <label
+                    htmlFor="receipt-phone"
+                    className="text-xs font-bold text-foreground block"
+                  >
                     شماره موبایل جهت پیگیری پیامکی (اختیاری):
                   </label>
                   <input
-                    type="text"
+                    id="receipt-phone"
+                    type="tel"
+                    autoComplete="tel"
                     dir="ltr"
                     value={customerPhone}
                     onChange={(e) => setCustomerPhone(e.target.value)}
@@ -1529,9 +1590,14 @@ export const VirtualNumbersPage: React.FC = () => {
                 <div className="flex flex-col sm:flex-row items-center gap-2.5 pt-2">
                   <button
                     type="button"
-                    disabled={buyLoading || !walletEnabled}
+                    disabled={
+                      buyLoading ||
+                      !walletEnabled ||
+                      !purchaseOp ||
+                      !isPurchasable(purchaseOp)
+                    }
                     onClick={() => handleConfirmPurchase(buyingCountry)}
-                    className="w-full sm:flex-1 h-10 rounded-control bg-primary hover:bg-primary-hover text-primary-foreground text-xs font-black duration-motion ease-motion active:scale-[0.98] shadow-control disabled:opacity-50 flex items-center justify-center gap-2 cursor-pointer"
+                    className="w-full sm:flex-1 h-10 rounded-control bg-primary hover:bg-primary-hover text-primary-foreground text-xs font-black duration-motion ease-motion active:scale-[0.98] shadow-control  flex items-center justify-center gap-2 cursor-pointer"
                   >
                     {buyLoading ? (
                       <>
@@ -1564,6 +1630,7 @@ export const VirtualNumbersPage: React.FC = () => {
                       return (
                         <div className="flex items-center gap-2 w-full sm:w-auto">
                           <QuantitySelector
+                            max={Math.min(99, purchaseOp?.count ?? 0)}
                             value={modalQty}
                             onChange={(newQty) =>
                               handleQuantityChange(buyingCountry, newQty)
@@ -1578,6 +1645,7 @@ export const VirtualNumbersPage: React.FC = () => {
                     return (
                       <button
                         type="button"
+                        disabled={!purchaseOp || !isPurchasable(purchaseOp)}
                         onClick={() => handleAddToCart(buyingCountry)}
                         className="w-full sm:w-auto h-10 px-4 rounded-control border border-border/80 bg-muted/40 hover:bg-muted text-xs font-bold text-foreground flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
                       >
