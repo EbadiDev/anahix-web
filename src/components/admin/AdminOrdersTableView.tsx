@@ -294,31 +294,37 @@ export const AdminOrdersTableView: React.FC = () => {
       />
 
       {/* Sub-Tabs Navigation for Orders vs Transactions */}
-      <div className="bg-card rounded-surface border border-border/80 p-2 shadow-surface flex items-center gap-1.5 overflow-x-auto scrollbar-none">
+      <div className="grid grid-cols-2 sm:flex gap-1 p-1 rounded-surface bg-card border border-border shadow-surface">
         <button
           type="button"
+          aria-pressed={orderSubTab === 'orders'}
+          aria-label="جدول جامع و پیگیری سفارش‌ها"
           onClick={() => setOrderSubTab('orders')}
-          className={`flex items-center gap-2 px-4 py-2 rounded-control text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
+          className={`flex items-center min-h-11 justify-center min-w-0 gap-1.5 px-2 sm:px-3 py-2 rounded-control text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
             orderSubTab === 'orders'
               ? 'bg-primary text-primary-foreground font-black shadow-control'
               : 'text-muted-foreground hover:text-foreground hover:bg-muted/40'
           }`}
         >
           <ReceiptText className="w-4 h-4 shrink-0" />
-          <span>جدول جامع و پیگیری سفارش‌ها</span>
+          <span className="sm:hidden">سفارش‌ها</span>
+          <span className="hidden sm:inline">جدول جامع و پیگیری سفارش‌ها</span>
         </button>
 
         <button
           type="button"
+          aria-pressed={orderSubTab === 'transactions'}
+          aria-label="لاگ تراکنش‌های مالی و درگاه‌ها"
           onClick={() => setOrderSubTab('transactions')}
-          className={`flex items-center gap-2 px-4 py-2 rounded-control text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
+          className={`flex items-center min-h-11 justify-center min-w-0 gap-1.5 px-2 sm:px-3 py-2 rounded-control text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
             orderSubTab === 'transactions'
               ? 'bg-primary text-primary-foreground font-black shadow-control'
               : 'text-muted-foreground hover:text-foreground hover:bg-muted/40'
           }`}
         >
           <Package className="w-4 h-4 shrink-0" />
-          <span>لاگ تراکنش‌های مالی و درگاه‌ها</span>
+          <span className="sm:hidden">تراکنش‌ها</span>
+          <span className="hidden sm:inline">لاگ تراکنش‌های مالی و درگاه‌ها</span>
         </button>
       </div>
 
@@ -330,9 +336,9 @@ export const AdminOrdersTableView: React.FC = () => {
         <>
           {/* Search Bar & 3 Responsive Dropdowns (Status, Delivery, Gateway) */}
           <div className="bg-card rounded-surface border border-border/80 p-4 sm:p-5 shadow-surface">
-            <div className="flex flex-col lg:flex-row items-stretch lg:items-center gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 2xl:grid-cols-4 items-center gap-3">
               {/* Compact Debounced Search Bar with Clickable Search & Clear Buttons */}
-              <div className="flex-1 min-w-[200px] sm:min-w-[280px]">
+              <div className="min-w-0">
                 <SearchInput
                   value={search}
                   onChange={(val) => {
@@ -346,17 +352,18 @@ export const AdminOrdersTableView: React.FC = () => {
               </div>
 
               {/* 1. Status Filter Dropdown (Converted from bulky tabs to sleek dropdown per user request) */}
-              <div className="flex items-center gap-1.5 shrink-0">
+              <div className="flex min-w-0 items-center gap-1.5">
                 <span className="text-[11px] text-muted-foreground shrink-0 font-bold whitespace-nowrap">
                   وضعیت:
                 </span>
                 <select
+                  aria-label="وضعیت سفارش"
                   value={statusFilter}
                   onChange={(e) => {
                     setStatusFilter(e.target.value)
                     setPage(1)
                   }}
-                  className="h-9 px-3 rounded-control border border-border/60 bg-muted/20 text-xs text-foreground outline-none focus:border-brand font-bold"
+                  className="flex-1 min-w-0 h-10 px-2 rounded-control border border-border/60 bg-muted/20 text-xs text-foreground outline-none focus:border-brand font-bold"
                 >
                   <option value="all">همه وضعیت‌ها</option>
                   <option value="paid">تایید شده / پرداخت شده</option>
@@ -371,17 +378,18 @@ export const AdminOrdersTableView: React.FC = () => {
               </div>
 
               {/* 2. Delivery Type Dropdown */}
-              <div className="flex items-center gap-1.5 shrink-0">
+              <div className="flex min-w-0 items-center gap-1.5">
                 <span className="text-[11px] text-muted-foreground shrink-0 font-bold whitespace-nowrap">
                   روش تحویل:
                 </span>
                 <select
+                  aria-label="روش تحویل"
                   value={deliveryTypeFilter}
                   onChange={(e) => {
                     setDeliveryTypeFilter(e.target.value)
                     setPage(1)
                   }}
-                  className="h-9 px-3 rounded-control border border-border/60 bg-muted/20 text-xs text-foreground outline-none focus:border-brand"
+                  className="flex-1 min-w-0 h-10 px-2 rounded-control border border-border/60 bg-muted/20 text-xs text-foreground outline-none focus:border-brand"
                 >
                   <option value="all">همه روش‌ها</option>
                   <option value="instant">تحویل آنی و خودکار</option>
@@ -395,17 +403,18 @@ export const AdminOrdersTableView: React.FC = () => {
               </div>
 
               {/* 3. Payment Method Dropdown */}
-              <div className="flex items-center gap-1.5 shrink-0">
+              <div className="flex min-w-0 items-center gap-1.5">
                 <span className="text-[11px] text-muted-foreground shrink-0 font-bold whitespace-nowrap">
                   درگاه:
                 </span>
                 <select
+                  aria-label="درگاه پرداخت"
                   value={paymentMethodFilter}
                   onChange={(e) => {
                     setPaymentMethodFilter(e.target.value)
                     setPage(1)
                   }}
-                  className="h-9 px-3 rounded-control border border-border/60 bg-muted/20 text-xs text-foreground outline-none focus:border-brand"
+                  className="flex-1 min-w-0 h-10 px-2 rounded-control border border-border/60 bg-muted/20 text-xs text-foreground outline-none focus:border-brand"
                 >
                   <option value="all">همه درگاه‌ها</option>
                   <option value="balance">کیف پول</option>

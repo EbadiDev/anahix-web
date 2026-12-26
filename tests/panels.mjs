@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { chromium } from 'playwright-core'
 import { checkHeader, checkTheme } from './assert-theme.mjs'
+import { auditLayout } from './layout-audit.mjs'
 import { localOrigin } from './origin.mjs'
 import { customer, report } from './panel-data.mjs'
 
@@ -323,6 +324,7 @@ try {
           .first()
           .click()
         await page.waitForTimeout(500)
+        await auditLayout(page, title, errors)
         await page.setViewportSize({ width: 320, height: 760 })
         await page.waitForTimeout(200)
         const overflow = await page.evaluate(
@@ -336,6 +338,17 @@ try {
             .getByLabel('بخش تنظیمات', { exact: false })
             .filter({ visible: true })
             .first()
+          if (process.env.LAYOUT_AUDIT) {
+            const sections = await selector
+              .locator('option')
+              .evaluateAll((nodes) =>
+                nodes.filter((n) => !n.disabled).map((n) => n.value),
+              )
+            for (const section of sections) {
+              await selector.selectOption(section)
+              await auditLayout(page, `settings-${section}`, errors)
+            }
+          }
           await selector.selectOption('gateways')
           await page
             .getByText('در فروشگاه قابل پرداخت است', { exact: false })
@@ -413,6 +426,7 @@ try {
             .click()
           await page.getByText('محاسبه نمونه تخفیف').click()
           await page.getByText(/تومان · قابل پرداخت/).waitFor()
+          await auditLayout(page, 'coupon-editor', errors)
           await page.reload()
         }
         if (page.url().includes('tab=loyalty-tiers')) {
@@ -421,6 +435,7 @@ try {
             .first()
             .click()
           await page.getByText(/پیش‌نمایش سطح/).waitFor()
+          await auditLayout(page, 'loyalty-editor', errors)
           await page.reload()
         }
         if (page.url().includes('tab=all-orders')) {
@@ -432,6 +447,12 @@ try {
             false,
           )
           await page.getByText('بازنشانی تنظیمات').click()
+          if (process.env.LAYOUT_AUDIT) {
+            await page
+              .getByRole('button', { name: /لاگ تراکنش‌های مالی/ })
+              .click()
+            await auditLayout(page, 'transactions', errors)
+          }
         }
         if (page.url().includes('tab=announcements')) {
           const table = page.locator('main table:visible').first()
@@ -461,6 +482,7 @@ try {
             .last()
             .click()
           await bannerEditor.getByText('لینک کل بنر و دکمه (اختیاری)').waitFor()
+          await auditLayout(page, 'banner-editor', errors)
           await bannerEditor
             .getByRole('button', { name: /بالای اشتراک‌ها/ })
             .last()
@@ -484,6 +506,7 @@ try {
             .click()
           const editor = page.getByRole('dialog', { name: /ایجاد محصول جدید/ })
           await editor.waitFor()
+          await auditLayout(page, 'product-editor', errors)
           const titleInput = editor.getByLabel('نام فارسی محصول', {
             exact: true,
           })
@@ -563,6 +586,7 @@ try {
       for (const id of options) {
         await tabs.selectOption(id)
         await page.waitForTimeout(270)
+        await auditLayout(page, id, errors)
         if (['products', 'settings'].includes(id)) await shot(id)
         if (id === 'overview') {
           await page.getByRole('button', { name: 'پنهان کردن موجودی' }).click()
@@ -697,6 +721,7 @@ try {
   }
   await page.goto(`${base}/admin/dashboard?tab=reviews`)
   await page.getByText('بدون امتیاز', { exact: true }).waitFor()
+  await auditLayout(page, 'reviews', errors)
   assert.deepEqual(errors, [])
 } finally {
   await browser.close()

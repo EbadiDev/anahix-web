@@ -294,9 +294,9 @@ export const AdminReviewsView: React.FC<AdminReviewsViewProps> = ({
       </div>
 
       {/* FILTER & SEARCH BAR WITH PRODUCT SELECTOR */}
-      <div className="p-4 rounded-surface bg-card border border-border/80 shadow-surface flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3">
+      <div className="p-4 rounded-surface bg-card border border-border/80 shadow-surface flex flex-col xl:flex-row xl:flex-wrap items-stretch xl:items-center justify-between gap-3">
         {/* Status Tabs */}
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 lg:pb-0 scrollbar-none shrink-0">
+        <div className="flex items-center gap-1.5 max-w-full overflow-x-auto pb-1 xl:pb-0 scrollbar-none shrink-0">
           {[
             {
               id: 'pending',
@@ -340,7 +340,7 @@ export const AdminReviewsView: React.FC<AdminReviewsViewProps> = ({
         </div>
 
         {/* Product Filter & Search Input */}
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 flex-1 lg:max-w-xl justify-end">
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 flex-1 min-w-0 sm:min-w-[30rem] xl:max-w-xl justify-end">
           {/* Product Filter Dropdown */}
           <div className="flex items-center gap-2 shrink-0">
             <span className="text-xs font-bold text-muted-foreground whitespace-nowrap hidden sm:inline">

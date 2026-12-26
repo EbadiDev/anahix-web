@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { chromium } from 'playwright-core'
 import { checkTheme } from './assert-theme.mjs'
+import { auditLayout } from './layout-audit.mjs'
 import { localOrigin } from './origin.mjs'
 
 const browser = await chromium.launch({ channel: 'chrome' })
@@ -124,6 +125,7 @@ try {
       )
       await page.emulateMedia({ reducedMotion: 'no-preference' })
     }
+    await auditLayout(page, path, failures)
     const overflow = []
     for (const width of [320, 360, 390, 430, 768, 1024, 1366, 1440, 1920]) {
       await page.setViewportSize({ width, height: 800 })

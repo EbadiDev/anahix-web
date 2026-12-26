@@ -57,18 +57,23 @@ export const AdminSupportAndReviewsView: React.FC<
       />
 
       {/* Modern Subtabs Navigation */}
-      <div className="flex items-center gap-1.5 p-1 bg-muted/40 rounded-surface border border-border/60 overflow-x-auto scrollbar-none">
+      <div className="grid grid-cols-2 sm:flex gap-1 p-1 rounded-surface bg-card border border-border shadow-surface">
         <button
           type="button"
+          aria-pressed={activeTab === 'tickets'}
+          aria-label="میز تیکت‌ها و درخواست‌های پشتیبانی"
           onClick={() => setActiveTab('tickets')}
-          className={`flex items-center gap-2 px-4 py-2 rounded-control text-xs font-bold transition-all whitespace-nowrap cursor-pointer duration-motion active:scale-[0.98] ${
+          className={`flex items-center min-h-11 justify-center min-w-0 gap-1.5 px-2 sm:px-3 py-2 rounded-control text-xs font-bold transition-all whitespace-nowrap cursor-pointer duration-motion active:scale-[0.98] ${
             activeTab === 'tickets'
               ? 'bg-primary text-primary-foreground shadow-control'
               : 'text-muted-foreground hover:text-foreground hover:bg-muted/60'
           }`}
         >
           <LifeBuoy className="w-4 h-4 shrink-0" />
-          <span>میز تیکت‌ها و درخواست‌های پشتیبانی</span>
+          <span className="sm:hidden">تیکت‌ها</span>
+          <span className="hidden sm:inline">
+            میز تیکت‌ها و درخواست‌های پشتیبانی
+          </span>
           {ticketsPending > 0 && (
             <span
               className={`px-1.5 py-0.2 rounded-control text-[10px] font-mono font-latin ${
@@ -84,15 +89,20 @@ export const AdminSupportAndReviewsView: React.FC<
 
         <button
           type="button"
+          aria-pressed={activeTab === 'reviews'}
+          aria-label="مدیریت نظرات و بازخورد خریداران"
           onClick={() => setActiveTab('reviews')}
-          className={`flex items-center gap-2 px-4 py-2 rounded-control text-xs font-bold transition-all whitespace-nowrap cursor-pointer duration-motion active:scale-[0.98] ${
+          className={`flex items-center min-h-11 justify-center min-w-0 gap-1.5 px-2 sm:px-3 py-2 rounded-control text-xs font-bold transition-all whitespace-nowrap cursor-pointer duration-motion active:scale-[0.98] ${
             activeTab === 'reviews'
               ? 'bg-primary text-primary-foreground shadow-control'
               : 'text-muted-foreground hover:text-foreground hover:bg-muted/60'
           }`}
         >
           <MessageSquare className="w-4 h-4 shrink-0" />
-          <span>مدیریت نظرات و بازخورد خریداران</span>
+          <span className="sm:hidden">نظرات</span>
+          <span className="hidden sm:inline">
+            مدیریت نظرات و بازخورد خریداران
+          </span>
           {reviewsPending > 0 && (
             <span
               className={`px-1.5 py-0.2 rounded-control text-[10px] font-mono font-latin ${
