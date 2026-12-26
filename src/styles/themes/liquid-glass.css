@@ -1,14 +1,16 @@
 /* Navy optics. Only independent chrome samples the backdrop. */
 html[data-navy] {
   scroll-padding-block-start: 5rem;
-  --lens-alpha: 82%;
-  --lens-ink: #405166;
+  --lens-alpha: 78%;
+  --lens-ink: #37485e;
   --veil-blur: 6px;
   --media-ink: #071528ed;
   --lens-blur: 20px;
   --lens-tone: saturate(150%) brightness(1.04) contrast(0.97);
-  --reflection: #ffffff78;
-  --rim: inset 0 1px var(--glint), inset 0 -1px var(--shade);
+  --reflection: #ffffff94;
+  --rim:
+    inset 0 1px var(--glint), inset 1px 0 var(--reflection),
+    inset 0 -1px var(--shade);
   --face: linear-gradient(
     123deg,
     var(--reflection),
@@ -20,10 +22,10 @@ html[data-navy] {
   --edge: var(--input);
 }
 html[data-navy].dark {
-  --lens-alpha: 86%;
+  --lens-alpha: 82%;
   --lens-ink: #c1cedd;
   --lens-tone: saturate(135%) brightness(0.88) contrast(1.04);
-  --reflection: #c4e4ff12;
+  --reflection: #c4e4ff1a;
 }
 [data-navy]
   :is(
@@ -63,7 +65,7 @@ html[data-navy].dark {
     border-color: color-mix(in srgb, var(--input) 40%, var(--card));
   }
   [data-navy] [data-glass="floating"] {
-    --lens-alpha: 94%;
+    --lens-alpha: 90%;
     --lens-blur: 14px;
   }
 }
