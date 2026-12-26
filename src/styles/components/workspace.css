@@ -1,0 +1,93 @@
+/* One scale for customer and operator workspaces, including portals. */
+:root {
+  --panel-inset: calc(3 * var(--padding-unit));
+  --panel-gap: calc(3 * var(--margin-unit));
+  --panel-title: 1.0625rem;
+  --panel-target: 2.75rem;
+  --panel-icon: 2.5rem;
+}
+@media (min-width: 40rem) {
+  :root {
+    --panel-inset: calc(5 * var(--padding-unit));
+    --panel-gap: calc(4 * var(--margin-unit));
+    --panel-title: 1.25rem;
+    --panel-icon: 2.75rem;
+  }
+}
+.workspace-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--panel-gap);
+  padding: var(--panel-inset);
+  border: var(--line) var(--line-style) var(--border);
+  border-radius: var(--shape-surface);
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+.workspace-heading h1 {
+  font-size: var(--panel-title);
+  font-weight: 800;
+  line-height: 1.6;
+  color: var(--foreground);
+  letter-spacing: normal;
+}
+.workspace-heading .heading-icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  inline-size: var(--panel-icon);
+  block-size: var(--panel-icon);
+  border: var(--line) var(--line-style) var(--border);
+  border-radius: var(--shape-overlay);
+  background: var(--card);
+  color: var(--primary);
+  box-shadow: var(--depth-surface);
+}
+.workspace-heading .heading-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(2 * var(--margin-unit));
+  align-items: center;
+  max-width: 100%;
+  min-width: 0;
+}
+:is(.admin-workspace, .profile-workspace, .admin-overlay) .rounded-surface {
+  min-inline-size: 0;
+  border-radius: var(--shape-surface);
+}
+:is(.admin-workspace, .profile-workspace, .admin-overlay)
+  :is(
+    input:not([type]),
+    input[type="text"],
+    input[type="search"],
+    input[type="email"],
+    input[type="password"],
+    input[type="tel"],
+    textarea,
+    select
+  ) {
+  border-radius: var(--shape-field);
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+:is(.admin-workspace, .profile-workspace, .admin-overlay)
+  :is(h1, h2, h3, h4, p, dd, label) {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 639px) {
+  :is(.admin-workspace, .profile-workspace, .admin-overlay)
+    :is(button, a).rounded-control {
+    min-block-size: var(--panel-target);
+  }
+  .workspace-heading .heading-actions:has(> :only-child) {
+    margin-inline-start: auto;
+  }
+  .workspace-heading .heading-actions > :is(button, a) {
+    max-inline-size: 100%;
+    block-size: auto;
+    white-space: normal;
+    padding-block: calc(var(--padding-unit) * 2);
+  }
+}

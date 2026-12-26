@@ -155,6 +155,7 @@ export const AdminDashboardPage: React.FC = () => {
         {/* View Content Container */}
         <main className="admin-workspace max-w-[1440px] w-full mx-auto px-3 sm:px-6 lg:px-7 py-5 flex-1 min-w-0">
           <nav
+            data-glass="surface"
             aria-label="دسترسی سریع مدیریت"
             className="mb-5 grid grid-cols-5 gap-1 rounded-surface border border-border bg-card p-1.5 shadow-surface"
           >

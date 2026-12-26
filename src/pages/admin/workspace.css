@@ -43,10 +43,6 @@
   .admin-overlay :is(h2, h3, p, label) {
     overflow-wrap: anywhere;
   }
-  .admin-overlay button.rounded-control,
-  .admin-workspace button.rounded-control {
-    min-block-size: 2.5rem;
-  }
   .admin-overlay button[type="submit"] {
     min-block-size: 2.75rem;
     width: 100%;

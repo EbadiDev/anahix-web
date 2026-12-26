@@ -1,8 +1,11 @@
 /* Navy optics. Only independent chrome samples the backdrop. */
 html[data-navy] {
   scroll-padding-block-start: 5rem;
-  --lens-alpha: 78%;
-  --lens-ink: #37485e;
+  --lens-alpha: 74%;
+  --prism: #4381c51a;
+  --facet: #ffffffa6;
+  --lens-contact: 0 2px 4px #0e2d4d0a;
+  --lens-ink: #304257;
   --veil-blur: 6px;
   --media-ink: #071528ed;
   --lens-blur: 20px;
@@ -11,6 +14,9 @@ html[data-navy] {
   --rim:
     inset 0 1px var(--glint), inset 1px 0 var(--reflection),
     inset 0 -1px var(--shade);
+  --caustic:
+    radial-gradient(ellipse 75% 100% at 86% -32%, var(--facet), transparent 60%),
+    linear-gradient(120deg, transparent 50%, var(--prism) 76%, transparent 94%);
   --face: linear-gradient(
     123deg,
     var(--reflection),
@@ -18,24 +24,28 @@ html[data-navy] {
     transparent 78%,
     var(--shade)
   );
-  --lift: var(--rim), 0 10px 30px var(--shade);
+  --lift: var(--rim), var(--lens-contact), 0 10px 30px var(--shade);
   --edge: var(--input);
 }
 html[data-navy].dark {
-  --lens-alpha: 82%;
-  --lens-ink: #c1cedd;
+  --lens-alpha: 79%;
+  --prism: #619cd91a;
+  --facet: #cceaff29;
+  --lens-contact: 0 2px 4px #02091333;
+  --lens-ink: #d2deed;
   --lens-tone: saturate(135%) brightness(0.88) contrast(1.04);
   --reflection: #c4e4ff1a;
 }
 [data-navy]
   :is(
     [data-glass="surface"],
+    [data-glass="toolbar"],
     [data-glass="interactive"],
     [data-glass="nav"],
     [data-glass="floating"]
   ) {
   background-color: var(--card);
-  background-image: var(--face);
+  background-image: var(--caustic), var(--face);
   box-shadow:
     var(--rim),
     0 4px 14px var(--shade);
@@ -54,7 +64,15 @@ html[data-navy].dark {
 }
 @supports (background: color-mix(in srgb, white, transparent)) and
   ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  [data-navy] :is([data-glass="nav"], [data-glass="floating"]) {
+  [data-navy] [data-glass="toolbar"] {
+    --lens-alpha: 87%;
+    --lens-blur: 14px;
+  }
+  [data-navy] :is([data-glass="surface"], [data-glass="interactive"]) {
+    background-color: color-mix(in srgb, var(--card) 95%, transparent);
+  }
+  [data-navy]
+    :is([data-glass="nav"], [data-glass="floating"], [data-glass="toolbar"]) {
     background-color: color-mix(
       in srgb,
       var(--card) var(--lens-alpha),
@@ -65,7 +83,7 @@ html[data-navy].dark {
     border-color: color-mix(in srgb, var(--input) 40%, var(--card));
   }
   [data-navy] [data-glass="floating"] {
-    --lens-alpha: 90%;
+    --lens-alpha: 88%;
     --lens-blur: 14px;
   }
 }
@@ -136,6 +154,20 @@ html[data-navy]
   ) {
   border-color: color-mix(in srgb, var(--input) 48%, var(--card));
 }
+[data-navy]
+  :is(
+    [data-glass="surface"],
+    [data-glass="interactive"],
+    [data-glass="toolbar"]
+  )
+  :is(
+    [data-glass="surface"],
+    [data-glass="interactive"],
+    [data-glass="toolbar"]
+  ) {
+  background: var(--card);
+  box-shadow: none;
+}
 [data-navy] [data-cart-lines] {
   background: color-mix(in srgb, var(--wash) 9%, var(--background));
 }
@@ -188,13 +220,15 @@ html[data-navy]
 }
 [data-navy] [data-glass="nav"] {
   --muted-foreground: var(--lens-ink);
-  background-image: linear-gradient(
-    105deg,
-    var(--reflection),
-    transparent 23%,
-    transparent 76%,
-    var(--reflection)
-  );
+  background-image:
+    var(--caustic),
+    linear-gradient(
+      105deg,
+      var(--reflection),
+      transparent 23%,
+      transparent 76%,
+      var(--reflection)
+    );
 }
 html[data-navy] :is([data-solid], [data-solid] *)[class*="backdrop-blur"],
 html[data-navy] [data-solid] .admin-overlay {
