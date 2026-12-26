@@ -115,3 +115,7 @@
 | ToggleSwitch | 19 | ProductReviewsSection، ProfileSupportTab، AdminAnnouncementsView |
 | Tooltip | 0 | بدون استفاده مستقیم |
 | TypewriterText | 1 | StorefrontPage |
+
+## قرارداد سطح Navy
+
+[مرجع پیاده‌سازی و سنجش](liquid-glass-system.fa.md) مبنای انتخاب سطح است. در کامپوننت‌های وایب فارسی مقدار دلخواه blur اضافه نکنید. برای SearchInput از field، برای کارت قابل انتخاب از interactive و برای منو از menu استفاده کنید. نوار شناور و هدر تنها لایه‌های شفاف روی محتوای متحرک هستند. پردهٔ پنجره از متن آن جدا می‌شود. در تغییر توکن‌های رنگ و حرکت، حالت‌های تیره، روشن، کاهش شفافیت و کنتراست بیشتر را با tests/materials.mjs بررسی کنید.
