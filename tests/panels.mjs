@@ -19,6 +19,30 @@ await page.route('**/*', (route) => {
   const url = new URL(route.request().url())
   if (url.origin !== base) return route.abort()
   if (!url.pathname.startsWith('/api/')) return route.continue()
+  if (url.pathname === '/api/v1/admin/payments')
+    return route.fulfill({
+      json: {
+        code: 200,
+        data: [
+          {
+            id: -1,
+            platform: 'balance',
+            name_fa: 'کیف پول',
+            enable: true,
+            display_mode: 'active',
+          },
+        ],
+      },
+    })
+  if (
+    url.pathname === '/api/v1/admin/payments/-1' &&
+    route.request().method() === 'PUT'
+  ) {
+    const payload = route.request().postDataJSON()
+    assert.equal(payload.enable, false)
+    walletMode = payload.display_mode
+    return route.fulfill({ json: { code: 200, data: {} } })
+  }
   if (url.pathname === '/api/v1/payments')
     return route.fulfill({
       json: {
@@ -312,6 +336,21 @@ try {
             .getByLabel('بخش تنظیمات', { exact: false })
             .filter({ visible: true })
             .first()
+          await selector.selectOption('gateways')
+          await page
+            .getByText('در فروشگاه قابل پرداخت است', { exact: false })
+            .first()
+            .waitFor()
+          await page
+            .getByLabel('وضعیت درگاه کیف پول')
+            .selectOption('disabled_visible')
+          await page.getByRole('button', { name: 'ذخیره درگاه' }).click()
+          await page
+            .getByText('در سبد نمایش داده می‌شود و قابل انتخاب نیست', {
+              exact: false,
+            })
+            .first()
+            .waitFor()
           await selector.selectOption('auth')
           await selector.selectOption('branding-seo')
           await page.setViewportSize({ width: 1280, height: 800 })

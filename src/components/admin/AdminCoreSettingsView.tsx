@@ -41,6 +41,7 @@ import type {
   SystemAnnouncement,
   ThemeSettings,
 } from '../../types'
+import { refreshPayments, usePayments } from '../../usePayments'
 import { cleanMediaUrl, getSiteBrandName } from '../../utils/brand'
 import { formatToman, toPersianDigits } from '../../utils/formatters'
 import {
@@ -104,6 +105,7 @@ export const AdminCoreSettingsView: React.FC<AdminCoreSettingsViewProps> = ({
 }) => {
   const [activeSubTab, setActiveSubTab] =
     useState<SettingsSubTab>(initialSubTab)
+  const { gateways } = usePayments(activeSubTab === 'gateways')
   const settingsTabsRef = useRef<HTMLDivElement>(null)
   const scrollSettingsTabs = (direction: 'left' | 'right') => {
     if (settingsTabsRef.current) {
@@ -2704,16 +2706,19 @@ export const AdminCoreSettingsView: React.FC<AdminCoreSettingsViewProps> = ({
               <div>
                 <h3 className="text-sm font-black text-foreground flex items-center gap-2">
                   <CreditCard className="w-4 h-4 text-brand" />
-                  <span>درگاه‌های پرداخت فعال سیستم (پردازش و تسویه)</span>
+                  <span>کیف پول و درگاه‌های پرداخت</span>
                 </h3>
                 <p className="text-xs text-muted-foreground mt-0.5">
-                  مدیریت عناوین، آیکون‌ها و وضعیت فعال‌سازی درگاه‌های پرداخت آنلاین
-                  و بانکی
+                  وضعیت فروشگاه از فهرست عمومی درگاه‌ها دریافت می‌شود. تغییرات فرم
+                  پس از ذخیره اعمال می‌شوند.
                 </p>
               </div>
               <button
                 type="button"
-                onClick={loadPayments}
+                onClick={() => {
+                  void loadPayments()
+                  void refreshPayments()
+                }}
                 disabled={loadingPayments}
                 className="p-2 rounded-control border border-border/60 bg-secondary hover:bg-muted text-foreground transition shadow-control cursor-pointer"
                 title="به‌روزرسانی درگاه‌ها"
@@ -2726,6 +2731,9 @@ export const AdminCoreSettingsView: React.FC<AdminCoreSettingsViewProps> = ({
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
               {payments.map((p) => {
+                const live = gateways?.find(
+                  (item) => item.platform === p.platform,
+                )
                 const gw = getGatewayDisplay(p.platform, p.icon_url)
                 return (
                   <div
@@ -2765,6 +2773,24 @@ export const AdminCoreSettingsView: React.FC<AdminCoreSettingsViewProps> = ({
                         </span>
                       </div>
 
+                      <p
+                        role="status"
+                        className="text-xs leading-6 rounded-control bg-card p-2 text-foreground"
+                      >
+                        {!gateways
+                          ? 'در حال بررسی فروشگاه…'
+                          : !live
+                            ? 'در فهرست عمومی فروشگاه نیست'
+                            : live.enable && live.display_mode === 'active'
+                              ? 'در فروشگاه قابل پرداخت است'
+                              : 'در سبد نمایش داده می‌شود و قابل انتخاب نیست'}
+                        {p.platform === 'balance' && (
+                          <span className="block text-muted-foreground">
+                            تنها در حالت فعال، موجودی و امکانات کیف پول در حساب
+                            کاربر نمایش داده می‌شود.
+                          </span>
+                        )}
+                      </p>
                       {/* Title & Icon Input with Upload Button */}
                       <div className="space-y-2">
                         <div>
@@ -2895,9 +2921,10 @@ export const AdminCoreSettingsView: React.FC<AdminCoreSettingsViewProps> = ({
                         {/* Display & Processing Status Selector */}
                         <div>
                           <label className="text-[11px] font-bold text-muted-foreground block mb-1">
-                            وضعیت نمایش و تسویه درگاه:
+                            وضعیت نمایش و تسویه درگاه
                           </label>
                           <select
+                            aria-label={`وضعیت درگاه ${p.name}`}
                             value={
                               p.display_mode ||
                               (p.enable !== false ? 'active' : 'hidden')

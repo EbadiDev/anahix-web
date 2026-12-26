@@ -3,16 +3,19 @@ import { apiService } from './services/api'
 import type { PaymentGateway } from './types'
 
 let snapshot: PaymentGateway[] | undefined
+let revision = 0
 let pending: Promise<void> | undefined
 const listeners = new Set<() => void>()
 const publish = () => {
   for (const listener of listeners) listener()
 }
 export function refreshPayments() {
-  if (!pending)
+  if (!pending) {
+    const current = revision
     pending = apiService
       .getPayments()
       .then((rows) => {
+        if (current !== revision) return
         snapshot = rows.filter(
           (g) =>
             g.platform !== 'card_to_card' &&
@@ -24,9 +27,11 @@ export function refreshPayments() {
       .finally(() => {
         pending = undefined
       })
+  }
   return pending
 }
 function invalidate() {
+  revision++
   const previous = pending
   snapshot = undefined
   publish()
