@@ -23,6 +23,7 @@ import type React from 'react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { CartDrawer } from '../components/CartDrawer'
+import { CatalogBanners } from '../components/CatalogBanners'
 import { EditorialImage } from '../components/EditorialImage'
 import { Header } from '../components/Header'
 import { OrderSuccessModal } from '../components/OrderSuccessModal'
@@ -90,6 +91,7 @@ export const StorefrontPage: React.FC<StorefrontPageProps> = ({
   const brandNameEn = themeSettings?.site_name_en || ''
   const supportTelegram = themeSettings?.support_telegram || ''
   const [products, setProducts] = useState<Product[]>([])
+  const [catalogBanners, setCatalogBanners] = useState<BannerData[]>([])
   const [banners, setBanners] = useState<BannerData[]>([])
   const [middleBanners, setMiddleBanners] = useState<BannerData[]>([])
   const [heroSideBanners, setHeroSideBanners] = useState<BannerData[]>([])
@@ -188,10 +190,13 @@ export const StorefrontPage: React.FC<StorefrontPageProps> = ({
 
     load(api.getCustomerProfile(), setCustomer)
     load(api.getThemeSettings(), setThemeSettings)
-    load(api.getBanners('main_slider'), setBanners)
-    load(api.getBanners('middle_strip'), setMiddleBanners)
-    load(api.getBanners('hero_side'), setHeroSideBanners)
-    load(api.getBanners('flash_sale'), setFlashSaleBanners)
+    load(api.getBanners(), (items) => {
+      setBanners(items.filter((b) => b.position === 'main_slider'))
+      setMiddleBanners(items.filter((b) => b.position === 'middle_strip'))
+      setHeroSideBanners(items.filter((b) => b.position === 'hero_side'))
+      setFlashSaleBanners(items.filter((b) => b.position === 'flash_sale'))
+      setCatalogBanners(items)
+    })
     load(api.getArticles({ page: 1, page_size: 3 }), (data) =>
       setArticles(data?.items ?? []),
     )
@@ -597,7 +602,6 @@ export const StorefrontPage: React.FC<StorefrontPageProps> = ({
             </div>
           </ScrollReveal>
         )}
-
         {/* ========================================================================= */}
         {/* SECTION 3: SCROLLING FESTIVAL & LIVE SALES ANNOUNCEMENT TICKER            */}
         {/* ========================================================================= */}
@@ -633,7 +637,7 @@ export const StorefrontPage: React.FC<StorefrontPageProps> = ({
               </div>
             </ScrollReveal>
           )}
-
+        <CatalogBanners items={catalogBanners} position="catalog_top" />{' '}
         <ScrollReveal>
           <section
             id="products-catalog"
@@ -752,7 +756,7 @@ export const StorefrontPage: React.FC<StorefrontPageProps> = ({
             </div>
           </section>
         </ScrollReveal>
-
+        <CatalogBanners items={catalogBanners} position="catalog_after" />{' '}
         {/* FLASH SALE / TIMED DISCOUNTS SECTION */}
         {(flashSaleProducts.length > 0 || flashSaleBanners.length > 0) && (
           <ScrollReveal>
@@ -845,7 +849,6 @@ export const StorefrontPage: React.FC<StorefrontPageProps> = ({
             </section>
           </ScrollReveal>
         )}
-
         {/* BEST SELLERS / POPULAR PRODUCTS */}
         {bestSellerProducts.length > 0 && (
           <ScrollReveal>
@@ -879,7 +882,6 @@ export const StorefrontPage: React.FC<StorefrontPageProps> = ({
             </section>
           </ScrollReveal>
         )}
-
         {/* ========================================================================= */}
         {/* SECTION 2: TRUST & ASSURANCE TICKER WITH LIVE STATUS PULSE                */}
         {/* ========================================================================= */}
@@ -920,7 +922,6 @@ export const StorefrontPage: React.FC<StorefrontPageProps> = ({
               </div>
             </ScrollReveal>
           )}
-
         {/* PROMOTIONAL MIDDLE BANNERS (HORIZONTAL SCROLLER IF > 2 WITH VIBE FARSI HEADER) */}
         {middleBanners.length > 0 && (
           <ScrollReveal>
@@ -993,7 +994,6 @@ export const StorefrontPage: React.FC<StorefrontPageProps> = ({
             </section>
           </ScrollReveal>
         )}
-
         {/* LATEST BLOG ARTICLES & TUTORIALS (WITH LIKE BUTTON & ARROW LINK) */}
         {articles.length > 0 && (
           <ScrollReveal>
@@ -1113,7 +1113,6 @@ export const StorefrontPage: React.FC<StorefrontPageProps> = ({
             </section>
           </ScrollReveal>
         )}
-
         {/* FAQ ACCORDION SECTION (VIBE FARSI ACCORDION) */}
         <ScrollReveal>
           <section className="rounded-surface border-line bg-card p-6 sm:p-8 space-y-5 shadow-surface">

@@ -384,8 +384,32 @@ try {
             .getByRole('button', { name: 'ایجاد بنر جدید' })
             .first()
             .click()
-          await page.getByText('پیش‌نمایش موبایل', { exact: true }).click()
-          await page.getByText('پیش‌نمایش دسکتاپ', { exact: true }).waitFor()
+          const bannerEditor = page
+            .locator('.admin-overlay')
+            .filter({ hasText: 'موقعیت نمایش بنر' })
+          await bannerEditor
+            .getByRole('button', { name: /اسلایدر اصلی هیرو/ })
+            .first()
+            .click()
+          await bannerEditor
+            .getByRole('button', { name: /بالای اشتراک‌ها/ })
+            .last()
+            .click()
+          await bannerEditor.getByText('لینک کل بنر و دکمه (اختیاری)').waitFor()
+          await bannerEditor
+            .getByRole('button', { name: /بالای اشتراک‌ها/ })
+            .last()
+            .click()
+          await bannerEditor
+            .getByRole('button', { name: /پس از اشتراک‌ها/ })
+            .last()
+            .click()
+          await bannerEditor
+            .getByText('پیش‌نمایش موبایل', { exact: true })
+            .click()
+          await bannerEditor
+            .getByText('پیش‌نمایش دسکتاپ', { exact: true })
+            .waitFor()
           await page.reload()
         }
         if (page.url().includes('tab=products')) {

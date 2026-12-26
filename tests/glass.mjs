@@ -8,7 +8,32 @@ try {
   await page.route('**/api/v1/announcements', (r) =>
     r.fulfill({ json: { code: 200, data: [] } }),
   )
+  await page.route('**/api/v1/banners', (r) =>
+    r.fulfill({
+      json: {
+        code: 200,
+        data: ['catalog_top', 'catalog_after'].map((position, id) => ({
+          id: String(id),
+          position,
+          title: 'آزمون بنر',
+          image_url: '/missing.png',
+          button_text: 'دیدن',
+          link_url: id ? 'javascript:void(0)' : '/offers',
+        })),
+      },
+    }),
+  )
   await page.goto(localOrigin)
+  const top = page.locator('[data-slot="catalog_top"]')
+  await top.waitFor()
+  assert.equal(await top.locator('a').getAttribute('href'), '/offers')
+  assert.equal(await page.locator('[data-slot="catalog_after"] a').count(), 0)
+  assert.deepEqual(
+    await page
+      .locator('[data-slot^=catalog_],#products-catalog')
+      .evaluateAll((rows) => rows.map((row) => row.id || row.dataset.slot)),
+    ['catalog_top', 'products-catalog', 'catalog_after'],
+  )
   const card = page.locator('#products-catalog .shop-product').first()
   await card.waitFor()
   for (const width of [320, 390, 768, 1091, 1440]) {

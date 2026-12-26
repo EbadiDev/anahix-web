@@ -9,6 +9,7 @@ import {
 } from 'lucide-react'
 import type React from 'react'
 import { useEffect, useRef, useState } from 'react'
+import { catalogSlots } from '../CatalogBanners'
 
 export interface BannerPositionOption {
   id: string
@@ -26,6 +27,7 @@ export const BANNER_POSITIONS: BannerPositionOption[] = [
     icon: LayoutTemplate,
     tag: 'هیرو اصلی',
   },
+  ...catalogSlots.map((s) => ({ ...s, icon: LayoutGrid, tag: 'فروشگاه' })),
   {
     id: 'middle_strip',
     label: 'نوار تبلیغاتی میانی (دوقلو)',
@@ -105,10 +107,10 @@ export const BannerPositionSelect: React.FC<BannerPositionSelectProps> = ({
           <div className="w-7 h-7 rounded-control bg-secondary text-brand border border-border/60 flex items-center justify-center shrink-0 shadow-xs">
             <ActiveIcon className="w-4 h-4" />
           </div>
-          <span className="font-black text-xs text-foreground whitespace-nowrap">
+          <span className="font-black text-xs text-foreground text-right">
             {activeOption.label}
           </span>
-          <span className="text-[10px] px-2 py-0.5 rounded-control bg-brand/10 text-brand border border-brand/20 font-bold whitespace-nowrap">
+          <span className="hidden sm:block text-[10px] px-2 py-0.5 rounded-control bg-brand/10 text-brand border border-brand/20 font-bold whitespace-nowrap">
             {activeOption.tag}
           </span>
           <span className="text-[11px] text-muted-foreground truncate hidden md:inline mr-2">
@@ -123,7 +125,7 @@ export const BannerPositionSelect: React.FC<BannerPositionSelectProps> = ({
       </button>
 
       {isOpen && (
-        <div className="absolute top-full right-0 left-0 mt-1.5 z-50 rounded-surface border border-border/80 bg-card p-1.5 shadow-overlay space-y-1 animate-in fade-in zoom-in-95 duration-150 max-h-72 overflow-y-auto scrollbar-thin">
+        <div className="absolute top-full right-0 left-0 mt-1.5 z-50 rounded-surface border border-border/80 bg-popover p-1.5 shadow-overlay space-y-1 animate-in fade-in zoom-in-95 duration-150 max-h-72 overflow-y-auto scrollbar-thin">
           {BANNER_POSITIONS.map((pos) => {
             const Icon = pos.icon
             const isSelected = value === pos.id
@@ -155,7 +157,7 @@ export const BannerPositionSelect: React.FC<BannerPositionSelectProps> = ({
                     <div className="flex items-center gap-2 flex-wrap">
                       <span className="text-xs font-black">{pos.label}</span>
                       <span
-                        className={`text-[10px] px-2 py-0.5 rounded-control font-bold ${
+                        className={`hidden sm:block text-[10px] px-2 py-0.5 rounded-control font-bold ${
                           isSelected
                             ? 'bg-primary-foreground/20 text-primary-foreground border border-primary-foreground/30'
                             : 'bg-secondary text-brand border border-border/60'

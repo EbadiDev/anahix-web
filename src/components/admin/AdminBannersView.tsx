@@ -27,6 +27,7 @@ import { prepareImage } from '../../lib/media'
 import { api } from '../../services/api'
 import type { BannerItem, ThemeSettings } from '../../types'
 import { toPersianDigits } from '../../utils/formatters'
+import { bannerTarget, CatalogBanner, catalogSlots } from '../CatalogBanners'
 import { BannerCarousel } from '../vibefarsi/BannerCarousel'
 import { ConfirmModal } from '../vibefarsi/ConfirmModal'
 import { LoadingState } from '../vibefarsi/LoadingState'
@@ -287,10 +288,9 @@ export const AdminBannersView: React.FC = () => {
     setEditingBanner({
       title: '',
       subtitle: '',
-      badge_text: 'پیشنهاد شگفت‌انگیز',
-      image_url:
-        'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=1200&auto=format&fit=crop',
-      link_url: '/#flash-sale',
+      badge_text: '',
+      image_url: '',
+      link_url: '',
       position: 'main_slider',
       bg_gradient: 'from-primary via-primary to-slate-900',
       button_text: 'مشاهده و خرید',
@@ -348,6 +348,9 @@ export const AdminBannersView: React.FC = () => {
   const editor = useEditorGuard(isModalOpen, editingBanner, () =>
     setIsModalOpen(false),
   )
+  const isCatalog = catalogSlots.some(
+    (slot) => slot.id === editingBanner?.position,
+  )
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!editingBanner?.title || !editingBanner?.image_url) {
@@ -355,6 +358,14 @@ export const AdminBannersView: React.FC = () => {
       return
     }
 
+    if (
+      isCatalog &&
+      editingBanner.link_url?.trim() &&
+      !bannerTarget(editingBanner.link_url)
+    ) {
+      error('مسیر داخلی یا نشانی معتبر وب وارد کنید')
+      return
+    }
     setSaveLoading(true)
     try {
       if (editingBanner.id) {
@@ -410,6 +421,8 @@ export const AdminBannersView: React.FC = () => {
   )
 
   const getPositionLabel = (pos?: string) => {
+    const slot = catalogSlots.find((s) => s.id === pos)
+    if (slot) return slot.label
     switch (pos) {
       case 'main_slider':
         return 'اسلایدر هیرو'
@@ -1046,6 +1059,16 @@ export const AdminBannersView: React.FC = () => {
                       banners.filter((b) => b.position === 'hero_side').length,
                     )})`,
                   },
+                  ...catalogSlots.map((s) => ({
+                    id: s.id,
+                    label:
+                      s.label +
+                      ' (' +
+                      toPersianDigits(
+                        banners.filter((b) => b.position === s.id).length,
+                      ) +
+                      ')',
+                  })),
                   {
                     id: 'middle_strip',
                     label: `نوار تبلیغاتی میانی (${toPersianDigits(
@@ -1382,51 +1405,62 @@ export const AdminBannersView: React.FC = () => {
                       {editingBanner.position || 'main_slider'}
                     </span>
                   </div>
-                  <div
-                    style={{
-                      maxWidth: mobilePreview ? 320 : undefined,
-                      marginInline: 'auto',
-                    }}
-                    className="relative h-36 sm:h-40 w-full rounded-control overflow-hidden bg-muted border border-border/40 select-none"
-                  >
-                    {editingBanner.image_url ? (
-                      <img
-                        src={editingBanner.image_url}
-                        alt="پیش‌نمایش"
-                        className="w-full h-full object-cover"
-                      />
-                    ) : (
-                      <div className="w-full h-full bg-gradient-to-l from-primary via-primary to-slate-900" />
-                    )}
-                    <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/40 to-transparent flex flex-col justify-end p-4 text-right text-white space-y-1">
-                      {editingBanner.badge_text && (
-                        <span className="self-start px-2 py-0.5 rounded-control bg-brand text-white font-black text-[10px] shadow-xs">
-                          {editingBanner.badge_text}
-                        </span>
+                  {isCatalog ? (
+                    <div
+                      style={{
+                        maxWidth: mobilePreview ? 320 : undefined,
+                        marginInline: 'auto',
+                      }}
+                    >
+                      <CatalogBanner item={editingBanner} preview />
+                    </div>
+                  ) : (
+                    <div
+                      style={{
+                        maxWidth: mobilePreview ? 320 : undefined,
+                        marginInline: 'auto',
+                      }}
+                      className="relative h-36 sm:h-40 w-full rounded-control overflow-hidden bg-muted border border-border/40 select-none"
+                    >
+                      {editingBanner.image_url ? (
+                        <img
+                          src={editingBanner.image_url}
+                          alt="پیش‌نمایش"
+                          className="w-full h-full object-cover"
+                        />
+                      ) : (
+                        <div className="w-full h-full bg-gradient-to-l from-primary via-primary to-slate-900" />
                       )}
-                      <h4 className="text-sm sm:text-base font-black text-white drop-shadow-xs line-clamp-1">
-                        {editingBanner.title || 'عنوان بنر شما'}
-                      </h4>
-                      {editingBanner.subtitle && (
-                        <p className="text-[11px] text-white/80 line-clamp-1 font-normal">
-                          {editingBanner.subtitle}
-                        </p>
-                      )}
-                      <div className="pt-1 flex items-center gap-2">
-                        <span className="inline-flex items-center gap-1.5 h-7 px-3 rounded-control bg-primary text-primary-foreground font-black text-[10px] shadow-xs">
-                          <span>
-                            {editingBanner.button_text || 'مشاهده و خرید'}
-                          </span>
-                          <span>←</span>
-                        </span>
-                        {editingBanner.secondary_button_text && (
-                          <span className="inline-flex items-center h-7 px-2.5 rounded-control border border-white/30 bg-white/10 text-white font-bold text-[10px] backdrop-blur-md">
-                            {editingBanner.secondary_button_text}
+                      <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/40 to-transparent flex flex-col justify-end p-4 text-right text-white space-y-1">
+                        {editingBanner.badge_text && (
+                          <span className="self-start px-2 py-0.5 rounded-control bg-brand text-white font-black text-[10px] shadow-xs">
+                            {editingBanner.badge_text}
                           </span>
                         )}
+                        <h4 className="text-sm sm:text-base font-black text-white drop-shadow-xs line-clamp-1">
+                          {editingBanner.title || 'عنوان بنر شما'}
+                        </h4>
+                        {editingBanner.subtitle && (
+                          <p className="text-[11px] text-white/80 line-clamp-1 font-normal">
+                            {editingBanner.subtitle}
+                          </p>
+                        )}
+                        <div className="pt-1 flex items-center gap-2">
+                          <span className="inline-flex items-center gap-1.5 h-7 px-3 rounded-control bg-primary text-primary-foreground font-black text-[10px] shadow-xs">
+                            <span>
+                              {editingBanner.button_text || 'مشاهده و خرید'}
+                            </span>
+                            <span>←</span>
+                          </span>
+                          {editingBanner.secondary_button_text && (
+                            <span className="inline-flex items-center h-7 px-2.5 rounded-control border border-white/30 bg-white/10 text-white font-bold text-[10px] backdrop-blur-md">
+                              {editingBanner.secondary_button_text}
+                            </span>
+                          )}
+                        </div>
                       </div>
                     </div>
-                  </div>
+                  )}
                 </div>
 
                 <form onSubmit={handleSave} className="space-y-4">
@@ -1585,7 +1619,9 @@ export const AdminBannersView: React.FC = () => {
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-right">
                     <div className="space-y-1.5">
                       <label className="text-xs font-bold text-foreground block">
-                        لینک مقصد دکمه اول *
+                        {isCatalog
+                          ? 'لینک کل بنر و دکمه (اختیاری)'
+                          : 'لینک مقصد دکمه اول'}
                       </label>
                       <input
                         type="text"
@@ -1621,44 +1657,46 @@ export const AdminBannersView: React.FC = () => {
                   </div>
 
                   {/* Dual Action CTA Buttons (Optional Secondary Button) */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-right">
-                    <div className="space-y-1.5">
-                      <label className="text-xs font-bold text-foreground block">
-                        متن دکمه دوم (اختیاری)
-                      </label>
-                      <input
-                        type="text"
-                        value={editingBanner.secondary_button_text || ''}
-                        onChange={(e) =>
-                          setEditingBanner((prev) => ({
-                            ...prev,
-                            secondary_button_text: e.target.value,
-                          }))
-                        }
-                        placeholder="مثال: اطلاعات بیشتر یا پلن‌ها"
-                        className="w-full h-10 px-3.5 rounded-field border border-border/60 bg-muted/20 text-foreground text-xs outline-none focus:border-brand"
-                      />
-                    </div>
+                  {!isCatalog && (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-right">
+                      <div className="space-y-1.5">
+                        <label className="text-xs font-bold text-foreground block">
+                          متن دکمه دوم (اختیاری)
+                        </label>
+                        <input
+                          type="text"
+                          value={editingBanner.secondary_button_text || ''}
+                          onChange={(e) =>
+                            setEditingBanner((prev) => ({
+                              ...prev,
+                              secondary_button_text: e.target.value,
+                            }))
+                          }
+                          placeholder="مثال: اطلاعات بیشتر یا پلن‌ها"
+                          className="w-full h-10 px-3.5 rounded-field border border-border/60 bg-muted/20 text-foreground text-xs outline-none focus:border-brand"
+                        />
+                      </div>
 
-                    <div className="space-y-1.5">
-                      <label className="text-xs font-bold text-foreground block">
-                        لینک دکمه دوم (اختیاری)
-                      </label>
-                      <input
-                        type="text"
-                        dir="ltr"
-                        value={editingBanner.secondary_link_url || ''}
-                        onChange={(e) =>
-                          setEditingBanner((prev) => ({
-                            ...prev,
-                            secondary_link_url: e.target.value,
-                          }))
-                        }
-                        className="w-full h-10 px-3.5 rounded-field border border-border/60 bg-muted/20 text-foreground text-xs font-mono font-latin outline-none focus:border-brand"
-                        placeholder="/products/..."
-                      />
+                      <div className="space-y-1.5">
+                        <label className="text-xs font-bold text-foreground block">
+                          لینک دکمه دوم (اختیاری)
+                        </label>
+                        <input
+                          type="text"
+                          dir="ltr"
+                          value={editingBanner.secondary_link_url || ''}
+                          onChange={(e) =>
+                            setEditingBanner((prev) => ({
+                              ...prev,
+                              secondary_link_url: e.target.value,
+                            }))
+                          }
+                          className="w-full h-10 px-3.5 rounded-field border border-border/60 bg-muted/20 text-foreground text-xs font-mono font-latin outline-none focus:border-brand"
+                          placeholder="/products/..."
+                        />
+                      </div>
                     </div>
-                  </div>
+                  )}
 
                   <div className="flex items-center justify-between p-3.5 rounded-field border border-border/60 bg-muted/20">
                     <div className="space-y-0.5 text-right">
