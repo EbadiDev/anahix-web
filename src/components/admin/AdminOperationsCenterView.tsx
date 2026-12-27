@@ -180,7 +180,7 @@ export const AdminOperationsCenterView: React.FC<
       <AdminHeaderBanner
         icon={Boxes}
         title="مرکز جامع عملیات، کاتالوگ محصولات و انبار تحویل"
-        subtitle="مدیریت متمرکز کاتالوگ، ۵ ربات تامین‌کننده، دسته‌بندی‌های تو در تو، لایسنس‌ها، صف اپراتور و شماره‌های مجازی"
+        subtitle="مدیریت متمرکز کاتالوگ، منابع تأمین، دسته‌بندی‌های تو در تو، لایسنس‌ها، صف اپراتور و شماره‌های مجازی"
         badgeText="میز کار یکپارچه عملیات"
         actions={
           <div className="flex items-center gap-2">

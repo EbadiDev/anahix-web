@@ -6,6 +6,29 @@ import { customer } from './panel-data.mjs'
 const browser = await chromium.launch({ channel: 'chrome' })
 try {
   const page = await browser.newPage({ viewport: { width: 390, height: 760 } })
+  if (process.env.CATALOG_FIXTURE === '1') {
+    await page.route('**/api/v1/**', (r) =>
+      r.fulfill({
+        json: {
+          code: 200,
+          data: new URL(r.request().url()).pathname.endsWith('/products')
+            ? [
+                {
+                  id: 1,
+                  title_fa: 'اشتراک نمونه',
+                  slug: 'trial',
+                  price_toman: 123000,
+                  category: 'ai_chat',
+                  features: [],
+                  in_stock: true,
+                  stock_mode: 'always_in_stock',
+                },
+              ]
+            : [],
+        },
+      }),
+    )
+  }
   await page.route('**/api/v1/announcements', (r) =>
     r.fulfill({ json: { code: 200, data: [] } }),
   )

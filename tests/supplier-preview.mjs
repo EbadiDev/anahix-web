@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { mkdirSync } from 'node:fs'
 import { chromium } from 'playwright-core'
 import { localOrigin } from './origin.mjs'
+import { customer } from './panel-data.mjs'
 
 const dir = 'node_modules/.cache/suppliers'
 mkdirSync(dir, { recursive: true })
@@ -37,63 +38,151 @@ try {
     if (url.origin !== localOrigin || route.request().method() !== 'GET')
       return route.abort()
     if (!url.pathname.startsWith('/api/')) return route.continue()
-    const data = url.pathname.endsWith('/products')
-      ? products
-      : url.pathname.endsWith('/products/trial-0')
-        ? products[0]
-        : url.pathname.endsWith('/theme')
-          ? { site_name_fa: 'فروشگاه نمونه' }
-          : []
+    const data = url.pathname.endsWith('/auth/me')
+      ? customer
+      : url.pathname.endsWith('/providers/settings')
+        ? [
+            {
+              key: 'example',
+              name_fa: 'ربات نمونه',
+              enabled: false,
+              has_api_key: false,
+              base_url: 'https://example.org',
+            },
+            { key: 'second', name_fa: 'دوم', has_api_key: false },
+          ]
+        : url.pathname.endsWith('/topups')
+          ? [
+              {
+                id: 1,
+                created_by: url.pathname.includes('/second/')
+                  ? 'SecondLedger'
+                  : 'FirstLedger',
+              },
+            ]
+          : url.pathname.endsWith('/products')
+            ? products
+            : url.pathname.endsWith('/products/trial-0')
+              ? products[0]
+              : url.pathname.endsWith('/theme')
+                ? { site_name_fa: 'فروشگاه نمونه' }
+                : []
     return route.fulfill({ json: { code: 200, data } })
   })
 
+  const widths = [320, 390, 735, 1024, 1440]
   for (const mode of ['light', 'dark']) {
     await page.goto(localOrigin)
-    await page.evaluate((m) => localStorage.setItem('anahix-theme', m), mode)
-    for (const width of [320, 390, 735, 1440]) {
-      await page.setViewportSize({ width, height: 900 })
-      for (const [kind, path] of [
-        ['summary', '/'],
-        ['list', '/products/trial-0'],
-      ]) {
-        await page.goto(localOrigin + path)
-        const box = page.locator(`[data-suppliers="${kind}"]`).first()
-        await box.waitFor()
-        await page.evaluate(() => document.fonts.ready)
-        assert.equal(
+    await page.evaluate(
+      ({ mode, product, customer }) => {
+        localStorage.setItem('anahix-theme', mode)
+        localStorage.setItem('anahix_customer_token', 'fixture-only')
+        localStorage.setItem('anahix_customer_user', JSON.stringify(customer))
+        localStorage.setItem(
+          'anahix_cart_state',
+          JSON.stringify({ items: [{ product, quantity: 1 }] }),
+        )
+      },
+      { mode, product: products[0], customer },
+    )
+    for (const path of [
+      '/',
+      '/products/trial-0',
+      '/admin/dashboard?tab=delivery',
+    ]) {
+      await page.goto(localOrigin + path)
+      const admin = path.startsWith('/admin')
+      if (admin) {
+        const file = page.getByLabel('انتخاب راهنمای تأمین')
+        await file.waitFor()
+        if (process.env.PROVIDER_GUIDE) {
+          await file.setInputFiles(process.env.PROVIDER_GUIDE)
           await page
-            .locator('html')
-            .evaluate((el) => el.classList.contains('dark')),
+            .getByRole('region', { name: 'راهنمای خصوصی تأمین' })
+            .locator('li')
+            .nth(11)
+            .waitFor()
+          await page.getByText('بستن راهنما').click()
+        }
+        await page.getByText('FirstLedger').waitFor({ state: 'attached' })
+        await page.getByLabel('منبع محصولات ذخیره‌شده').selectOption('second')
+        await page.getByText('SecondLedger').waitFor({ state: 'attached' })
+        assert.equal(await page.getByText('FirstLedger').count(), 0)
+        const upload = (data) =>
+          file.setInputFiles({
+            name: 'guide.json',
+            mimeType: 'application/json',
+            buffer: Buffer.from(JSON.stringify(data)),
+          })
+        await upload([
+          { id: 'bad', name: 'Test', note: 'test', api_key: 'invalid' },
+        ])
+        await page.getByText(/فایل معتبر نیست/).waitFor()
+        await upload([
+          {
+            id: 'example',
+            name: 'Example',
+            note: 'Test',
+            endpoint: 'https://example.com',
+          },
+          { id: 'other', name: 'Other', note: 'Other' },
+        ])
+        await page.getByText(/آدرس تنظیم‌شده/).waitFor()
+        await page.getByText('فقط خارج از فهرست سرور').click()
+        assert.equal(
+          await page.getByText('Example', { exact: true }).count(),
+          0,
+        )
+        await page.getByText('فقط خارج از فهرست سرور').click()
+      } else {
+        await page
+          .locator(path === '/' ? '.shop-product' : 'h1')
+          .first()
+          .waitFor()
+        await page
+          .getByText('اشتراک یک‌ماهه استودیو', { exact: false })
+          .first()
+          .waitFor()
+        assert.doesNotMatch(
+          await page.locator('body').innerText(),
+          /سپهر|Atlas|آبان/,
+        )
+        assert.doesNotMatch(
+          await page.evaluate(() => localStorage.getItem('anahix_cart_state')),
+          /suppliers|Atlas/,
+        )
+      }
+      for (const width of widths) {
+        await page.setViewportSize({ width, height: 875 })
+        await page.waitForTimeout(250)
+        assert.equal(
+          await page.evaluate(() =>
+            document.documentElement.classList.contains('dark'),
+          ),
           mode === 'dark',
         )
-        assert.equal(await box.locator('bdi').count(), kind === 'list' ? 3 : 2)
         assert.ok(
-          await box.evaluate(
-            (el) =>
-              el.scrollWidth <= el.clientWidth + 1 &&
-              document.documentElement.scrollWidth <= innerWidth,
+          await page.evaluate(
+            () => document.documentElement.scrollWidth <= innerWidth + 1,
           ),
+          path + width,
         )
-        if (width === 390) {
-          const target =
-            kind === 'summary'
-              ? page
-                  .locator('.shop-product')
-                  .filter({ has: page.locator('[data-suppliers]') })
-                  .first()
-              : box
-          await target.evaluate((el) => el.scrollIntoView({ block: 'center' }))
-          await page.waitForTimeout(500)
-          await target.screenshot({
-            path: `${dir}/${mode}-${kind}.png`,
-            animations: 'disabled',
-          })
-        }
+        if (admin && width === 390)
+          await page
+            .getByRole('region', { name: 'راهنمای خصوصی تأمین' })
+            .screenshot({ path: `${dir}/${mode}.png` })
+      }
+      if (admin) {
+        await page.getByText('بستن راهنما').click()
+        assert.equal(
+          await page.getByText('Example', { exact: true }).count(),
+          0,
+        )
       }
     }
   }
   assert.deepEqual(errors, [])
-  console.log('supplier preview passed')
+  console.log('Supplier visibility and admin directory passed')
 } finally {
   await browser.close()
 }

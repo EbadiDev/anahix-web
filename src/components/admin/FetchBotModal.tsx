@@ -557,7 +557,7 @@ export const FetchBotModal: React.FC<FetchBotModalProps> = ({
                   استخراج هوشمند محصولات و اتصال به ربات‌های تامین‌کننده
                 </h3>
                 <span className="text-[10px] px-2 py-0.5 rounded-control bg-brand/10 text-brand font-bold border border-brand/20">
-                  ۵ ربات فعال
+                  منابع تأمین
                 </span>
               </div>
               <p className="text-xs text-muted-foreground mt-0.5">

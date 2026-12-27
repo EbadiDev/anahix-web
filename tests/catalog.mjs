@@ -16,9 +16,21 @@ try {
       ? route.continue()
       : route.abort()
   })
-  const { data } = await (
-    await page.request.get(`${origin}/api/v1/products`)
-  ).json()
+  const fixture = process.env.CATALOG_FIXTURE === '1'
+  const { data } = fixture
+    ? {
+        data: [
+          {
+            id: 1,
+            title_fa: 'اشتراک نمونه',
+            slug: 'trial',
+            price_toman: 123000,
+            category: 'ai_chat',
+            features: [],
+          },
+        ],
+      }
+    : await (await page.request.get(`${origin}/api/v1/products`)).json()
   assert.ok(data.length)
   if (process.env.LAYOUT_AUDIT) {
     // Exercise local announcement dismissal before photographing live content.
@@ -34,7 +46,11 @@ try {
       await popup.waitFor({ state: 'hidden' })
     }
   }
-  for (const p of process.env.LAYOUT_AUDIT ? data : data.slice(0, 3)) {
+  for (const p of fixture
+    ? []
+    : process.env.LAYOUT_AUDIT
+      ? data
+      : data.slice(0, 3)) {
     await page.goto(`${origin}/products/${p.slug}`)
     await page
       .getByRole('heading', { name: p.title_fa, exact: true })
@@ -209,7 +225,7 @@ try {
   await related.locator('.shop-product').first().waitFor()
   assert.equal(await related.locator('.shop-product').count(), 1)
   assert.ok(await related.locator('a[href="/products/family"]').count())
-  await page.getByText('تأمین دوم', { exact: true }).waitFor()
+  assert.equal(await page.getByText(/تأمین اول|تأمین دوم/).count(), 0)
   await page.goto(origin)
   const filters = page.getByRole('group', { name: 'فیلتر روش تحویل' })
   await filters.getByRole('button', { name: 'دعوت به خانواده' }).click()

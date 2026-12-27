@@ -1,21 +1,16 @@
 import { useState } from 'react'
 import type { AdminProduct } from '../../types'
-import { SupplierNames } from '../SupplierNames'
 import { SearchInput } from '../vibefarsi/SearchInput'
 export function StorefrontFields({
   products,
   current,
   ids,
   onIDs,
-  names,
-  onNames,
 }: {
   products: AdminProduct[]
   current?: string
   ids: string[]
   onIDs: (v: string[]) => void
-  names: string
-  onNames: (v: string) => void
 }) {
   const [query, setQuery] = useState('')
   const candidates = products.filter((p) => p.id !== current)
@@ -30,21 +25,11 @@ export function StorefrontFields({
   return (
     <fieldset className="col-span-full rounded-surface border p-4 space-y-4 min-w-0">
       <legend className="px-2 font-bold">ویترین محصول</legend>
-      <label className="block space-y-2">
-        <span className="block font-bold">نام عمومی تأمین‌کننده‌ها</span>
-        <textarea
-          value={names}
-          onChange={(e) => onNames(e.target.value)}
-          rows={3}
-          placeholder="هر نام در یک سطر"
-          className="w-full border rounded-control px-3 py-2 text-sm"
-        />
-        <span className="block text-xs leading-6 text-muted-foreground">
-          حداکثر ۱۲ نام عمومی. این فهرست برای نمایش به مشتری است و مسیر تأمین
-          سفارش را تغییر نمی‌دهد.
-        </span>
-      </label>
-      <SupplierNames names={names.split(/\r?\n/)} />
+      <p className="text-xs text-muted-foreground leading-6">
+        ذخیرهٔ محصول، فهرست قدیمی نام‌های عمومی را پاک می‌کند. نام تأمین‌کننده را در
+        اطلاعات عمومی محصول وارد نکنید. اتصال تأمین از بخش مدیریت تحویل انجام
+        می‌شود.
+      </p>
       <div className="space-y-2">
         <h4 className="font-bold">محصولات مشابه</h4>
         <p className="text-xs text-muted-foreground">

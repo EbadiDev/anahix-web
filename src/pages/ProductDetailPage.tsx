@@ -33,7 +33,6 @@ import { RelatedProducts } from '../components/RelatedProducts'
 import { ProductReviewsSection } from '../components/reviews/ProductReviewsSection'
 import { TelegramIcon } from '../components/SocialIcons'
 import { StockAlertModal } from '../components/StockAlertModal'
-import { SupplierNames } from '../components/SupplierNames'
 import { Accordion } from '../components/vibefarsi/Accordion'
 import { Breadcrumb } from '../components/vibefarsi/Breadcrumb'
 import { LoadingState } from '../components/vibefarsi/LoadingState'
@@ -488,7 +487,6 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                 <h1 className="text-xl sm:text-3xl font-black text-foreground leading-relaxed">
                   {product.title_fa}
                 </h1>
-                <SupplierNames names={product.storefront?.suppliers} />
                 {product.title_en &&
                   product.title_en.trim() !== product.title_fa.trim() && (
                     <p

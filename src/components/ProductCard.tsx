@@ -21,7 +21,6 @@ import { PrePurchaseNoticeModal } from './PrePurchaseNoticeModal'
 import { ProductBadges } from './ProductBadges'
 import { DeliveryBadge, ProductArt } from './ProductIdentity'
 import { StockAlertModal } from './StockAlertModal'
-import { SupplierNames } from './SupplierNames'
 import { useNotification } from './vibefarsi/NotificationContext'
 import { QuantitySelector } from './vibefarsi/QuantitySelector'
 
@@ -265,7 +264,6 @@ export const ProductCard: React.FC<ProductCardProps> = memo(
                 </span>
               )}
             </div>
-            <SupplierNames compact names={product.storefront?.suppliers} />
 
             {/* Custom Badges entered by Admin (in each line) */}
             <ProductBadges raw={product.badges_json} compact />

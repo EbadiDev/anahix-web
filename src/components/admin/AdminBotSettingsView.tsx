@@ -1,10 +1,8 @@
 import {
   Bot,
   Check,
-  ExternalLink,
   Eye,
   EyeOff,
-  HelpCircle,
   Key,
   Loader2,
   Plus,
@@ -23,147 +21,7 @@ import { useLocalPage } from '../vibefarsi/Pager'
 import { SearchInput } from '../vibefarsi/SearchInput'
 import { ToggleSwitch } from '../vibefarsi/ToggleSwitch'
 
-const BOT_DOCS_GUIDE: Record<
-  string,
-  {
-    botHandle: string
-    keyPrefix: string
-    defaultUrl: string
-    helpText: string
-    docsUrl: string
-  }
-> = {
-  insightx: {
-    botHandle: '@insightXpro_bot',
-    keyPrefix: 'یک رشته متنی هش (مثال: isk_live_...)',
-    defaultUrl: 'https://api.insightxpro.store',
-    helpText:
-      'در ربات تلگرام @insightXpro_bot دستور /api را ارسال کرده و کلید تولید شده را وارد نمایید. موجودی به تتر است.',
-    docsUrl: 'https://api.insightxpro.store/docs',
-  },
-  stackvault: {
-    botHandle: '@stackvault_bot',
-    keyPrefix: 'با پیشوند svr_ شروع می‌شود (مثال: svr_...)',
-    defaultUrl: 'https://decohomz.com/reseller-api/v1',
-    helpText:
-      'در بات تلگرام @stackvault_bot وارد بخش Reseller API شوید و توکن را کپی کنید. مجهز به پرمیوم و استارز تلگرام.',
-    docsUrl: 'https://stackvault.shop/docs',
-  },
-  paglu: {
-    botHandle: '@Paglu_Shopp_Bot',
-    keyPrefix: 'با پیشوند LootPaglu_ شروع می‌شود (مثال: LootPaglu_...)',
-    defaultUrl: 'https://lootpaglu.in',
-    helpText:
-      'کلید اختصاصی ریسلر را از پنل lootpaglu.in یا بات @Paglu_Shopp_Bot دریافت فرمایید (ارز کریپتو تتر).',
-    docsUrl: 'https://lootpaglu.in',
-  },
-  jero: {
-    botHandle: '@JeroAccountsBot',
-    keyPrefix: 'کلید Bearer اختصاصی ریسلر',
-    defaultUrl: 'https://api.jeroaccounts.com/api/reseller',
-    helpText:
-      'از بات تلگرام @JeroAccountsBot درخواست دسترسی Reseller فرمایید. مجهز به نصب خودکار المنتور/رنک‌مث و دانلود UI8.',
-    docsUrl: 'https://api.jeroaccounts.com/api/reseller',
-  },
-  aisubs: {
-    botHandle: 'aisubs.id/akun',
-    keyPrefix: 'با پیشوند aisk_ شروع می‌شود',
-    defaultUrl: 'https://aisubs.id/api/v1',
-    helpText:
-      'از صفحه اکانت در aisubs.id/akun کلید API بسازید. کیف پول IDR/USD را شارژ کنید؛ هر خرید مستقیم از موجودی کسر می‌شود و تحویل فوری است.',
-    docsUrl: 'https://aisubs.id',
-  },
-  supreme: {
-    botHandle: '@SupremeLeaderShopBot',
-    keyPrefix: 'با پیشوند hash: شروع می‌شود (مثال: hash:d2c480e8...)',
-    defaultUrl: 'https://telegram-shop-bot-production-48fa.up.railway.app',
-    helpText:
-      'در بات تلگرام @SupremeLeaderShopBot روی گزینه YOUR API KEY بزنید و کلید را کپی کنید.',
-    docsUrl: 'https://telegram-shop-bot-production-48fa.up.railway.app',
-  },
-}
-
-const DEFAULT_FALLBACK_BOTS: BotProviderSetting[] = [
-  {
-    key: 'insightx',
-    name_fa: 'InsightX Store',
-    enabled: true,
-    has_api_key: false,
-    api_key_masked: '',
-    base_url: 'https://api.insightxpro.store',
-    margin_percent: 25,
-    balance_usd: 0,
-    balance_toman: 0,
-    status_message: 'نیاز به کلید',
-    is_connected: false,
-  },
-  {
-    key: 'stackvault',
-    name_fa: 'StackVault Digital',
-    enabled: true,
-    has_api_key: false,
-    api_key_masked: '',
-    base_url: 'https://decohomz.com/reseller-api/v1',
-    margin_percent: 25,
-    balance_usd: 0,
-    balance_toman: 0,
-    status_message: 'نیاز به کلید',
-    is_connected: false,
-  },
-  {
-    key: 'paglu',
-    name_fa: 'Loot Paglu',
-    enabled: false,
-    has_api_key: false,
-    api_key_masked: '',
-    base_url: 'https://lootpaglu.in',
-    margin_percent: 25,
-    balance_usd: 0,
-    balance_toman: 0,
-    status_message: 'نیاز به کلید',
-    is_connected: false,
-  },
-  {
-    key: 'jero',
-    name_fa: 'Jero Accounts',
-    enabled: false,
-    has_api_key: false,
-    api_key_masked: '',
-    base_url: 'https://api.jeroaccounts.com/api/reseller',
-    margin_percent: 25,
-    balance_usd: 0,
-    balance_toman: 0,
-    status_message: 'نیاز به کلید',
-    is_connected: false,
-  },
-  {
-    key: 'aisubs',
-    name_fa: 'AISUBS Reseller',
-    enabled: true,
-    has_api_key: false,
-    api_key_masked: '',
-    base_url: 'https://aisubs.id/api/v1',
-    margin_percent: 25,
-    balance_usd: 0,
-    balance_toman: 0,
-    status_message: 'نیاز به کلید',
-    is_connected: false,
-  },
-  {
-    key: 'supreme',
-    name_fa: 'Supreme Leader Shop',
-    enabled: false,
-    has_api_key: false,
-    api_key_masked: '',
-    base_url: 'https://telegram-shop-bot-production-48fa.up.railway.app',
-    margin_percent: 25,
-    balance_usd: 0,
-    balance_toman: 0,
-    status_message: 'نیاز به کلید',
-    is_connected: false,
-  },
-]
-
+import { ProviderDirectory } from './ProviderDirectory'
 export const AdminBotSettingsView: React.FC = () => {
   const { success: notifySuccess, error: notifyError } = useNotification()
 
@@ -185,7 +43,7 @@ export const AdminBotSettingsView: React.FC = () => {
   )
   const supplierProductsPage = useLocalPage(supplierSearch)
   const [pricingRules, setPricingRules] = useState<any[]>([])
-  const [selectedSourceProducts, setSelectedSourceProducts] = useState('aisubs')
+  const [selectedSourceProducts, setSelectedSourceProducts] = useState('')
   const [syncingAll, setSyncingAll] = useState(false)
   const [newRule, setNewRule] = useState({
     name: '',
@@ -208,7 +66,7 @@ export const AdminBotSettingsView: React.FC = () => {
   const [topups, setTopups] = useState<any[]>([])
   const [bindingForm, setBindingForm] = useState({
     product_id: '',
-    source_key: 'aisubs',
+    source_key: '',
     external_id: '',
     priority: '200',
   })
@@ -245,10 +103,24 @@ export const AdminBotSettingsView: React.FC = () => {
     setLoadingBots(true)
     try {
       const [botList, dSettings] = await Promise.all([
-        apiService.getBotProviderSettings().catch(() => []),
+        apiService.getBotProviderSettings().catch(() => {
+          unavailable('تنظیمات تأمین')()
+          return []
+        }),
         apiService.getInstantDeliverySettings().catch(() => null),
       ])
-      const activeBots = botList.length > 0 ? botList : DEFAULT_FALLBACK_BOTS
+      const activeBots = Array.isArray(botList) ? botList : []
+      const source =
+        activeBots.find((bot) => bot.key === selectedSourceProducts)?.key ||
+        activeBots[0]?.key ||
+        ''
+      setSelectedSourceProducts(source)
+      refreshSource()
+      setBindingForm((prev) =>
+        activeBots.some((bot) => bot.key === prev.source_key)
+          ? prev
+          : { ...prev, source_key: source },
+      )
       setBotProviders(activeBots)
       setDeliverySettings(dSettings)
       apiService
@@ -260,17 +132,9 @@ export const AdminBotSettingsView: React.FC = () => {
         .then(setPricingRules)
         .catch(unavailable('قوانین قیمت‌گذاری'))
       apiService
-        .getSupplierProducts(selectedSourceProducts)
-        .then(setSupplierProducts)
-        .catch(unavailable('فهرست محصولات'))
-      apiService
         .getProfitReport({ group_by: profitGroupBy })
         .then(setProfitReport)
         .catch(unavailable('گزارش سود'))
-      apiService
-        .getSupplierTopups(selectedSourceProducts)
-        .then(setTopups)
-        .catch(unavailable('تاریخچه شارژ'))
 
       // Initialize form state
       const initialForm: Record<string, any> = {}
@@ -307,10 +171,30 @@ export const AdminBotSettingsView: React.FC = () => {
     }))
   }
 
+  function validEndpoint(value: string) {
+    if (!value.trim()) return true
+    try {
+      const url = new URL(value.trim())
+      if (
+        url.protocol === 'https:' &&
+        !url.username &&
+        !url.password &&
+        !url.search &&
+        !url.hash
+      )
+        return true
+    } catch {}
+    notifyError(
+      'آدرس نامعتبر',
+      'برای اتصال، آدرس HTTPS بدون اطلاعات ورود یا پارامتر وارد کنید.',
+    )
+    return false
+  }
+
   // Save Settings for a bot
   const handleSaveBot = async (botKey: string) => {
     const data = formData[botKey]
-    if (!data) return
+    if (!data || !validEndpoint(data.base_url)) return
 
     handleFieldChange(botKey, 'saving', true)
     try {
@@ -343,6 +227,7 @@ export const AdminBotSettingsView: React.FC = () => {
   // Test Connection separately
   const handleTestBot = async (botKey: string) => {
     const data = formData[botKey]
+    if (!data || !validEndpoint(data.base_url)) return
     setTestingKey((prev) => ({ ...prev, [botKey]: true }))
     try {
       const res = await apiService.testBotProviderConnection({
@@ -368,6 +253,7 @@ export const AdminBotSettingsView: React.FC = () => {
     e.preventDefault()
     if (!newBotKey.trim() || !newBotName.trim()) return
 
+    if (!validEndpoint(newBotBaseURL)) return
     setAddingBot(true)
     try {
       const cleanKey = newBotKey
@@ -397,13 +283,32 @@ export const AdminBotSettingsView: React.FC = () => {
     }
   }
 
-  const loadPersistedProducts = (src: string) => {
-    setSelectedSourceProducts(src)
+  const [revision, setRevision] = useState(0)
+  const refreshSource = () => setRevision((value) => value + 1)
+  useEffect(() => {
+    let current = true
+    setSupplierProducts([])
+    setTopups([])
+    if (!selectedSourceProducts) return
+    const failed = () => {
+      if (current) notifyError('تأمین', 'دریافت اطلاعات منبع انتخابی ممکن نشد.')
+    }
     apiService
-      .getSupplierProducts(src)
-      .then(setSupplierProducts)
-      .catch(() => {})
-  }
+      .getSupplierProducts(selectedSourceProducts)
+      .then((rows) => {
+        if (current) setSupplierProducts(rows)
+      })
+      .catch(failed)
+    apiService
+      .getSupplierTopups(selectedSourceProducts)
+      .then((rows) => {
+        if (current) setTopups(rows)
+      })
+      .catch(failed)
+    return () => {
+      current = false
+    }
+  }, [selectedSourceProducts, revision])
 
   const handleSyncAll = async () => {
     setSyncingAll(true)
@@ -500,17 +405,18 @@ export const AdminBotSettingsView: React.FC = () => {
       })
       notifySuccess('شارژ ثبت شد', 'مبلغ شارژ تامین‌کننده در دفتر ثبت گردید')
       setTopupForm({ currency: topupForm.currency, amount: '', note: '' })
-      apiService
-        .getSupplierTopups(selectedSourceProducts)
-        .then(setTopups)
-        .catch(() => {})
+      refreshSource()
     } catch (err: any) {
       notifyError('خطا در ثبت شارژ', err.message)
     }
   }
 
   const handleBindingSave = async () => {
-    if (!bindingForm.product_id.trim() || !bindingForm.external_id.trim()) {
+    if (
+      !bindingForm.source_key ||
+      !bindingForm.product_id.trim() ||
+      !bindingForm.external_id.trim()
+    ) {
       notifyError('اطلاعات ناقص', 'شناسه محصول و شناسه خارجی الزامی است')
       return
     }
@@ -557,7 +463,7 @@ export const AdminBotSettingsView: React.FC = () => {
         <div>
           <h4 className="text-sm sm:text-base font-black text-foreground flex items-center gap-2">
             <Key className="w-4 h-4 text-brand" />
-            مدیریت کلیدهای API ربات‌ها و تامین‌کنندگان (API Keys Desk)
+            تنظیمات تأمین و تحویل آنی
           </h4>
           <p className="text-xs text-muted-foreground mt-0.5">
             ثبت، ذخیره، تست اتصال و پایش اعتبار کیف پول ربات‌های تحویل آنی
@@ -588,6 +494,10 @@ export const AdminBotSettingsView: React.FC = () => {
         </div>
       </div>
 
+      <ProviderDirectory bots={botProviders} />
+      {!loadingBots && !botProviders.length && (
+        <p role="status">فهرست تنظیمات تأمین از سرور دریافت نشد یا خالی است.</p>
+      )}
       {/* Bot Configuration Cards Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
         {botProviders.map((bot) => {
@@ -606,7 +516,8 @@ export const AdminBotSettingsView: React.FC = () => {
           return (
             <div
               key={bot.key}
-              className="bg-card rounded-surface border border-border/80 shadow-surface p-5 space-y-4 flex flex-col justify-between"
+              id={`provider-${bot.key}`}
+              className="min-w-0 scroll-mt-24 bg-card rounded-surface border border-border/80 shadow-surface p-5 space-y-4 flex flex-col justify-between"
             >
               <div className="space-y-3.5">
                 {/* Card Header */}
@@ -658,33 +569,21 @@ export const AdminBotSettingsView: React.FC = () => {
                   </div>
                 </div>
 
-                {/* Documentation Guidance Box */}
-                {BOT_DOCS_GUIDE[bot.key] && (
-                  <div className="p-3 rounded-control bg-brand/5 border border-brand/20 space-y-1.5 text-xs text-right">
-                    <div className="flex items-center justify-between">
-                      <span className="font-bold text-brand flex items-center gap-1 text-[11px]">
-                        <HelpCircle className="w-3.5 h-3.5" />
-                        <span>راهنمای دریافت کلید:</span>
-                      </span>
-                      <a
-                        href={BOT_DOCS_GUIDE[bot.key].docsUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="text-[10px] text-muted-foreground hover:text-brand flex items-center gap-1 font-mono font-latin"
-                      >
-                        <span>مستندات</span>
-                        <ExternalLink className="w-3 h-3" />
-                      </a>
-                    </div>
-                    <p className="text-[11px] text-muted-foreground leading-relaxed">
-                      {BOT_DOCS_GUIDE[bot.key].helpText}
-                    </p>
-                    <div className="text-[10px] text-muted-foreground font-mono font-latin">
-                      فرمت کلید: {BOT_DOCS_GUIDE[bot.key].keyPrefix}
-                    </div>
-                  </div>
+                {bot.help_text && (
+                  <p className="text-xs leading-6 text-muted-foreground [overflow-wrap:anywhere]">
+                    {bot.help_text}
+                  </p>
                 )}
-
+                {bot.docs_url?.startsWith('https://') && (
+                  <a
+                    href={bot.docs_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="underline text-xs text-primary"
+                  >
+                    مستندات تأمین‌کننده
+                  </a>
+                )}
                 {/* API Key Input */}
                 <div className="space-y-1">
                   <label className="text-xs font-bold text-foreground block">
@@ -920,7 +819,12 @@ export const AdminBotSettingsView: React.FC = () => {
           </label>
           <select
             value={selectedSourceProducts}
-            onChange={(e) => loadPersistedProducts(e.target.value)}
+            aria-label="منبع محصولات ذخیره‌شده"
+            disabled={loadingBots || !botProviders.length}
+            onChange={(e) => {
+              setSelectedSourceProducts(e.target.value)
+              setTopupForm((prev) => ({ ...prev, amount: '', note: '' }))
+            }}
             className="h-9 px-2 text-xs rounded-field border border-border/60 bg-muted/20 text-foreground outline-none focus:border-brand"
           >
             {botProviders.map((b) => (
@@ -931,13 +835,15 @@ export const AdminBotSettingsView: React.FC = () => {
           </select>
           <button
             type="button"
-            onClick={() => loadPersistedProducts(selectedSourceProducts)}
+            disabled={!selectedSourceProducts}
+            onClick={refreshSource}
             className="h-9 px-3 rounded-control border border-border/60 bg-secondary text-xs font-bold cursor-pointer"
           >
             بارگذاری مجدد
           </button>
           <button
             type="button"
+            disabled={!selectedSourceProducts}
             onClick={async () => {
               try {
                 const res = await apiService.bulkImportSupplierProducts({
@@ -947,7 +853,7 @@ export const AdminBotSettingsView: React.FC = () => {
                   'ورود گروهی انجام شد',
                   `${res?.imported || 0} محصول وارد شد، ${res?.skipped || 0} رد شد`,
                 )
-                loadPersistedProducts(selectedSourceProducts)
+                refreshSource()
               } catch (err: any) {
                 notifyError('خطا در ورود گروهی', err.message)
               }
@@ -1045,7 +951,7 @@ export const AdminBotSettingsView: React.FC = () => {
             <option value="product">product</option>
           </select>
           <input
-            placeholder="scope_key (aisubs / group / product id)"
+            placeholder="scope_key (source / group / product id)"
             value={newRule.scope_key}
             onChange={(e) =>
               setNewRule({ ...newRule, scope_key: e.target.value })
@@ -1260,6 +1166,11 @@ export const AdminBotSettingsView: React.FC = () => {
           </div>
           <button
             type="button"
+            disabled={
+              !selectedSourceProducts ||
+              !Number.isFinite(Number(topupForm.amount)) ||
+              Number(topupForm.amount) <= 0
+            }
             onClick={handleTopup}
             className="h-8 px-3 rounded-control bg-primary text-primary-foreground text-[11px] font-black cursor-pointer"
           >

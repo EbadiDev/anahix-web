@@ -111,7 +111,7 @@ export interface Product {
   is_featured?: boolean
   rating_average?: number
   sales_count?: number
-  storefront?: StorefrontOptions
+  storefront?: Pick<StorefrontOptions, 'related_ids'>
   badges_json?: string
   group_tag?: string
   group_title_fa?: string

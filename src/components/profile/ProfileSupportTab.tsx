@@ -1134,7 +1134,7 @@ export const ProfileSupportTab: React.FC<ProfileSupportTabProps> = ({
                         </optgroup>
                       )}
                       {virtualOrders && virtualOrders.length > 0 && (
-                        <optgroup label="سفارش‌های شماره مجازی (5SIM)">
+                        <optgroup label="سفارش‌های شماره مجازی">
                           {virtualOrders.map((v) => (
                             <option key={v.order_no} value={v.order_no}>
                               #{v.order_no} — {v.service_name_fa} (

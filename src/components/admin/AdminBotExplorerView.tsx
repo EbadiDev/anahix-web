@@ -295,7 +295,7 @@ export const AdminBotExplorerView: React.FC<AdminBotExplorerViewProps> = ({
             {formatNumber(catalogItems.length)}
           </div>
           <p className="text-[10px] text-muted-foreground">
-            از ۵ ربات تامین‌کننده
+            از منابع تأمین
           </p>
         </div>
 
@@ -347,8 +347,7 @@ export const AdminBotExplorerView: React.FC<AdminBotExplorerViewProps> = ({
             <h4 className="text-sm sm:text-base font-black text-foreground flex items-center gap-2">
               <Bot className="w-4 h-4 text-brand" />
               <span>
-                کاوشگر کاتالوگ زنده ۵ ربات و مقایسه چندرباته (Multi-Bot Catalog
-                Explorer)
+                مقایسهٔ محصولات تأمین‌کنندگان
               </span>
             </h4>
             <p className="text-xs text-muted-foreground mt-0.5">
@@ -469,7 +468,7 @@ export const AdminBotExplorerView: React.FC<AdminBotExplorerViewProps> = ({
       {loading ? (
         <div className="bg-card rounded-surface border border-border/80 shadow-surface overflow-hidden">
           <LoadingState
-            message="در حال استعلام کاتالوگ و موجودی زنده از ۵ ربات..."
+            message="در حال استعلام کاتالوگ و موجودی زنده از تأمین‌کنندگان…"
             subMessage="دریافت لحظه‌ای قیمت‌های دلاری، وضعیت انبار و ارزیابی تومانی با نرخ SwapWallet"
             minHeight="35vh"
           />

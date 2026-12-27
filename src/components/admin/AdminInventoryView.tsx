@@ -282,7 +282,6 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({
   const [pSLAText, setPSLAText] = useState('')
   const [pWarrantyText, setPWarrantyText] = useState('')
   const [similar, setSimilar] = useState<string[]>([])
-  const [suppliers, setSuppliers] = useState('')
   const [pDeliveryMethodText, setPDeliveryMethodText] = useState('')
   const [pOperatingHours, setPOperatingHours] = useState('۹:۰۰ تا ۲۴:۰۰')
   const [pDescription, setPDescription] = useState('')
@@ -529,7 +528,6 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({
     setPSLAText('')
     setPWarrantyText('')
     setSimilar([])
-    setSuppliers('')
     setPDeliveryMethodText('')
     setPOperatingHours('۹:۰۰ تا ۲۴:۰۰')
     setPDescription('')
@@ -615,7 +613,6 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({
     setPSLAText(p.sla_display_text || '')
     setPWarrantyText(p.warranty_text || '')
     setSimilar(p.storefront?.related_ids ?? [])
-    setSuppliers(p.storefront?.suppliers?.join('\n') ?? '')
     setPDeliveryMethodText(p.delivery_method_text || '')
     setPOperatingHours(p.operating_hours || '')
     setPDescription(p.description || '')
@@ -807,7 +804,6 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({
       pSLAText,
       pWarrantyText,
       similar,
-      suppliers,
       pDeliveryMethodText,
       pOperatingHours,
       pDescription,
@@ -886,21 +882,6 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({
           .replace(/[^a-z0-9]+/g, '-')
           .replace(/(^-|-$)/g, '') || `prod-${Date.now()}`
 
-    const names = suppliers
-      .split(/\r?\n/)
-      .map((n) => n.trim())
-      .filter(Boolean)
-    if (
-      names.length > 12 ||
-      names.some((n) => Array.from(n).length > 64) ||
-      new Set(names.map((n) => n.toLowerCase())).size !== names.length
-    ) {
-      notifyError(
-        'نام تأمین‌کننده',
-        'حداکثر ۱۲ نام یکتا با حداکثر ۶۴ نویسه وارد کنید.',
-      )
-      return
-    }
     setProductSubmitting(true)
     setProductFormError('')
 
@@ -928,7 +909,7 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({
       sla_max_minutes: Number(pSLAMax) || 30,
       sla_display_text: pSLAText.trim(),
       warranty_text: pWarrantyText.trim(),
-      storefront: { related_ids: similar, suppliers: names },
+      storefront: { related_ids: similar, suppliers: [] },
       delivery_method_text: pDeliveryMethodText.trim(),
       operating_hours: pOperatingHours.trim(),
       description: pDescription.trim(),
@@ -1875,7 +1856,7 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({
                   }`}
                 >
                   <Bot className="w-3.5 h-3.5 inline ml-1.5 text-brand" />
-                  <span>کاتالوگ زنده ۵ ربات و تامین‌کنندگان</span>
+                  <span>کاتالوگ تأمین‌کنندگان</span>
                 </button>
               </div>
 
@@ -1884,7 +1865,7 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({
                 onClick={handleSyncBotInventory}
                 disabled={syncingBotStock}
                 className="h-9 px-3.5 rounded-control bg-secondary hover:bg-muted text-foreground text-xs font-bold border border-border/60 shadow-xs flex items-center gap-1.5 cursor-pointer disabled:opacity-50 duration-motion active:scale-[0.98]"
-                title="استعلام زنده و همگام‌سازی موجودی محصولات متصل به ۵ ربات"
+                title="استعلام زنده و همگام‌سازی موجودی محصولات متصل به تأمین‌کنندگان"
               >
                 <RefreshCw
                   className={`w-3.5 h-3.5 text-brand ${syncingBotStock ? 'animate-spin' : ''}`}
@@ -4440,8 +4421,6 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({
                           products={adminProducts}
                           ids={similar}
                           onIDs={setSimilar}
-                          names={suppliers}
-                          onNames={setSuppliers}
                         />
                         <div>
                           <label className="font-bold text-foreground block mb-1">

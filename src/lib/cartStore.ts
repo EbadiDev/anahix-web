@@ -12,8 +12,17 @@ function loadInitialState(): CartState {
   try {
     const raw = localStorage.getItem(CART_STORAGE_KEY)
     if (raw) {
-      const parsed = JSON.parse(raw)
+      const parsed = JSON.parse(raw, (key, value) =>
+        key === 'suppliers' ? undefined : value,
+      )
       if (Array.isArray(parsed.items)) {
+        if (raw.includes('"suppliers"')) {
+          try {
+            localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(parsed))
+          } catch {
+            /* Keep the in-memory cart if storage is read-only. */
+          }
+        }
         return {
           items: parsed.items,
           coupon: parsed.coupon || null,

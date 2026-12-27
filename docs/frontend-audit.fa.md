@@ -256,6 +256,6 @@
 
 ## مرجع جاری بازبینی
 
-[قواعد پنل و شواهد آزمون](optics-review.fa.md) · [کاربرد وایب‌فارسی](vibefarsi-catalog.fa.md) · [یافته‌های فنی](features-bugs-security.fa.md) · [نمونهٔ چند تأمین‌کننده](supplier-preview.html)
+[قواعد پنل و شواهد آزمون](optics-review.fa.md) · [کاربرد وایب‌فارسی](vibefarsi-catalog.fa.md) · [یافته‌های فنی](features-bugs-security.fa.md) · [راهنمای خصوصی](provider-privacy.fa.md)
 
-برای تغییرات بعدی جدول‌های جاری در [سند شیشه](liquid-glass-system.fa.md) بر داده‌های تاریخی مقدم‌اند. در پنل‌ها از workspace-heading و در ویترین از SupplierNames استفاده کنید.
+برای تغییرات بعدی جدول‌های جاری در [سند شیشه](liquid-glass-system.fa.md) بر داده‌های تاریخی مقدم‌اند. در پنل‌ها از workspace-heading و برای فهرست خصوصی مدیریت از ProviderDirectory استفاده کنید.
