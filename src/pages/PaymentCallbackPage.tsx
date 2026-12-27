@@ -38,6 +38,17 @@ export const PaymentCallbackPage: React.FC<PaymentCallbackPageProps> = ({
 
     const verify = async () => {
       try {
+        const token =
+          apiService
+            .getCustomerOrders()
+            .find((item) => item.order_no === clientrefid)?.token ||
+          searchParams.get('token')
+        if (!clientrefid || !token) {
+          setError(
+            'اطلاعات بازگشت از بانک کامل نیست. از بخش پیگیری سفارش وضعیت پرداخت را بررسی کنید.',
+          )
+          return
+        }
         const query = new URLSearchParams()
         if (code) {
           query.set('code', code)
@@ -57,11 +68,20 @@ export const PaymentCallbackPage: React.FC<PaymentCallbackPageProps> = ({
         const res = await fetch(
           `/api/v1/payments/verify/payping?${query.toString()}&format=json`,
           {
-            headers: { Accept: 'application/json' },
+            headers: { Accept: 'application/json', 'X-Order-Token': token },
+            referrerPolicy: 'no-referrer',
+            cache: 'no-store',
           },
         )
         const json = await res.json()
         if (!active) return
+        if (res.status === 202 && json.code === 202) {
+          navigate(
+            `/track?order_no=${encodeURIComponent(clientrefid || searchParams.get('order_no') || '')}&payment_status=pending`,
+            { replace: true },
+          )
+          return
+        }
         if (res.ok && json.code === 200 && json.data?.order_number) {
           const previous = apiService
             .getCustomerOrders()

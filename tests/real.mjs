@@ -19,6 +19,27 @@ const failures = []
 const missing = new Set()
 let section = 'login'
 let loginAllowed = true
+const errorKinds = {}
+const blocked = new Set()
+const network = { requests: 0, responses: 0, failed: 0, consoleErrors: 0 }
+page.on('request', (r) => {
+  if (r.url().startsWith(`${base}/api/`)) network.requests++
+})
+page.on('response', (r) => {
+  if (r.url().startsWith(`${base}/api/`)) network.responses++
+})
+page.on('requestfailed', (r) => {
+  if (r.url().startsWith(`${base}/api/`)) network.failed++
+})
+page.on('console', (event) => {
+  if (event.type() === 'error') {
+    network.consoleErrors++
+    const key =
+      event.text().match(/ERR_[A-Z_]+|status of [0-9]+/)?.[0] || 'other'
+    errorKinds[key] = (errorKinds[key] ?? 0) + 1
+  }
+})
+
 page.on('pageerror', (e) =>
   failures.push([
     section,
@@ -49,7 +70,10 @@ page.on('response', (r) => {
 await page.route('**/*', (route) => {
   const req = route.request(),
     url = new URL(req.url())
-  if (url.origin !== base) return route.abort()
+  if (url.origin !== base) {
+    blocked.add(url.protocol)
+    return route.abort()
+  }
   if (req.method() === 'GET') return route.continue()
   if (
     loginAllowed &&
@@ -89,12 +113,40 @@ try {
     )
   async function inspect(name) {
     await page.waitForTimeout(300)
+    if (process.env.REAL_LAYOUT)
+      console.log('route', name, new URL(page.url()).searchParams.get('tab'))
     const toggle = page.getByRole('button', { name: 'تغییر تم', exact: true })
     if ((await toggle.count()) !== 1)
       failures.push([name, 'desktop theme count', await toggle.count()])
     if (name === 'profile/settings' || name === 'admin/dashboard/settings') {
       await checkHeader(page, true)
       await checkTheme(page)
+    }
+    if (process.env.REAL_LAYOUT) {
+      for (const mode of ['light', 'dark']) {
+        if (
+          (await page.evaluate(() =>
+            document.documentElement.classList.contains('dark'),
+          )) !==
+          (mode === 'dark')
+        )
+          await toggle.first().click()
+        for (const width of [390, 1440]) {
+          await page.setViewportSize({ width, height: 850 })
+          await page.waitForTimeout(380)
+          const result = await page.evaluate(() => ({
+            dark: document.documentElement.classList.contains('dark'),
+            overflow: document.documentElement.scrollWidth - innerWidth,
+            rtl: getComputedStyle(document.documentElement).direction,
+          }))
+          if (
+            result.dark !== (mode === 'dark') ||
+            result.overflow > 1 ||
+            result.rtl !== 'rtl'
+          )
+            failures.push([name, width, mode, result])
+        }
+      }
     }
     const result = await page.evaluate(() => {
       const root = document.querySelector('.admin-workspace,.profile-workspace')
@@ -226,6 +278,17 @@ try {
     for (const group of groups) {
       section = key
       await open(path)
+      if (
+        key === 'profile/wallet' &&
+        new URL(page.url()).searchParams.get('tab') === 'overview'
+      ) {
+        assert.equal(
+          await page.getByRole('button', { name: group[0] }).count(),
+          0,
+        )
+        console.log('wallet disabled, redirect verified')
+        continue
+      }
       for (const label of group) {
         section = `${key} ${label}`
         try {
@@ -244,14 +307,37 @@ try {
               .getByRole('button', { name: label })
               .first()
               .click({ timeout: 4500 })
+          if (key === 'settings' && label === 'درگاه‌های پرداخت و سیستم') {
+            const lookup = page.getByRole('button', {
+              name: 'استعلام',
+              exact: true,
+            })
+            await lookup.first().waitFor()
+            assert.ok(await lookup.first().isDisabled())
+            const code = page.getByLabel('کد استعلام').first()
+            await code.fill('qa-example')
+            assert.ok(await lookup.first().isEnabled())
+            await page
+              .getByLabel('نوع استعلام')
+              .first()
+              .selectOption('withdraw')
+            assert.equal(await code.inputValue(), '')
+            assert.ok(await lookup.first().isDisabled())
+            console.log('report types verified without sending')
+          }
           if (key === 'products' && label.includes('شیوه تحویل')) {
             const fields = page
               .locator('fieldset')
               .filter({ hasText: 'ویترین محصول' })
               .last()
-            await fields
-              .getByRole('textbox', { name: /نام عمومی/ })
-              .fill('اول\nدوم')
+            await fields.waitFor()
+            assert.equal(await fields.locator('form').count(), 0)
+            await fields.locator('search input').press('Enter')
+            await fields.waitFor()
+            assert.equal(
+              await fields.getByRole('textbox', { name: /نام عمومی/ }).count(),
+              0,
+            )
             const candidate = fields
               .getByRole('button', { name: /افزودن/ })
               .first()
@@ -326,6 +412,18 @@ try {
       }
     }
   }
+  const cookies = await page.context().cookies(base)
+  console.log(
+    'Network',
+    network,
+    'cookie count',
+    cookies.length,
+    'httpOnly',
+    cookies.filter((c) => c.httpOnly).length,
+    'secure',
+    cookies.filter((c) => c.secure).length,
+  )
+  console.log('Error kinds', errorKinds, 'blocked protocols', [...blocked])
   console.log('Nested checks', checks)
   console.log('Missing APIs', [...missing])
   console.log('Issues', JSON.stringify(failures))

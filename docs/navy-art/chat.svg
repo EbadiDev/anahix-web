@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+ <defs>
+  <linearGradient id="ice" x2=".5" y2="1">
+   <stop stop-color="#fff"/><stop offset=".35" stop-color="#99dfff"/><stop offset=".55" stop-color="#519ce6"/><stop offset=".9" stop-color="#bfebff"/><stop offset="1" stop-color="#ecad81"/>
+  </linearGradient>
+  <radialGradient id="base" cx=".22" cy=".02" r="1.1">
+   <stop stop-color="#5495c9"/><stop offset=".57" stop-color="#183e6a"/><stop offset="1" stop-color="#06162d"/>
+  </radialGradient>
+ </defs>
+ <rect x="3" y="3" width="122" height="122" rx="35" fill="url(#base)" stroke="url(#ice)" stroke-width="2"/>
+ <path d="M9 47Q8 8 43 8H85Q112 9 117 31Q67 15 9 68" fill="#fff" opacity=".09"/>
+ <g stroke="url(#ice)" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" fill="#8edbff" fill-opacity=".09"><rect x="47" y="19" width="34" height="58" rx="17" transform="rotate(0 64 64)"/><rect x="47" y="19" width="34" height="58" rx="17" transform="rotate(60 64 64)"/><rect x="47" y="19" width="34" height="58" rx="17" transform="rotate(120 64 64)"/><rect x="47" y="19" width="34" height="58" rx="17" transform="rotate(180 64 64)"/><rect x="47" y="19" width="34" height="58" rx="17" transform="rotate(240 64 64)"/><rect x="47" y="19" width="34" height="58" rx="17" transform="rotate(300 64 64)"/></g>
+</svg>

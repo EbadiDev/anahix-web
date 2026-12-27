@@ -74,8 +74,7 @@ export const SearchInput: React.FC<SearchInputProps> = ({
     }
   }, [internalVal, debounceMs])
 
-  const handleManualSubmit = (e?: React.FormEvent) => {
-    if (e) e.preventDefault()
+  const handleManualSubmit = () => {
     if (timerRef.current) clearTimeout(timerRef.current)
     lastEmittedRef.current = internalVal
     onChangeRef.current(internalVal)
@@ -96,14 +95,14 @@ export const SearchInput: React.FC<SearchInputProps> = ({
   const iconSize = isSm ? 'size-3.5' : 'size-4'
 
   return (
-    <form
+    <search
       aria-label={ariaLabel}
-      onSubmit={handleManualSubmit}
       className={`relative isolate flex items-center w-full ${className}`}
     >
       {/* Right Search Action Button */}
       <button
-        type="submit"
+        type="button"
+        onClick={() => handleManualSubmit()}
         aria-label="اجرای جستجو"
         title="اجرای جستجو (یا اینتر)"
         className={`absolute z-10 right-1.5 flex items-center justify-center ${btnSize} rounded-control text-muted-foreground hover:text-brand hover:bg-brand/10 transition-colors cursor-pointer select-none`}
@@ -123,6 +122,13 @@ export const SearchInput: React.FC<SearchInputProps> = ({
         id={id}
         aria-label={ariaLabel}
         enterKeyHint="search"
+        onKeyDown={(event) => {
+          if (event.key === 'Enter' && !event.nativeEvent.isComposing) {
+            event.preventDefault()
+            event.stopPropagation()
+            handleManualSubmit()
+          }
+        }}
         value={internalVal}
         onChange={(e) => setInternalVal(e.target.value)}
         placeholder={placeholder}
@@ -141,6 +147,6 @@ export const SearchInput: React.FC<SearchInputProps> = ({
           <X className={iconSize} />
         </button>
       )}
-    </form>
+    </search>
   )
 }

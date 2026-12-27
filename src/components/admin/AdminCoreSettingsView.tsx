@@ -59,6 +59,7 @@ import { ToggleSwitch } from '../vibefarsi/ToggleSwitch'
 import { AdminActionLogView } from './AdminActionLogView'
 import { AdminBillingSettingsView } from './AdminBillingSettingsView'
 import { AdminHeaderBanner } from './AdminHeaderBanner'
+import { PayPingLookup } from './PayPingLookup'
 import { SMSGatewayView } from './SMSGatewayView'
 
 export type SettingsSubTab =
@@ -2875,6 +2876,7 @@ export const AdminCoreSettingsView: React.FC<AdminCoreSettingsViewProps> = ({
                         {/* PayPing Specific Token Config */}
                         {p.platform === 'payping' && (
                           <div>
+                            <PayPingLookup />
                             <label className="text-[11px] font-bold text-muted-foreground block mb-1">
                               توکن اختصاصی اتصال PayPing (Bearer Token):
                             </label>

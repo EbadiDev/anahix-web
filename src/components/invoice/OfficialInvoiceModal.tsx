@@ -21,6 +21,7 @@ import { Button } from '../ui/button'
 interface OfficialInvoiceModalProps {
   isOpen: boolean
   onClose: () => void
+  preview?: OfficialInvoice
   orderIdOrNo: string
   accessToken?: string
   isAdmin?: boolean
@@ -29,6 +30,7 @@ interface OfficialInvoiceModalProps {
 export const OfficialInvoiceModal: React.FC<OfficialInvoiceModalProps> = ({
   isOpen,
   onClose,
+  preview,
   orderIdOrNo,
   accessToken,
   isAdmin = false,
@@ -63,13 +65,17 @@ export const OfficialInvoiceModal: React.FC<OfficialInvoiceModalProps> = ({
   }
 
   useEffect(() => {
+    if (isOpen && preview) {
+      setInvoice(preview)
+      return
+    }
     if (isOpen && orderIdOrNo) {
       setError('')
       loadInvoice()
     } else if (!isOpen) {
       setError('')
     }
-  }, [isOpen, orderIdOrNo, accessToken, isAdmin])
+  }, [isOpen, orderIdOrNo, accessToken, isAdmin, preview])
 
   if (!isOpen) return null
 

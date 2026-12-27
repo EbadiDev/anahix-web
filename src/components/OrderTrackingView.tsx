@@ -224,13 +224,19 @@ export const OrderTrackingView: React.FC<OrderTrackingViewProps> = ({
   const [countdown, setCountdown] = useState(120)
 
   const [paymentFeedback] = useState<{
-    status: 'success' | 'failed' | null
+    status: 'success' | 'pending' | 'failed' | null
     message: string
   }>(() => {
     try {
       const url = new URL(window.location.href)
       const st = url.searchParams.get('payment_status')
       const msg = url.searchParams.get('msg')
+      if (st === 'pending')
+        return {
+          status: st,
+          message:
+            'نتیجهٔ پرداخت هنوز قطعی نیست. دوباره پرداخت نکنید و وضعیت سفارش را پیگیری کنید.',
+        }
       if (st === 'success') {
         return {
           status: 'success',
@@ -717,6 +723,16 @@ export const OrderTrackingView: React.FC<OrderTrackingViewProps> = ({
               </div>
             )}
 
+          {activeOrder.order_no === initialOrderNo &&
+            paymentFeedback.status === 'pending' &&
+            !paid(activeOrder.status) && (
+              <div
+                role="status"
+                className="rounded-control border border-primary/40 bg-primary/10 p-4 text-sm text-foreground"
+              >
+                {paymentFeedback.message}
+              </div>
+            )}
           <ThankYou status={activeOrder.status} />
           <OrderProgress status={activeOrder.status} />
           {/* Top Header: Order Number, Status, Price & Invoice Button */}

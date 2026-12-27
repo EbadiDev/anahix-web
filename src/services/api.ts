@@ -448,6 +448,28 @@ export const apiService = {
     return []
   },
 
+  async lookupPayPing(
+    kind: 'payment' | 'withdraw',
+    code: string,
+  ): Promise<{ amount: number; paymentStatus?: number; isRepaid?: boolean }> {
+    const res = await fetch('/api/v1/admin/payments/payping/lookup', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${this.getAdminToken()}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ kind, code }),
+      cache: 'no-store',
+    })
+    const json = await res.json()
+    if (
+      !res.ok ||
+      json.code !== 200 ||
+      !Number.isSafeInteger(json.data?.amount)
+    )
+      throw new Error('lookup failed')
+    return json.data
+  },
   async adminUpdatePayment(
     id: number | string,
     payload: {

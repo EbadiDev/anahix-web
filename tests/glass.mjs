@@ -76,7 +76,7 @@ try {
       })
   }
   await page.goto(`${localOrigin}/category/ai_chat`)
-  const search = page.locator('form button:has(svg.lucide-search)').first()
+  const search = page.locator('search button:has(svg.lucide-search)').first()
   await search.scrollIntoViewIfNeeded()
   for (let i = 0; i < 2; i++) {
     await page.waitForTimeout(400)

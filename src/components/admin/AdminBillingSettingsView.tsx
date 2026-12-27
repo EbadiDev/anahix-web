@@ -225,7 +225,51 @@ export const AdminBillingSettingsView: React.FC = () => {
         <OfficialInvoiceModal
           isOpen={isPreviewOpen}
           onClose={() => setIsPreviewOpen(false)}
-          orderIdOrNo="sample"
+          orderIdOrNo=""
+          preview={{
+            invoice_number: 'پیش‌نمایش',
+            order_number: 'نمونه',
+            order_id: '',
+            invoice_type: 'proforma',
+            invoice_type_fa: 'پیش‌نمایش غیرقابل پرداخت',
+            issue_date: new Date().toISOString(),
+            issue_date_jalali: new Date().toLocaleDateString('fa-IR'),
+            payment_method: '',
+            payment_method_fa: '—',
+            payment_status: 'preview',
+            payment_status_fa: 'نمونه',
+            seller: {
+              company_name: settings.seller_company_name,
+              brand_fa: settings.seller_brand_fa,
+              national_id: settings.seller_national_id,
+              economic_code: settings.seller_economic_code,
+              registration_no: settings.seller_registration_no,
+              postal_code: settings.seller_postal_code,
+              province: settings.seller_province,
+              city: settings.seller_city,
+              address: settings.seller_address,
+              phone: settings.seller_phone,
+              email: settings.seller_email,
+              website: settings.seller_website,
+              tax_memory_id: settings.tax_memory_id,
+              stamp_signature_url: settings.stamp_signature_url,
+            },
+            buyer: {
+              full_name: 'خریدار نمونه',
+              phone: '',
+              is_corporate: false,
+            },
+            items: [],
+            subtotal_toman: 0,
+            total_discount_toman: 0,
+            amount_after_discount_toman: 0,
+            tax_rate_percent: settings.vat_enabled ? settings.vat_percent : 0,
+            total_tax_toman: 0,
+            final_total_toman: 0,
+            final_total_toman_words: 'صفر',
+            final_total_rials: 0,
+            notes: settings.invoice_notes,
+          }}
           isAdmin={true}
         />
       )}

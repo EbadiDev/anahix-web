@@ -453,21 +453,25 @@ export const UserProfilePage: React.FC = () => {
         onOpenCart={() => setIsCartOpen(true)}
       />
 
-      {toastMsg && (
-        <div className="fixed top-6 left-6 z-50 px-4 py-3 rounded-surface border border-border/80 bg-card text-foreground shadow-overlay flex items-center gap-3 animate-in fade-in slide-in-from-top-4 text-xs font-bold">
-          <Sparkles className="w-4 h-4 text-brand shrink-0" />
-          <span>{toastMsg.text}</span>
-          <button
-            type="button"
-            onClick={() => setToastMsg(null)}
-            className="p-1 rounded-control text-muted-foreground hover:text-foreground cursor-pointer"
-          >
-            <X className="w-3.5 h-3.5" />
-          </button>
-        </div>
-      )}
-
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+        {toastMsg && (
+          <div
+            role="status"
+            className="w-full px-4 py-3 rounded-surface border border-border/80 bg-card text-foreground shadow-overlay flex items-center gap-3 animate-in fade-in slide-in-from-top-4 text-xs font-bold"
+          >
+            <Sparkles className="w-4 h-4 text-brand shrink-0" />
+            <span>{toastMsg.text}</span>
+            <button
+              type="button"
+              onClick={() => setToastMsg(null)}
+              aria-label="بستن پیام حساب"
+              className="ms-auto size-11 shrink-0 grid place-items-center rounded-control text-muted-foreground hover:text-foreground cursor-pointer"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        )}
+
         <div className="grid items-start gap-5 lg:grid-cols-[16rem_minmax(0,1fr)]">
           <ProfileNavigation
             customer={customer}
