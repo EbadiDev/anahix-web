@@ -295,7 +295,7 @@ export const CategoryDetailPage: React.FC = () => {
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/50 to-transparent flex flex-col justify-end p-6 text-right text-white space-y-1.5">
                   {cb.badge_text && (
-                    <span className="self-start px-2.5 py-0.5 rounded-control bg-brand text-white font-black text-xs shadow-control">
+                    <span className="self-start px-2.5 py-0.5 rounded-control bg-brand text-primary-foreground font-black text-xs shadow-control">
                       {cb.badge_text}
                     </span>
                   )}

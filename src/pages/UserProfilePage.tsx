@@ -622,8 +622,8 @@ export const UserProfilePage: React.FC = () => {
               </Suspense>
             ) : (
               /* If customer is null, show guest placeholder with call to action */
-              <div className="rounded-2xl border border-border bg-card p-12 text-center space-y-4">
-                <div className="h-16 w-16 mx-auto rounded-2xl bg-secondary dark:bg-primary/60 text-primary flex items-center justify-center">
+              <div className="rounded-surface border border-border bg-card p-5 sm:p-8 lg:p-12 text-center space-y-4 shadow-surface">
+                <div className="size-14 mx-auto rounded-surface border border-primary/20 bg-primary/10 text-primary flex items-center justify-center">
                   <User className="h-8 w-8" />
                 </div>
                 <div className="space-y-1 max-w-md mx-auto">
@@ -631,14 +631,13 @@ export const UserProfilePage: React.FC = () => {
                     ورود به حساب کاربری {getSiteBrandName()}
                   </h3>
                   <p className="text-xs text-muted-foreground">
-                    جهت مشاهده سفارشات و بخش‌های مختلف حساب کاربری لطفا وارد
-                    شوید.
+                    برای دیدن سفارش‌ها و اطلاعات حسابتان وارد شوید.
                   </p>
                 </div>
                 <Button
                   type="button"
                   onClick={() => setIsAuthModalOpen(true)}
-                  className="bg-zinc-600 hover:bg-zinc-700 text-white font-bold text-xs gap-2 px-6"
+                  className="min-h-11 w-full sm:w-auto font-black text-xs gap-2 px-6"
                 >
                   <LogIn className="h-4 w-4" />
                   <span>ورود یا ثبت‌نام فوری</span>

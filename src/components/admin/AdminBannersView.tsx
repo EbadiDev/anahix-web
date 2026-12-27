@@ -1433,7 +1433,7 @@ export const AdminBannersView: React.FC = () => {
                       )}
                       <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/40 to-transparent flex flex-col justify-end p-4 text-right text-white space-y-1">
                         {editingBanner.badge_text && (
-                          <span className="self-start px-2 py-0.5 rounded-control bg-brand text-white font-black text-[10px] shadow-xs">
+                          <span className="self-start px-2 py-0.5 rounded-control bg-brand text-primary-foreground font-black text-[10px] shadow-xs">
                             {editingBanner.badge_text}
                           </span>
                         )}

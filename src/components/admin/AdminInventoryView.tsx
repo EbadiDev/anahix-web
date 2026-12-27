@@ -1910,7 +1910,7 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({
                   <button
                     type="button"
                     onClick={openCreateProductModal}
-                    className="mt-2 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-zinc-600 hover:bg-zinc-700 text-white text-xs font-bold transition"
+                    className="mt-2 inline-flex items-center gap-1.5 px-4 py-2 rounded-control min-h-11 bg-primary text-primary-foreground text-xs font-bold shadow-control transition-colors"
                   >
                     <Plus className="h-4 w-4" />
                     <span>ایجاد اولین محصول</span>
@@ -4665,7 +4665,7 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({
                           dir="rtl"
                         >
                           <div className="flex items-center gap-2 text-[11px] text-muted-foreground">
-                            <div className="h-4 w-4 rounded-full bg-zinc-600 flex items-center justify-center text-[11px] text-white font-bold">
+                            <div className="h-4 w-4 rounded-full bg-primary flex items-center justify-center text-[11px] text-primary-foreground font-bold">
                               S
                             </div>
                             <span className="font-medium text-foreground">

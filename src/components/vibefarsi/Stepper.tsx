@@ -34,9 +34,9 @@ export const Stepper: React.FC<StepperProps> = ({ steps, className = '' }) => {
               <div
                 className={`flex h-8 w-8 items-center justify-center rounded-full font-bold text-xs transition-all duration-200 ${
                   isCompleted
-                    ? 'bg-emerald-500 text-white shadow-sm'
+                    ? 'bg-[var(--success)] text-card shadow-sm'
                     : isCurrent
-                      ? 'bg-zinc-600 text-white ring-4 ring-primary/20 shadow-md font-black'
+                      ? 'bg-primary text-primary-foreground ring-4 ring-primary/20 shadow-md font-black'
                       : 'bg-card border border-border text-muted-foreground'
                 }`}
               >

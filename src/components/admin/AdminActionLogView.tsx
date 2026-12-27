@@ -139,7 +139,7 @@ export const AdminActionLogView: React.FC = () => {
         )
       default:
         return (
-          <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+          <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium bg-muted text-foreground">
             {action}
           </span>
         )
@@ -187,20 +187,20 @@ export const AdminActionLogView: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Header Banner */}
-      <div className="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+      <div className="p-6 rounded-surface bg-card border border-border shadow-sm flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div>
           <div className="flex items-center gap-2.5">
-            <div className="w-10 h-10 rounded-xl bg-secondary dark:bg-primary/80 text-primary flex items-center justify-center font-bold">
+            <div className="w-10 h-10 rounded-control bg-primary/10 text-primary flex items-center justify-center font-bold">
               <History className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
+              <h2 className="text-lg font-bold text-foreground flex items-center gap-2">
                 <span>لاگ حسابرسی و فعالیت مدیران (Audit Log)</span>
-                <span className="text-xs px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-sans">
+                <span className="text-xs px-2 py-0.5 rounded-full bg-muted text-muted-foreground font-sans">
                   {formatNumber(total)} رویداد ثبت شده
                 </span>
               </h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+              <p className="text-xs text-muted-foreground mt-0.5">
                 ثبت تاریخچه کامل و غیرقابل تغییر ورودها، تغییرات نرخ، سوئیچ
                 استراتژی‌های تحویل و اقدامات اپراتورها
               </p>
@@ -212,7 +212,7 @@ export const AdminActionLogView: React.FC = () => {
           <button
             onClick={() => fetchLogs()}
             disabled={loading}
-            className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors"
+            className="flex items-center gap-1.5 px-3 py-2 rounded-control text-xs font-semibold bg-muted text-foreground hover:bg-accent transition-colors"
           >
             <RefreshCw
               className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`}
@@ -223,7 +223,7 @@ export const AdminActionLogView: React.FC = () => {
       </div>
 
       {/* Filters Toolbar */}
-      <div className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
+      <div className="p-4 rounded-surface bg-card border border-border shadow-sm space-y-3">
         <div className="flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
           {/* Search Form with Debounce & Clickable Search Button */}
           <div className="flex-1 max-w-md">
@@ -240,7 +240,7 @@ export const AdminActionLogView: React.FC = () => {
           </div>
 
           {/* Resource Filter Pills */}
-          <div className="flex flex-wrap items-center gap-1 p-1 rounded-xl bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs">
+          <div className="flex flex-wrap items-center gap-1 p-1 rounded-control bg-muted border border-border text-xs">
             <button
               onClick={() => {
                 setResourceFilter('')
@@ -248,8 +248,8 @@ export const AdminActionLogView: React.FC = () => {
               }}
               className={`px-2.5 py-1 rounded-lg font-medium transition-all ${
                 resourceFilter === ''
-                  ? 'bg-white dark:bg-slate-800 text-primary shadow-xs'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                  ? 'bg-primary text-primary-foreground shadow-control'
+                  : 'text-muted-foreground hover:text-foreground'
               }`}
             >
               همه بخش‌ها
@@ -261,8 +261,8 @@ export const AdminActionLogView: React.FC = () => {
               }}
               className={`px-2.5 py-1 rounded-lg font-medium transition-all ${
                 resourceFilter === 'auth'
-                  ? 'bg-white dark:bg-slate-800 text-primary shadow-xs'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                  ? 'bg-primary text-primary-foreground shadow-control'
+                  : 'text-muted-foreground hover:text-foreground'
               }`}
             >
               نشست و ورود
@@ -274,8 +274,8 @@ export const AdminActionLogView: React.FC = () => {
               }}
               className={`px-2.5 py-1 rounded-lg font-medium transition-all ${
                 resourceFilter === 'delivery_engine'
-                  ? 'bg-white dark:bg-slate-800 text-primary shadow-xs'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                  ? 'bg-primary text-primary-foreground shadow-control'
+                  : 'text-muted-foreground hover:text-foreground'
               }`}
             >
               تحویل آنی
@@ -287,8 +287,8 @@ export const AdminActionLogView: React.FC = () => {
               }}
               className={`px-2.5 py-1 rounded-lg font-medium transition-all ${
                 resourceFilter === 'virtual_numbers'
-                  ? 'bg-white dark:bg-slate-800 text-primary shadow-xs'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                  ? 'bg-primary text-primary-foreground shadow-control'
+                  : 'text-muted-foreground hover:text-foreground'
               }`}
             >
               شماره مجازی
@@ -300,8 +300,8 @@ export const AdminActionLogView: React.FC = () => {
               }}
               className={`px-2.5 py-1 rounded-lg font-medium transition-all ${
                 resourceFilter === 'order'
-                  ? 'bg-white dark:bg-slate-800 text-primary shadow-xs'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                  ? 'bg-primary text-primary-foreground shadow-control'
+                  : 'text-muted-foreground hover:text-foreground'
               }`}
             >
               سفارشات
@@ -313,8 +313,8 @@ export const AdminActionLogView: React.FC = () => {
               }}
               className={`px-2.5 py-1 rounded-lg font-medium transition-all ${
                 resourceFilter === 'product'
-                  ? 'bg-white dark:bg-slate-800 text-primary shadow-xs'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                  ? 'bg-primary text-primary-foreground shadow-control'
+                  : 'text-muted-foreground hover:text-foreground'
               }`}
             >
               محصولات
@@ -324,11 +324,11 @@ export const AdminActionLogView: React.FC = () => {
       </div>
 
       {/* Logs Table */}
-      <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+      <div className="rounded-surface bg-card border border-border shadow-sm overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-right text-xs">
             <thead>
-              <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/50 text-slate-500 dark:text-slate-400 font-semibold">
+              <tr className="border-b border-border bg-muted text-muted-foreground font-semibold">
                 <th className="py-3 px-4">کاربر مجری</th>
                 <th className="py-3 px-4">نوع عملیات</th>
                 <th className="py-3 px-4">بخش مربوطه</th>
@@ -338,12 +338,12 @@ export const AdminActionLogView: React.FC = () => {
                 <th className="py-3 px-4 text-center">جزئیات</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60">
+            <tbody className="divide-y divide-border">
               {loading ? (
                 <tr>
                   <td
                     colSpan={7}
-                    className="py-12 text-center text-slate-400 dark:text-slate-500"
+                    className="py-12 text-center text-muted-foreground"
                   >
                     <div className="flex flex-col items-center justify-center gap-2">
                       <RefreshCw className="w-5 h-5 animate-spin text-primary" />
@@ -355,11 +355,11 @@ export const AdminActionLogView: React.FC = () => {
                 <tr>
                   <td
                     colSpan={7}
-                    className="py-12 text-center text-slate-400 dark:text-slate-500"
+                    className="py-12 text-center text-muted-foreground"
                   >
                     <div className="flex flex-col items-center justify-center gap-2">
-                      <Shield className="w-8 h-8 opacity-40 text-slate-400" />
-                      <span className="font-medium text-slate-600 dark:text-slate-400">
+                      <Shield className="w-8 h-8 opacity-40 text-muted-foreground" />
+                      <span className="font-medium text-muted-foreground">
                         هیچ رویدادی با فیلترهای انتخابی یافت نشد
                       </span>
                     </div>
@@ -369,12 +369,12 @@ export const AdminActionLogView: React.FC = () => {
                 logs.map((log) => (
                   <tr
                     key={log.id}
-                    className="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition-colors"
+                    className="hover:bg-accent transition-colors"
                   >
                     {/* Admin User */}
-                    <td className="py-3.5 px-4 font-medium text-slate-900 dark:text-white">
+                    <td className="py-3.5 px-4 font-medium text-foreground">
                       <div className="flex items-center gap-2">
-                        <div className="w-7 h-7 rounded-lg bg-secondary dark:bg-primary/80 text-primary flex items-center justify-center font-bold text-xs shrink-0">
+                        <div className="w-7 h-7 rounded-lg bg-primary/10 text-primary flex items-center justify-center font-bold text-xs shrink-0">
                           <UserCheck className="w-3.5 h-3.5" />
                         </div>
                         <div>
@@ -391,19 +391,19 @@ export const AdminActionLogView: React.FC = () => {
                     </td>
 
                     {/* Resource */}
-                    <td className="py-3.5 px-4 text-slate-600 dark:text-slate-400">
-                      <span className="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-[11px] font-medium">
+                    <td className="py-3.5 px-4 text-muted-foreground">
+                      <span className="px-2 py-0.5 rounded-md bg-muted text-[11px] font-medium">
                         {getResourceLabel(log.resource)}
                       </span>
                     </td>
 
                     {/* Description */}
-                    <td className="py-3.5 px-4 text-slate-800 dark:text-slate-200 max-w-xs">
+                    <td className="py-3.5 px-4 text-foreground max-w-xs">
                       <div className="line-clamp-2 leading-relaxed font-medium">
                         {log.description}
                       </div>
                       {log.resource_id && (
-                        <div className="text-[10px] font-mono text-slate-400 mt-0.5 truncate">
+                        <div className="text-[10px] font-mono text-muted-foreground mt-0.5 truncate">
                           شناسه: {log.resource_id}
                         </div>
                       )}
@@ -411,17 +411,17 @@ export const AdminActionLogView: React.FC = () => {
 
                     {/* IP Address */}
                     <td
-                      className="py-3.5 px-4 font-mono text-[11px] text-slate-500"
+                      className="py-3.5 px-4 font-mono text-[11px] text-muted-foreground"
                       dir="ltr"
                     >
                       <div className="flex items-center gap-1 justify-end">
-                        <Globe className="w-3 h-3 text-slate-400" />
+                        <Globe className="w-3 h-3 text-muted-foreground" />
                         <span>{log.ip_address || '::1'}</span>
                       </div>
                     </td>
 
                     {/* Timestamp */}
-                    <td className="py-3.5 px-4 text-slate-500 dark:text-slate-400 text-[11px] whitespace-nowrap">
+                    <td className="py-3.5 px-4 text-muted-foreground text-[11px] whitespace-nowrap">
                       {formatDate(log.created_at)}
                     </td>
 
@@ -429,7 +429,7 @@ export const AdminActionLogView: React.FC = () => {
                     <td className="py-3.5 px-4 text-center">
                       <button
                         onClick={() => setSelectedLog(log)}
-                        className="p-1.5 rounded-lg text-slate-400 hover:text-primary hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+                        className="p-1.5 rounded-lg text-muted-foreground hover:text-primary hover:bg-accent transition-colors"
                         title="مشاهده جزئیات داده‌ها"
                       >
                         <Eye className="w-4 h-4" />
@@ -443,7 +443,7 @@ export const AdminActionLogView: React.FC = () => {
         </div>
 
         {/* Pagination Footer */}
-        <div className="p-4 border-t border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-950/40 flex items-center justify-between text-xs text-slate-500">
+        <div className="p-4 border-t border-border bg-muted flex items-center justify-between text-xs text-muted-foreground">
           <div className="font-sans">
             نمایش{' '}
             {toPersianDigits(logs.length > 0 ? (page - 1) * pageSize + 1 : 0)}{' '}
@@ -455,17 +455,17 @@ export const AdminActionLogView: React.FC = () => {
             <button
               onClick={() => setPage((p) => Math.max(1, p - 1))}
               disabled={page <= 1 || loading}
-              className="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 disabled:opacity-40 disabled:cursor-not-allowed hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+              className="px-3 py-1.5 rounded-lg border border-border bg-card disabled:opacity-40 disabled:cursor-not-allowed hover:bg-accent transition-colors"
             >
               صفحه قبل
             </button>
-            <span className="px-2.5 py-1 font-semibold text-slate-700 dark:text-slate-300">
+            <span className="px-2.5 py-1 font-semibold text-foreground">
               {page} از {totalPages}
             </span>
             <button
               onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
               disabled={page >= totalPages || loading}
-              className="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 disabled:opacity-40 disabled:cursor-not-allowed hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+              className="px-3 py-1.5 rounded-lg border border-border bg-card disabled:opacity-40 disabled:cursor-not-allowed hover:bg-accent transition-colors"
             >
               صفحه بعد
             </button>

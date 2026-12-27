@@ -2500,7 +2500,7 @@ export const AdminContentView: React.FC<AdminContentViewProps> = ({
 
                     {/* Admin Reply Section */}
                     {c.admin_reply && (
-                      <div className="mr-4 p-3 rounded-xl bg-primary/50 dark:bg-primary/20 border-r-2 border-primary text-xs space-y-1">
+                      <div className="mr-4 p-3 rounded-xl bg-primary/10 border-r-2 border-primary text-xs space-y-1">
                         <span className="font-semibold text-primary block">
                           پاسخ مدیریت:
                         </span>

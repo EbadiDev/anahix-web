@@ -641,7 +641,7 @@ export const BlogDetailPage: React.FC = () => {
                               {c.content}
                             </p>
                             {c.admin_reply && (
-                              <div className="mr-3 p-3 rounded-xl bg-primary/60 dark:bg-primary/30 border-r-2 border-primary mt-2">
+                              <div className="mr-3 p-3 rounded-xl bg-primary/10 border-r-2 border-primary mt-2">
                                 <span className="font-bold text-primary block mb-0.5">
                                   پاسخ تحریریه {getSiteBrandName()}:
                                 </span>

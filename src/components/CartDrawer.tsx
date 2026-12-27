@@ -751,12 +751,11 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
             </div>
 
             <div className="space-y-1.5 max-w-sm">
-              <h4 className="font-black text-base sm:text-lg text-white">
+              <h4 className="font-black text-base sm:text-lg text-foreground">
                 سبد خرید شما در حال حاضر خالی است
               </h4>
-              <p className="text-xs text-zinc-400 leading-relaxed">
-                می‌توانید از کاتالوگ فروشگاه اشتراک‌های هوش مصنوعی را به سبد خرید
-                اضافه کرده و سفارش خود را تکمیل کنید.
+              <p className="text-xs text-muted-foreground leading-relaxed">
+                برای شروع خرید، محصول موردنظرتان را به سبد اضافه کنید.
               </p>
             </div>
 

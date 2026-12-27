@@ -44,14 +44,16 @@ export const ToggleSwitch: React.FC<ToggleSwitchProps> = ({
       onClick={() => !disabled && onChange(!checked)}
       className={`relative inline-flex ${trackClass} shrink-0 cursor-pointer rounded-full border transition-colors duration-200 ease-in-out focus:outline-none p-0.5 items-center select-none shadow-sm ${
         checked
-          ? `${activeBg} text-white`
+          ? `${activeBg} text-primary-foreground`
           : 'bg-muted/80 border-border hover:border-border/80'
       } ${disabled ? 'opacity-40 cursor-not-allowed' : ''} ${className}`}
       style={style}
     >
       <span
-        className={`pointer-events-none inline-block ${thumbClass} transform rounded-full bg-white shadow-md ring-0 transition-transform duration-200 ease-in-out ${
-          checked ? translateClass : 'translate-x-0'
+        className={`pointer-events-none inline-block ${thumbClass} transform rounded-full shadow-md ring-0 transition-transform duration-200 ease-in-out ${
+          checked
+            ? `${translateClass} bg-primary-foreground`
+            : 'translate-x-0 bg-muted-foreground'
         }`}
       />
     </button>

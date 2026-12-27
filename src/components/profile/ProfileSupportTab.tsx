@@ -54,8 +54,8 @@ interface ProfileSupportTabProps {
 const DEPARTMENTS = departments
 
 const PRIORITIES: { id: TicketPriorityType; label: string; color: string }[] = [
-  { id: 'low', label: 'کم', color: 'bg-slate-400' },
-  { id: 'medium', label: 'متوسط', color: 'bg-zinc-600' },
+  { id: 'low', label: 'کم', color: 'bg-muted-foreground' },
+  { id: 'medium', label: 'متوسط', color: 'bg-primary' },
   { id: 'high', label: 'زیاد', color: 'bg-amber-500' },
   { id: 'urgent', label: 'بحرانی / فوری', color: 'bg-rose-500' },
 ]
@@ -787,7 +787,7 @@ export const ProfileSupportTab: React.FC<ProfileSupportTabProps> = ({
                             {msg.attachments && msg.attachments.length > 0 && (
                               <div className="mt-3 pt-2.5 border-t border-slate-200/40 dark:border-slate-700/40 space-y-2">
                                 <span
-                                  className={`text-[10px] font-bold block ${isUser ? 'text-primary' : 'text-slate-400'}`}
+                                  className={`text-[10px] font-bold block ${isUser ? 'text-primary' : 'text-muted-foreground'}`}
                                 >
                                   پیوست‌ها ({msg.attachments.length}):
                                 </span>
@@ -803,7 +803,7 @@ export const ProfileSupportTab: React.FC<ProfileSupportTabProps> = ({
                                           onClick={() =>
                                             setZoomImage(att.file_url)
                                           }
-                                          className="cursor-pointer overflow-hidden rounded-xl border border-slate-200/60 dark:border-slate-700 bg-slate-950/10 relative w-24 h-24 sm:w-28 sm:h-28"
+                                          className="cursor-pointer overflow-hidden rounded-xl border border-border bg-secondary relative w-24 h-24 sm:w-28 sm:h-28"
                                         >
                                           <img
                                             src={att.file_url}
@@ -821,8 +821,8 @@ export const ProfileSupportTab: React.FC<ProfileSupportTabProps> = ({
                                           rel="noreferrer"
                                           className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-[11px] font-mono transition-colors ${
                                             isUser
-                                              ? 'border-primary bg-primary/50 hover:bg-zinc-700 text-white'
-                                              : 'border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300'
+                                              ? 'border-primary bg-primary text-primary-foreground'
+                                              : 'border-border bg-card hover:bg-muted text-foreground'
                                           }`}
                                         >
                                           <Download className="w-3.5 h-3.5" />
@@ -902,7 +902,7 @@ export const ProfileSupportTab: React.FC<ProfileSupportTabProps> = ({
                             placeholder="نظر یا پیشنهاد شما درباره پاسخگویی (اختیاری)..."
                             value={ratingComment}
                             onChange={(e) => setRatingComment(e.target.value)}
-                            className="h-8 text-xs rounded-xl bg-white dark:bg-slate-900"
+                            className="min-h-11 text-xs rounded-control bg-card"
                           />
                           <Button
                             size="sm"

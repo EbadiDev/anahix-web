@@ -187,7 +187,7 @@ export const OfficialInvoiceModal: React.FC<OfficialInvoiceModalProps> = ({
               {/* Header: Store Name, Order Number, Status */}
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-100">
                 <div className="flex items-center gap-3.5">
-                  <div className="w-12 h-12 rounded-2xl bg-zinc-600 text-white flex items-center justify-center font-black text-xl shadow-md print:border print:border-primary print:shadow-none">
+                  <div className="w-12 h-12 rounded-2xl bg-primary text-primary-foreground print:bg-white print:text-black flex items-center justify-center font-black text-xl shadow-md print:border print:border-primary print:shadow-none">
                     A
                   </div>
                   <div>

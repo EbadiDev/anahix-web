@@ -658,7 +658,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                                     <span
                                       className={`px-2 py-0.5 rounded-control text-[10px] font-black transition-colors ${
                                         isSelected
-                                          ? 'bg-brand text-white shadow-xs'
+                                          ? 'bg-brand text-primary-foreground shadow-xs'
                                           : 'bg-muted text-muted-foreground border border-border/40'
                                       }`}
                                     >

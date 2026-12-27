@@ -485,7 +485,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
             <Button
               type="submit"
               disabled={loading}
-              className="flex-1 bg-zinc-600 hover:bg-zinc-700 text-white shadow-md shadow-primary/20"
+              className="flex-1 min-h-11 font-bold"
             >
               {loading ? (
                 <>

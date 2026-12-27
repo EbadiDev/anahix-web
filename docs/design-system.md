@@ -129,3 +129,11 @@
 [قواعد پنل و شواهد آزمون](optics-review.fa.md) · [کاربرد وایب‌فارسی](vibefarsi-catalog.fa.md) · [یافته‌های فنی](features-bugs-security.fa.md) · [راهنمای خصوصی](provider-privacy.fa.md)
 
 برای تغییرات بعدی جدول‌های جاری در [سند شیشه](liquid-glass-system.fa.md) بر داده‌های تاریخی مقدم‌اند. در پنل‌ها از workspace-heading و برای فهرست خصوصی مدیریت از ProviderDirectory استفاده کنید.
+
+## یکدستی اقدام اصلی و حالت خالی
+
+برای دکمه‌های اصلی از Button پیش‌فرض در src/components/ui/button.tsx استفاده کنید. ترکیب bg-primary و text-primary-foreground و hover:bg-primary-hover با rounded-control و shadow-control مرجع است. رنگ ثابت zinc یا سفید روی primary در تم تیره استفاده نشود. تصویر و چاپ قوانین مستقل دارند. نشان کاربری از زمینهٔ ۱۰ درصد و متن primary استفاده می‌کند. پنجرهٔ حساب بدون پروفایل در موبایل پدینگ ۲۰، از ۶۴۰ پیکسل ۳۲ و از ۱۰۲۴ پیکسل ۴۸ دارد. دکمه حداقل ۴۴ پیکسل ارتفاع دارد و در عرض زیر ۶۴۰ تمام‌عرض است.
+
+در هر دو تم اندازه‌گیری computed style در حالت عادی و هاور با دکمهٔ ورود هدر مقایسه می‌شود. روشن با زمینهٔ #193a61 و متن #ffffff و تیره با زمینهٔ #91bdf0 و متن #0a0c12، شعاع ۸ پیکسل. حالت خالی از foreground و muted-foreground استفاده کند.
+
+[قبل](qa/guest/before.png) · [بعد در حالت تیره](qa/guest/dark.png) · [بعد در حالت روشن](qa/guest/light.png)

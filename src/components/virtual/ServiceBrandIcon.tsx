@@ -264,7 +264,7 @@ export const ServiceBrandIcon: React.FC<ServiceBrandIconProps> = ({
     case 'x':
       return (
         <div
-          className={`flex items-center justify-center rounded-control bg-zinc-800 text-zinc-100 shrink-0 ${className}`}
+          className={`flex items-center justify-center rounded-control bg-secondary text-foreground shrink-0 ${className}`}
         >
           <svg
             width={size - 2}
@@ -300,7 +300,7 @@ export const ServiceBrandIcon: React.FC<ServiceBrandIconProps> = ({
     case 'apple':
       return (
         <div
-          className={`flex items-center justify-center rounded-control bg-zinc-800 text-zinc-100 shrink-0 ${className}`}
+          className={`flex items-center justify-center rounded-control bg-secondary text-foreground shrink-0 ${className}`}
         >
           <svg
             width={size}
@@ -318,7 +318,7 @@ export const ServiceBrandIcon: React.FC<ServiceBrandIconProps> = ({
     case 'tiktok':
       return (
         <div
-          className={`flex items-center justify-center rounded-control bg-zinc-900 text-primary shrink-0 ${className}`}
+          className={`flex items-center justify-center rounded-control bg-secondary text-primary shrink-0 ${className}`}
         >
           <svg
             width={size}

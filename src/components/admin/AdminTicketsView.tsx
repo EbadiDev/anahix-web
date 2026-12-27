@@ -63,9 +63,9 @@ interface AdminTicketsViewProps {
 const DEPARTMENTS = [{ id: 'all', label: 'همه بخش‌ها' }, ...departments]
 
 const PRIORITIES: { id: string; label: string; color: string }[] = [
-  { id: 'all', label: 'همه اولویت‌ها', color: 'bg-slate-400' },
-  { id: 'low', label: 'کم', color: 'bg-slate-400' },
-  { id: 'medium', label: 'متوسط', color: 'bg-zinc-600' },
+  { id: 'all', label: 'همه اولویت‌ها', color: 'bg-muted-foreground' },
+  { id: 'low', label: 'کم', color: 'bg-muted-foreground' },
+  { id: 'medium', label: 'متوسط', color: 'bg-primary' },
   { id: 'high', label: 'زیاد', color: 'bg-amber-500' },
   { id: 'urgent', label: 'بحرانی / فوری', color: 'bg-rose-500' },
 ]
@@ -433,13 +433,13 @@ export const AdminTicketsView: React.FC<AdminTicketsViewProps> = ({
         )
       case 'medium':
         return (
-          <span className="text-[10px] font-semibold text-primary bg-secondary dark:bg-zinc-950 px-2 py-0.5 rounded-full border border-primary dark:border-primary">
+          <span className="text-[10px] font-semibold text-primary bg-secondary px-2 py-0.5 rounded-full border border-primary dark:border-primary">
             متوسط
           </span>
         )
       case 'low':
         return (
-          <span className="text-[10px] font-medium text-slate-500 bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded-full">
+          <span className="text-[10px] font-medium text-muted-foreground bg-muted px-2 py-0.5 rounded-full">
             کم
           </span>
         )

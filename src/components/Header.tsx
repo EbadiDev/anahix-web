@@ -606,7 +606,7 @@ export const Header: React.FC<HeaderProps> = ({
                             )}
                             <span>{item.title}</span>
                             {item.badge && (
-                              <span className="px-1.5 py-0.2 rounded-full text-[9px] bg-zinc-600 text-white font-bold font-latin">
+                              <span className="px-1.5 py-0.5 rounded-full text-[10px] bg-primary text-primary-foreground font-bold font-latin">
                                 {item.badge}
                               </span>
                             )}
@@ -674,7 +674,7 @@ export const Header: React.FC<HeaderProps> = ({
                         )}
                         <span>{item.title}</span>
                         {item.badge && (
-                          <span className="px-1.5 py-0.2 rounded-full text-[9px] bg-zinc-600 text-white font-bold font-latin">
+                          <span className="px-1.5 py-0.5 rounded-full text-[10px] bg-primary text-primary-foreground font-bold font-latin">
                             {item.badge}
                           </span>
                         )}
@@ -693,7 +693,7 @@ export const Header: React.FC<HeaderProps> = ({
                     >
                       <Radio className="h-4 w-4" />
                       <span>شماره مجازی (SMS)</span>
-                      <span className="px-1.5 py-0.2 rounded-full text-[9px] bg-zinc-600 text-white font-bold">
+                      <span className="px-1.5 py-0.5 rounded-full text-[10px] bg-primary text-primary-foreground font-bold">
                         جدید
                       </span>
                     </Link>

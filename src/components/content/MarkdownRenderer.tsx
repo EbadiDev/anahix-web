@@ -538,7 +538,7 @@ const BlockRenderer: React.FC<{ block: Block }> = ({ block }) => {
         : isWarn
           ? 'border-amber-500/50 bg-amber-50/60 dark:bg-amber-950/20 text-amber-950 dark:text-amber-100'
           : isSuccess
-            ? 'border-primary/50 bg-primary/60 dark:bg-primary/20 text-primary'
+            ? 'border-primary/50 bg-primary/10 text-primary'
             : 'border-slate-400/50 bg-slate-50/60 dark:bg-slate-900/40 text-slate-900 dark:text-slate-100'
 
       const Icon = isTip

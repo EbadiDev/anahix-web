@@ -98,7 +98,9 @@ export function ProfileNavigation({
           ),
         )}
       </nav>
-      <div className="lg:hidden border-t border-border p-2 flex gap-2">
+      <div
+        className={`lg:hidden p-2 flex gap-2 ${customer ? 'border-t border-border' : ''}`}
+      >
         <select
           aria-label="انتخاب بخش حساب"
           value={activeTab}
