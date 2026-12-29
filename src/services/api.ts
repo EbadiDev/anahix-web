@@ -385,13 +385,15 @@ export function normalizeOrderDetail(
   }
 }
 
+const API_CACHE_BYPASS = '20261229-1'
+
 export const apiService = {
   async getProducts(search?: string, signal?: AbortSignal): Promise<Product[]> {
     const q = search?.trim()
     const res = await fetch(
       q
-        ? `/api/v1/products?search=${encodeURIComponent(q)}`
-        : '/api/v1/products',
+        ? `/api/v1/products?search=${encodeURIComponent(q)}&cb=${API_CACHE_BYPASS}`
+        : `/api/v1/products?cb=${API_CACHE_BYPASS}`,
       { signal },
     )
     if (!res.ok) throw new Error('دریافت محصولات ممکن نشد.')
@@ -402,7 +404,9 @@ export const apiService = {
   },
   async getProductBySlug(slug: string): Promise<ProductDetail | null> {
     try {
-      const res = await fetch(`/api/v1/products/${encodeURIComponent(slug)}`)
+      const res = await fetch(
+        `/api/v1/products/${encodeURIComponent(slug)}?cb=${API_CACHE_BYPASS}`,
+      )
       if (res.ok) {
         const json = await res.json()
         if (json.code === 200 && json.data) {
@@ -2396,7 +2400,10 @@ export const apiService = {
         params.append('page_size', String(options.page_size))
 
       const q = params.toString() ? `?${params.toString()}` : ''
-      const res = await fetch(`/api/v1/products/${slug}/reviews${q}`)
+      const sep = q ? '&' : '?'
+      const res = await fetch(
+        `/api/v1/products/${slug}/reviews${q}${sep}cb=${API_CACHE_BYPASS}`,
+      )
       const json = await res.json()
       if (res.ok && json.code === 200 && json.data) {
         return json.data
