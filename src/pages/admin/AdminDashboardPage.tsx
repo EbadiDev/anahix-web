@@ -9,6 +9,7 @@ import {
 import type React from 'react'
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
+import type { SettingsSubTab } from '../../components/admin/AdminCoreSettingsView'
 import {
   AdminSidebar,
   type AdminTabType,
@@ -83,6 +84,24 @@ export const AdminDashboardPage: React.FC = () => {
   const requested = params.get('tab')
 
   const activeTab = adminTabs.find((tab) => tab === requested) ?? 'bi-analytics'
+  const settingsSubTabByAdminTab: Partial<
+    Record<AdminTabType, SettingsSubTab>
+  > = {
+    settings: 'branding-seo',
+    billing: 'billing',
+    'sms-gateway': 'sms',
+    system: 'gateways',
+    'audit-logs': 'audit-logs',
+    'settings-branding': 'branding-seo',
+    'settings-menus': 'site-menus',
+    'settings-apikeys': 'apikeys',
+    'settings-billing': 'billing',
+    'settings-sms': 'sms',
+    'settings-gateways': 'gateways',
+    'settings-auth': 'auth',
+    'settings-audit': 'audit-logs',
+  }
+  const activeSettingsSubTab = settingsSubTabByAdminTab[activeTab]
   const setActiveTab = (tab: AdminTabType) => {
     updateParams({ tab })
     window.scrollTo({ top: 0, behavior: 'instant' })
@@ -262,18 +281,11 @@ export const AdminDashboardPage: React.FC = () => {
             )}
 
             {/* TAB: SYSTEM & CORE CONFIGURATION (UNIFIED SETTINGS DESK) */}
-            {activeTab === 'settings' && <AdminCoreSettingsView />}
-            {activeTab === 'billing' && (
-              <AdminCoreSettingsView initialSubTab="billing" />
-            )}
-            {activeTab === 'sms-gateway' && (
-              <AdminCoreSettingsView initialSubTab="sms" />
-            )}
-            {activeTab === 'system' && (
-              <AdminCoreSettingsView initialSubTab="gateways" />
-            )}
-            {activeTab === 'audit-logs' && (
-              <AdminCoreSettingsView initialSubTab="audit-logs" />
+            {activeSettingsSubTab && (
+              <AdminCoreSettingsView
+                key={activeSettingsSubTab}
+                initialSubTab={activeSettingsSubTab}
+              />
             )}
           </Suspense>
         </main>

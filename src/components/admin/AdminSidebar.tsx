@@ -2,14 +2,22 @@ import {
   BellRing,
   Boxes,
   Calendar as CalendarIcon,
+  ChevronDown,
+  CreditCard,
   Crown,
   FileText,
+  Globe,
   Headphones,
+  History,
   Image as ImageIcon,
+  Key,
+  KeyRound,
   LayoutDashboard,
+  LayoutTemplate,
   LogOut,
   ReceiptText,
   Settings,
+  Smartphone,
   Ticket,
   UserCheck,
   Users,
@@ -43,6 +51,12 @@ interface AdminSidebarProps {
   onCloseMobile: () => void
 }
 
+interface NavChild {
+  id: AdminTabType
+  title: string
+  icon: React.ElementType
+}
+
 interface NavItem {
   id: AdminTabType
   title: string
@@ -50,6 +64,7 @@ interface NavItem {
   badge?: number | string
   pulse?: boolean
   pulseColor?: 'emerald' | 'rose' | 'amber'
+  children?: NavChild[]
 }
 
 interface NavGroup {
@@ -73,7 +88,29 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
   onCloseMobile,
 }) => {
   const [query, setQuery] = useState('')
+  const [settingsExpanded, setSettingsExpanded] = useState(false)
   const dialogRef = useDialogFocus(isMobileOpen)
+
+  const settingsTabIds: AdminTabType[] = [
+    'settings',
+    'billing',
+    'sms-gateway',
+    'system',
+    'audit-logs',
+    'settings-branding',
+    'settings-menus',
+    'settings-apikeys',
+    'settings-billing',
+    'settings-sms',
+    'settings-gateways',
+    'settings-auth',
+    'settings-audit',
+  ]
+  const isSettingsActive = settingsTabIds.includes(activeTab)
+
+  useEffect(() => {
+    if (isSettingsActive) setSettingsExpanded(true)
+  }, [isSettingsActive])
   useEffect(() => {
     if (!isMobileOpen) {
       setQuery('')
@@ -197,6 +234,48 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
           id: 'settings',
           title: 'تنظیمات سیستم',
           icon: Settings,
+          children: [
+            {
+              id: 'settings-branding',
+              title: 'هویت برند، فاوآیکون و سئو',
+              icon: Globe,
+            },
+            {
+              id: 'settings-menus',
+              title: 'مدیریت منوها، ناوبری و فوتر سایت',
+              icon: LayoutTemplate,
+            },
+            {
+              id: 'settings-apikeys',
+              title: 'مرکز کلیدهای دسترسی (API Keys)',
+              icon: Key,
+            },
+            {
+              id: 'settings-billing',
+              title: 'فاکتور رسمی و مشخصات حقوقی',
+              icon: ReceiptText,
+            },
+            {
+              id: 'settings-sms',
+              title: 'سامانه پیامک و اعتبارسنجی',
+              icon: Smartphone,
+            },
+            {
+              id: 'settings-gateways',
+              title: 'درگاه‌های پرداخت و سیستم',
+              icon: CreditCard,
+            },
+            {
+              id: 'settings-auth',
+              title: 'روش‌های ورود و ثبت‌نام (Multi-Auth)',
+              icon: KeyRound,
+            },
+            {
+              id: 'settings-audit',
+              title: 'لاگ فعالیت مدیران',
+              icon: History,
+            },
+          ],
         },
       ],
     },
@@ -213,12 +292,30 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
       .replaceAll('ي', 'ی')
       .replaceAll('ك', 'ک')
       .replace(/[\s\u200c]/g, '')
+  const normalizedQuery = normalize(query)
+  const matchesQuery = (text: string) =>
+    !normalizedQuery || normalize(text).includes(normalizedQuery)
   const visibleGroups = groups
     .map((g) => ({
       ...g,
-      items: g.items.filter((item) =>
-        normalize(g.label + item.title).includes(normalize(query)),
-      ),
+      items: g.items
+        .map((item) => {
+          if (!item.children?.length) {
+            return matchesQuery(g.label + item.title) ? item : null
+          }
+          const parentMatches = matchesQuery(g.label + item.title)
+          const children = item.children.filter(
+            (child) =>
+              !normalizedQuery ||
+              parentMatches ||
+              matchesQuery(g.label + child.title),
+          )
+          if (!normalizedQuery || parentMatches || children.length > 0) {
+            return { ...item, children }
+          }
+          return null
+        })
+        .filter((item): item is NavItem => Boolean(item)),
     }))
     .filter((g) => g.items.length)
   const sidebarContent = (
@@ -267,6 +364,7 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
             <div className="space-y-0.5">
               {group.items.map((item) => {
                 const Icon = item.icon
+                const hasChildren = Boolean(item.children?.length)
                 const isActive =
                   activeTab === item.id ||
                   (item.id === 'support' &&
@@ -275,68 +373,127 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
                     ['queue', 'delivery', 'virtual-numbers'].includes(
                       activeTab,
                     )) ||
-                  (item.id === 'settings' &&
-                    ['system', 'billing', 'audit-logs', 'sms-gateway'].includes(
-                      activeTab,
-                    ))
+                  (hasChildren && isSettingsActive)
+                const showChildren =
+                  hasChildren && (settingsExpanded || Boolean(normalizedQuery))
+
+                const legacySettingsChildId = (
+                  childId: AdminTabType,
+                ): AdminTabType[] => {
+                  if (childId === 'settings-branding') return ['settings']
+                  if (childId === 'settings-billing') return ['billing']
+                  if (childId === 'settings-sms') return ['sms-gateway']
+                  if (childId === 'settings-gateways') return ['system']
+                  if (childId === 'settings-audit') return ['audit-logs']
+                  return []
+                }
 
                 return (
-                  <button
-                    key={item.id}
-                    aria-current={isActive ? 'page' : undefined}
-                    type="button"
-                    onClick={() => handleNavClick(item.id)}
-                    title={item.title}
-                    className={`w-full flex items-center justify-between px-3 py-2 min-h-11 rounded-control text-right duration-motion ease-motion transition-all group relative cursor-pointer active:scale-[0.98] ${
-                      isActive
-                        ? 'bg-primary text-primary-foreground font-black shadow-control'
-                        : 'text-foreground hover:bg-muted'
-                    }`}
-                  >
-                    <div className="flex items-center gap-2 min-w-0 flex-1">
-                      <div
-                        className={`size-6 rounded-control flex items-center justify-center shrink-0 transition-colors ${
-                          isActive
-                            ? 'bg-primary-foreground/15 text-primary-foreground'
-                            : 'text-muted-foreground group-hover:text-foreground'
-                        }`}
-                      >
-                        <Icon className="size-4" />
-                      </div>
-                      <div className="min-w-0 flex-1 text-right">
-                        <div className="text-xs font-semibold leading-5">
-                          {item.title}
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="flex items-center gap-1.5 shrink-0 pr-1.5">
-                      {item.badge !== undefined && (
-                        <span
-                          className={`px-1.5 py-0.5 rounded-control text-[10px] font-bold ${
+                  <div key={item.id}>
+                    <button
+                      aria-current={
+                        isActive && !hasChildren ? 'page' : undefined
+                      }
+                      aria-expanded={hasChildren ? showChildren : undefined}
+                      type="button"
+                      onClick={() =>
+                        hasChildren
+                          ? setSettingsExpanded((v) => !v)
+                          : handleNavClick(item.id)
+                      }
+                      title={item.title}
+                      className={`w-full flex items-center justify-between px-3 py-2 min-h-11 rounded-control text-right duration-motion ease-motion transition-all group relative cursor-pointer active:scale-[0.98] ${
+                        isActive
+                          ? hasChildren
+                            ? 'bg-muted/70 text-foreground font-black'
+                            : 'bg-primary text-primary-foreground font-black shadow-control'
+                          : 'text-foreground hover:bg-muted'
+                      }`}
+                    >
+                      <div className="flex items-center gap-2 min-w-0 flex-1">
+                        <div
+                          className={`size-6 rounded-control flex items-center justify-center shrink-0 transition-colors ${
                             isActive
-                              ? 'bg-primary-foreground/20 text-primary-foreground'
-                              : 'bg-brand/20 text-brand border border-brand/30 font-black'
+                              ? hasChildren
+                                ? 'bg-brand/15 text-brand'
+                                : 'bg-primary-foreground/15 text-primary-foreground'
+                              : 'text-muted-foreground group-hover:text-foreground'
                           }`}
                         >
-                          {typeof item.badge === 'number'
-                            ? item.badge.toLocaleString('fa')
-                            : item.badge}
-                        </span>
-                      )}
-                      {item.pulse && (
-                        <span
-                          className={`w-2 h-2 rounded-full animate-pulse ${
-                            item.pulseColor === 'rose'
-                              ? 'bg-rose-500 shadow-xs shadow-rose-500/50'
-                              : item.pulseColor === 'amber'
-                                ? 'bg-amber-500 shadow-xs shadow-amber-500/50'
-                                : 'bg-emerald-400 shadow-xs shadow-emerald-400/50'
-                          }`}
-                        />
-                      )}
-                    </div>
-                  </button>
+                          <Icon className="size-4" />
+                        </div>
+                        <div className="min-w-0 flex-1 text-right">
+                          <div className="text-xs font-semibold leading-5">
+                            {item.title}
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-1.5 shrink-0 pr-1.5">
+                        {hasChildren && (
+                          <ChevronDown
+                            className={`size-3.5 text-muted-foreground transition-transform ${
+                              showChildren ? 'rotate-180' : ''
+                            }`}
+                          />
+                        )}
+                        {item.badge !== undefined && (
+                          <span
+                            className={`px-1.5 py-0.5 rounded-control text-[10px] font-bold ${
+                              isActive
+                                ? 'bg-primary-foreground/20 text-primary-foreground'
+                                : 'bg-brand/20 text-brand border border-brand/30 font-black'
+                            }`}
+                          >
+                            {typeof item.badge === 'number'
+                              ? item.badge.toLocaleString('fa')
+                              : item.badge}
+                          </span>
+                        )}
+                        {item.pulse && (
+                          <span
+                            className={`w-2 h-2 rounded-full animate-pulse ${
+                              item.pulseColor === 'rose'
+                                ? 'bg-rose-500 shadow-xs shadow-rose-500/50'
+                                : item.pulseColor === 'amber'
+                                  ? 'bg-amber-500 shadow-xs shadow-amber-500/50'
+                                  : 'bg-emerald-400 shadow-xs shadow-emerald-400/50'
+                            }`}
+                          />
+                        )}
+                      </div>
+                    </button>
+                    {hasChildren && showChildren && (
+                      <div className="mt-0.5 mr-3 border-r border-border/60 pr-1 space-y-0.5">
+                        {item.children?.map((child) => {
+                          const ChildIcon = child.icon
+                          const legacyIds = legacySettingsChildId(child.id)
+                          const childActive =
+                            activeTab === child.id ||
+                            legacyIds.includes(activeTab)
+                          return (
+                            <button
+                              key={child.id}
+                              aria-current={childActive ? 'page' : undefined}
+                              type="button"
+                              onClick={() => handleNavClick(child.id)}
+                              title={child.title}
+                              className={`w-full flex items-center gap-2 px-2.5 py-1.5 min-h-9 rounded-control text-right transition-all cursor-pointer active:scale-[0.98] ${
+                                childActive
+                                  ? 'bg-primary text-primary-foreground font-black shadow-control'
+                                  : 'text-muted-foreground hover:text-foreground hover:bg-muted'
+                              }`}
+                            >
+                              <ChildIcon className="size-3.5 shrink-0" />
+                              <span className="text-[11px] font-semibold leading-5">
+                                {child.title}
+                              </span>
+                            </button>
+                          )
+                        })}
+                      </div>
+                    )}
+                  </div>
                 )
               })}
             </div>

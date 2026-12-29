@@ -20,6 +20,14 @@ export const adminTabs = [
   'sms-gateway',
   'system',
   'audit-logs',
+  'settings-branding',
+  'settings-menus',
+  'settings-apikeys',
+  'settings-billing',
+  'settings-sms',
+  'settings-gateways',
+  'settings-auth',
+  'settings-audit',
 ] as const
 export type AdminTabType = (typeof adminTabs)[number]
 export interface AdminIdentity {

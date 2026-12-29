@@ -3,8 +3,6 @@ import {
   BellRing,
   Check,
   ChevronDown,
-  ChevronLeft,
-  ChevronRight,
   ChevronUp,
   Coins,
   Copy,
@@ -14,14 +12,12 @@ import {
   EyeOff,
   FolderPlus,
   Globe,
-  History,
   Image as ImageIcon,
   Key,
   KeyRound,
   LayoutTemplate,
   Link2,
   Plus,
-  ReceiptText,
   RefreshCw,
   Save,
   Settings,
@@ -32,7 +28,7 @@ import {
   Upload,
 } from 'lucide-react'
 import type React from 'react'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { api, apiService } from '../../services/api'
 import type {
@@ -107,13 +103,6 @@ export const AdminCoreSettingsView: React.FC<AdminCoreSettingsViewProps> = ({
   const [activeSubTab, setActiveSubTab] =
     useState<SettingsSubTab>(initialSubTab)
   const { gateways } = usePayments(activeSubTab === 'gateways')
-  const settingsTabsRef = useRef<HTMLDivElement>(null)
-  const scrollSettingsTabs = (direction: 'left' | 'right') => {
-    if (settingsTabsRef.current) {
-      const amount = direction === 'left' ? -220 : 220
-      settingsTabsRef.current.scrollBy({ left: amount, behavior: 'smooth' })
-    }
-  }
 
   useEffect(() => {
     if (initialSubTab) {
@@ -807,49 +796,6 @@ export const AdminCoreSettingsView: React.FC<AdminCoreSettingsViewProps> = ({
     }
   }
 
-  const subTabs = [
-    {
-      id: 'branding-seo' as const,
-      label: 'هویت برند، فاوآیکون و سئو',
-      icon: Globe,
-    },
-    {
-      id: 'site-menus' as const,
-      label: 'مدیریت منوها، ناوبری و فوتر سایت',
-      icon: LayoutTemplate,
-    },
-    {
-      id: 'apikeys' as const,
-      label: 'مرکز کلیدهای دسترسی (API Keys)',
-      icon: Key,
-    },
-    {
-      id: 'billing' as const,
-      label: 'فاکتور رسمی و مشخصات حقوقی',
-      icon: ReceiptText,
-    },
-    {
-      id: 'sms' as const,
-      label: 'سامانه پیامک و اعتبارسنجی',
-      icon: Smartphone,
-    },
-    {
-      id: 'gateways' as const,
-      label: 'درگاه‌های پرداخت و سیستم',
-      icon: CreditCard,
-    },
-    {
-      id: 'auth' as const,
-      label: 'روش‌های ورود و ثبت‌نام (Multi-Auth)',
-      icon: KeyRound,
-    },
-    {
-      id: 'audit-logs' as const,
-      label: 'لاگ فعالیت مدیران',
-      icon: History,
-    },
-  ]
-
   return (
     <div className="space-y-6 animate-in fade-in duration-300 pb-12" dir="rtl">
       {/* Top Banner Header */}
@@ -859,68 +805,6 @@ export const AdminCoreSettingsView: React.FC<AdminCoreSettingsViewProps> = ({
         subtitle="مدیریت متمرکز هویت برند، فاوآیکون، سئو، منوهای سایت، کلیدهای وب‌سرویس، فاکتور رسمی، درگاه‌های پرداخت و احراز هویت"
         badgeText="پیکربندی هسته سیستم"
       />
-
-      <label className="block sm:hidden text-xs font-semibold">
-        بخش تنظیمات
-        <select
-          className="mt-2 w-full h-11 border rounded-field bg-card px-3"
-          value={activeSubTab}
-          onChange={(e) => setActiveSubTab(e.target.value as SettingsSubTab)}
-        >
-          {subTabs.map((tab) => (
-            <option value={tab.id} key={tab.id}>
-              {tab.label}
-            </option>
-          ))}
-        </select>
-      </label>
-      <div className="relative hidden sm:flex items-center">
-        <button
-          type="button"
-          onClick={() => scrollSettingsTabs('right')}
-          className="p-1.5 rounded-control bg-secondary hover:bg-muted border border-border/60 text-muted-foreground hover:text-foreground shadow-xs shrink-0 cursor-pointer ml-1 duration-motion active:scale-95"
-          title="اسکرول به راست"
-          aria-label="اسکرول به راست"
-        >
-          <ChevronRight className="w-4 h-4" />
-        </button>
-
-        <div
-          ref={settingsTabsRef}
-          className="flex-1 flex items-center gap-1.5 p-1 bg-muted/40 rounded-surface border border-border/60 overflow-x-auto scrollbar-none scroll-smooth"
-        >
-          {subTabs.map((tab) => {
-            const Icon = tab.icon
-            const isActive = activeSubTab === tab.id
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                aria-pressed={isActive}
-                onClick={() => setActiveSubTab(tab.id)}
-                className={`flex items-center gap-2 px-3.5 py-2 rounded-control text-xs font-bold transition-all whitespace-nowrap cursor-pointer duration-motion active:scale-[0.98] ${
-                  isActive
-                    ? 'bg-primary text-primary-foreground shadow-control'
-                    : 'text-muted-foreground hover:text-foreground hover:bg-muted/60'
-                }`}
-              >
-                <Icon className="w-4 h-4 shrink-0" />
-                <span>{tab.label}</span>
-              </button>
-            )
-          })}
-        </div>
-
-        <button
-          type="button"
-          onClick={() => scrollSettingsTabs('left')}
-          className="p-1.5 rounded-control bg-secondary hover:bg-muted border border-border/60 text-muted-foreground hover:text-foreground shadow-xs shrink-0 cursor-pointer mr-1 duration-motion active:scale-95"
-          title="اسکرول به چپ"
-          aria-label="اسکرول به چپ"
-        >
-          <ChevronLeft className="w-4 h-4" />
-        </button>
-      </div>
 
       {/* TAB CONTENT 0: BRANDING, FAVICON & ADVANCED SEO */}
       {activeSubTab === 'branding-seo' && (
