@@ -1,0 +1,54 @@
+name: Production Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: production-deploy-frontend
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+      - name: Build frontend
+        run: bun run build
+      - name: Package dist
+        run: tar czf /tmp/anahix-frontend-dist.tar.gz -C dist .
+      - name: Deploy to production
+        env:
+          SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_PORT: ${{ secrets.DEPLOY_PORT }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+        run: |
+          set -euo pipefail
+          mkdir -p ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh-keyscan -p "$DEPLOY_PORT" -H "$DEPLOY_HOST" >> ~/.ssh/known_hosts 2>/dev/null || true
+          scp -o StrictHostKeyChecking=no -P "$DEPLOY_PORT" -i ~/.ssh/deploy_key /tmp/anahix-frontend-dist.tar.gz "$DEPLOY_USER@$DEPLOY_HOST:/tmp/anahix-frontend-dist.tar.gz"
+          ssh -o StrictHostKeyChecking=no -p "$DEPLOY_PORT" -i ~/.ssh/deploy_key "$DEPLOY_USER@$DEPLOY_HOST" "
+            set -e
+            mkdir -p /www/wwwroot/anahix.ir
+            cd /www/wwwroot/anahix.ir
+            find . -mindepth 1 -maxdepth 1 -exec rm -rf {} +
+            tar xzf /tmp/anahix-frontend-dist.tar.gz
+            rm -f /tmp/anahix-frontend-dist.tar.gz
+            chmod -R 755 .
+            echo 'frontend deployed'
+          "
+      - name: Deployment summary
+        run: echo "Frontend deployed successfully from ${{ github.sha }}"
