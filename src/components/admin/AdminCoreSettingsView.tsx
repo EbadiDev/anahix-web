@@ -2914,9 +2914,48 @@ export const AdminCoreSettingsView: React.FC<AdminCoreSettingsViewProps> = ({
                               className="w-full h-8 px-2.5 text-xs rounded-control border border-border/60 bg-card text-foreground font-mono font-latin outline-none focus:border-brand"
                             />
                             <span className="text-[10px] text-muted-foreground mt-0.5 block">
-                              در صورت خالی بودن، پرداخت در حالت شبیه‌ساز امن
-                              (Sandbox) کار خواهد کرد.
+                              برای فعال شدن درگاه، توکن معتبر از پنل پی‌پینگ وارد
+                              کنید؛ در صورت خالی بودن توکن یا غیرفعال بودن درگاه
+                              در پی‌پینگ، پرداخت پی‌پینگ نمایش داده نمی‌شود.
                             </span>
+                            <label className="flex items-center gap-2 mt-2 cursor-pointer text-[11px] font-bold text-muted-foreground">
+                              <input
+                                type="checkbox"
+                                checked={(() => {
+                                  try {
+                                    return Boolean(
+                                      JSON.parse(p.config || '{}').reversible,
+                                    )
+                                  } catch {
+                                    return false
+                                  }
+                                })()}
+                                onChange={(e) => {
+                                  const val = e.target.checked
+                                  setPayments((prev) =>
+                                    prev.map((item) => {
+                                      if (item.id === p.id) {
+                                        let parsed: any = {}
+                                        try {
+                                          parsed = JSON.parse(
+                                            item.config || '{}',
+                                          )
+                                        } catch {}
+                                        parsed.reversible = val
+                                        return {
+                                          ...item,
+                                          config: JSON.stringify(parsed),
+                                        }
+                                      }
+                                      return item
+                                    }),
+                                  )
+                                }}
+                              />
+                              <span>
+                                قابلیت بازگشت وجه در ۳۰ دقیقه اول (isReversible)
+                              </span>
+                            </label>
                           </div>
                         )}
 

@@ -294,9 +294,7 @@ export const AdminBotExplorerView: React.FC<AdminBotExplorerViewProps> = ({
           <div className="text-2xl font-black text-foreground font-sans pt-1">
             {formatNumber(catalogItems.length)}
           </div>
-          <p className="text-[10px] text-muted-foreground">
-            از منابع تأمین
-          </p>
+          <p className="text-[10px] text-muted-foreground">از منابع تأمین</p>
         </div>
 
         {/* Per-Bot Metric Badges */}
@@ -346,9 +344,7 @@ export const AdminBotExplorerView: React.FC<AdminBotExplorerViewProps> = ({
           <div>
             <h4 className="text-sm sm:text-base font-black text-foreground flex items-center gap-2">
               <Bot className="w-4 h-4 text-brand" />
-              <span>
-                مقایسهٔ محصولات تأمین‌کنندگان
-              </span>
+              <span>مقایسهٔ محصولات تأمین‌کنندگان</span>
             </h4>
             <p className="text-xs text-muted-foreground mt-0.5">
               مشاهده محصولات همه ربات‌ها، مقایسه قیمت دلاری و تومانی زنده و
