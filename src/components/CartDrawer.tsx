@@ -120,14 +120,8 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
     null,
   )
 
-  // Payment method & customer phone state
+  // Payment method and customer email
   const [chosenPlatform, setSelectedPlatform] = useState('')
-  const [phone, setPhone] = useState(() => {
-    if (customer?.phone && !/^098[0-9a-f]{8}$/i.test(customer.phone)) {
-      return customer.phone
-    }
-    return ''
-  })
   const [emailAddress, setEmailAddress] = useState(() => customer?.email || '')
   const [submitError, setSubmitError] = useState<string | null>(null)
   const errorTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -168,21 +162,11 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
     if (customer) {
       setInternalCustomer(customer)
       if (customer.email && !emailAddress) setEmailAddress(customer.email)
-      if (
-        customer.phone &&
-        !phone &&
-        !/^098[0-9a-f]{8}$/i.test(customer.phone)
-      ) {
-        setPhone(customer.phone)
-      }
     } else if (apiService.isCustomerLoggedIn()) {
       apiService.getCustomerProfile().then((p) => {
         if (p) {
           setInternalCustomer(p)
           if (p.email && !emailAddress) setEmailAddress(p.email)
-          if (p.phone && !phone && !/^098[0-9a-f]{8}$/i.test(p.phone)) {
-            setPhone(p.phone)
-          }
         }
       })
     }
@@ -199,7 +183,6 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
             .validateCoupon({
               code: coupon.code,
               subtotal_toman: subtotal,
-              customer_phone: customer?.phone || phone || undefined,
             })
             .then((res) => {
               if (!res.valid) {
@@ -237,7 +220,6 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
             .validateCoupon({
               code: coupon.code,
               subtotal_toman: subtotal,
-              customer_phone: customer?.phone || phone || undefined,
             })
             .then((res) => {
               if (!res.valid) {
@@ -254,7 +236,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
     window.addEventListener('anahix:coupon:changed', handleCouponChanged)
     return () =>
       window.removeEventListener('anahix:coupon:changed', handleCouponChanged)
-  }, [coupon, customer, phone, removeCoupon, subtotal])
+  }, [coupon, removeCoupon, subtotal])
 
   const activeCustomer = customer || internalCustomer
   const isUserLoggedIn =
@@ -269,12 +251,6 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
   }, [activeCustomer?.phone, customer?.phone])
 
   const savedAccountEmail = activeCustomer?.email || customer?.email || ''
-
-  useEffect(() => {
-    if (savedAccountPhone && !phone) {
-      setPhone(savedAccountPhone)
-    }
-  }, [savedAccountPhone, phone])
 
   useEffect(() => {
     if (savedAccountEmail && !emailAddress) {
@@ -315,17 +291,6 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
     }
   }, [isOpen])
 
-  // Sync phone when customer prop changes (ignore synthetic hex phones)
-  useEffect(() => {
-    if (
-      customer?.phone &&
-      !phone &&
-      !/^098[0-9a-f]{8}$/i.test(customer.phone)
-    ) {
-      setPhone(customer.phone)
-    }
-  }, [customer?.phone, phone])
-
   // Close on Escape key press
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -350,7 +315,6 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
       const res = await apiService.validateCoupon({
         code,
         subtotal_toman: subtotal,
-        customer_phone: customer?.phone || phone || undefined,
       })
 
       if (res.valid) {

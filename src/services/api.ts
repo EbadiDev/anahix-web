@@ -2015,12 +2015,15 @@ export const apiService = {
   async validateCoupon(payload: {
     code: string
     subtotal_toman: number
-    customer_phone?: string
     category?: string
   }): Promise<CouponValidation> {
+    const token = this.getCustomerToken()
     const res = await fetch('/api/v1/coupons/validate', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
       body: JSON.stringify(payload),
     })
     const json = await res.json()
