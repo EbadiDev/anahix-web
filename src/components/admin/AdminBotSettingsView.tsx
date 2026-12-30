@@ -928,7 +928,7 @@ export const AdminBotSettingsView: React.FC = () => {
                       </td>
                       <td className="p-2 font-mono font-latin">
                         {usesCredits(sp.source_key, sp.cost_currency)
-                          ? creditPrice(sp.price_credits ?? sp.cost_credits)
+                          ? creditPrice(sp.price_credits ?? sp.cost_amount)
                           : (sp.cost_usd || 0).toFixed(2) + ' USD'}
                       </td>
                       <td className="p-2 font-mono font-latin">

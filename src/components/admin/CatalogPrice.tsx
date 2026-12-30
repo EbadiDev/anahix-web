@@ -16,6 +16,8 @@ export function isCreditItem(product: BotCatalogProduct) {
 
 export function canImport(product: BotCatalogProduct) {
   return (
+    product.provider_key !== 'nexora' &&
+    product.required_input !== 'manual_operator' &&
     !isCreditItem(product) &&
     Number.isFinite(product.price_usd) &&
     product.price_usd > 0
@@ -39,7 +41,14 @@ export function CatalogPrice({
 }) {
   if (isCreditItem(product))
     return <strong>{creditPrice(product.price_credits)}</strong>
-  if (!canImport(product)) return <span>قیمت نامشخص</span>
+  if (!canImport(product))
+    return (
+      <span>
+        {product.price_usd > 0
+          ? product.price_usd + ' USD · بررسی دستی'
+          : 'قیمت نامشخص'}
+      </span>
+    )
   return (
     <>
       <div className="font-bold text-xs text-foreground">

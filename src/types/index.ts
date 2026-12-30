@@ -521,7 +521,7 @@ export interface SupplierProductRecord {
   can_buy_usd?: number
   cost_currency?: string
   price_credits?: number
-  cost_credits?: number
+  cost_amount?: number
   cost_usd: number
   price_toman: number
   shop_price_usd?: number
