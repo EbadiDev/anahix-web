@@ -37,10 +37,10 @@ export const SMSGatewayView: React.FC = () => {
   const [apiKey, setApiKey] = useState<string>('')
   const [showApiKey, setShowApiKey] = useState<boolean>(false)
   const [lineNumber, setLineNumber] = useState<string>('')
-  const [isSandbox, setIsSandbox] = useState<boolean>(true)
+  const [enabled, setEnabled] = useState<boolean>(true)
 
   // Template ID states
-  const [templateOTP, setTemplateOTP] = useState<string>('100000')
+  const [templateOTP, setTemplateOTP] = useState<string>('')
   const [template2FA, setTemplate2FA] = useState<string>('100001')
   const [templateOrderComplete, setTemplateOrderComplete] =
     useState<string>('100002')
@@ -69,9 +69,9 @@ export const SMSGatewayView: React.FC = () => {
       const data = await api.getSMSSettings()
       setSettings(data)
       setLineNumber(data.line_number || '')
-      setIsSandbox(data.is_sandbox ?? true)
+      setEnabled(data.enabled ?? true)
 
-      setTemplateOTP(data.template_otp || data.template_id || '100000')
+      setTemplateOTP(data.template_otp || data.template_id || '')
       setTemplate2FA(data.template_2fa || '100001')
       setTemplateOrderComplete(data.template_order_complete || '100002')
       setTemplateRenewal(data.template_renewal || '100003')
@@ -97,18 +97,18 @@ export const SMSGatewayView: React.FC = () => {
       await api.updateSMSSettings({
         api_key: apiKey.trim() || undefined,
         line_number: lineNumber.trim() || undefined,
-        template_id: templateOTP.trim() || undefined,
         template_otp: templateOTP.trim() || undefined,
         template_2fa: template2FA.trim() || undefined,
         template_order_complete: templateOrderComplete.trim() || undefined,
         template_renewal: templateRenewal.trim() || undefined,
-        is_sandbox: isSandbox,
+        enabled: enabled,
       })
       notifySuccess(
         'تنظیمات پیامک ذخیره شد',
         'تمامی تنظیمات وب‌سرویس و شناسه‌های الگو با موفقیت ذخیره شدند.',
       )
       setApiKey('')
+      setShowApiKey(false)
       await fetchSettings()
     } catch (err: any) {
       notifyError(
@@ -136,8 +136,15 @@ export const SMSGatewayView: React.FC = () => {
       let targetTid = 0
 
       if (selectedTestTemplate === 'otp') {
-        params = { Code: testParamCode }
-        targetTid = Number(templateOTP) || 100000
+        params = { CODE: testParamCode }
+        targetTid = Number(templateOTP)
+        if (!Number.isSafeInteger(targetTid) || targetTid <= 0) {
+          notifyError(
+            'شناسه قالب نامعتبر است',
+            'شناسه عددی قالب تأییدشده را وارد کنید.',
+          )
+          return
+        }
       } else if (selectedTestTemplate === 'two_factor') {
         params = { Order: testParamOrder, Prompt: testParamPrompt }
         targetTid = Number(template2FA) || 100001
@@ -202,7 +209,7 @@ export const SMSGatewayView: React.FC = () => {
                   سیستم الگوهای پیامک خدماتی (SMS.ir Pattern Manager)
                 </h2>
                 <span className="text-[10px] bg-emerald-500/10 text-emerald-500 border border-emerald-500/20 font-bold px-2.5 py-0.5 rounded-control">
-                  عبور تضمینی از بلک‌لیست
+                  SMS.ir Verify
                 </span>
               </div>
               <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
@@ -236,9 +243,7 @@ export const SMSGatewayView: React.FC = () => {
               </div>
               <div className="text-sm font-bold text-foreground mt-0.5 flex items-center gap-1.5">
                 <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                {settings?.api_key_mask
-                  ? 'متصل به حساب اصلی'
-                  : 'حالت شبیه‌ساز توسعه (Simulator)'}
+                {settings?.api_key_mask ? 'کلید ذخیره شده' : 'کلید ثبت نشده'}
               </div>
             </div>
             <ShieldCheck className="w-5 h-5 text-emerald-500" />
@@ -250,9 +255,9 @@ export const SMSGatewayView: React.FC = () => {
                 مانده اعتبار ریالی
               </div>
               <div className="text-sm font-black text-foreground mt-0.5 font-sans">
-                {settings?.live_credit
+                {settings?.live_credit != null
                   ? formatNumber(settings.live_credit)
-                  : '۱,۰۰۰'}{' '}
+                  : '—'}{' '}
                 <span className="text-[11px] font-sans font-normal text-muted-foreground">
                   ریال
                 </span>
@@ -264,10 +269,16 @@ export const SMSGatewayView: React.FC = () => {
           <div className="p-3.5 rounded-control bg-muted/20 border border-border/60 flex items-center justify-between shadow-xs">
             <div>
               <div className="text-[11px] text-muted-foreground font-medium">
-                الگوهای فعال رویدادها
+                ارسال کد ورود
               </div>
               <div className="text-sm font-bold text-foreground mt-0.5 font-mono font-latin">
-                ۴ الگوی تایید سریع
+                {!settings
+                  ? '—'
+                  : !settings.enabled
+                    ? 'غیرفعال'
+                    : settings.api_key_mask && settings.template_otp
+                      ? 'فعال'
+                      : 'نیازمند تنظیم'}
               </div>
             </div>
             <Sparkles className="w-5 h-5 text-brand" />
@@ -279,7 +290,7 @@ export const SMSGatewayView: React.FC = () => {
                 خطوط اختصاصی ارسال
               </div>
               <div className="text-sm font-bold text-foreground mt-0.5 font-mono font-latin">
-                {settings?.lines?.length || 1} خط پیامکی
+                {settings?.lines?.length ?? '—'} خط پیامکی
               </div>
             </div>
             <Layers className="w-5 h-5 text-brand" />
@@ -319,7 +330,7 @@ export const SMSGatewayView: React.FC = () => {
                       </span>
                     </div>
                     <span className="text-[10px] bg-brand/10 text-brand border border-brand/20 px-2 py-0.5 rounded-control font-mono font-latin font-bold">
-                      #Code#
+                      #CODE#
                     </span>
                   </div>
                   <p className="text-[11px] text-muted-foreground mb-2 leading-relaxed">
@@ -338,13 +349,16 @@ export const SMSGatewayView: React.FC = () => {
                       type="text"
                       value={templateOTP}
                       onChange={(e) => setTemplateOTP(e.target.value)}
-                      placeholder="100000"
+                      inputMode="numeric"
+                      pattern="[1-9][0-9]*"
+                      required
+                      placeholder="شناسه قالب تأییدشده"
                       dir="ltr"
                       className="w-full h-10 px-3.5 rounded-field border border-border/60 bg-card text-foreground text-xs font-mono font-latin outline-none focus:border-brand"
                     />
                   </div>
                   <div className="mt-2.5 p-2 rounded-control bg-secondary/60 border border-border/40 text-[10px] text-muted-foreground font-mono font-latin">
-                    کد ورود به: #Code#
+                    کد ورود به: #CODE#
                   </div>
                 </div>
 
@@ -496,11 +510,12 @@ export const SMSGatewayView: React.FC = () => {
                     <input
                       id="sms-api-key-input"
                       type={showApiKey ? 'text' : 'password'}
+                      autoComplete="new-password"
                       value={apiKey}
                       onChange={(e) => setApiKey(e.target.value)}
                       placeholder={
                         settings?.api_key_mask
-                          ? `کلید فعال ذخیره شده: ${settings.api_key_mask} (جهت تغییر وارد نمایید)`
+                          ? `کلید ذخیره شده: ${settings.api_key_mask} (جهت تغییر وارد نمایید)`
                           : 'کلید API اختصاصی سامانه SMS.ir را وارد نمایید...'
                       }
                       dir="ltr"
@@ -520,7 +535,8 @@ export const SMSGatewayView: React.FC = () => {
                   </div>
                   <p className="text-[11px] text-muted-foreground mt-1">
                     در پنل SMS.ir از بخش برنامه‌نویسان / کلیدهای وب‌سرویس، کلید
-                    جدید ایجاد کرده و در این کادر قرار دهید.
+                    جدید را وارد کنید. اگر این فیلد را خالی بگذارید، کلید قبلی
+                    حفظ می‌شود.
                   </p>
                 </div>
 
@@ -550,16 +566,15 @@ export const SMSGatewayView: React.FC = () => {
                   <div className="p-3.5 rounded-control bg-muted/20 border border-border/60 flex items-center justify-between">
                     <div>
                       <div className="text-xs font-bold text-foreground">
-                        محیط شبیه‌ساز (Sandbox)
+                        ارسال کد یک‌بارمصرف
                       </div>
                       <div className="text-[11px] text-muted-foreground">
-                        در صورت عدم وجود کلید واقعی، پیامک‌ها در لاگ سرور
-                        شبیه‌سازی می‌شوند
+                        برای ورود، ثبت‌نام و تأیید شماره همراه
                       </div>
                     </div>
                     <ToggleSwitch
-                      checked={isSandbox}
-                      onChange={setIsSandbox}
+                      checked={enabled}
+                      onChange={setEnabled}
                       size="sm"
                     />
                   </div>
@@ -570,7 +585,7 @@ export const SMSGatewayView: React.FC = () => {
               <div className="pt-4 flex justify-end">
                 <button
                   type="submit"
-                  disabled={saving}
+                  disabled={saving || loading || !settings}
                   className="h-10 px-6 rounded-control bg-primary hover:bg-primary-hover text-primary-foreground text-xs font-black flex items-center gap-2 shadow-control transition-all cursor-pointer duration-motion active:scale-[0.98] disabled:opacity-50"
                 >
                   {saving && (
@@ -595,7 +610,8 @@ export const SMSGatewayView: React.FC = () => {
 
             <p className="text-xs text-muted-foreground leading-relaxed">
               جهت ارزیابی صحت پیکربندی الگوها در SMS.ir و دریافت واقعی روی گوشی
-              موبایل، الگوی مد نظر را انتخاب و تست نمایید.
+              موبایل و الگو را انتخاب کنید. ابتدا کلید جدید را ذخیره کنید. ارسال
+              آزمایشی واقعی است و از اعتبار حساب کسر می‌شود.
             </p>
 
             <form onSubmit={handleSendTest} className="space-y-4">
@@ -638,7 +654,7 @@ export const SMSGatewayView: React.FC = () => {
                     htmlFor="test-code-input"
                     className="block text-[11px] font-bold text-foreground"
                   >
-                    مقدار پارامتر #Code#
+                    مقدار پارامتر #CODE#
                   </label>
                   <input
                     id="test-code-input"
@@ -806,7 +822,12 @@ export const SMSGatewayView: React.FC = () => {
 
               <button
                 type="submit"
-                disabled={testing || !testMobile}
+                disabled={
+                  testing ||
+                  !testMobile ||
+                  !settings?.api_key_mask ||
+                  !!apiKey.trim()
+                }
                 className="w-full h-11 rounded-control bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white text-xs font-black flex items-center justify-center gap-2 shadow-control transition-all cursor-pointer duration-motion active:scale-[0.98]"
               >
                 {testing ? (

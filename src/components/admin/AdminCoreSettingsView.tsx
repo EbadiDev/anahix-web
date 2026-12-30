@@ -2115,82 +2115,13 @@ export const AdminCoreSettingsView: React.FC<AdminCoreSettingsViewProps> = ({
 
             {/* Secret Field Component */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {/* SMS.ir API Key */}
-              <div className="p-4 rounded-surface border border-border/60 bg-muted/20 space-y-3">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-black text-foreground flex items-center gap-2">
-                    <Smartphone className="w-4 h-4 text-brand" />
-                    <span>کلید وب‌سرویس سامانه پیامک (SMS.ir API Key):</span>
-                  </span>
-                  <span className="px-1.5 py-0.5 rounded-control text-[11px] font-bold bg-brand/10 text-brand font-latin">
-                    SMS Gateway
-                  </span>
-                </div>
-                <div className="relative">
-                  <input
-                    type={showSecrets.sms_api_key ? 'text' : 'password'}
-                    value={themeSettings.sms_api_key || ''}
-                    onChange={(e) =>
-                      setThemeSettings((prev) => ({
-                        ...prev,
-                        sms_api_key: e.target.value,
-                      }))
-                    }
-                    placeholder="API Key سامانه پیامک..."
-                    className="w-full h-10 pl-20 pr-3.5 rounded-field border border-border/60 bg-card text-xs text-foreground focus:outline-none focus:border-brand font-latin dir-ltr text-left"
-                  />
-                  <div className="absolute left-1.5 top-1.5 flex items-center gap-1">
-                    <button
-                      type="button"
-                      onClick={() => toggleSecretMask('sms_api_key')}
-                      className="p-1.5 rounded-control text-muted-foreground hover:text-foreground transition cursor-pointer"
-                      title={showSecrets.sms_api_key ? 'مخفی‌سازی' : 'نمایش'}
-                    >
-                      {showSecrets.sms_api_key ? (
-                        <EyeOff className="w-3.5 h-3.5" />
-                      ) : (
-                        <Eye className="w-3.5 h-3.5" />
-                      )}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        copyToClipboard(
-                          themeSettings.sms_api_key || '',
-                          'sms_api_key',
-                        )
-                      }
-                      className="p-1.5 rounded-control text-muted-foreground hover:text-foreground transition cursor-pointer"
-                      title="کپی در کلیپ‌بورد"
-                    >
-                      {copiedKey === 'sms_api_key' ? (
-                        <Check className="w-3.5 h-3.5 text-emerald-500" />
-                      ) : (
-                        <Copy className="w-3.5 h-3.5" />
-                      )}
-                    </button>
-                  </div>
-                </div>
-
-                <div className="space-y-1">
-                  <label className="text-[11px] font-bold text-muted-foreground">
-                    شماره خط فرستنده اختصاصی پیامک:
-                  </label>
-                  <input
-                    type="text"
-                    value={themeSettings.sms_line_number || ''}
-                    onChange={(e) =>
-                      setThemeSettings((prev) => ({
-                        ...prev,
-                        sms_line_number: e.target.value,
-                      }))
-                    }
-                    placeholder="3000..."
-                    className="w-full h-9 px-3 rounded-field border border-border/60 bg-card text-xs text-foreground focus:outline-none focus:border-brand font-latin dir-ltr text-left"
-                  />
-                </div>
-              </div>
-
+              <button
+                type="button"
+                onClick={() => setActiveSubTab('sms')}
+                className="rounded-surface border border-border p-4 text-brand font-bold text-sm cursor-pointer"
+              >
+                تنظیم کلید و الگوهای پیامک SMS.ir
+              </button>
               {/* ZarinPal Merchant ID */}
               <div className="p-4 rounded-surface border border-border/60 bg-muted/20 space-y-3">
                 <div className="flex items-center justify-between">

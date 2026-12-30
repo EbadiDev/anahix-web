@@ -1900,7 +1900,7 @@ export const apiService = {
     template_2fa?: string
     template_order_complete?: string
     template_renewal?: string
-    is_sandbox?: boolean
+    enabled?: boolean
   }): Promise<void> {
     const token = this.getAdminToken()
     const res = await fetch('/api/v1/admin/settings/sms', {

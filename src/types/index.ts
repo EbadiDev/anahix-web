@@ -715,8 +715,6 @@ export interface ThemeSettings {
   hero_btn1_link?: string
   hero_btn2_text?: string
   hero_btn2_link?: string
-  sms_api_key?: string
-  sms_line_number?: string
   zarinpal_merchant_id?: string
   google_client_id?: string
   github_client_id?: string
@@ -761,8 +759,8 @@ export interface SMSSettings {
   template_order_complete?: string
   template_renewal?: string
   templates?: SMSTemplateItem[]
-  is_sandbox: boolean
-  live_credit: number
+  enabled: boolean
+  live_credit: number | null
   lines: string[]
 }
 
