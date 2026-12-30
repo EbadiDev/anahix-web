@@ -57,7 +57,7 @@ import { ProductCard } from '../ProductCard'
 import { ConfirmModal } from '../vibefarsi/ConfirmModal'
 import { ModalCloseButton } from '../vibefarsi/ModalCloseButton'
 import { useNotification } from '../vibefarsi/NotificationContext'
-import { useLocalPage } from '../vibefarsi/Pager'
+import { Pager, useLocalPage } from '../vibefarsi/Pager'
 import { SearchInput } from '../vibefarsi/SearchInput'
 import { ToggleSwitch } from '../vibefarsi/ToggleSwitch'
 import { AdminBotExplorerView } from './AdminBotExplorerView'
@@ -236,7 +236,15 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({
     catalogGroupFilter,
     catalogCategoryFilter,
   )
-  const filteredItemsPage = useLocalPage(searchQuery)
+
+  const [inventoryPage, setInventoryPage] = useState(1)
+  const [inventoryTotal, setInventoryTotal] = useState(0)
+  const [inventoryLoading, setInventoryLoading] = useState(true)
+  const [inventoryError, setInventoryError] = useState(false)
+  const [catalogError, setCatalogError] = useState(false)
+  const [refresh, setRefresh] = useState(0)
+  const loadData = () => setRefresh((value) => value + 1)
+  const inventoryPageSize = 20
 
   // Product Modal (Create / Edit) state
   const [isProductModalOpen, setIsProductModalOpen] = useState(false)
@@ -399,53 +407,77 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({
   const [replaceSuccessMsg, setReplaceSuccessMsg] = useState('')
   const [replaceErrorMsg, setReplaceErrorMsg] = useState('')
 
-  // Initial fetch
-  const loadData = async () => {
+  useEffect(() => {
+    let active = true
     setLoading(true)
-    try {
-      const [statsData, adminProdsData, deliverySettings, storeCats] =
-        await Promise.all([
-          apiService.getInventoryStats().catch(() => null),
-          apiService.adminListProducts().catch(() => []),
-          apiService.getInstantDeliverySettings().catch(() => null),
-          apiService.adminGetStoreCategories().catch(() => []),
-        ])
-      if (statsData) setStats(statsData)
-      setAdminProducts(adminProdsData)
-      setStoreCategories(storeCats)
-      if (deliverySettings?.effective_usd_rate) {
-        setPLiveUSDTRate(deliverySettings.effective_usd_rate)
-      }
-
-      // Fetch items
-      const itemsRes = await apiService
-        .listInventory(
-          selectedProduct === 'all' ? undefined : selectedProduct,
-          selectedStatus === 'all' ? undefined : selectedStatus,
-        )
-        .catch(() => ({ items: [], total: 0, page: 1, limit: 50 }))
-      setItems(itemsRes.items || [])
-    } finally {
-      setLoading(false)
+    setCatalogError(false)
+    apiService
+      .adminListProducts()
+      .then((products) => {
+        if (active) setAdminProducts(products)
+      })
+      .catch(() => {
+        if (active) setCatalogError(true)
+      })
+      .finally(() => {
+        if (active) setLoading(false)
+      })
+    apiService
+      .getInventoryStats()
+      .then((data) => {
+        if (active) setStats(data)
+      })
+      .catch(() => {})
+    apiService
+      .getInstantDeliverySettings()
+      .then((data) => {
+        if (active && data?.effective_usd_rate)
+          setPLiveUSDTRate(data.effective_usd_rate)
+      })
+      .catch(() => {})
+    apiService
+      .adminGetStoreCategories()
+      .then((data) => {
+        if (active) setStoreCategories(data)
+      })
+      .catch(() => {})
+    return () => {
+      active = false
     }
-  }
+  }, [refresh])
 
   useEffect(() => {
-    loadData()
-  }, [])
-
-  // Refetch items when filters change
-  useEffect(() => {
-    if (activeSubtab === 'inventory') {
-      apiService
-        .listInventory(
-          selectedProduct === 'all' ? undefined : selectedProduct,
-          selectedStatus === 'all' ? undefined : selectedStatus,
-        )
-        .then((res) => setItems(res.items || []))
-        .catch(() => setItems([]))
+    if (activeSubtab !== 'inventory') return
+    let active = true
+    setInventoryLoading(true)
+    setInventoryError(false)
+    apiService
+      .listInventory(
+        selectedProduct === 'all' ? undefined : selectedProduct,
+        selectedStatus === 'all' ? undefined : selectedStatus,
+        inventoryPage,
+        inventoryPageSize,
+      )
+      .then(({ items, total }) => {
+        if (!active) return
+        const lastPage = Math.max(1, Math.ceil(total / inventoryPageSize))
+        if (inventoryPage > lastPage) {
+          setInventoryPage(lastPage)
+          return
+        }
+        setInventoryTotal(total)
+        setItems(items)
+      })
+      .catch(() => {
+        if (active) setInventoryError(true)
+      })
+      .finally(() => {
+        if (active) setInventoryLoading(false)
+      })
+    return () => {
+      active = false
     }
-  }, [selectedProduct, selectedStatus, activeSubtab])
+  }, [selectedProduct, selectedStatus, activeSubtab, inventoryPage, refresh])
 
   const handleSaveQuickCategory = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -1897,6 +1929,34 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({
                     در حال بارگذاری کاتالوگ محصولات...
                   </span>
                 </div>
+              ) : catalogError ? (
+                <div role="alert" className="py-12 text-center text-sm">
+                  دریافت محصولات ممکن نشد.{' '}
+                  <button
+                    type="button"
+                    className="text-brand font-bold min-h-11"
+                    onClick={loadData}
+                  >
+                    تلاش دوباره
+                  </button>
+                </div>
+              ) : filteredAdminProducts.length === 0 &&
+                adminProducts.length > 0 ? (
+                <div className="py-12 text-center text-sm">
+                  محصولی با این فیلترها پیدا نشد.{' '}
+                  <button
+                    type="button"
+                    className="text-brand font-bold min-h-11"
+                    onClick={() => {
+                      setCatalogSearch('')
+                      setCatalogCategoryFilter('all')
+                      setCatalogGroupFilter('all')
+                      showLow(false)
+                    }}
+                  >
+                    پاک کردن فیلترها
+                  </button>
+                </div>
               ) : filteredAdminProducts.length === 0 ? (
                 <div className="py-16 text-center text-muted-foreground space-y-3">
                   <Package className="h-12 w-12 mx-auto text-muted-foreground/40 stroke-1" />
@@ -1904,8 +1964,7 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({
                     محصولی در کاتالوگ یافت نشد
                   </div>
                   <p className="text-xs max-w-sm mx-auto text-muted-foreground/70">
-                    محصولات پیش‌فرض هاردکد با موفقیت حذف شدند. اکنون می‌توانید
-                    اولین محصول فروشگاه را با مشخصات دلخواه ایجاد کنید.
+                    برای شروع، اولین محصول فروشگاه را ایجاد کنید.
                   </p>
                   <button
                     type="button"
@@ -2282,7 +2341,10 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({
               <select
                 aria-label="فیلتر بر اساس محصول"
                 value={selectedProduct}
-                onChange={(e) => setSelectedProduct(e.target.value)}
+                onChange={(e) => {
+                  setInventoryPage(1)
+                  setSelectedProduct(e.target.value)
+                }}
                 className="max-w-full min-w-0 w-full sm:w-auto h-10 px-3 rounded-control border border-border bg-secondary text-xs font-bold text-foreground cursor-pointer"
               >
                 <option value="all">همه محصولات فروشگاه</option>
@@ -2297,7 +2359,10 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({
               <select
                 aria-label="فیلتر بر اساس وضعیت"
                 value={selectedStatus}
-                onChange={(e) => setSelectedStatus(e.target.value)}
+                onChange={(e) => {
+                  setInventoryPage(1)
+                  setSelectedStatus(e.target.value)
+                }}
                 className="max-w-full min-w-0 w-full sm:w-auto h-10 px-3 rounded-control border border-border bg-secondary text-xs font-bold text-foreground cursor-pointer"
               >
                 <option value="all">همه وضعیت‌ها</option>
@@ -2312,7 +2377,7 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({
                 <SearchInput
                   value={searchQuery}
                   onChange={setSearchQuery}
-                  placeholder="جستجو در کلیدها، عنوان، برچسب..."
+                  placeholder="جستجو در همین صفحه..."
                   debounceMs={250}
                 />
               </div>
@@ -2368,16 +2433,27 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({
 
           {/* Inventory Table */}
           <div className="rounded-surface border border-border/80 bg-card overflow-hidden shadow-surface">
-            {loading ? (
+            {inventoryLoading ? (
               <div className="py-20 flex flex-col items-center justify-center text-muted-foreground gap-3">
                 <Loader2 className="h-8 w-8 animate-spin text-brand" />
                 <span className="text-xs">در حال بارگذاری لیست انبار...</span>
+              </div>
+            ) : inventoryError ? (
+              <div role="alert" className="py-12 text-center text-sm">
+                دریافت موجودی انبار ممکن نشد.{' '}
+                <button
+                  type="button"
+                  className="text-brand font-bold min-h-11"
+                  onClick={loadData}
+                >
+                  تلاش دوباره
+                </button>
               </div>
             ) : filteredItems.length === 0 ? (
               <div className="py-16 text-center text-muted-foreground space-y-2">
                 <Key className="h-10 w-10 mx-auto text-muted-foreground/50 stroke-1" />
                 <div className="text-xs font-medium">
-                  کلیدی با این مشخصات در انبار یافت نشد.
+                  کلیدی با این مشخصات در این صفحه یافت نشد.
                 </div>
               </div>
             ) : (
@@ -2398,7 +2474,7 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-border/60">
-                    {filteredItemsPage.rows(filteredItems).map((it) => (
+                    {filteredItems.map((it) => (
                       <tr
                         key={it.id}
                         className="hover:bg-muted/30 transition-colors"
@@ -2485,8 +2561,16 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({
                     ))}
                   </tbody>
                 </table>
-                {filteredItemsPage.controls(filteredItems.length)}
               </div>
+            )}
+            {!inventoryError && (
+              <Pager
+                total={inventoryTotal}
+                size={inventoryPageSize}
+                page={inventoryPage}
+                onChange={setInventoryPage}
+                busy={inventoryLoading}
+              />
             )}
           </div>
         </div>
