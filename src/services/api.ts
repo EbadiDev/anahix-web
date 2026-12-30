@@ -2173,10 +2173,15 @@ export const apiService = {
       headers: { Authorization: `Bearer ${token}` },
     })
     const json = await res.json()
-    if (res.ok && json.code === 200 && json.data) {
+    if (
+      res.ok &&
+      json.code === 200 &&
+      Array.isArray(json.data?.items) &&
+      Number.isSafeInteger(json.data.total)
+    ) {
       return json.data
     }
-    return { total: 0, items: [] }
+    throw new Error(json.msg || 'دریافت فهرست انبار ممکن نشد.')
   },
 
   async bulkImportInventory(payload: {
@@ -2357,7 +2362,7 @@ export const apiService = {
     if (res.ok && json.code === 200 && Array.isArray(json.data)) {
       return json.data
     }
-    return []
+    throw new Error(json.msg || 'دریافت کاتالوگ محصولات ممکن نشد.')
   },
 
   async adminGetProduct(id: string): Promise<AdminProduct> {
