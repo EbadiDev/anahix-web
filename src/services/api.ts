@@ -794,9 +794,13 @@ export const apiService = {
       referral_code: payload.referral_code,
     }
 
+    const token = this.getCustomerToken()
     const res = await fetch('/api/v1/orders', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
       body: JSON.stringify(backendPayload),
     })
 

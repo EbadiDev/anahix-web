@@ -477,11 +477,6 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
       return
     }
 
-    const userPhone = savedAccountPhone || activeCustomer?.phone || phone.trim()
-    if (!userPhone) {
-      triggerError('برای ثبت سفارش، شماره موبایل را در پروفایل تکمیل کنید.')
-      return
-    }
     const userEmail =
       savedAccountEmail || customer?.email || emailAddress.trim()
 
@@ -569,7 +564,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
           quantity: it.quantity,
         })),
         payment_platform: selectedPlatform,
-        customer_phone: userPhone,
+        customer_phone: savedAccountPhone,
         customer_email:
           userEmail ||
           (firstModeC?.product.required_customer_input === 'telegram_username'
