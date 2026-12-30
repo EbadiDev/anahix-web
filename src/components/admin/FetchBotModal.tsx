@@ -63,6 +63,7 @@ export const FetchBotModal: React.FC<FetchBotModalProps> = ({
 
   // Catalog items
   const [catalogItems, setCatalogItems] = useState<BotCatalogProduct[]>([])
+  const [catalogError, setCatalogError] = useState('')
   const [loadingCatalog, setLoadingCatalog] = useState(false)
   const [catalogSearch, setCatalogSearch] = useState('')
   const filteredCatalogPage = useLocalPage(catalogSearch)
@@ -191,6 +192,7 @@ export const FetchBotModal: React.FC<FetchBotModalProps> = ({
     if (!selectedProvider) return
     const request = ++catalogRequest.current
     setCatalogItems([])
+    setCatalogError('')
     setLoadingCatalog(true)
     try {
       const items = await apiService.getBotCatalog(
@@ -200,6 +202,7 @@ export const FetchBotModal: React.FC<FetchBotModalProps> = ({
       if (request === catalogRequest.current) setCatalogItems(items)
     } catch (err: any) {
       if (request !== catalogRequest.current) return
+      setCatalogError(err.message || 'ارتباط با تأمین‌کننده برقرار نشد')
       notifyError(
         'خطا در دریافت کاتالوگ ' + selectedProvider,
         err.message || 'عدم اتصال به ربات',
@@ -639,6 +642,17 @@ export const FetchBotModal: React.FC<FetchBotModalProps> = ({
                   message="در حال استعلام کاتالوگ و موجودی زنده از ربات..."
                   subMessage="دریافت لحظه‌ای قیمت‌های دلاری و ارزیابی تومانی"
                 />
+              </div>
+            ) : catalogError ? (
+              <div role="alert" className="p-8 text-center text-sm">
+                {catalogError}
+                <button
+                  type="button"
+                  className="mx-3 text-primary"
+                  onClick={() => loadCatalog(true)}
+                >
+                  تلاش دوباره
+                </button>
               </div>
             ) : filteredCatalog.length === 0 ? (
               <div className="p-10 text-center text-muted-foreground bg-muted/10 rounded-surface border border-border/60 space-y-2">

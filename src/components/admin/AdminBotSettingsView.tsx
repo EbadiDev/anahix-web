@@ -240,7 +240,6 @@ export const AdminBotSettingsView: React.FC = () => {
       })
       if (res.is_connected) {
         notifySuccess('تست اتصال موفق', res.message)
-        loadData()
       } else {
         notifyError('تست اتصال ناموفق', res.message)
       }

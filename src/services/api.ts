@@ -1326,9 +1326,9 @@ export const apiService = {
       },
       body: JSON.stringify(payload),
     })
-    const json = await res.json()
-    if (!res.ok || json.code !== 200) {
-      throw new Error(json.msg || 'خطا در ذخیره تنظیمات ربات')
+    const json = await res.json().catch(() => null)
+    if (!res.ok || json?.code !== 200) {
+      throw new Error(json?.msg || 'خطا در ذخیره تنظیمات ربات')
     }
     return json.data
   },
@@ -1581,9 +1581,9 @@ export const apiService = {
       },
       body: JSON.stringify(payload),
     })
-    const json = await res.json()
-    if (!res.ok || json.code !== 200) {
-      throw new Error(json.msg || 'خطا در تست اتصال به ربات')
+    const json = await res.json().catch(() => null)
+    if (!res.ok || json?.code !== 200) {
+      throw new Error(json?.msg || 'خطا در تست اتصال به ربات')
     }
     return json.data
   },
