@@ -17,7 +17,7 @@ import {
   Tag,
 } from 'lucide-react'
 import type React from 'react'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { apiService } from '../../services/api'
 import type {
@@ -39,6 +39,7 @@ import { useNotification } from '../vibefarsi/NotificationContext'
 import { useLocalPage } from '../vibefarsi/Pager'
 import { SearchInput } from '../vibefarsi/SearchInput'
 import { ToggleSwitch } from '../vibefarsi/ToggleSwitch'
+import { CatalogPrice, canImport, usesCredits } from './CatalogPrice'
 
 interface FetchBotModalProps {
   isOpen: boolean
@@ -46,147 +47,6 @@ interface FetchBotModalProps {
   onProductImported: (product: AdminProduct) => void
   initialProduct?: BotCatalogProduct | null
 }
-
-const BOT_DOCS_GUIDE: Record<
-  string,
-  {
-    botHandle: string
-    keyPrefix: string
-    defaultUrl: string
-    helpText: string
-    docsUrl: string
-  }
-> = {
-  insightx: {
-    botHandle: '@insightXpro_bot',
-    keyPrefix: 'یک رشته متنی هش (مثال: ix_live_...)',
-    defaultUrl: 'https://api.insightxpro.store',
-    helpText:
-      'در ربات تلگرام @insightXpro_bot دستور /api را ارسال کرده و کلید تولید شده را وارد نمایید.',
-    docsUrl: 'https://api.insightxpro.store/docs',
-  },
-  stackvault: {
-    botHandle: '@stackvault_bot',
-    keyPrefix: 'با پیشوند svr_ شروع می‌شود (مثال: svr_...)',
-    defaultUrl: 'https://decohomz.com/reseller-api/v1',
-    helpText:
-      'در بات تلگرام @stackvault_bot وارد بخش Reseller API شوید و توکن را کپی کنید.',
-    docsUrl: 'https://stackvault.shop/docs',
-  },
-  paglu: {
-    botHandle: '@Paglu_Shopp_Bot',
-    keyPrefix: 'با پیشوند LootPaglu_ شروع می‌شود (مثال: LootPaglu_...)',
-    defaultUrl: 'https://lootpaglu.in',
-    helpText:
-      'کلید اختصاصی ریسلر را از پنل lootpaglu.in یا بات @Paglu_Shopp_Bot دریافت فرمایید.',
-    docsUrl: 'https://lootpaglu.in',
-  },
-  jero: {
-    botHandle: '@JeroAccountsBot',
-    keyPrefix: 'کلید Bearer اختصاصی ریسلر',
-    defaultUrl: 'https://api.jeroaccounts.com/api/reseller',
-    helpText:
-      'از بات تلگرام @JeroAccountsBot درخواست دسترسی Reseller فرمایید. مجهز به المنتور و رنک‌مث.',
-    docsUrl: 'https://api.jeroaccounts.com/api/reseller',
-  },
-  aisubs: {
-    botHandle: 'aisubs.id/akun',
-    keyPrefix: 'با پیشوند aisk_ شروع می‌شود',
-    defaultUrl: 'https://aisubs.id/api/v1',
-    helpText:
-      'از aisubs.id/akun کلید API بگیرید. خرید از موجودی کیف پول IDR/USD انجام می‌شود و پاسخ شامل لینک/اکانت/کد است.',
-    docsUrl: 'https://aisubs.id',
-  },
-  supreme: {
-    botHandle: '@SupremeLeaderShopBot',
-    keyPrefix: 'با پیشوند hash: شروع می‌شود (مثال: hash:d2c480e8...)',
-    defaultUrl: 'https://telegram-shop-bot-production-48fa.up.railway.app',
-    helpText:
-      'در بات تلگرام @SupremeLeaderShopBot روی گزینه YOUR API KEY بزنید و کلید را کپی کنید.',
-    docsUrl: 'https://telegram-shop-bot-production-48fa.up.railway.app',
-  },
-}
-
-const DEFAULT_FALLBACK_BOTS: BotProviderSetting[] = [
-  {
-    key: 'insightx',
-    name_fa: 'اینسایت استور (InsightX)',
-    enabled: true,
-    has_api_key: false,
-    api_key_masked: '',
-    base_url: 'https://api.insightxpro.store',
-    margin_percent: 25,
-    balance_usd: 0,
-    balance_toman: 0,
-    status_message: 'نیاز به کلید',
-    is_connected: false,
-  },
-  {
-    key: 'stackvault',
-    name_fa: 'استک‌ولت (StackVault)',
-    enabled: true,
-    has_api_key: false,
-    api_key_masked: '',
-    base_url: 'https://decohomz.com/reseller-api/v1',
-    margin_percent: 25,
-    balance_usd: 0,
-    balance_toman: 0,
-    status_message: 'نیاز به کلید',
-    is_connected: false,
-  },
-  {
-    key: 'paglu',
-    name_fa: 'لوت پاگلو (Loot Paglu)',
-    enabled: true,
-    has_api_key: false,
-    api_key_masked: '',
-    base_url: 'https://lootpaglu.in',
-    margin_percent: 25,
-    balance_usd: 0,
-    balance_toman: 0,
-    status_message: 'نیاز به کلید',
-    is_connected: false,
-  },
-  {
-    key: 'jero',
-    name_fa: 'جرو اکانتس (Jero Accounts)',
-    enabled: true,
-    has_api_key: false,
-    api_key_masked: '',
-    base_url: 'https://api.jeroaccounts.com/api/reseller',
-    margin_percent: 25,
-    balance_usd: 0,
-    balance_toman: 0,
-    status_message: 'نیاز به کلید',
-    is_connected: false,
-  },
-  {
-    key: 'aisubs',
-    name_fa: 'آی‌سابس (AISUBS)',
-    enabled: true,
-    has_api_key: false,
-    api_key_masked: '',
-    base_url: 'https://aisubs.id/api/v1',
-    margin_percent: 25,
-    balance_usd: 0,
-    balance_toman: 0,
-    status_message: 'نیاز به کلید',
-    is_connected: false,
-  },
-  {
-    key: 'supreme',
-    name_fa: 'سوپریم لیدر (Supreme Leader)',
-    enabled: true,
-    has_api_key: false,
-    api_key_masked: '',
-    base_url: 'https://telegram-shop-bot-production-48fa.up.railway.app',
-    margin_percent: 25,
-    balance_usd: 0,
-    balance_toman: 0,
-    status_message: 'نیاز به کلید',
-    is_connected: false,
-  },
-]
 
 export const FetchBotModal: React.FC<FetchBotModalProps> = ({
   isOpen,
@@ -199,7 +59,7 @@ export const FetchBotModal: React.FC<FetchBotModalProps> = ({
   // Providers list
   const [providers, setProviders] = useState<BotProviderSetting[]>([])
   const [_loadingProviders, setLoadingProviders] = useState(false)
-  const [selectedProvider, setSelectedProvider] = useState<string>('insightx')
+  const [selectedProvider, setSelectedProvider] = useState<string>('')
 
   // Catalog items
   const [catalogItems, setCatalogItems] = useState<BotCatalogProduct[]>([])
@@ -209,7 +69,7 @@ export const FetchBotModal: React.FC<FetchBotModalProps> = ({
   const [inStockOnly, setInStockOnly] = useState(false)
 
   // Live Exchange Rate
-  const [liveUSDTRate, setLiveUSDTRate] = useState<number>(98500)
+  const [liveUSDTRate, setLiveUSDTRate] = useState<number>(0)
   const [loadingRate, setLoadingRate] = useState(false)
 
   // Selected item for Pricing Drawer / Form
@@ -270,28 +130,36 @@ export const FetchBotModal: React.FC<FetchBotModalProps> = ({
     setLoadingProviders(true)
     setLoadingRate(true)
     try {
-      const [provList, deliverySettings, cats, groups] = await Promise.all([
-        apiService.getBotProviderSettings().catch(() => []),
-        apiService.getInstantDeliverySettings().catch(() => null),
+      apiService
+        .getInstantDeliverySettings()
+        .then((data) => setLiveUSDTRate(data?.effective_usd_rate || 0))
+        .catch(() => setLiveUSDTRate(0))
+        .finally(() => setLoadingRate(false))
+      const [provList, cats, groups] = await Promise.all([
+        apiService.getBotProviderSettings(),
         apiService.adminGetStoreCategories().catch(() => []),
         apiService.getProductGroups().catch(() => []),
       ])
-      const activeBots = provList.length > 0 ? provList : DEFAULT_FALLBACK_BOTS
+      const activeBots = provList
       setProviders(activeBots)
       setStoreCategories(cats)
       setProductGroups(groups)
       if (cats.length > 0 && !category) {
         setCategory(cats[0].slug)
       }
-      if (deliverySettings?.effective_usd_rate) {
-        setLiveUSDTRate(deliverySettings.effective_usd_rate)
-      }
-      if (activeBots.length > 0 && !selectedProvider) {
-        setSelectedProvider(activeBots[0].key)
-      }
+      setSelectedProvider(
+        (current) =>
+          activeBots.find((p) => p.key === current)?.key ||
+          activeBots.find((p) => p.has_api_key)?.key ||
+          activeBots[0]?.key ||
+          '',
+      )
+    } catch (error: any) {
+      setProviders([])
+      setCatalogItems([])
+      notifyError('خطا در دریافت تأمین‌کنندگان', error.message)
     } finally {
       setLoadingProviders(false)
-      setLoadingRate(false)
     }
   }
 
@@ -302,29 +170,43 @@ export const FetchBotModal: React.FC<FetchBotModalProps> = ({
         if (initialProduct.provider_key) {
           setSelectedProvider(initialProduct.provider_key)
         }
-        handleSelectBotProduct(initialProduct)
       }
     }
   }, [isOpen, initialProduct])
 
+  useEffect(() => {
+    if (
+      isOpen &&
+      initialProduct &&
+      liveUSDTRate > 0 &&
+      providers.some((p) => p.key === initialProduct.provider_key)
+    ) {
+      handleSelectBotProduct(initialProduct)
+    }
+  }, [initialProduct, isOpen, liveUSDTRate, providers])
+  const editingProvider = providers.find((p) => p.key === editingProviderKey)
+  const catalogRequest = useRef(0)
   // Load catalog when selectedProvider changes
   const loadCatalog = async (forceRefresh = false) => {
     if (!selectedProvider) return
+    const request = ++catalogRequest.current
+    setCatalogItems([])
     setLoadingCatalog(true)
     try {
       const items = await apiService.getBotCatalog(
         selectedProvider,
         forceRefresh,
       )
-      setCatalogItems(items)
+      if (request === catalogRequest.current) setCatalogItems(items)
     } catch (err: any) {
+      if (request !== catalogRequest.current) return
       notifyError(
-        'خطا در دریافت کاتالوگ ربات',
+        'خطا در دریافت کاتالوگ ' + selectedProvider,
         err.message || 'عدم اتصال به ربات',
       )
       setCatalogItems([])
     } finally {
-      setLoadingCatalog(false)
+      if (request === catalogRequest.current) setLoadingCatalog(false)
     }
   }
 
@@ -380,10 +262,15 @@ export const FetchBotModal: React.FC<FetchBotModalProps> = ({
 
   // Handle clicking "انتخاب و محاسبه قیمت" on a bot product
   const handleSelectBotProduct = (botProd: BotCatalogProduct) => {
+    if (!canImport(botProd)) return
+    if (!liveUSDTRate) {
+      notifyError('نرخ تبدیل در دسترس نیست', 'نرخ تتر را دوباره دریافت کنید.')
+      return
+    }
     setSelectedBotProduct(botProd)
 
-    const rawCost = botProd.price_usd || 1.0
-    const currentProv = providers.find((p) => p.key === selectedProvider)
+    const rawCost = botProd.price_usd
+    const currentProv = providers.find((p) => p.key === botProd.provider_key)
     const defaultMargin = currentProv?.margin_percent || 25.0
 
     recalculateFromMargin(rawCost, defaultMargin, liveUSDTRate)
@@ -418,12 +305,12 @@ export const FetchBotModal: React.FC<FetchBotModalProps> = ({
   // Submit product import
   const handleSaveImport = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!selectedBotProduct) return
+    if (!selectedBotProduct || !canImport(selectedBotProduct)) return
 
     setSavingProduct(true)
     try {
       const payload = {
-        provider_key: selectedProvider,
+        provider_key: selectedBotProduct.provider_key,
         external_product_id: selectedBotProduct.id,
         external_product_name: selectedBotProduct.name,
         title_fa: titleFA.trim(),
@@ -578,7 +465,7 @@ export const FetchBotModal: React.FC<FetchBotModalProps> = ({
               نرخ زنده تبدیل تتر (SwapWallet Engine):
             </span>
             <span className="font-bold text-brand font-sans">
-              {formatToman(liveUSDTRate)} تومان
+              {liveUSDTRate ? formatToman(liveUSDTRate) + ' تومان' : '—'}
             </span>
             <span className="text-[11px] text-muted-foreground">
               (مبنای قیمت‌گذاری و تسویه ریالی خودکار)
@@ -649,15 +536,23 @@ export const FetchBotModal: React.FC<FetchBotModalProps> = ({
 
                       <div className="space-y-1">
                         <div className="flex items-center justify-between text-[11px]">
-                          <span className="text-muted-foreground">موجودی:</span>
+                          <span className="text-muted-foreground">
+                            آخرین موجودی:
+                          </span>
                           <span className="font-mono font-latin font-bold text-foreground">
-                            ${prov.balance_usd?.toFixed(2) || '0.00'}
+                            {usesCredits(prov.key, prov.currency) ||
+                            !prov.is_connected
+                              ? '—'
+                              : '$' + prov.balance_usd?.toFixed(2)}
                           </span>
                         </div>
                         <div className="flex items-center justify-between text-[10px] text-muted-foreground font-sans">
                           <span>معادل:</span>
                           <span className="font-sans font-bold">
-                            {formatToman(prov.balance_toman || 0)} تومان
+                            {usesCredits(prov.key, prov.currency) ||
+                            !prov.is_connected
+                              ? '—'
+                              : formatToman(prov.balance_toman || 0) + ' تومان'}
                           </span>
                         </div>
                       </div>
@@ -676,7 +571,7 @@ export const FetchBotModal: React.FC<FetchBotModalProps> = ({
                         {prov.is_connected
                           ? '🟢 متصل'
                           : prov.has_api_key
-                            ? '🟡 بررسی کلید'
+                            ? 'کلید ثبت شده'
                             : '⚪ نیاز به کلید'}
                       </span>
 
@@ -805,19 +700,10 @@ export const FetchBotModal: React.FC<FetchBotModalProps> = ({
 
                             {/* Unified Vertical Stacked Financial & Stock Column */}
                             <td className="py-3.5 px-4 text-center font-sans">
-                              <div className="font-bold text-xs text-foreground font-sans">
-                                {formatToman(
-                                  Math.round(
-                                    (prod.price_usd || 0) * liveUSDTRate,
-                                  ),
-                                )}{' '}
-                                <span className="font-sans font-normal text-[10px] text-muted-foreground">
-                                  تومان
-                                </span>
-                              </div>
-                              <div className="font-mono text-[11px] font-bold text-brand mt-0.5">
-                                ${prod.price_usd?.toFixed(2) || '0.00'} USD
-                              </div>
+                              <CatalogPrice
+                                product={prod}
+                                rate={liveUSDTRate}
+                              />
                               <div className="mt-1 flex justify-center">
                                 <span
                                   className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-control text-[10px] font-bold ${
@@ -853,11 +739,16 @@ export const FetchBotModal: React.FC<FetchBotModalProps> = ({
                             <td className="py-3.5 px-4 text-center">
                               <button
                                 type="button"
+                                disabled={!canImport(prod)}
                                 onClick={() => handleSelectBotProduct(prod)}
                                 className="h-8 px-3 rounded-control bg-primary hover:bg-primary-hover text-primary-foreground font-black text-xs transition-all shadow-control cursor-pointer duration-motion active:scale-[0.98] inline-flex items-center justify-center gap-1.5 mx-auto"
                               >
                                 <Plus className="w-3.5 h-3.5" />
-                                <span>محاسبه و اد کردن</span>
+                                <span>
+                                  {canImport(prod)
+                                    ? 'محاسبه و افزودن'
+                                    : 'فقط نمایش'}
+                                </span>
                               </button>
                             </td>
                           </tr>
@@ -1308,28 +1199,19 @@ export const FetchBotModal: React.FC<FetchBotModalProps> = ({
               className="p-4 sm:p-6 space-y-4 text-right"
             >
               {/* Bot Guidance */}
-              {BOT_DOCS_GUIDE[editingProviderKey] && (
-                <div className="p-3 rounded-control bg-brand/5 border border-brand/20 space-y-1.5 text-xs text-right">
-                  <div className="flex items-center justify-between">
-                    <span className="font-bold text-brand text-[11px]">
-                      راهنمای دریافت کلید{' '}
-                      {BOT_DOCS_GUIDE[editingProviderKey].botHandle}:
-                    </span>
+              {editingProvider && (
+                <div className="space-y-2 text-xs text-muted-foreground">
+                  <p>{editingProvider.help_text}</p>
+                  <p>{editingProvider.key_prefix}</p>
+                  {editingProvider.docs_url?.startsWith('https://') && (
                     <a
-                      href={BOT_DOCS_GUIDE[editingProviderKey].docsUrl}
+                      href={editingProvider.docs_url}
                       target="_blank"
                       rel="noreferrer"
-                      className="text-[10px] text-muted-foreground hover:text-brand font-mono font-latin underline"
                     >
-                      مشاهده مستندات
+                      راهنمای تأمین‌کننده
                     </a>
-                  </div>
-                  <p className="text-[11px] text-muted-foreground leading-relaxed">
-                    {BOT_DOCS_GUIDE[editingProviderKey].helpText}
-                  </p>
-                  <p className="text-[10px] text-muted-foreground font-mono font-latin">
-                    فرمت کلید: {BOT_DOCS_GUIDE[editingProviderKey].keyPrefix}
-                  </p>
+                  )}
                 </div>
               )}
 

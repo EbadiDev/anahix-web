@@ -520,6 +520,8 @@ export interface SupplierProductRecord {
   can_buy_idr?: number
   can_buy_usd?: number
   cost_currency?: string
+  price_credits?: number
+  cost_credits?: number
   cost_usd: number
   price_toman: number
   shop_price_usd?: number
@@ -528,6 +530,7 @@ export interface SupplierProductRecord {
 }
 
 export interface BotCatalogProduct {
+  price_credits?: number
   id: string
   numeric_id?: number
   name: string

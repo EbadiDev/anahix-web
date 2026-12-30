@@ -1301,11 +1301,10 @@ export const apiService = {
     const res = await fetch('/api/v1/admin/providers/settings', {
       headers: { Authorization: `Bearer ${token}` },
     })
-    if (res.ok) {
-      const json = await res.json()
-      return json.data || []
-    }
-    throw new Error('خطا در دریافت وضعیت ربات‌های تامین‌کننده')
+    const json = await res.json().catch(() => null)
+    if (!res.ok || json?.code !== 200 || !Array.isArray(json.data))
+      throw new Error(json?.msg || 'خطا در دریافت تنظیمات تأمین‌کنندگان')
+    return json.data
   },
 
   async updateBotProviderSettings(payload: {
@@ -1600,12 +1599,10 @@ export const apiService = {
         headers: { Authorization: `Bearer ${token}` },
       },
     )
-    if (res.ok) {
-      const json = await res.json()
-      return json.data || []
-    }
     const json = await res.json().catch(() => null)
-    throw new Error(json?.msg || 'خطا در دریافت کاتالوگ ربات')
+    if (!res.ok || json?.code !== 200 || !Array.isArray(json.data))
+      throw new Error(json?.msg || 'خطا در دریافت کاتالوگ تأمین‌کننده')
+    return json.data
   },
 
   async importBotProduct(payload: any): Promise<AdminProduct> {

@@ -13,21 +13,20 @@ import type React from 'react'
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { apiService } from '../../services/api'
-import type { BotProviderSetting, InstantDeliverySettings } from '../../types'
+import type { BotProviderSetting } from '../../types'
 import { formatToman } from '../../utils/formatters'
 import { ModalCloseButton } from '../vibefarsi/ModalCloseButton'
 import { useNotification } from '../vibefarsi/NotificationContext'
 import { useLocalPage } from '../vibefarsi/Pager'
 import { SearchInput } from '../vibefarsi/SearchInput'
 import { ToggleSwitch } from '../vibefarsi/ToggleSwitch'
+import { creditPrice, usesCredits } from './CatalogPrice'
 
 import { ProviderDirectory } from './ProviderDirectory'
 export const AdminBotSettingsView: React.FC = () => {
   const { success: notifySuccess, error: notifyError } = useNotification()
 
   const [botProviders, setBotProviders] = useState<BotProviderSetting[]>([])
-  const [_deliverySettings, setDeliverySettings] =
-    useState<InstantDeliverySettings | null>(null)
   const [loadingBots, setLoadingBots] = useState(false)
   const [testingKey, setTestingKey] = useState<Record<string, boolean>>({})
 
@@ -102,13 +101,10 @@ export const AdminBotSettingsView: React.FC = () => {
       setMissing((prev) => (prev.includes(label) ? prev : [...prev, label]))
     setLoadingBots(true)
     try {
-      const [botList, dSettings] = await Promise.all([
-        apiService.getBotProviderSettings().catch(() => {
-          unavailable('تنظیمات تأمین')()
-          return []
-        }),
-        apiService.getInstantDeliverySettings().catch(() => null),
-      ])
+      const botList = await apiService.getBotProviderSettings().catch(() => {
+        unavailable('تنظیمات تأمین')()
+        return []
+      })
       const activeBots = Array.isArray(botList) ? botList : []
       const source =
         activeBots.find((bot) => bot.key === selectedSourceProducts)?.key ||
@@ -117,12 +113,19 @@ export const AdminBotSettingsView: React.FC = () => {
       setSelectedSourceProducts(source)
       refreshSource()
       setBindingForm((prev) =>
-        activeBots.some((bot) => bot.key === prev.source_key)
+        activeBots.some(
+          (bot) =>
+            bot.key === prev.source_key && !usesCredits(bot.key, bot.currency),
+        )
           ? prev
-          : { ...prev, source_key: source },
+          : {
+              ...prev,
+              source_key:
+                activeBots.find((bot) => !usesCredits(bot.key, bot.currency))
+                  ?.key || '',
+            },
       )
       setBotProviders(activeBots)
-      setDeliverySettings(dSettings)
       apiService
         .getSupplierAlerts()
         .then(setSupplierAlerts)
@@ -203,7 +206,7 @@ export const AdminBotSettingsView: React.FC = () => {
         enabled: data.enabled,
         base_url: data.base_url.trim(),
         proxy_url: (data.proxy_url || '').trim(),
-        currency: data.currency || 'USD',
+        currency: creditSource(botKey) ? undefined : data.currency || 'USD',
         priority: Number(data.priority) || 100,
         margin_percent: Number(data.margin_percent),
       }
@@ -411,7 +414,13 @@ export const AdminBotSettingsView: React.FC = () => {
     }
   }
 
+  const creditSource = (key: string) =>
+    usesCredits(key, botProviders.find((b) => b.key === key)?.currency)
   const handleBindingSave = async () => {
+    if (creditSource(bindingForm.source_key)) {
+      notifyError('اتصال خودکار غیرفعال است', 'قیمت این منبع اعتباری است.')
+      return
+    }
     if (
       !bindingForm.source_key ||
       !bindingForm.product_id.trim() ||
@@ -542,9 +551,9 @@ export const AdminBotSettingsView: React.FC = () => {
                     }`}
                   >
                     {bot.is_connected
-                      ? '🟢 متصل و فعال'
+                      ? 'آخرین اتصال موفق'
                       : bot.has_api_key
-                        ? '🟡 نیاز به بررسی'
+                        ? 'کلید ثبت شده'
                         : '⚪ بدون کلید'}
                   </span>
                 </div>
@@ -553,10 +562,14 @@ export const AdminBotSettingsView: React.FC = () => {
                 <div className="p-3 rounded-control bg-muted/20 border border-border/60 flex items-center justify-between text-xs">
                   <div>
                     <span className="text-[11px] text-muted-foreground block">
-                      مانده کیف پول:
+                      آخرین مانده کیف پول:
                     </span>
                     <span className="font-mono font-latin font-bold text-sm text-foreground">
-                      ${bot.balance_usd?.toFixed(2) || '0.00'} USD
+                      {creditSource(bot.key)
+                        ? 'اعتباری'
+                        : bot.is_connected
+                          ? bot.balance_usd?.toFixed(2) + ' USD'
+                          : '—'}
                     </span>
                     {(bot.balance_idr || 0) > 0 && (
                       <span className="font-mono font-latin text-[10px] text-muted-foreground block">
@@ -565,7 +578,9 @@ export const AdminBotSettingsView: React.FC = () => {
                     )}
                   </div>
                   <div className="text-left font-sans text-xs text-muted-foreground">
-                    معادل: {formatToman(bot.balance_toman || 0)} تومان
+                    {!creditSource(bot.key) &&
+                      bot.is_connected &&
+                      formatToman(bot.balance_toman || 0) + ' تومان'}
                   </div>
                 </div>
 
@@ -642,12 +657,20 @@ export const AdminBotSettingsView: React.FC = () => {
                       ارز تسویه
                     </label>
                     <select
-                      value={form.currency || 'USD'}
+                      disabled={creditSource(bot.key)}
+                      value={
+                        creditSource(bot.key)
+                          ? 'CREDITS'
+                          : form.currency || 'USD'
+                      }
                       onChange={(e) =>
                         handleFieldChange(bot.key, 'currency', e.target.value)
                       }
                       className="w-full h-9 px-2 text-xs rounded-field border border-border/60 bg-muted/20 text-foreground outline-none focus:border-brand"
                     >
+                      {creditSource(bot.key) && (
+                        <option value="CREDITS">اعتبار</option>
+                      )}
                       <option value="USD">USD</option>
                       <option value="IDR">IDR</option>
                     </select>
@@ -843,7 +866,9 @@ export const AdminBotSettingsView: React.FC = () => {
           </button>
           <button
             type="button"
-            disabled={!selectedSourceProducts}
+            disabled={
+              !selectedSourceProducts || creditSource(selectedSourceProducts)
+            }
             onClick={async () => {
               try {
                 const res = await apiService.bulkImportSupplierProducts({
@@ -881,7 +906,7 @@ export const AdminBotSettingsView: React.FC = () => {
                   <th className="p-2">گارانتی</th>
                   <th className="p-2">قابل خرید</th>
                   <th className="p-2">انبار تامین‌کننده</th>
-                  <th className="p-2">هزینه USD</th>
+                  <th className="p-2">هزینه تأمین</th>
                   <th className="p-2">قیمت پیشنهادی</th>
                   <th className="p-2">وضعیت</th>
                 </tr>
@@ -902,10 +927,14 @@ export const AdminBotSettingsView: React.FC = () => {
                         {sp.shop_stock}
                       </td>
                       <td className="p-2 font-mono font-latin">
-                        ${(sp.cost_usd || 0).toFixed(2)}
+                        {usesCredits(sp.source_key, sp.cost_currency)
+                          ? creditPrice(sp.price_credits ?? sp.cost_credits)
+                          : (sp.cost_usd || 0).toFixed(2) + ' USD'}
                       </td>
                       <td className="p-2 font-mono font-latin">
-                        {formatToman(sp.price_toman || 0)}
+                        {usesCredits(sp.source_key, sp.cost_currency)
+                          ? '—'
+                          : formatToman(sp.price_toman || 0)}
                       </td>
                       <td className="p-2">
                         {sp.is_active ? '🟢 فعال' : '⚪ غیرفعال'}
@@ -1214,11 +1243,13 @@ export const AdminBotSettingsView: React.FC = () => {
                 }
                 className="h-9 px-2 text-xs rounded-field border border-border/60 bg-muted/20"
               >
-                {botProviders.map((b) => (
-                  <option key={b.key} value={b.key}>
-                    {b.key}
-                  </option>
-                ))}
+                {botProviders
+                  .filter((b) => !creditSource(b.key))
+                  .map((b) => (
+                    <option key={b.key} value={b.key}>
+                      {b.key}
+                    </option>
+                  ))}
               </select>
               <input
                 type="number"

@@ -41,6 +41,7 @@ import { prepareImage } from '../../lib/media'
 import { apiService } from '../../services/api'
 import type {
   AdminProduct,
+  BotProviderSetting,
   InventoryItem,
   InventoryStats,
   ProductPlan,
@@ -62,6 +63,7 @@ import { SearchInput } from '../vibefarsi/SearchInput'
 import { ToggleSwitch } from '../vibefarsi/ToggleSwitch'
 import { AdminBotExplorerView } from './AdminBotExplorerView'
 import { AdminHeaderBanner } from './AdminHeaderBanner'
+import { canImport, usesCredits } from './CatalogPrice'
 import {
   lowStock,
   ProductDraft,
@@ -99,6 +101,25 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({
     'swapwallet' | 'manual'
   >('swapwallet')
 
+  const [sources, setSources] = useState<BotProviderSetting[]>([])
+  useEffect(() => {
+    apiService
+      .getBotProviderSettings()
+      .then(setSources)
+      .catch((error) =>
+        notifyError('دریافت منابع تأمین ناموفق بود', error.message),
+      )
+  }, [])
+  const providerOptions = sources.map((source) => (
+    <option
+      key={source.key}
+      value={source.key}
+      disabled={usesCredits(source.key, source.currency)}
+    >
+      {source.name_fa || source.key}
+      {usesCredits(source.key, source.currency) ? ' (فقط نمایش)' : ''}
+    </option>
+  ))
   const handleQueryLiveBotProduct = async () => {
     if (!pExternalProductIDStr.trim() || pExternalProvider === 'manual_vault') {
       notifyError(
@@ -117,6 +138,13 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({
           String(b.numeric_id) === pExternalProductIDStr.trim(),
       )
       if (it) {
+        if (!canImport(it)) {
+          notifyError(
+            'اتصال خودکار ممکن نیست',
+            'این محصول قیمت دلاری معتبر ندارد.',
+          )
+          return
+        }
         if (it.price_usd && it.price_usd > 0) {
           setPBaseCostUSD(it.price_usd)
           const costToman = Math.round(it.price_usd * pLiveUSDTRate)
@@ -161,29 +189,10 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({
     }
   }
 
-  const getBotDisplayName = (provider?: string) => {
-    const key = (provider || '').toLowerCase().trim()
-    switch (key) {
-      case 'insightx':
-      case 'third_party_api':
-        return 'InsightX'
-      case 'stackvault':
-        return 'StackVault'
-      case 'paglu':
-      case 'lootpaglu':
-        return 'LootPaglu'
-      case 'jero':
-      case 'jeroaccounts':
-        return 'JeroAccounts'
-      case 'supreme':
-      case 'supremeleader':
-        return 'SupremeLeader'
-      case 'aisubs':
-        return 'AISUBS Reseller'
-      default:
-        return provider || 'InsightX'
-    }
-  }
+  const getBotDisplayName = (provider?: string) =>
+    sources.find((source) => source.key === provider)?.name_fa ||
+    provider ||
+    '—'
 
   const handleSyncBotInventory = async () => {
     setSyncingBotStock(true)
@@ -4185,21 +4194,7 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({
                             <option value="manual_vault">
                               انبار محلی داخلی (بدون ربات)
                             </option>
-                            <option value="insightx">
-                              اینسایت استور (@insightXpro_bot)
-                            </option>
-                            <option value="stackvault">
-                              استک‌ولت (@stackvault_bot)
-                            </option>
-                            <option value="paglu">
-                              لوت پاگلو (@Paglu_Shopp_Bot)
-                            </option>
-                            <option value="jero">
-                              جرو اکانتس (@JeroAccountsBot)
-                            </option>
-                            <option value="supreme">
-                              سوپریم لیدر شاپ (@SupremeLeaderShopBot)
-                            </option>
+                            {providerOptions}
                           </select>
                         </div>
 
@@ -5122,7 +5117,7 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({
                                     value={
                                       pl.external_provider ||
                                       pExternalProvider ||
-                                      'insightx'
+                                      'manual_vault'
                                     }
                                     onChange={(e) => {
                                       const updated = [...pPlans]
@@ -5135,21 +5130,7 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({
                                     }}
                                     className="w-full h-8 px-2 rounded-lg border border-border bg-card text-[11px] font-mono outline-none cursor-pointer"
                                   >
-                                    <option value="insightx">
-                                      اینسایت‌استور (@insightXpro_bot)
-                                    </option>
-                                    <option value="stackvault">
-                                      استک‌ولت (@stackvault_bot)
-                                    </option>
-                                    <option value="paglu">
-                                      لوت پاگلو (@Paglu_Shopp_Bot)
-                                    </option>
-                                    <option value="jero">
-                                      جرو اکانتس (@JeroAccountsBot)
-                                    </option>
-                                    <option value="supreme">
-                                      سوپریم لیدر (@SupremeLeaderShopBot)
-                                    </option>
+                                    {providerOptions}
                                     <option value="manual_vault">
                                       انبار محلی (بدون ربات)
                                     </option>

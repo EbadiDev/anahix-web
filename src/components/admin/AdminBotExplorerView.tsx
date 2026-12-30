@@ -17,15 +17,11 @@ import type {
   BotCatalogProduct,
   BotProviderSetting,
 } from '../../types'
-import {
-  formatNumber,
-  formatToman,
-  toPersianDigits,
-} from '../../utils/formatters'
+import { formatNumber, toPersianDigits } from '../../utils/formatters'
 import { LoadingState } from '../vibefarsi/LoadingState'
-import { useNotification } from '../vibefarsi/NotificationContext'
 import { SearchInput } from '../vibefarsi/SearchInput'
 import { ToggleSwitch } from '../vibefarsi/ToggleSwitch'
+import { CatalogPrice, canImport, usesCredits } from './CatalogPrice'
 import { FetchBotModal } from './FetchBotModal'
 
 interface AdminBotExplorerViewProps {
@@ -35,7 +31,6 @@ interface AdminBotExplorerViewProps {
 export const AdminBotExplorerView: React.FC<AdminBotExplorerViewProps> = ({
   onProductImported,
 }) => {
-  const { error: notifyError } = useNotification()
   const [providers, setProviders] = useState<BotProviderSetting[]>([])
   const [selectedBotFilter, setSelectedBotFilter] = useState<string>('all')
   const [catalogItems, setCatalogItems] = useState<BotCatalogProduct[]>([])
@@ -43,7 +38,7 @@ export const AdminBotExplorerView: React.FC<AdminBotExplorerViewProps> = ({
   const [search, setSearch] = useState('')
   const [inStockOnly, setInStockOnly] = useState(false)
   const [groupByShared, setGroupByShared] = useState(false)
-  const [liveUSDTRate, setLiveUSDTRate] = useState(98500)
+  const [liveUSDTRate, setLiveUSDTRate] = useState(0)
 
   // Pagination State
   const [page, setPage] = useState(1)
@@ -63,41 +58,53 @@ export const AdminBotExplorerView: React.FC<AdminBotExplorerViewProps> = ({
   const [selectedProductForModal, setSelectedProductForModal] =
     useState<BotCatalogProduct | null>(null)
 
+  const [errors, setErrors] = useState<string[]>([])
+  const requestId = React.useRef(0)
   const loadData = async (forceRefresh = false) => {
+    const request = ++requestId.current
     setLoading(true)
     try {
-      const [provList, deliverySettings] = await Promise.all([
-        apiService.getBotProviderSettings().catch(() => []),
-        apiService.getInstantDeliverySettings().catch(() => null),
-      ])
+      apiService
+        .getInstantDeliverySettings()
+        .then((data) => {
+          if (request === requestId.current)
+            setLiveUSDTRate(data?.effective_usd_rate || 0)
+        })
+        .catch(() => {
+          if (request === requestId.current) setLiveUSDTRate(0)
+        })
+      const provList = await apiService.getBotProviderSettings()
+      if (request !== requestId.current) return
       setProviders(provList)
-      if (deliverySettings?.effective_usd_rate) {
-        setLiveUSDTRate(deliverySettings.effective_usd_rate)
-      }
-
-      // Fetch catalogs from enabled providers
-      const activeProviders = provList.filter((p) => p.has_api_key || p.enabled)
-      const targetProviders =
+      // Catalog access depends on the saved API key, not the last balance test.
+      const targets = provList.filter((p) =>
         selectedBotFilter === 'all'
-          ? activeProviders.length > 0
-            ? activeProviders
-            : provList
-          : provList.filter((p) => p.key === selectedBotFilter)
-
-      const catalogPromises = targetProviders.map(async (p) => {
-        try {
-          return await apiService.getBotCatalog(p.key, forceRefresh)
-        } catch {
+          ? p.has_api_key
+          : p.key === selectedBotFilter,
+      )
+      const results = await Promise.allSettled(
+        targets.map((p) => apiService.getBotCatalog(p.key, forceRefresh)),
+      )
+      if (request !== requestId.current) return
+      const failures: string[] = []
+      setCatalogItems(
+        results.flatMap((result, i) => {
+          if (result.status === 'fulfilled') return result.value
+          failures.push(
+            (targets[i].name_fa || targets[i].key) +
+              ' — ' +
+              (result.reason?.message || 'دریافت کاتالوگ ناموفق بود'),
+          )
           return []
-        }
-      })
-      const results = await Promise.all(catalogPromises)
-      const flattened = results.flat()
-      setCatalogItems(flattened)
+        }),
+      )
+      setErrors(failures)
     } catch (err: any) {
-      notifyError('خطا در دریافت کاتالوگ ربات‌ها', err.message)
+      if (request !== requestId.current) return
+      setCatalogItems([])
+      setErrors([err.message || 'خطا در دریافت کاتالوگ ربات‌ها'])
     } finally {
-      setLoading(false)
+      if (request === requestId.current) setLoading(false)
     }
   }
 
@@ -119,24 +126,8 @@ export const AdminBotExplorerView: React.FC<AdminBotExplorerViewProps> = ({
     return () => clearInterval(timer)
   }, [autoSyncEnabled, autoSyncInterval, selectedBotFilter])
 
-  const getProviderOfficialName = (key: string) => {
-    switch (key) {
-      case 'insightx':
-        return 'InsightX Store'
-      case 'stackvault':
-        return 'StackVault Digital'
-      case 'paglu':
-        return 'Loot Paglu'
-      case 'jero':
-        return 'Jero Accounts'
-      case 'supreme':
-        return 'Supreme Leader Shop'
-      case 'aisubs':
-        return 'AISUBS Reseller'
-      default:
-        return key
-    }
-  }
+  const getProviderOfficialName = (key: string) =>
+    providers.find((p) => p.key === key)?.name_fa || key
 
   const getProviderBadgeColor = (key: string) => {
     switch (key) {
@@ -167,7 +158,8 @@ export const AdminBotExplorerView: React.FC<AdminBotExplorerViewProps> = ({
         key: prov.key,
         name: getProviderOfficialName(prov.key),
         count,
-        balance_usd: prov.balance_usd || 0,
+        balance_usd: prov.balance_usd,
+        currency: prov.currency,
         balance_toman: prov.balance_toman || 0,
         is_connected: prov.is_connected,
         has_api_key: prov.has_api_key,
@@ -221,7 +213,9 @@ export const AdminBotExplorerView: React.FC<AdminBotExplorerViewProps> = ({
         .trim()
         .toLowerCase()
         .replace(/[\s\-_.:,;/|\\+()]+/g, '')
-      const finalKey = cleanKey || item.name
+      const finalKey = canImport(item)
+        ? cleanKey || item.name
+        : 'standalone:' + item.provider_key + ':' + item.id
       if (!map.has(finalKey)) {
         map.set(finalKey, [])
       }
@@ -274,6 +268,7 @@ export const AdminBotExplorerView: React.FC<AdminBotExplorerViewProps> = ({
   }, [processedRows, page, pageSize])
 
   const handleOpenDirectImport = (prod: BotCatalogProduct) => {
+    if (!canImport(prod)) return
     setSelectedProductForModal(prod)
     setIsFetchModalOpen(true)
   }
@@ -283,6 +278,16 @@ export const AdminBotExplorerView: React.FC<AdminBotExplorerViewProps> = ({
       className="space-y-6 text-foreground text-right select-none animate-in fade-in duration-200"
       dir="rtl"
     >
+      {errors.length > 0 && (
+        <div
+          role="alert"
+          className="rounded-control bg-destructive/10 text-destructive p-3 text-sm"
+        >
+          {errors.map((message) => (
+            <p key={message}>{message}</p>
+          ))}
+        </div>
+      )}
       {/* 1. Header Overview & KPI Breakdown Cards */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
         {/* Total Metric Card */}
@@ -329,9 +334,11 @@ export const AdminBotExplorerView: React.FC<AdminBotExplorerViewProps> = ({
               </span>
             </div>
             <div className="text-[10px] text-muted-foreground font-sans flex items-center justify-between">
-              <span>مانده:</span>
+              <span>آخرین مانده:</span>
               <span className="font-bold text-brand">
-                ${bot.balance_usd.toFixed(2)}
+                {usesCredits(bot.key, bot.currency) || !bot.is_connected
+                  ? '—'
+                  : '$' + bot.balance_usd?.toFixed(2)}
               </span>
             </div>
           </div>
@@ -381,8 +388,7 @@ export const AdminBotExplorerView: React.FC<AdminBotExplorerViewProps> = ({
                 return (
                   <option key={p.key} value={p.key}>
                     🤖 {getProviderOfficialName(p.key)} (
-                    {toPersianDigits(count)} کالا - $
-                    {p.balance_usd?.toFixed(2) || '0.00'})
+                    {toPersianDigits(count)} کالا)
                   </option>
                 )
               })}
@@ -515,9 +521,6 @@ export const AdminBotExplorerView: React.FC<AdminBotExplorerViewProps> = ({
                     bestItem.in_stock ||
                     bestItem.stock > 0 ||
                     bestItem.unlimited
-                  const costToman = Math.round(
-                    (bestItem.price_usd || 0) * liveUSDTRate,
-                  )
                   const isExpanded = expandedSharedKey === row.key
 
                   return (
@@ -586,14 +589,11 @@ export const AdminBotExplorerView: React.FC<AdminBotExplorerViewProps> = ({
 
                         {/* Unified Stacked Column: Toman, USD & Stock */}
                         <td className="py-3.5 px-4 text-center font-sans">
-                          <div className="font-bold text-xs text-foreground font-sans">
-                            خرید: {row.isGroup ? 'از ' : ''}
-                            {formatToman(costToman)} تومان
-                          </div>
-                          <div className="font-mono text-[10px] font-bold text-muted-foreground mt-0.5">
-                            {row.isGroup ? 'از ' : ''}$
-                            {bestItem.price_usd?.toFixed(2) || '0.00'} USD
-                          </div>
+                          <CatalogPrice
+                            product={bestItem}
+                            rate={liveUSDTRate}
+                            grouped={row.isGroup}
+                          />
                           <div className="mt-1 flex justify-center">
                             <span
                               className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-control text-[10px] font-bold ${
@@ -636,11 +636,16 @@ export const AdminBotExplorerView: React.FC<AdminBotExplorerViewProps> = ({
                         <td className="py-3.5 px-4 text-center">
                           <button
                             type="button"
+                            disabled={!canImport(bestItem)}
                             onClick={() => handleOpenDirectImport(bestItem)}
                             className="h-8 px-3.5 rounded-control bg-primary hover:bg-primary-hover text-primary-foreground font-black text-xs duration-motion active:scale-[0.98] shadow-control inline-flex items-center gap-1.5 cursor-pointer"
                           >
                             <Plus className="w-3.5 h-3.5" />
-                            <span>افزودن به فروشگاه</span>
+                            <span>
+                              {canImport(bestItem)
+                                ? 'افزودن به فروشگاه'
+                                : 'فقط نمایش'}
+                            </span>
                           </button>
                         </td>
                       </tr>
@@ -692,19 +697,10 @@ export const AdminBotExplorerView: React.FC<AdminBotExplorerViewProps> = ({
                                           </span>
                                         </td>
                                         <td className="py-2.5 px-3 text-center font-sans">
-                                          <div className="font-bold text-xs text-foreground font-sans">
-                                            خرید:{' '}
-                                            {formatToman(
-                                              Math.round(
-                                                (pSub.price_usd || 0) *
-                                                  liveUSDTRate,
-                                              ),
-                                            )}{' '}
-                                            تومان
-                                          </div>
-                                          <div className="font-mono text-[10px] font-bold text-muted-foreground mt-0.5">
-                                            ${pSub.price_usd?.toFixed(2)} USD
-                                          </div>
+                                          <CatalogPrice
+                                            product={pSub}
+                                            rate={liveUSDTRate}
+                                          />
                                           <div className="mt-1">
                                             <span
                                               className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-control text-[11px] font-bold ${
