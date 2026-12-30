@@ -1,3 +1,4 @@
+import { ApiError } from '../lib/apiError'
 import { modeFor } from '../lib/delivery'
 import type {
   AdminActionLogRecord,
@@ -1071,9 +1072,12 @@ export const apiService = {
       },
       body: JSON.stringify(payload),
     })
-    const json = await res.json()
+    const json = await res.json().catch(() => ({}) as any)
     if (!res.ok || json.code !== 200) {
-      throw new Error(json.msg || 'خطا در خرید شماره مجازی')
+      throw new ApiError(
+        typeof json.code === 'number' ? json.code : res.status,
+        json.msg || 'خطا در خرید شماره مجازی',
+      )
     }
     return json.data
   },
@@ -1083,9 +1087,12 @@ export const apiService = {
     const res = await fetch(`/api/v1/virtual-numbers/orders/${orderId}`, {
       headers: token ? { Authorization: `Bearer ${token}` } : {},
     })
-    const json = await res.json()
+    const json = await res.json().catch(() => ({}) as any)
     if (!res.ok || json.code !== 200) {
-      throw new Error(json.msg || 'سفارش یافت نشد')
+      throw new ApiError(
+        typeof json.code === 'number' ? json.code : res.status,
+        json.msg || 'سفارش یافت نشد',
+      )
     }
     return json.data
   },
@@ -1099,9 +1106,12 @@ export const apiService = {
         headers: token ? { Authorization: `Bearer ${token}` } : {},
       },
     )
-    const json = await res.json()
+    const json = await res.json().catch(() => ({}) as any)
     if (!res.ok || json.code !== 200) {
-      throw new Error(json.msg || 'خطا در لغو سفارش شماره مجازی')
+      throw new ApiError(
+        typeof json.code === 'number' ? json.code : res.status,
+        json.msg || 'خطا در لغو سفارش شماره مجازی',
+      )
     }
     return true
   },
@@ -1115,9 +1125,12 @@ export const apiService = {
         headers: token ? { Authorization: `Bearer ${token}` } : {},
       },
     )
-    const json = await res.json()
+    const json = await res.json().catch(() => ({}) as any)
     if (!res.ok || json.code !== 200) {
-      throw new Error(json.msg || 'خطا در نهایی‌سازی سفارش شماره مجازی')
+      throw new ApiError(
+        typeof json.code === 'number' ? json.code : res.status,
+        json.msg || 'خطا در نهایی‌سازی سفارش شماره مجازی',
+      )
     }
     return true
   },

@@ -37,6 +37,7 @@ import { QuantitySelector } from '../components/vibefarsi/QuantitySelector'
 import { SearchInput } from '../components/vibefarsi/SearchInput'
 import { CountryFlag } from '../components/virtual/CountryFlag'
 import { ServiceBrandIcon } from '../components/virtual/ServiceBrandIcon'
+import { getErrorCode, VN_ERROR_CODES } from '../lib/apiError'
 import { cartStore, useCart } from '../lib/cartStore'
 import { useDialogFocus } from '../lib/useDialogFocus'
 import { apiService } from '../services/api'
@@ -553,9 +554,27 @@ export const VirtualNumbersPage: React.FC = () => {
       )
       window.scrollTo({ top: 0, behavior: 'smooth' })
     } catch (err: any) {
+      const code = getErrorCode(err)
       const msg = err?.message || 'خطا در صدور شماره مجازی'
       setBuyError(msg)
-      error('خطا در خرید شماره', msg)
+      // Live stock/price drifted upstream: refresh countries and operators.
+      if (
+        code === VN_ERROR_CODES.OPERATOR_UNAVAILABLE ||
+        code === VN_ERROR_CODES.PRICE_CHANGED ||
+        code === VN_ERROR_CODES.PROVIDER_UNAVAILABLE
+      ) {
+        setRetry((n) => n + 1)
+      }
+      const title =
+        code === VN_ERROR_CODES.INSUFFICIENT_WALLET
+          ? 'موجودی کیف پول کافی نیست'
+          : code === VN_ERROR_CODES.PROVIDER_FAILED ||
+              code === VN_ERROR_CODES.PROVIDER_BALANCE_LOW ||
+              code === VN_ERROR_CODES.PROVIDER_NOT_CONFIGURED ||
+              code === VN_ERROR_CODES.PROVIDER_UNAVAILABLE
+            ? 'خطا در سامانه شماره مجازی'
+            : 'خطا در خرید شماره'
+      error(title, msg)
     } finally {
       setBuyLoading(false)
     }
@@ -572,7 +591,21 @@ export const VirtualNumbersPage: React.FC = () => {
       if (updated.status === 'CANCELED')
         success('سفارش لغو شد', 'وضعیت بازگشت وجه را در کیف پول بررسی کنید.')
     } catch (err: any) {
-      error('خطا در لغو سفارش', err.message || 'عملیات لغو انجام نشد')
+      const msg = err?.message || 'عملیات لغو انجام نشد'
+      error(
+        getErrorCode(err) === VN_ERROR_CODES.ORDER_INVALID_STATE
+          ? 'وضعیت سفارش تغییر کرده است'
+          : 'خطا در لغو سفارش',
+        msg,
+      )
+      // Sync latest status if the order state drifted.
+      try {
+        const updated = await apiService.getVirtualOrderDetail(activeOrder.id)
+        setActiveOrder(updated)
+        apiService.updateCustomerVirtualOrder(updated)
+      } catch {
+        // ignore refresh failure
+      }
     } finally {
       setCancelling(false)
     }
@@ -588,8 +621,8 @@ export const VirtualNumbersPage: React.FC = () => {
       apiService.updateCustomerVirtualOrder(updated)
       if (updated.status === 'FINISHED')
         success('سفارش تکمیل شد', 'از خرید شما سپاسگزاریم.')
-    } catch {
-      error('تکمیل سفارش انجام نشد', 'دوباره تلاش کنید.')
+    } catch (err: any) {
+      error('تکمیل سفارش انجام نشد', err?.message || 'دوباره تلاش کنید.')
     } finally {
       setFinishing(false)
     }
