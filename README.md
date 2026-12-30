@@ -1,32 +1,32 @@
-# React + TypeScript + Vite
+# آناهیکس
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+فرانت React و TypeScript با Vite اجرا می‌شود. در پوشهٔ کلاینت `bun install` و سپس `bun run dev` را اجرا کنید. سرور Go باید روی ۸۰۸۰ در دسترس باشد. برای بررسی از `bun test`، `bun run build` و Biome استفاده کنید.
 
-Currently, two official plugins are available:
+## نقشهٔ صفحات
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+مرجع مسیرها [App.tsx](src/App.tsx) و مرجع درخواست‌ها [api.ts](src/services/api.ts) است.
 
-## React Compiler
+| مسیر | مسئولیت و حالت مهم |
+|---|---|
+| `/`، `/category/:slug`، `/products/:slug` | فهرست، دسته و جزئیات، بررسی موجودی و انتخاب محصول |
+| `/offers`، `/best-sellers` | پیشنهادها و پرفروش‌ها، بازبینی قیمت در سبد |
+| `/profile` | ورود مهمان، هویت و شماره، سفارش، کیف پول و پشتیبانی |
+| `/track`، `/payment/callback/payping` | پیگیری و بازگشت از پرداخت، نتیجه باید از سرور تأیید شود |
+| `/virtual-numbers` | انتخاب سرویس و کشور، اپراتور و دریافت کد، مستقل از پیامک ورود |
+| `/blog`، `/blog/:slug`، `/help`، `/help/:slug` | فهرست و جزئیات مقاله یا راهنما، محتوای ناموجود |
+| `/setup` | راه‌اندازی اولیه، جدا از ثبت‌نام خریدار |
+| `/admin`، `/admin/login`، `/admin/dashboard` | ورود و میز مدیریت، کنترل مجوز عملیات در سرور |
+| `*` | صفحهٔ پیدا نشد |
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## راهنمای گردش کار
 
-## Expanding the Oxlint configuration
+- [حساب و احراز هویت](docs/profile.md)
+- [سبد و خرید](docs/checkout.md)
+- [پنل مدیریت](docs/admin.md)
+- [راهنمای طراحی](docs/design-system.md) و [آزمون‌ها](tests/README.md)
 
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
+در مخزن سرور، فایل `docs/api.fa.md` فهرست مسیرهای Gin و روش پیکربندی پیامک را دارد. گزارش‌های قدیمی با شمارهٔ کامیت یا محیط مشخص، مربوط به همان نسخه‌اند.
 
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
-```
+## نتیجهٔ بازبینی
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+در محیط محلی، `bun run node tests/browser.mjs` با پاسخ‌های کنترل‌شدهٔ API مسیرهای جدول را در عرض‌های مختلف بررسی کرد. آزمون خطای ۵۰۳ کاتالوگ و تلاش مجدد، تغییر تم، ورود مهمان و خطای گزارش مدیریت هم اجرا شد. برای جزئیات آزمون دامنهٔ اصلی و محدودیت‌های پرداخت و پیامک، گزارش‌های هر بخش را ببینید. اجرای آزمون با دادهٔ کنترل‌شده، صحت اتصال به درگاه واقعی را اثبات نمی‌کند.

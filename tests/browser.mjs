@@ -156,7 +156,7 @@ try {
     )
     if (overflow.length) failures.push(path)
   }
-  await page.route('**/api/v1/products', (route) =>
+  await page.route(/\/api\/v1\/products(?:\?.*)?$/, (route) =>
     route.fulfill({ status: 503, json: { code: 503 } }),
   )
   await page.goto(`${localOrigin}/category/all`)
@@ -170,7 +170,7 @@ try {
     .last()
     .scrollIntoViewIfNeeded({ timeout: 5000 })
   await page.getByText('فهرست محصولات بارگذاری نشد.').waitFor({ timeout: 5000 })
-  await page.unroute('**/api/v1/products')
+  await page.unroute(/\/api\/v1\/products(?:\?.*)?$/)
   await page
     .getByRole('button', { name: 'تلاش دوباره', exact: true })
     .click({ timeout: 5000 })
