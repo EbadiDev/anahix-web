@@ -1823,6 +1823,40 @@ export const apiService = {
     return json.data
   },
 
+  async sendProfileOTP(mobile: string): Promise<SendOTPResponse> {
+    const res = await fetch('/api/v1/auth/me/phone/send', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${this.getCustomerToken()}`,
+      },
+      body: JSON.stringify({ mobile }),
+    })
+    const json = await res.json()
+    if (!res.ok || json.code !== 200)
+      throw new Error(json.msg || 'ارسال کد انجام نشد')
+    return json.data
+  },
+
+  async verifyProfileOTP(
+    mobile: string,
+    code: string,
+  ): Promise<CustomerProfile> {
+    const res = await fetch('/api/v1/auth/me/phone/verify', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${this.getCustomerToken()}`,
+      },
+      body: JSON.stringify({ mobile, code }),
+    })
+    const json = await res.json()
+    if (!res.ok || json.code !== 200)
+      throw new Error(json.msg || 'شماره تأیید نشد')
+    this.setCustomerUser(json.data)
+    return json.data
+  },
+
   async getCustomerProfile(): Promise<CustomerProfile | null> {
     const token = this.getCustomerToken()
     if (!token) return null

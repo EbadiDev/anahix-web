@@ -155,8 +155,19 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     }
     return () => {
       cancelled = true
+      if (turnstileWidgetId.current !== null) {
+        ;(window as any).turnstile?.remove(turnstileWidgetId.current)
+        turnstileWidgetId.current = null
+        setTurnstileToken('')
+      }
     }
   }, [isOpen])
+
+  const resetChallenge = () => {
+    if (turnstileWidgetId.current !== null) {
+      ;(window as any).turnstile?.reset(turnstileWidgetId.current)
+    }
+  }
 
   useEffect(() => {
     const handleThemeSync = (e: any) => {
@@ -260,6 +271,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
       setErrorMsg(msg)
       error('خطا در ثبت‌نام', msg)
     } finally {
+      resetChallenge()
       setLoading(false)
     }
   }
@@ -270,8 +282,9 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     setErrorMsg('')
     try {
       const resp = await api.sendOTP(cleanPhone)
+      setPhone(cleanPhone)
       setStep('otp_verify')
-      setTimerSeconds(resp.expires_in || 120)
+      setTimerSeconds(resp.cooldown || 60)
       setCanResend(false)
       setOtpCode(['', '', '', '', ''])
       success(
@@ -283,6 +296,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
       setErrorMsg(msg)
       error('خطا در ارسال کد', msg)
     } finally {
+      resetChallenge()
       setLoading(false)
     }
   }
@@ -320,6 +334,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
       return
     }
     const cleanPhone = mobCheck.normalized
+    setPhone(cleanPhone)
 
     // In registration mode, always send OTP directly (no password form needed for initial signup)
     if (authMode === 'register') {
@@ -336,11 +351,15 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   }
 
   // 3. OTP verification logic
-  const handleOtpVerify = async (e?: React.FormEvent) => {
+  const handleOtpVerify = async (
+    e?: React.FormEvent,
+    completedCode?: string,
+  ) => {
     if (e) e.preventDefault()
     setErrorMsg('')
 
-    const code = otpCode.join('')
+    if (loading) return
+    const code = completedCode ?? otpCode.join('')
     if (code.length !== 5) {
       setErrorMsg('لطفاً کد تایید ۵ رقمی را کامل وارد کنید')
       return
@@ -401,6 +420,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
       setErrorMsg(msg)
       error('خطا در ورود با رمز', msg)
     } finally {
+      resetChallenge()
       setLoading(false)
     }
   }
@@ -918,7 +938,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               <span className="font-bold text-foreground font-latin">
                 {phone}
               </span>{' '}
-              ثبت شده است. نحوه احراز هویت را انتخاب کنید:
+              روش ورود را انتخاب کنید.
             </p>
 
             <div className="grid grid-cols-1 gap-2.5">
@@ -1086,8 +1106,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   }
                   setOtpCode(arr)
                 }}
-                onComplete={() => {
-                  handleOtpVerify()
+                onComplete={(code) => {
+                  handleOtpVerify(undefined, code)
                 }}
               />
             </div>
