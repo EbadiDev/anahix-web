@@ -1,6 +1,7 @@
 import { countries } from 'country-flag-icons'
 import * as flags from 'country-flag-icons/react/3x2'
 import type React from 'react'
+import type { VirtualNumberCountry } from '../../types'
 
 const normalize = (s: string) => s.toLowerCase().replace(/[^a-z]/g, '')
 const names = new Intl.DisplayNames('en', { type: 'region' })
@@ -167,15 +168,7 @@ export const CountryFlag: React.FC<CountryFlagProps> = ({
   width = 28,
   height = 20,
 }) => {
-  const raw = normalize(country)
-  // Legacy APIs guessed a code from the first two letters. Prefer a verified
-  // country name or alias over those codes (e.g. Angola is AO, not AN).
-  const code = (
-    (Object.hasOwn(ISO_COUNTRY_CODES, raw) && ISO_COUNTRY_CODES[raw]) ||
-    isoByName.get(raw) ||
-    countryCode ||
-    (/^[a-z]{2}$/.test(raw) ? raw : '')
-  ).toUpperCase()
+  const code = isoCode(country, countryCode)
   const Flag =
     Object.hasOwn(flags, code) && /^[A-Z]{2}$/.test(code)
       ? // biome-ignore lint/performance/noDynamicNamespaceImportAccess: Every ISO code can be returned by the live catalog.
@@ -198,4 +191,31 @@ export const CountryFlag: React.FC<CountryFlagProps> = ({
       {countryFlag || '🌐'}
     </span>
   )
+}
+
+function isoCode(country: string, countryCode?: string) {
+  const raw = normalize(country)
+  // Legacy APIs guessed a code from the first two letters. Prefer a verified
+  // country name or alias over those codes (e.g. Angola is AO, not AN).
+  return (
+    (Object.hasOwn(ISO_COUNTRY_CODES, raw) && ISO_COUNTRY_CODES[raw]) ||
+    isoByName.get(raw) ||
+    countryCode ||
+    (/^[a-z]{2}$/.test(raw) ? raw : '')
+  ).toUpperCase()
+}
+
+const persianCountries = new Intl.DisplayNames('fa', {
+  type: 'region',
+  fallback: 'none',
+})
+export function localizeCountry(
+  row: VirtualNumberCountry,
+): VirtualNumberCountry {
+  const code = isoCode(row.country, row.country_code)
+  if (!/^[A-Z]{2}$/.test(code) || !Object.hasOwn(flags, code)) return row
+  const country_name_fa = /[آ-ی]/.test(row.country_name_fa || '')
+    ? row.country_name_fa
+    : persianCountries.of(code) || row.country_name_fa || row.country
+  return { ...row, country_code: code.toLowerCase(), country_name_fa }
 }

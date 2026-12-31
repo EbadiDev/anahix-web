@@ -33,7 +33,7 @@ import { LoadingState } from '../components/vibefarsi/LoadingState'
 import { useNotification } from '../components/vibefarsi/NotificationContext'
 import { QuantitySelector } from '../components/vibefarsi/QuantitySelector'
 import { SearchInput } from '../components/vibefarsi/SearchInput'
-import { CountryFlag } from '../components/virtual/CountryFlag'
+import { CountryFlag, localizeCountry } from '../components/virtual/CountryFlag'
 import { ServiceBrandIcon } from '../components/virtual/ServiceBrandIcon'
 import { getErrorCode, VN_ERROR_CODES } from '../lib/apiError'
 import { cartStore, useCart } from '../lib/cartStore'
@@ -312,7 +312,7 @@ export const VirtualNumbersPage: React.FC = () => {
       .getVirtualCountries(selectedService.slug)
       .then((countryList) => {
         if (!isMounted) return
-        setCountries(countryList)
+        setCountries(countryList.map(localizeCountry))
 
         // Initialize default operator selections
         const initialOps: Record<string, string> = {}

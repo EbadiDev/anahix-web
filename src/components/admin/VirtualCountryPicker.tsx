@@ -10,7 +10,7 @@ import {
 import { useLocalPage } from '../vibefarsi/Pager'
 import { SearchInput } from '../vibefarsi/SearchInput'
 import { ToggleSwitch } from '../vibefarsi/ToggleSwitch'
-import { CountryFlag } from '../virtual/CountryFlag'
+import { CountryFlag, localizeCountry } from '../virtual/CountryFlag'
 
 type Rule = Record<string, string[]>
 type Props = {
@@ -54,7 +54,7 @@ export function VirtualCountryPicker({
     setCatalog(undefined)
     getAdminVirtualCountries(service.slug)
       .then((data) => {
-        if (current) setCatalog(data)
+        if (current) setCatalog(data.map(localizeCountry))
       })
       .catch(() => {
         if (current) setFailed(true)

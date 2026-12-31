@@ -44,13 +44,14 @@ export type OperationsSubTab =
   | 'virtual-numbers'
 
 interface AdminOperationsCenterViewProps {
+  onSectionChange?: (tab: 'products' | 'virtual-numbers') => void
   initialTab?: OperationsSubTab
   onQueueCountUpdated?: (count: number) => void
 }
 
 export const AdminOperationsCenterView: React.FC<
   AdminOperationsCenterViewProps
-> = ({ initialTab = 'products', onQueueCountUpdated }) => {
+> = ({ initialTab = 'products', onSectionChange, onQueueCountUpdated }) => {
   const { success: notifySuccess, error: notifyError } = useNotification()
   const [activeTab, setActiveTab] = useState<OperationsSubTab>(initialTab)
 
@@ -197,10 +198,13 @@ export const AdminOperationsCenterView: React.FC<
       />
 
       {/* Vibe Farsi Segmented Subtab Navigation Bar */}
-      <div className="flex items-center gap-1.5 p-1.5 rounded-surface border border-border/80 bg-card overflow-x-auto shadow-surface scrollbar-none">
+      <div className="flex flex-wrap items-center gap-1.5 p-1.5 rounded-surface border border-border/80 bg-card shadow-surface">
         <button
           type="button"
-          onClick={() => setActiveTab('products')}
+          onClick={() => {
+            setActiveTab('products')
+            onSectionChange?.('products')
+          }}
           className={`flex items-center gap-2 px-3.5 py-2 rounded-control text-xs font-bold transition-all whitespace-nowrap cursor-pointer duration-motion active:scale-[0.98] ${
             activeTab === 'products'
               ? 'bg-primary text-primary-foreground font-black shadow-control'
@@ -211,6 +215,21 @@ export const AdminOperationsCenterView: React.FC<
           <span>محصولات و کاتالوگ ربات‌ها</span>
         </button>
 
+        <button
+          type="button"
+          onClick={() => {
+            setActiveTab('virtual-numbers')
+            onSectionChange?.('virtual-numbers')
+          }}
+          className={`flex items-center gap-2 px-3.5 py-2 rounded-control text-xs font-bold transition-all whitespace-nowrap cursor-pointer duration-motion active:scale-[0.98] ${
+            activeTab === 'virtual-numbers'
+              ? 'bg-primary text-primary-foreground font-black shadow-control'
+              : 'text-muted-foreground hover:bg-muted hover:text-foreground'
+          }`}
+        >
+          <Radio className="w-4 h-4" />
+          <span>شماره‌های مجازی (5SIM)</span>
+        </button>
         <button
           type="button"
           onClick={() => setActiveTab('inventory')}
@@ -266,19 +285,6 @@ export const AdminOperationsCenterView: React.FC<
               {queueOrders.length}
             </span>
           )}
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setActiveTab('virtual-numbers')}
-          className={`flex items-center gap-2 px-3.5 py-2 rounded-control text-xs font-bold transition-all whitespace-nowrap cursor-pointer duration-motion active:scale-[0.98] ${
-            activeTab === 'virtual-numbers'
-              ? 'bg-primary text-primary-foreground font-black shadow-control'
-              : 'text-muted-foreground hover:bg-muted hover:text-foreground'
-          }`}
-        >
-          <Radio className="w-4 h-4" />
-          <span>شماره‌های مجازی (5SIM)</span>
         </button>
       </div>
 

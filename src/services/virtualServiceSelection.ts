@@ -1,9 +1,10 @@
-import type { VirtualNumberService } from '../types'
+import type { VirtualNumberCountry, VirtualNumberService } from '../types'
 import { apiService } from './api'
 
 export type ServiceSelection = {
   show_all: boolean
   selected: string[]
+  rules?: Record<string, Record<string, string[]>>
 }
 export type ServiceCatalog = ServiceSelection & {
   services: VirtualNumberService[]
@@ -22,7 +23,7 @@ export async function virtualServiceSelection(selection?: ServiceSelection) {
     },
     body: JSON.stringify(selection),
   })
-  const { code, data, msg } = await response.json()
+  const { code, data, msg } = (await response.json().catch(() => null)) ?? {}
   if (
     !response.ok ||
     code !== 200 ||
@@ -33,4 +34,20 @@ export async function virtualServiceSelection(selection?: ServiceSelection) {
     throw new Error(msg || 'پاسخ فهرست سرویس‌ها معتبر نیست.')
   }
   return data
+}
+
+export async function getAdminVirtualCountries(
+  slug: string,
+): Promise<VirtualNumberCountry[]> {
+  const response = await fetch(
+    `/api/v1/admin/virtual-numbers/countries?service=${encodeURIComponent(slug)}`,
+    {
+      headers: { Authorization: `Bearer ${apiService.getAdminToken()}` },
+      cache: 'no-store',
+    },
+  )
+  const json = await response.json().catch(() => null)
+  if (!response.ok || json?.code !== 200 || !Array.isArray(json.data))
+    throw new Error(json?.msg || 'دریافت کشورها و اپراتورها ناموفق بود.')
+  return json.data
 }

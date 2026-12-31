@@ -253,6 +253,7 @@ export const AdminDashboardPage: React.FC = () => {
               activeTab === 'queue' ||
               activeTab === 'virtual-numbers') && (
               <AdminOperationsCenterView
+                onSectionChange={setActiveTab}
                 initialTab={
                   activeTab === 'delivery'
                     ? 'bot-settings'
