@@ -1,3 +1,4 @@
+import { useMembership } from '../hooks/useMembership'
 import {
   Bell,
   ChevronLeft,
@@ -198,68 +199,13 @@ export const UserProfilePage: React.FC = () => {
   }, [orders])
 
   const [supportBadgeCount, setSupportBadgeCount] = useState<number>(0)
-  const [loyaltyStatus, setLoyaltyStatus] = useState<
-    'active' | 'coming_soon' | 'disabled'
-  >('active')
-  const [referralStatus, setReferralStatus] = useState<
-    'active' | 'coming_soon' | 'disabled'
-  >('active')
-  const [referralStats, setReferralStats] = useState<any>(null)
+  const { ready, loyaltyStatus, referralStatus, referralStats } = useMembership(
+    customer?.id,
+  )
   const [toastMsg, setToastMsg] = useState<{
     type: 'info' | 'error' | 'success'
     text: string
   } | null>(null)
-
-  useEffect(() => {
-    if (customer?.phone) {
-      apiService
-        .getCustomerLoyaltyProfile(customer.phone)
-        .then((p) => {
-          if (p?.system_status) {
-            setLoyaltyStatus(p.system_status)
-          }
-        })
-        .catch(() => {})
-
-      apiService
-        .getReferralStats(customer.phone)
-        .then((ref) => {
-          if (ref?.system_status) {
-            setReferralStatus(ref.system_status)
-          }
-          if (ref) {
-            setReferralStats(ref)
-          }
-        })
-        .catch(() => {})
-    }
-  }, [customer?.phone])
-
-  useEffect(() => {
-    const handleSync = () => {
-      if (customer?.phone) {
-        apiService
-          .getCustomerLoyaltyProfile(customer.phone)
-          .then((p) => {
-            if (p?.system_status) setLoyaltyStatus(p.system_status)
-          })
-          .catch(() => {})
-        apiService
-          .getReferralStats(customer.phone)
-          .then((ref) => {
-            if (ref?.system_status) setReferralStatus(ref.system_status)
-            if (ref) setReferralStats(ref)
-          })
-          .catch(() => {})
-      }
-    }
-    window.addEventListener('anahix:loyalty:updated', handleSync)
-    window.addEventListener('anahix:referral:updated', handleSync)
-    return () => {
-      window.removeEventListener('anahix:loyalty:updated', handleSync)
-      window.removeEventListener('anahix:referral:updated', handleSync)
-    }
-  }, [customer?.phone])
 
   useEffect(() => {
     if (gateways && !walletEnabled) {
@@ -269,7 +215,7 @@ export const UserProfilePage: React.FC = () => {
         setSearchParams({ tab: 'overview' }, { replace: true })
       }
     }
-    if (activeTab === 'loyalty' && loyaltyStatus === 'disabled') {
+    if (ready && activeTab === 'loyalty' && loyaltyStatus === 'disabled') {
       setActiveTab('overview')
       setSearchParams({ tab: 'overview' })
       setToastMsg({
@@ -277,7 +223,7 @@ export const UserProfilePage: React.FC = () => {
         text: 'باشگاه مشتریان در حال حاضر غیرفعال است.',
       })
     }
-    if (activeTab === 'referral' && referralStatus === 'disabled') {
+    if (ready && activeTab === 'referral' && referralStatus === 'disabled') {
       setActiveTab('overview')
       setSearchParams({ tab: 'overview' })
       setToastMsg({
@@ -287,6 +233,7 @@ export const UserProfilePage: React.FC = () => {
     }
   }, [
     activeTab,
+    ready,
     loyaltyStatus,
     referralStatus,
     gateways,

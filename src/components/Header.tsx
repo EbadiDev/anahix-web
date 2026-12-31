@@ -1,3 +1,4 @@
+import { useMembership } from '../hooks/useMembership'
 import {
   Bell,
   BookOpen,
@@ -33,7 +34,6 @@ import { useDialogFocus } from '../lib/useDialogFocus'
 import { api, apiService } from '../services/api'
 import type {
   ContentCategory,
-  CustomerLoyaltyProfile,
   CustomerNotificationItem,
   CustomerProfile,
   ThemeSettings,
@@ -179,9 +179,7 @@ export const Header: React.FC<HeaderProps> = ({
       notifyError('خطا', 'ثبت وضعیت پیام‌ها انجام نشد.')
     }
   }
-  const [loyaltyProfile, setLoyaltyProfile] =
-    useState<CustomerLoyaltyProfile | null>(null)
-
+  const { loyaltyStatus } = useMembership(customer?.id)
   const customHeaderMenus = useMemo(() => {
     if (themeSettings?.header_menu_json) {
       try {
@@ -224,11 +222,6 @@ export const Header: React.FC<HeaderProps> = ({
             setUnreadNotifCount(res.unread_count || 0)
           }
         })
-        .catch(() => {})
-
-      api
-        .getCustomerLoyaltyProfile()
-        .then(setLoyaltyProfile)
         .catch(() => {})
     }
 
@@ -820,8 +813,8 @@ export const Header: React.FC<HeaderProps> = ({
 
                     <div className="p-1 space-y-1">
                       {/* Loyalty VIP Club - Dynamic 3-state control (hidden if disabled) */}
-                      {loyaltyProfile?.system_status !== 'disabled' &&
-                        (loyaltyProfile?.system_status === 'coming_soon' ? (
+                      {loyaltyStatus !== 'disabled' &&
+                        (loyaltyStatus === 'coming_soon' ? (
                           <div
                             className="flex items-center justify-between px-2.5 py-1.5 rounded-control text-xs font-bold text-amber-500/80 bg-amber-500/5 border border-amber-500/20 text-right select-none"
                             title="باشگاه مشتریان به‌زودی در دسترس قرار می‌گیرد"

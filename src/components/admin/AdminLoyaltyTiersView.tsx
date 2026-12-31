@@ -242,6 +242,7 @@ export const AdminLoyaltyTiersView: React.FC = () => {
     setSavingSettings(true)
     try {
       await apiService.updateAdminLoyaltySettings(settings)
+      localStorage.setItem('anahix:membership:revision', String(Date.now()))
       window.dispatchEvent(
         new CustomEvent('anahix:loyalty:updated', { detail: settings }),
       )
