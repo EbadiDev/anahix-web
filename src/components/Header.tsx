@@ -138,7 +138,10 @@ export const Header: React.FC<HeaderProps> = ({
   const [selectedHeaderAnnounce, setSelectedHeaderAnnounce] = useState<
     any | null
   >(null)
-  const { walletEnabled } = usePayments(!!customer)
+  // The dashboard shares the header, but only gateway settings need live payment data.
+  const showCustomerWallet = !!customer && !isAdminPage
+  const payments = usePayments(showCustomerWallet)
+  const walletEnabled = showCustomerWallet && payments.walletEnabled
   const [inAppNotifs, setInAppNotifs] = useState<CustomerNotificationItem[]>([])
   const [systemAnnouncements, setSystemAnnouncements] = useState<any[]>([])
   const [unreadNotifCount, setUnreadNotifCount] = useState<number>(0)

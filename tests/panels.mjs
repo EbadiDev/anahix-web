@@ -16,6 +16,11 @@ page.on('pageerror', (err) => {
   console.log(err.stack?.slice(0, 250))
 })
 let walletMode = 'active'
+let publicPaymentRequests = 0
+page.on('request', (request) => {
+  if (new URL(request.url()).pathname === '/api/v1/payments')
+    publicPaymentRequests++
+})
 await page.route('**/*', (route) => {
   const url = new URL(route.request().url())
   if (url.origin !== base) return route.abort()
@@ -270,6 +275,7 @@ try {
     ['profile', '/profile'],
     ['admin', '/admin/dashboard'],
   ]) {
+    publicPaymentRequests = 0
     await page.goto(base + path)
     await page.waitForTimeout(700)
     for (const width of [1280, 390, 320]) {
@@ -284,6 +290,13 @@ try {
     }
 
     if (name === 'admin') {
+      await page.evaluate(() => window.dispatchEvent(new Event('focus')))
+      await page.waitForLoadState('networkidle')
+      assert.equal(
+        publicPaymentRequests,
+        0,
+        'Admin header fetched public gateways',
+      )
       await checkHeader(page, true)
       await checkTheme(page)
       const toggle = page.getByRole('button', { name: 'باز کردن منوی مدیریت' })
@@ -564,6 +577,7 @@ try {
       await page.setViewportSize({ width: 480, height: 780 })
       await checkTheme(page)
       await page.setViewportSize({ width: 390, height: 800 })
+      assert.ok(publicPaymentRequests > 0, 'Profile did not request gateways')
       const tabs = page.getByLabel('انتخاب بخش حساب')
       for (const mode of ['disabled_visible', 'hidden', 'active']) {
         walletMode = mode
