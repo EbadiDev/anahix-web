@@ -1,8 +1,20 @@
+import { countries } from 'country-flag-icons'
+import * as flags from 'country-flag-icons/react/3x2'
 import type React from 'react'
-import { useState } from 'react'
+
+const normalize = (s: string) => s.toLowerCase().replace(/[^a-z]/g, '')
+const names = new Intl.DisplayNames('en', { type: 'region' })
+const isoByName = new Map(
+  countries
+    .filter((code) => /^[A-Z]{2}$/.test(code))
+    .map((code) => [normalize(names.of(code) || code), code]),
+)
 
 // Comprehensive dictionary mapping country identifiers to ISO 3166-1 alpha-2 codes
 const ISO_COUNTRY_CODES: Record<string, string> = {
+  easttimor: 'tl',
+  capeverde: 'cv',
+  salvador: 'sv',
   // Common 5SIM identifiers
   england: 'gb',
   greatbritain: 'gb',
@@ -150,46 +162,34 @@ interface CountryFlagProps {
 export const CountryFlag: React.FC<CountryFlagProps> = ({
   country,
   countryCode,
-  flagUrl,
   countryFlag = '🌐',
   className = 'w-7 h-5 object-cover rounded-xs border border-border/50 shrink-0 shadow-xs',
   width = 28,
   height = 20,
 }) => {
-  const [loadFailed, setLoadFailed] = useState(false)
-
-  // Resolve ISO code
-  const rawKey = country.toLowerCase().replace(/[\s\-_]/g, '')
-  const resolvedCode = (
+  const raw = normalize(country)
+  // Legacy APIs guessed a code from the first two letters. Prefer a verified
+  // country name or alias over those codes (e.g. Angola is AO, not AN).
+  const code = (
+    (Object.hasOwn(ISO_COUNTRY_CODES, raw) && ISO_COUNTRY_CODES[raw]) ||
+    isoByName.get(raw) ||
     countryCode ||
-    ISO_COUNTRY_CODES[rawKey] ||
-    rawKey.slice(0, 2)
-  ).toLowerCase()
-
-  // Primary URL -> Fallback flagcdn.com URL -> SVG emoji
-  const primaryUrl = flagUrl && !loadFailed ? flagUrl : null
-  const cdnUrl =
-    !primaryUrl && !loadFailed && resolvedCode && resolvedCode.length === 2
-      ? `https://flagcdn.com/w40/${resolvedCode}.png`
+    (/^[a-z]{2}$/.test(raw) ? raw : '')
+  ).toUpperCase()
+  const Flag =
+    Object.hasOwn(flags, code) && /^[A-Z]{2}$/.test(code)
+      ? // biome-ignore lint/performance/noDynamicNamespaceImportAccess: Every ISO code can be returned by the live catalog.
+        flags[code as keyof typeof flags]
       : null
-
-  const activeSrc = primaryUrl || cdnUrl
-
-  if (activeSrc) {
-    return (
-      <img
-        src={activeSrc}
-        alt={country}
-        width={width}
-        height={height}
-        loading="lazy"
-        className={className}
-        onError={() => setLoadFailed(true)}
-      />
-    )
-  }
-
-  return (
+  return Flag ? (
+    <Flag
+      className={className}
+      role="img"
+      aria-label={country}
+      width={width}
+      height={height}
+    />
+  ) : (
     <span
       className="inline-flex items-center justify-center text-lg shrink-0 leading-none"
       role="img"
