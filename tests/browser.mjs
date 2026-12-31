@@ -3,6 +3,7 @@ import { chromium } from 'playwright-core'
 import { checkTheme } from './assert-theme.mjs'
 import { auditLayout } from './layout-audit.mjs'
 import { localOrigin } from './origin.mjs'
+import { checkVirtualServicePicker } from './virtual-service-picker.mjs'
 
 const browser = await chromium.launch({ channel: 'chrome' })
 const product = {
@@ -255,6 +256,66 @@ try {
     .getByRole('dialog', { name: 'ورود و ثبت‌نام' })
     .waitFor({ timeout: 4000 })
   await page.keyboard.press('Escape')
+  const catalog = Array.from({ length: 15 }, (_, i) => ({
+    slug: `test${i}`,
+    name: `Demo${i}`,
+    name_fa: `نمونه ${i}`,
+    total_qty: 12,
+    min_price_toman: 12500,
+  }))
+  await page.route('**/virtual-numbers/services', (route) =>
+    route.fulfill({ json: { code: 200, data: catalog } }),
+  )
+  await page.route('**/virtual-numbers/countries?*', (route) =>
+    route.fulfill({
+      json: {
+        code: 200,
+        data: [
+          {
+            country: 'example',
+            country_name_fa: 'کشور نمونه',
+            country_code: 'XX',
+            total_stock: 12,
+            default_operator: 'tier1',
+            operators: [
+              { operator: 'tier1', count: 12, price_toman: 12500 },
+              { operator: 'tier2', count: 0, price_toman: 18500 },
+            ],
+          },
+        ],
+      },
+    }),
+  )
+  await page.goto(`${localOrigin}/virtual-numbers`)
+  const rows = page.locator('main article h2 button[aria-expanded]')
+  await rows.first().waitFor({ timeout: 5000 })
+  assert.equal(await rows.count(), 12)
+  await page.getByText('نمایش سرویس‌های بیشتر').click()
+  assert.equal(await rows.count(), 15)
+  await rows.first().click()
+  await page.getByText('کشور نمونه', { exact: true }).waitFor({ timeout: 5000 })
+  for (const width of [320, 390, 768, 1024, 1440]) {
+    await page.setViewportSize({ width, height: 800 })
+    assert.equal(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth > innerWidth + 1,
+      ),
+      false,
+      `virtual service overflow ${width}`,
+    )
+  }
+  await rows.nth(1).click()
+  assert.equal(await rows.first().getAttribute('aria-expanded'), 'false')
+  await rows.nth(1).click()
+  assert.equal(await page.getByText('کشور نمونه', { exact: true }).count(), 0)
+  await page
+    .getByRole('textbox', { name: 'جستجوی سرویس', exact: true })
+    .fill('Demo14')
+  await rows.nth(1).waitFor({ state: 'detached', timeout: 4000 })
+  assert.equal(await rows.count(), 1)
+  await page.unroute('**/virtual-numbers/services')
+  await page.unroute('**/virtual-numbers/countries?*')
+  await page.setViewportSize({ width: 390, height: 660 })
   const order = {
     id: 'demo',
     order_no: 'T1',
@@ -473,6 +534,7 @@ try {
   await page.waitForTimeout(300)
   if (process.env.REVIEW_PATH === 'admin')
     await page.screenshot({ path: 'node_modules/.cache/review.jpg' })
+  await checkVirtualServicePicker(page, localOrigin)
   assert.deepEqual(failures, [])
 } finally {
   await browser.close()

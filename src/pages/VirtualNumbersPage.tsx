@@ -1,7 +1,5 @@
 import {
   AlertCircle,
-  ArrowLeft,
-  ArrowRight,
   Check,
   CheckCircle2,
   ChevronDown,
@@ -164,6 +162,11 @@ export const VirtualNumbersPage: React.FC = () => {
   const [countriesLoading, setCountriesLoading] = useState(false)
 
   // Search & filter states
+  const [serviceLimit, setServiceLimit] = useState(12)
+  const resetList = () => {
+    setSelectedService(null)
+    setServiceLimit(12)
+  }
   const [serviceSearch, setServiceSearch] = useState('')
   const [selectedCategory, setSelectedCategory] = useState('all')
   const [retry, setRetry] = useState(0)
@@ -845,657 +848,636 @@ export const VirtualNumbersPage: React.FC = () => {
           </section>
         )}
 
-        {/* STEP 1: SERVICE SELECTION (When no service is selected) */}
-        {!selectedService ? (
-          <div className="space-y-6 sm:space-y-8">
-            <section className="rounded-surface border bg-card p-5 sm:p-7 space-y-3">
-              <h1 className="text-xl sm:text-3xl font-black">
-                خرید شماره مجازی برای دریافت پیامک
-              </h1>
-              <ol className="grid gap-2 sm:grid-cols-3 text-sm">
-                {[
-                  'انتخاب سرویس',
-                  'انتخاب کشور و اپراتور',
-                  'دریافت کد پیامک',
-                ].map((step, i) => (
-                  <li key={step} className="flex items-center gap-2">
-                    <span className="grid size-7 place-items-center rounded-full bg-secondary font-bold">
-                      {toPersianDigits(i + 1)}
-                    </span>
-                    {step}
-                  </li>
-                ))}
-              </ol>
-            </section>
-
-            {/* Category Filter Tabs with High-Contrast Badges & Scroll Controls (Numberland Standard) */}
-            <div className="relative group/tabs">
-              {/* Left Scroll Chevron Button & Fade Mask */}
-              <div
-                className={`absolute left-0 top-0 bottom-0 z-10 flex items-center pr-3 pl-1 bg-gradient-to-r from-background via-background/90 to-transparent transition-opacity duration-200 ${
-                  canScrollLeft
-                    ? 'opacity-100 pointer-events-auto'
-                    : 'opacity-0 pointer-events-none'
-                }`}
+        <section className="max-w-5xl mx-auto space-y-4">
+          <div className="flex flex-wrap gap-2 items-baseline justify-between">
+            <h1 className="text-xl sm:text-2xl font-black">خرید شماره مجازی</h1>
+            <p className="text-sm text-muted-foreground">
+              سرویس را باز کنید و کشور و اپراتور را انتخاب کنید.
+            </p>
+          </div>
+          {/* Category Filter Tabs with High-Contrast Badges & Scroll Controls (Numberland Standard) */}
+          <div className="relative group/tabs">
+            {/* Left Scroll Chevron Button & Fade Mask */}
+            <div
+              className={`absolute left-0 top-0 bottom-0 z-10 flex items-center pr-3 pl-1 bg-gradient-to-r from-background via-background/90 to-transparent transition-opacity duration-200 ${
+                canScrollLeft
+                  ? 'opacity-100 pointer-events-auto'
+                  : 'opacity-0 pointer-events-none'
+              }`}
+            >
+              <button
+                type="button"
+                onClick={() => scrollCategories('left')}
+                className="w-7 h-7 rounded-full bg-card border border-border/80 text-foreground flex items-center justify-center shadow-control hover:bg-muted transition-all cursor-pointer hover:scale-105 active:scale-95"
+                aria-label="اسکرول به چپ"
+                title="مشاهده سایر دسته‌ها"
               >
-                <button
-                  type="button"
-                  onClick={() => scrollCategories('left')}
-                  className="w-7 h-7 rounded-full bg-card border border-border/80 text-foreground flex items-center justify-center shadow-control hover:bg-muted transition-all cursor-pointer hover:scale-105 active:scale-95"
-                  aria-label="اسکرول به چپ"
-                  title="مشاهده سایر دسته‌ها"
-                >
-                  <ChevronLeft className="w-4 h-4" />
-                </button>
-              </div>
-
-              {/* Right Scroll Chevron Button & Fade Mask */}
-              <div
-                className={`absolute right-0 top-0 bottom-0 z-10 flex items-center pl-3 pr-1 bg-gradient-to-l from-background via-background/90 to-transparent transition-opacity duration-200 ${
-                  canScrollRight
-                    ? 'opacity-100 pointer-events-auto'
-                    : 'opacity-0 pointer-events-none'
-                }`}
-              >
-                <button
-                  type="button"
-                  onClick={() => scrollCategories('right')}
-                  className="w-7 h-7 rounded-full bg-card border border-border/80 text-foreground flex items-center justify-center shadow-control hover:bg-muted transition-all cursor-pointer hover:scale-105 active:scale-95"
-                  aria-label="اسکرول به راست"
-                  title="مشاهده دسته‌های قبل"
-                >
-                  <ChevronRight className="w-4 h-4" />
-                </button>
-              </div>
-
-              {/* Category Pills Scroll Container */}
-              <div
-                ref={categoryScrollRef}
-                onScroll={checkCategoryScroll}
-                className="flex items-center gap-1.5 overflow-x-auto pb-1 px-1 scrollbar-none scroll-smooth"
-              >
-                {tabs.map((tab) => {
-                  const IconComponent = tab.icon
-                  const isActive = selectedCategory === tab.id
-                  const count = tab.count
-
-                  return (
-                    <button
-                      key={tab.id}
-                      type="button"
-                      aria-pressed={isActive}
-                      onClick={() => setSelectedCategory(tab.id)}
-                      className={`flex items-center gap-2 px-3.5 py-2 rounded-control text-xs font-bold whitespace-nowrap transition-all duration-motion ease-motion active:scale-[0.98] cursor-pointer shrink-0 ${
-                        isActive
-                          ? 'bg-primary text-primary-foreground shadow-control font-black ring-1 ring-primary/40'
-                          : 'border border-border/60 bg-card hover:bg-muted text-muted-foreground hover:text-foreground'
-                      }`}
-                    >
-                      <IconComponent className="w-3.5 h-3.5 shrink-0" />
-                      <span>{tab.label}</span>
-                      {count > 0 && (
-                        <span
-                          className={`text-[11px] px-2 py-0.5 rounded-full font-bold font-latin transition-all shadow-xs shrink-0 ${
-                            isActive
-                              ? 'bg-primary-foreground text-primary font-black ring-1 ring-black/10'
-                              : 'bg-muted text-foreground border border-border/80 font-bold'
-                          }`}
-                        >
-                          {toPersianDigits(count)}
-                        </span>
-                      )}
-                    </button>
-                  )
-                })}
-              </div>
-
-              {/* Visual hint indicator for scrollable container */}
-              {canScrollLeft && (
-                <div className="flex items-center justify-end gap-1 pt-1.5 text-[10px] text-muted-foreground/80 font-medium sm:hidden">
-                  <span className="inline-block w-1.5 h-1.5 rounded-full bg-brand animate-ping" />
-                  <span>اسکرول به چپ برای مشاهده سایر دسته‌بندی‌ها ←</span>
-                </div>
-              )}
+                <ChevronLeft className="w-4 h-4" />
+              </button>
             </div>
 
-            {/* Search Input Bar */}
-            <div className="p-3 sm:p-4 rounded-surface border border-border/60 bg-card shadow-surface flex flex-col sm:flex-row items-center justify-between gap-3">
-              <div className="relative w-full sm:max-w-md">
-                <SearchInput
-                  value={serviceSearch}
-                  onChange={setServiceSearch}
-                  ariaLabel="جستجوی سرویس"
-                  placeholder="نام فارسی یا انگلیسی سرویس"
-                />
-              </div>
-
-              <label className="flex gap-2 items-center text-xs py-2">
-                <input
-                  type="checkbox"
-                  checked={onlyAvailable}
-                  onChange={(e) => setOnlyAvailable(e.target.checked)}
-                />
-                فقط موجود
-              </label>
-              <div role="status" className="text-xs text-muted-foreground">
-                نمایش{' '}
-                <span className="font-bold text-foreground">
-                  {toPersianDigits(filteredServices.length)}
-                </span>{' '}
-                از {toPersianDigits(services.length)} سرویس
-              </div>
+            {/* Right Scroll Chevron Button & Fade Mask */}
+            <div
+              className={`absolute right-0 top-0 bottom-0 z-10 flex items-center pl-3 pr-1 bg-gradient-to-l from-background via-background/90 to-transparent transition-opacity duration-200 ${
+                canScrollRight
+                  ? 'opacity-100 pointer-events-auto'
+                  : 'opacity-0 pointer-events-none'
+              }`}
+            >
+              <button
+                type="button"
+                onClick={() => scrollCategories('right')}
+                className="w-7 h-7 rounded-full bg-card border border-border/80 text-foreground flex items-center justify-center shadow-control hover:bg-muted transition-all cursor-pointer hover:scale-105 active:scale-95"
+                aria-label="اسکرول به راست"
+                title="مشاهده دسته‌های قبل"
+              >
+                <ChevronRight className="w-4 h-4" />
+              </button>
             </div>
 
-            {/* Services Grid with Numberland-Style Cards */}
-            {servicesLoading ? (
-              <LoadingState message="در حال بارگذاری لیست زنده سرویس‌ها..." />
-            ) : !services.length ? (
-              <div className="text-center py-8">
-                <p>فهرست سرویس‌ها در دسترس نیست.</p>
-                <button
-                  type="button"
-                  className="rounded-control mt-3 border px-4 py-2"
-                  onClick={loadServices}
-                >
-                  تلاش دوباره
-                </button>
-              </div>
-            ) : filteredServices.length === 0 ? (
-              <div className="py-16 text-center space-y-2 rounded-surface border border-border/60 bg-card p-8">
-                <HelpCircle className="w-8 h-8 text-muted-foreground mx-auto" />
-                <p className="text-sm font-bold text-foreground">
-                  سرویسی مطابق با فیلتر انتخابی یافت نشد.
-                </p>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSelectedCategory('all')
-                    setServiceSearch('')
-                    setOnlyAvailable(false)
-                  }}
-                  className="text-xs font-bold text-brand hover:underline pt-2 cursor-pointer"
-                >
-                  نمایش تمامی سرویس‌ها
-                </button>
-              </div>
-            ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-                {filteredServices.map((service) => {
-                  return (
-                    <button
-                      key={service.slug}
-                      type="button"
-                      onClick={() => setSelectedService(service)}
-                      data-glass="interactive"
-                      className="text-right min-w-0 [overflow-wrap:anywhere] p-4 rounded-surface border border-border/60 bg-card hover:border-brand/50 duration-motion ease-motion transition-colors focus-visible:ring-2 focus-visible:ring-primary group flex flex-col justify-between space-y-4 shadow-surface cursor-pointer relative overflow-hidden"
-                    >
-                      <div className="flex items-start justify-between w-full">
-                        <div className="flex items-center gap-3 min-w-0">
-                          <ServiceBrandIcon
-                            slug={service.slug}
-                            iconUrl={
-                              service.icon?.startsWith('http') ||
-                              service.icon?.startsWith('/')
-                                ? service.icon
-                                : undefined
-                            }
-                            size={22}
-                            className="w-10 h-10 group-hover:scale-105 transition-transform"
-                          />
-                          <div className="min-w-0">
-                            <h3 className="text-sm font-black text-foreground group-hover:text-brand transition-colors truncate">
-                              {service.name_fa}
-                            </h3>
-                            <span className="text-[11px] text-muted-foreground font-latin truncate block">
-                              {service.name}
-                            </span>
-                          </div>
-                        </div>
+            {/* Category Pills Scroll Container */}
+            <div
+              ref={categoryScrollRef}
+              onScroll={checkCategoryScroll}
+              className="flex items-center gap-1.5 overflow-x-auto pb-1 px-1 scrollbar-none scroll-smooth"
+            >
+              {tabs.map((tab) => {
+                const IconComponent = tab.icon
+                const isActive = selectedCategory === tab.id
+                const count = tab.count
 
-                        {service.is_popular && (
-                          <span className="text-[10px] font-bold px-2 py-0.5 rounded-control bg-brand/10 text-brand border border-brand/20 flex items-center gap-1 shrink-0">
-                            <Flame className="w-2.5 h-2.5" />
-                            محبوب
-                          </span>
-                        )}
-                      </div>
-                      <span className="text-xs rounded-control bg-secondary px-2 py-1 self-start">
-                        {service.total_qty > 0
-                          ? `${stockFormat.format(service.total_qty)} شماره موجود`
-                          : service.total_qty === 0
-                            ? 'ناموجود'
-                            : 'استعلام موجودی'}
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    aria-pressed={isActive}
+                    onClick={() => {
+                      resetList()
+                      setSelectedCategory(tab.id)
+                    }}
+                    className={`flex items-center gap-2 px-3.5 py-2 rounded-control text-xs font-bold whitespace-nowrap transition-all duration-motion ease-motion active:scale-[0.98] cursor-pointer shrink-0 ${
+                      isActive
+                        ? 'bg-primary text-primary-foreground shadow-control font-black ring-1 ring-primary/40'
+                        : 'border border-border/60 bg-card hover:bg-muted text-muted-foreground hover:text-foreground'
+                    }`}
+                  >
+                    <IconComponent className="w-3.5 h-3.5 shrink-0" />
+                    <span>{tab.label}</span>
+                    {count > 0 && (
+                      <span
+                        className={`text-[11px] px-2 py-0.5 rounded-full font-bold font-latin transition-all shadow-xs shrink-0 ${
+                          isActive
+                            ? 'bg-primary-foreground text-primary font-black ring-1 ring-black/10'
+                            : 'bg-muted text-foreground border border-border/80 font-bold'
+                        }`}
+                      >
+                        {toPersianDigits(count)}
                       </span>
+                    )}
+                  </button>
+                )
+              })}
+            </div>
 
-                      <div className="w-full pt-3 border-t border-border/40 flex items-center justify-between text-xs">
-                        <div>
-                          {service.min_price_toman > 0 &&
-                          service.total_qty !== 0 ? (
-                            <>
-                              <span className="text-muted-foreground block mb-1">
-                                شروع قیمت از
-                              </span>
-                              <strong>
-                                {formatToman(service.min_price_toman)} تومان
-                              </strong>
-                            </>
-                          ) : (
-                            <span>بررسی اپراتورها</span>
-                          )}
-                        </div>
-
-                        <div className="flex items-center gap-1 text-xs font-bold text-brand group-hover:translate-x-[-3px] transition-transform">
-                          <span>انتخاب کشور</span>
-                          <ArrowLeft className="w-3.5 h-3.5" />
-                        </div>
-                      </div>
-                    </button>
-                  )
-                })}
+            {/* Visual hint indicator for scrollable container */}
+            {canScrollLeft && (
+              <div className="flex items-center justify-end gap-1 pt-1.5 text-[10px] text-muted-foreground/80 font-medium sm:hidden">
+                <span className="inline-block w-1.5 h-1.5 rounded-full bg-brand animate-ping" />
+                <span>اسکرول به چپ برای مشاهده سایر دسته‌بندی‌ها ←</span>
               </div>
             )}
           </div>
-        ) : (
-          /* STEP 2: COUNTRY & OPERATOR SELECTION (For Chosen Service) */
-          <div className="space-y-6">
-            {/* Header & Back Button */}
-            <div className="p-5 sm:p-6 rounded-surface border border-border/60 bg-card shadow-surface flex flex-col md:flex-row md:items-center justify-between gap-4">
-              <div className="flex items-center gap-3.5">
-                <button
-                  type="button"
-                  onClick={() => setSelectedService(null)}
-                  className="h-9 px-3 rounded-control border border-border/60 bg-muted/30 hover:bg-muted text-xs font-bold text-foreground duration-motion ease-motion active:scale-[0.98] flex items-center gap-1.5 cursor-pointer shrink-0"
-                >
-                  <ArrowRight className="w-3.5 h-3.5" />
-                  <span>تغییر سرویس</span>
-                </button>
 
-                <div className="h-5 w-px bg-border/60 hidden sm:block" />
-
-                <div className="flex items-center gap-3">
-                  <ServiceBrandIcon
-                    slug={selectedService.slug}
-                    iconUrl={
-                      selectedService.icon?.startsWith('http') ||
-                      selectedService.icon?.startsWith('/')
-                        ? selectedService.icon
-                        : undefined
-                    }
-                    size={22}
-                    className="w-10 h-10"
-                  />
-                  <div>
-                    <h2 className="text-base sm:text-lg font-black text-foreground flex items-center gap-2">
-                      شماره مجازی {selectedService.name_fa}
-                    </h2>
-                    <p className="text-xs text-muted-foreground">
-                      کشور و اپراتور دلخواه خود را برای دریافت پیامک انتخاب کنید
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-2">
-                <span className="text-xs font-bold px-3 py-1 rounded-control bg-muted/60 text-foreground border border-border/60 font-latin">
-                  {toPersianDigits(countries.length)} کشور فعال
-                </span>
-                <span className="text-xs font-bold px-3 py-1 rounded-control bg-emerald-500/10 text-emerald-800 dark:text-emerald-300 border border-emerald-500/20">
-                  تحویل آنی
-                </span>
-              </div>
+          {/* Search Input Bar */}
+          <div className="p-3 sm:p-4 rounded-surface border border-border/60 bg-card shadow-surface flex flex-col sm:flex-row items-center justify-between gap-3">
+            <div className="relative w-full sm:max-w-md">
+              <SearchInput
+                value={serviceSearch}
+                onChange={(q) => {
+                  resetList()
+                  setServiceSearch(q)
+                }}
+                ariaLabel="جستجوی سرویس"
+                placeholder="نام فارسی یا انگلیسی سرویس"
+              />
             </div>
 
-            {/* Country Filters: Search, Stock, and Price Sorting */}
-            <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4 p-4 rounded-surface border border-border/60 bg-card shadow-surface duration-motion ease-motion">
-              {/* Search within countries */}
-              <div className="relative flex-1 max-w-md">
-                <SearchInput
-                  value={countrySearch}
-                  ariaLabel="جستجوی کشور"
-                  placeholder="نام کشور یا کد آن"
-                  onChange={(q) => {
-                    setCountrySearch(q)
-                    setVisibleCount(18)
-                  }}
-                />
-              </div>
-
-              {/* Filters & Sorting Toolbar */}
-              <div className="flex flex-wrap items-center gap-2">
-                {/* Stock filter pill */}
-                <div className="flex items-center gap-1 bg-muted/40 p-1 rounded-control border border-border/40">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setCountryStockFilter('all')
-                      setVisibleCount(18)
-                    }}
-                    className={`text-xs px-2.5 py-1.5 rounded-control font-bold duration-motion ease-motion transition-all cursor-pointer ${
-                      countryStockFilter === 'all'
-                        ? 'bg-primary text-primary-foreground font-black shadow-control'
-                        : 'text-muted-foreground hover:text-foreground'
-                    }`}
-                  >
-                    همه ({toPersianDigits(countries.length)})
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setCountryStockFilter('in_stock')
-                      setVisibleCount(18)
-                    }}
-                    className={`text-xs px-2.5 py-1.5 rounded-control font-bold duration-motion ease-motion transition-all cursor-pointer ${
-                      countryStockFilter === 'in_stock'
-                        ? 'bg-primary text-primary-foreground font-black shadow-control'
-                        : 'text-muted-foreground hover:text-foreground'
-                    }`}
-                  >
-                    فقط موجود
-                  </button>
-                </div>
-
-                {/* Price & Stock Sorting Pills */}
-                <div className="flex items-center gap-1 bg-muted/40 p-1 rounded-control border border-border/40">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setCountrySort('default')
-                      setVisibleCount(18)
-                    }}
-                    className={`text-xs px-2.5 py-1.5 rounded-control font-bold duration-motion ease-motion transition-all cursor-pointer ${
-                      countrySort === 'default'
-                        ? 'bg-primary text-primary-foreground font-black shadow-control'
-                        : 'text-muted-foreground hover:text-foreground'
-                    }`}
-                    title="مرتب‌سازی پیشنهادی"
-                  >
-                    پیشنهادی
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setCountrySort('price_asc')
-                      setVisibleCount(18)
-                    }}
-                    className={`text-xs px-2.5 py-1.5 rounded-control font-bold duration-motion ease-motion flex items-center gap-1 transition-all cursor-pointer ${
-                      countrySort === 'price_asc'
-                        ? 'bg-primary text-primary-foreground font-black shadow-control'
-                        : 'text-muted-foreground hover:text-foreground'
-                    }`}
-                    title="مرتب‌سازی از ارزان‌ترین به گران‌ترین"
-                  >
-                    <TrendingDown className="w-3.5 h-3.5" />
-                    <span>ارزان به گران</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setCountrySort('price_desc')
-                      setVisibleCount(18)
-                    }}
-                    className={`text-xs px-2.5 py-1.5 rounded-control font-bold duration-motion ease-motion flex items-center gap-1 transition-all cursor-pointer ${
-                      countrySort === 'price_desc'
-                        ? 'bg-primary text-primary-foreground font-black shadow-control'
-                        : 'text-muted-foreground hover:text-foreground'
-                    }`}
-                    title="مرتب‌سازی از گران‌ترین به ارزان‌ترین"
-                  >
-                    <TrendingUp className="w-3.5 h-3.5" />
-                    <span>گران به ارزان</span>
-                  </button>
-                </div>
-              </div>
+            <label className="flex gap-2 items-center text-xs py-2">
+              <input
+                type="checkbox"
+                checked={onlyAvailable}
+                onChange={(e) => {
+                  resetList()
+                  setOnlyAvailable(e.target.checked)
+                }}
+              />
+              فقط موجود
+            </label>
+            <div role="status" className="text-xs text-muted-foreground">
+              نمایش{' '}
+              <span className="font-bold text-foreground">
+                {toPersianDigits(
+                  Math.min(serviceLimit, filteredServices.length),
+                )}
+              </span>{' '}
+              از {toPersianDigits(filteredServices.length)} سرویس
             </div>
+          </div>
 
-            {/* Country Cards Grid with Live Flags & Progressive Pagination */}
-            {countriesLoading ? (
-              <LoadingState message="در حال استعلام قیمت و موجودی زنده اپراتورها..." />
-            ) : !countries.length ? (
-              <div className="text-center py-8">
-                <p>فهرست کشورها در دسترس نیست.</p>
-                <button
-                  type="button"
-                  className="mt-3 border px-4 py-2 rounded-control"
-                  onClick={() => setRetry((n) => n + 1)}
-                >
-                  تلاش دوباره
-                </button>
-              </div>
-            ) : filteredCountries.length === 0 ? (
-              <div className="py-16 text-center space-y-2 rounded-surface border border-border/60 bg-card p-8">
-                <HelpCircle className="w-8 h-8 text-muted-foreground mx-auto" />
-                <p className="text-sm font-bold text-foreground">
-                  کشوری با این مشخصات یافت نشد.
-                </p>
-              </div>
-            ) : (
-              <div className="space-y-6">
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                  {displayedCountries.map((c) => {
-                    const currentOpName =
-                      selectedOperators[c.country] || c.default_operator
-                    const activeOp = c.operators.find(
-                      (op) => op.operator === currentOpName,
-                    )
-                    const isAvailable = activeOp && isPurchasable(activeOp)
-
-                    return (
-                      <div
-                        key={c.country}
-                        data-glass="interactive"
-                        className="min-w-0 p-4 rounded-surface border border-border bg-card transition-colors flex flex-col gap-4"
+          {/* Service accordion */}
+          {servicesLoading ? (
+            <LoadingState message="در حال بارگذاری لیست زنده سرویس‌ها..." />
+          ) : !services.length ? (
+            <div className="text-center py-8">
+              <p>فعلاً سرویسی برای نمایش وجود ندارد.</p>
+              <button
+                type="button"
+                className="rounded-control mt-3 border px-4 py-2"
+                onClick={loadServices}
+              >
+                تلاش دوباره
+              </button>
+            </div>
+          ) : filteredServices.length === 0 ? (
+            <div className="py-16 text-center space-y-2 rounded-surface border border-border/60 bg-card p-8">
+              <HelpCircle className="w-8 h-8 text-muted-foreground mx-auto" />
+              <p className="text-sm font-bold text-foreground">
+                سرویسی مطابق با فیلتر انتخابی یافت نشد.
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  resetList()
+                  setSelectedCategory('all')
+                  setServiceSearch('')
+                  setOnlyAvailable(false)
+                }}
+                className="text-xs font-bold text-brand hover:underline pt-2 cursor-pointer"
+              >
+                پاک کردن فیلترها
+              </button>
+            </div>
+          ) : (
+            <div className="space-y-2">
+              {filteredServices.slice(0, serviceLimit).map((service) => {
+                const open = selectedService?.slug === service.slug
+                return (
+                  <article
+                    key={service.slug}
+                    className={`min-w-0 rounded-surface border bg-card ${open ? 'border-brand/60 shadow-surface' : 'border-border hover:border-brand/40'}`}
+                  >
+                    <h2>
+                      <button
+                        type="button"
+                        aria-expanded={open}
+                        onClick={(e) => {
+                          if (open) {
+                            setSelectedService(null)
+                            return
+                          }
+                          const button = e.currentTarget
+                          setCountries([])
+                          setCountriesLoading(true)
+                          setSelectedOperators({})
+                          setSelectedService(service)
+                          requestAnimationFrame(() => {
+                            if (button.getBoundingClientRect().top < 96)
+                              button.scrollIntoView({ block: 'start' })
+                          })
+                        }}
+                        className={`scroll-mt-24 w-full rounded-surface grid grid-cols-[auto_minmax(0,1fr)_auto_auto] items-center gap-2 sm:gap-4 px-3 py-3 sm:px-5 text-right focus-visible:ring-2 focus-visible:ring-primary ${open ? 'bg-brand/5 text-brand' : 'hover:bg-muted/40'}`}
                       >
-                        {/* Country Flag & Title */}
-                        <div className="flex items-center flex-wrap justify-between gap-3">
-                          <div className="flex items-center gap-3 min-w-0">
-                            <CountryFlag
-                              country={c.country}
-                              countryCode={c.country_code}
-                              flagUrl={c.flag_url}
-                              countryFlag={c.country_flag}
-                            />
-                            <div className="min-w-0">
-                              <h3 className="text-sm font-black text-foreground [overflow-wrap:anywhere]">
-                                {c.country_name_fa}
-                              </h3>
-                              <span className="text-[11px] text-muted-foreground font-latin block">
-                                {c.country}
-                              </span>
-                            </div>
-                          </div>
-
-                          <span className="inline-flex flex-wrap items-center gap-1.5 rounded-full px-2.5 py-1 text-xs text-muted-foreground bg-muted border border-border">
-                            کل کشور{' '}
-                            <bdi className="font-bold text-foreground tabular-nums">
-                              {stockFormat.format(c.total_stock)}
-                            </bdi>
+                        <ServiceBrandIcon
+                          slug={service.slug}
+                          iconUrl={
+                            service.icon?.startsWith('http') ||
+                            service.icon?.startsWith('/')
+                              ? service.icon
+                              : undefined
+                          }
+                          size={22}
+                          className="size-9 sm:size-11"
+                        />
+                        <span className="min-w-0">
+                          <span className="block font-black text-sm sm:text-base [overflow-wrap:anywhere]">
+                            {service.name_fa || service.name}
                           </span>
-                        </div>
-                        <div className="space-y-2">
-                          {c.operators.length > 1 ? (
-                            <>
-                              <label
-                                htmlFor={`tier-${c.country}`}
-                                className="text-xs text-muted-foreground"
+                          <span className="block text-xs text-muted-foreground font-latin truncate">
+                            {service.name_fa && service.name_fa !== service.name
+                              ? service.name
+                              : null}
+                          </span>
+                        </span>
+                        <span className="flex flex-col sm:flex-row-reverse sm:items-center sm:gap-8 text-xs text-left">
+                          <span className="sm:w-36 font-bold">
+                            {service.min_price_toman > 0 &&
+                            service.total_qty !== 0
+                              ? `از ${formatToman(service.min_price_toman)} تومان`
+                              : null}
+                          </span>
+                          <span className="text-muted-foreground">
+                            {service.total_qty > 0
+                              ? `${stockFormat.format(service.total_qty)} شماره`
+                              : service.total_qty === 0
+                                ? 'ناموجود'
+                                : 'استعلام موجودی'}
+                          </span>
+                        </span>
+                        <ChevronDown
+                          className={`size-4 text-brand transition-transform ${open ? 'rotate-180' : ''}`}
+                        />
+                      </button>
+                    </h2>
+                    {open && selectedService && (
+                      <div className="border-t p-2 sm:p-4 space-y-3">
+                        {/* Country Filters: Search, Stock, and Price Sorting */}
+                        <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3 p-2 rounded-surface border border-border/60 bg-card shadow-surface duration-motion ease-motion">
+                          {/* Search within countries */}
+                          <div className="relative flex-1 max-w-md">
+                            <SearchInput
+                              value={countrySearch}
+                              ariaLabel="جستجوی کشور"
+                              placeholder="نام کشور یا کد آن"
+                              onChange={(q) => {
+                                setCountrySearch(q)
+                                setVisibleCount(18)
+                              }}
+                            />
+                          </div>
+
+                          {/* Filters & Sorting Toolbar */}
+                          <div className="flex flex-wrap items-center gap-2">
+                            {/* Stock filter pill */}
+                            <div className="flex items-center gap-1 bg-muted/40 p-1 rounded-control border border-border/40">
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setCountryStockFilter('all')
+                                  setVisibleCount(18)
+                                }}
+                                className={`text-xs px-2.5 py-1.5 rounded-control font-bold duration-motion ease-motion transition-all cursor-pointer ${
+                                  countryStockFilter === 'all'
+                                    ? 'bg-primary text-primary-foreground font-black shadow-control'
+                                    : 'text-muted-foreground hover:text-foreground'
+                                }`}
                               >
-                                انتخاب اپراتور
-                              </label>
-                              <div className="relative">
-                                <select
-                                  data-glass="field"
-                                  id={`tier-${c.country}`}
-                                  aria-label="انتخاب اپراتور"
-                                  value={currentOpName}
-                                  onChange={(e) => {
-                                    const value = e.target.value
-                                    setSelectedOperators((prev) => ({
-                                      ...prev,
-                                      [c.country]: value,
-                                    }))
-                                  }}
-                                  className="w-full min-h-11 rounded-control border pr-3 pl-8 text-sm text-foreground appearance-none cursor-pointer"
-                                >
-                                  {c.operators.map((op) => (
-                                    <option
-                                      key={op.operator}
-                                      value={op.operator}
-                                    >
-                                      {'\u2066'}
-                                      {op.operator}
-                                      {'\u2069'} ·{' '}
-                                      {isPurchasable(op)
-                                        ? `${stockFormat.format(op.count)} عدد`
-                                        : 'ناموجود'}
-                                    </option>
-                                  ))}
-                                </select>
-                                <ChevronDown className="size-4 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-                              </div>
-                            </>
-                          ) : (
-                            <div className="flex justify-between gap-2 flex-wrap text-sm">
-                              اپراتور{' '}
-                              <bdi className="font-latin">
-                                {activeOp?.operator || '—'}
-                              </bdi>
+                                همه ({toPersianDigits(countries.length)})
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setCountryStockFilter('in_stock')
+                                  setVisibleCount(18)
+                                }}
+                                className={`text-xs px-2.5 py-1.5 rounded-control font-bold duration-motion ease-motion transition-all cursor-pointer ${
+                                  countryStockFilter === 'in_stock'
+                                    ? 'bg-primary text-primary-foreground font-black shadow-control'
+                                    : 'text-muted-foreground hover:text-foreground'
+                                }`}
+                              >
+                                فقط موجود
+                              </button>
                             </div>
-                          )}
-                          <div
-                            aria-live="polite"
-                            aria-atomic="true"
-                            className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground"
-                          >
-                            <span>
-                              موجودی اپراتور{' '}
-                              <strong className="text-foreground tabular-nums">
-                                {stockFormat.format(activeOp?.count ?? 0)}
-                              </strong>
-                            </span>
-                            {activeOp && activeOp.rate > 0 && (
-                              <span data-status="success">
-                                موفقیت{' '}
-                                {stockFormat.format(Math.round(activeOp.rate))}٪
-                              </span>
-                            )}
+
+                            {/* Price & Stock Sorting Pills */}
+                            <div className="flex items-center gap-1 bg-muted/40 p-1 rounded-control border border-border/40">
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setCountrySort('default')
+                                  setVisibleCount(18)
+                                }}
+                                className={`text-xs px-2.5 py-1.5 rounded-control font-bold duration-motion ease-motion transition-all cursor-pointer ${
+                                  countrySort === 'default'
+                                    ? 'bg-primary text-primary-foreground font-black shadow-control'
+                                    : 'text-muted-foreground hover:text-foreground'
+                                }`}
+                                title="مرتب‌سازی پیشنهادی"
+                              >
+                                پیشنهادی
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setCountrySort('price_asc')
+                                  setVisibleCount(18)
+                                }}
+                                className={`text-xs px-2.5 py-1.5 rounded-control font-bold duration-motion ease-motion flex items-center gap-1 transition-all cursor-pointer ${
+                                  countrySort === 'price_asc'
+                                    ? 'bg-primary text-primary-foreground font-black shadow-control'
+                                    : 'text-muted-foreground hover:text-foreground'
+                                }`}
+                                title="مرتب‌سازی از ارزان‌ترین به گران‌ترین"
+                              >
+                                <TrendingDown className="w-3.5 h-3.5" />
+                                <span>ارزان به گران</span>
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setCountrySort('price_desc')
+                                  setVisibleCount(18)
+                                }}
+                                className={`text-xs px-2.5 py-1.5 rounded-control font-bold duration-motion ease-motion flex items-center gap-1 transition-all cursor-pointer ${
+                                  countrySort === 'price_desc'
+                                    ? 'bg-primary text-primary-foreground font-black shadow-control'
+                                    : 'text-muted-foreground hover:text-foreground'
+                                }`}
+                                title="مرتب‌سازی از گران‌ترین به ارزان‌ترین"
+                              >
+                                <TrendingUp className="w-3.5 h-3.5" />
+                                <span>گران به ارزان</span>
+                              </button>
+                            </div>
                           </div>
                         </div>
 
-                        {/* Price & Action Buttons */}
-                        <div className="mt-auto pt-3 border-t border-border space-y-3">
-                          <div className="flex items-center justify-between gap-2 flex-wrap">
-                            <span className="text-xs text-muted-foreground">
-                              قیمت نهایی
-                            </span>
-                            <span className="text-sm font-black text-foreground font-sans">
-                              {isAvailable
-                                ? `${formatToman(activeOp.price_toman)} تومان`
-                                : '—'}
-                            </span>
-                          </div>
-
-                          <div className="grid grid-cols-2 gap-2 [&_button]:justify-center">
-                            {(() => {
-                              const itemQty = getCartItemQuantity(
-                                selectedService.slug,
-                                c.country,
-                                currentOpName,
-                              )
-
-                              if (itemQty > 0) {
-                                return (
-                                  <QuantitySelector
-                                    value={itemQty}
-                                    max={Math.min(
-                                      99,
-                                      isAvailable ? activeOp.count : 0,
-                                    )}
-                                    onChange={(newQty) =>
-                                      handleQuantityChange(
-                                        c,
-                                        newQty,
-                                        currentOpName,
-                                      )
-                                    }
-                                    size="sm"
-                                    className="h-9"
-                                  />
-                                )
-                              }
-
-                              return (
-                                <button
-                                  type="button"
-                                  disabled={!isAvailable}
-                                  onClick={() =>
-                                    handleAddToCart(c, currentOpName)
-                                  }
-                                  className={`min-h-11 px-2 rounded-control text-xs font-bold duration-motion ease-motion active:scale-[0.98] transition-all flex items-center gap-1 border ${
-                                    isAvailable
-                                      ? 'border-border/80 bg-muted/40 hover:bg-muted text-foreground cursor-pointer shadow-xs'
-                                      : 'border-border/40 bg-muted/20 text-muted-foreground cursor-not-allowed opacity-50'
-                                  }`}
-                                  title="افزودن به سبد خرید"
-                                >
-                                  <ShoppingCart className="w-3.5 h-3.5" />
-                                  <span>افزودن</span>
-                                </button>
-                              )
-                            })()}
-
+                        {/* Country Cards Grid with Live Flags & Progressive Pagination */}
+                        {countriesLoading ? (
+                          <LoadingState message="در حال استعلام قیمت و موجودی زنده اپراتورها..." />
+                        ) : !countries.length ? (
+                          <div className="text-center py-8">
+                            <p>فهرست کشورها در دسترس نیست.</p>
                             <button
                               type="button"
-                              disabled={!isAvailable}
-                              onClick={() => {
-                                setBuyError(null)
-                                setBuyingCountry(c)
-                              }}
-                              className={`min-h-11 px-2 rounded-control text-xs font-black duration-motion ease-motion active:scale-[0.98] transition-all flex items-center gap-1.5 shadow-control ${
-                                isAvailable
-                                  ? 'bg-primary hover:bg-primary-hover text-primary-foreground cursor-pointer'
-                                  : 'bg-muted text-muted-foreground cursor-not-allowed opacity-50'
-                              }`}
+                              className="mt-3 border px-4 py-2 rounded-control"
+                              onClick={() => setRetry((n) => n + 1)}
                             >
-                              <Smartphone className="w-3.5 h-3.5" />
-                              <span>
-                                {isAvailable ? 'خرید آنی' : 'ناموجود'}
-                              </span>
+                              تلاش دوباره
                             </button>
                           </div>
-                        </div>
+                        ) : filteredCountries.length === 0 ? (
+                          <div className="py-16 text-center space-y-2 rounded-surface border border-border/60 bg-card p-8">
+                            <HelpCircle className="w-8 h-8 text-muted-foreground mx-auto" />
+                            <p className="text-sm font-bold text-foreground">
+                              کشوری با این مشخصات یافت نشد.
+                            </p>
+                          </div>
+                        ) : (
+                          <div className="space-y-6">
+                            <div className="grid gap-2">
+                              {displayedCountries.map((c) => {
+                                const currentOpName =
+                                  selectedOperators[c.country] ||
+                                  c.default_operator
+                                const activeOp = c.operators.find(
+                                  (op) => op.operator === currentOpName,
+                                )
+                                const isAvailable =
+                                  activeOp && isPurchasable(activeOp)
+
+                                return (
+                                  <div
+                                    key={c.country}
+                                    data-glass="interactive"
+                                    className="min-w-0 p-3 rounded-control border bg-card grid gap-3 md:grid-cols-[1fr_1.25fr_1.15fr] md:items-center md:gap-6"
+                                  >
+                                    {/* Country Flag & Title */}
+                                    <div className="flex items-center flex-wrap justify-between gap-3">
+                                      <div className="flex items-center gap-3 min-w-0">
+                                        <CountryFlag
+                                          country={c.country}
+                                          countryCode={c.country_code}
+                                          flagUrl={c.flag_url}
+                                          countryFlag={c.country_flag}
+                                        />
+                                        <div className="min-w-0">
+                                          <h3 className="text-sm font-black text-foreground [overflow-wrap:anywhere]">
+                                            {c.country_name_fa}
+                                          </h3>
+                                          <span className="text-[11px] text-muted-foreground font-latin block">
+                                            {c.country}
+                                          </span>
+                                        </div>
+                                      </div>
+
+                                      <span className="inline-flex flex-wrap items-center gap-1.5 rounded-full px-2.5 py-1 text-xs text-muted-foreground bg-muted border border-border">
+                                        کل کشور{' '}
+                                        <bdi className="font-bold text-foreground tabular-nums">
+                                          {stockFormat.format(c.total_stock)}
+                                        </bdi>
+                                      </span>
+                                    </div>
+                                    <div className="space-y-2">
+                                      {c.operators.length > 1 ? (
+                                        <>
+                                          <label
+                                            htmlFor={`tier-${c.country}`}
+                                            className="text-xs text-muted-foreground"
+                                          >
+                                            انتخاب اپراتور
+                                          </label>
+                                          <div className="relative">
+                                            <select
+                                              data-glass="field"
+                                              id={`tier-${c.country}`}
+                                              aria-label="انتخاب اپراتور"
+                                              value={currentOpName}
+                                              onChange={(e) => {
+                                                const value = e.target.value
+                                                setSelectedOperators(
+                                                  (prev) => ({
+                                                    ...prev,
+                                                    [c.country]: value,
+                                                  }),
+                                                )
+                                              }}
+                                              className="w-full min-h-11 rounded-control border pr-3 pl-8 text-sm text-foreground appearance-none cursor-pointer"
+                                            >
+                                              {c.operators.map((op) => (
+                                                <option
+                                                  key={op.operator}
+                                                  value={op.operator}
+                                                >
+                                                  {'\u2066'}
+                                                  {op.operator}
+                                                  {'\u2069'} ·{' '}
+                                                  {isPurchasable(op)
+                                                    ? `${stockFormat.format(op.count)} عدد`
+                                                    : 'ناموجود'}
+                                                </option>
+                                              ))}
+                                            </select>
+                                            <ChevronDown className="size-4 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                                          </div>
+                                        </>
+                                      ) : (
+                                        <div className="flex justify-between gap-2 flex-wrap text-sm">
+                                          اپراتور{' '}
+                                          <bdi className="font-latin">
+                                            {activeOp?.operator || '—'}
+                                          </bdi>
+                                        </div>
+                                      )}
+                                      <div
+                                        aria-live="polite"
+                                        aria-atomic="true"
+                                        className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground"
+                                      >
+                                        <span>
+                                          موجودی اپراتور{' '}
+                                          <strong className="text-foreground tabular-nums">
+                                            {stockFormat.format(
+                                              activeOp?.count ?? 0,
+                                            )}
+                                          </strong>
+                                        </span>
+                                        {activeOp && activeOp.rate > 0 && (
+                                          <span data-status="success">
+                                            موفقیت{' '}
+                                            {stockFormat.format(
+                                              Math.round(activeOp.rate),
+                                            )}
+                                            ٪
+                                          </span>
+                                        )}
+                                      </div>
+                                    </div>
+
+                                    {/* Price & Action Buttons */}
+                                    <div className="pt-3 border-t md:pt-0 md:border-0 space-y-3">
+                                      <div className="flex items-center justify-between gap-2 flex-wrap">
+                                        <span className="text-xs text-muted-foreground">
+                                          قیمت نهایی
+                                        </span>
+                                        <span className="text-sm font-black text-foreground font-sans">
+                                          {isAvailable
+                                            ? `${formatToman(activeOp.price_toman)} تومان`
+                                            : '—'}
+                                        </span>
+                                      </div>
+
+                                      <div className="grid grid-cols-2 gap-2 [&_button]:justify-center">
+                                        {(() => {
+                                          const itemQty = getCartItemQuantity(
+                                            selectedService.slug,
+                                            c.country,
+                                            currentOpName,
+                                          )
+
+                                          if (itemQty > 0) {
+                                            return (
+                                              <QuantitySelector
+                                                value={itemQty}
+                                                max={Math.min(
+                                                  99,
+                                                  isAvailable
+                                                    ? activeOp.count
+                                                    : 0,
+                                                )}
+                                                onChange={(newQty) =>
+                                                  handleQuantityChange(
+                                                    c,
+                                                    newQty,
+                                                    currentOpName,
+                                                  )
+                                                }
+                                                size="sm"
+                                                className="h-9"
+                                              />
+                                            )
+                                          }
+
+                                          return (
+                                            <button
+                                              type="button"
+                                              disabled={!isAvailable}
+                                              onClick={() =>
+                                                handleAddToCart(
+                                                  c,
+                                                  currentOpName,
+                                                )
+                                              }
+                                              className={`min-h-11 px-2 rounded-control text-xs font-bold duration-motion ease-motion active:scale-[0.98] transition-all flex items-center gap-1 border ${
+                                                isAvailable
+                                                  ? 'border-border/80 bg-muted/40 hover:bg-muted text-foreground cursor-pointer shadow-xs'
+                                                  : 'border-border/40 bg-muted/20 text-muted-foreground cursor-not-allowed opacity-50'
+                                              }`}
+                                              title="افزودن به سبد خرید"
+                                            >
+                                              <ShoppingCart className="w-3.5 h-3.5" />
+                                              <span>افزودن</span>
+                                            </button>
+                                          )
+                                        })()}
+
+                                        <button
+                                          type="button"
+                                          disabled={!isAvailable}
+                                          onClick={() => {
+                                            setBuyError(null)
+                                            setBuyingCountry(c)
+                                          }}
+                                          className={`min-h-11 px-2 rounded-control text-xs font-black duration-motion ease-motion active:scale-[0.98] transition-all flex items-center gap-1.5 shadow-control ${
+                                            isAvailable
+                                              ? 'bg-primary hover:bg-primary-hover text-primary-foreground cursor-pointer'
+                                              : 'bg-muted text-muted-foreground cursor-not-allowed opacity-50'
+                                          }`}
+                                        >
+                                          <Smartphone className="w-3.5 h-3.5" />
+                                          <span>
+                                            {isAvailable
+                                              ? 'خرید آنی'
+                                              : 'ناموجود'}
+                                          </span>
+                                        </button>
+                                      </div>
+                                    </div>
+                                  </div>
+                                )
+                              })}
+                            </div>
+
+                            {/* Progressive Loading ("بارگذاری بیشتر") to prevent DOM overload */}
+                            {filteredCountries.length > visibleCount && (
+                              <div className="pt-4 flex flex-col sm:flex-row items-center justify-center gap-3">
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    setVisibleCount((prev) => prev + 18)
+                                  }
+                                  className="h-10 px-6 rounded-control bg-primary hover:bg-primary-hover text-primary-foreground font-black text-xs duration-motion ease-motion active:scale-[0.98] shadow-control flex items-center gap-2 cursor-pointer font-latin"
+                                >
+                                  <span>
+                                    بارگذاری شماره‌های بیشتر (نمایش{' '}
+                                    {toPersianDigits(displayedCountries.length)}{' '}
+                                    از{' '}
+                                    {toPersianDigits(filteredCountries.length)}{' '}
+                                    کشور)
+                                  </span>
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    setVisibleCount(filteredCountries.length)
+                                  }
+                                  className="h-10 px-5 rounded-control border border-border/60 bg-card hover:bg-muted text-xs font-bold text-foreground duration-motion ease-motion active:scale-[0.98] cursor-pointer font-latin"
+                                >
+                                  نمایش تمامی{' '}
+                                  {toPersianDigits(filteredCountries.length)}{' '}
+                                  کشور
+                                </button>
+                              </div>
+                            )}
+                          </div>
+                        )}
                       </div>
-                    )
-                  })}
-                </div>
-
-                {/* Progressive Loading ("بارگذاری بیشتر") to prevent DOM overload */}
-                {filteredCountries.length > visibleCount && (
-                  <div className="pt-4 flex flex-col sm:flex-row items-center justify-center gap-3">
-                    <button
-                      type="button"
-                      onClick={() => setVisibleCount((prev) => prev + 18)}
-                      className="h-10 px-6 rounded-control bg-primary hover:bg-primary-hover text-primary-foreground font-black text-xs duration-motion ease-motion active:scale-[0.98] shadow-control flex items-center gap-2 cursor-pointer font-latin"
-                    >
-                      <span>
-                        بارگذاری شماره‌های بیشتر (نمایش{' '}
-                        {toPersianDigits(displayedCountries.length)} از{' '}
-                        {toPersianDigits(filteredCountries.length)} کشور)
-                      </span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setVisibleCount(filteredCountries.length)}
-                      className="h-10 px-5 rounded-control border border-border/60 bg-card hover:bg-muted text-xs font-bold text-foreground duration-motion ease-motion active:scale-[0.98] cursor-pointer font-latin"
-                    >
-                      نمایش تمامی {toPersianDigits(filteredCountries.length)}{' '}
-                      کشور
-                    </button>
-                  </div>
-                )}
-              </div>
-            )}
-          </div>
-        )}
-
+                    )}
+                  </article>
+                )
+              })}
+              {serviceLimit < filteredServices.length && (
+                <button
+                  type="button"
+                  onClick={() => setServiceLimit((n) => n + 12)}
+                  className="w-full py-3 text-sm font-bold text-brand border rounded-control hover:bg-muted"
+                >
+                  نمایش سرویس‌های بیشتر
+                </button>
+              )}
+            </div>
+          )}
+        </section>
         {/* CHECKOUT CONFIRMATION MODAL (Rendered with React Portal to document.body with z-[99999] so it 100% covers all banners & headers) */}
         {buyingCountry &&
           selectedService &&
