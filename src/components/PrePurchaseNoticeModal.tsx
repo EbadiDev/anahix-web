@@ -23,7 +23,7 @@ export const PrePurchaseNoticeModal: React.FC<PrePurchaseNoticeModalProps> = ({
   if (!isOpen) return null
 
   const notice = product.pre_purchase_notice || ''
-  const snoozeDays = product.pre_purchase_snooze_days || 7
+  const snoozeDays = product.pre_purchase_snooze_days ?? 7
 
   const handleConfirmAndSnooze = () => {
     try {

@@ -17,34 +17,9 @@ export function BuyingGuide({
     >
       <h2 className="font-bold text-sm">پیش از خرید</h2>
       <p>اطلاعات موردنیاز کاربر — {requirements(product)}</p>
-      <details>
-        <summary className="cursor-pointer font-bold">
-          کدام روش تحویل مناسب من است؟
-        </summary>
-        <dl className="mt-2 space-y-2 text-muted-foreground">
-          {[
-            [
-              'اکانت آماده',
-              'مشخصات ورود حساب را می‌گیرید. اختصاصی بودن را در شرایط محصول بررسی کنید.',
-            ],
-            ['ارتقای حساب شخصی', 'اشتراک روی حساب فعلی شما فعال می‌شود.'],
-            [
-              'لینک تبدیل حساب',
-              'لینک را روی حساب موردنظر باز می‌کنید و مراحل تبدیل به پلن خریداری‌شده را ادامه می‌دهید.',
-            ],
-            [
-              'دعوت به خانواده',
-              'دعوت را می‌پذیرید و عضو گروه می‌شوید. محدودیت‌های عضویت را بررسی کنید.',
-            ],
-            ['لایسنس', 'کد را در بخش فعال‌سازی سرویس وارد می‌کنید.'],
-          ].map(([name, description]) => (
-            <div key={name}>
-              <dt className="font-bold text-foreground">{name}</dt>
-              <dd>{description}</dd>
-            </div>
-          ))}
-        </dl>
-      </details>
+      {product.operating_hours?.trim() && (
+        <p>ساعات ارائه خدمت — {product.operating_hours}</p>
+      )}
       {product.plans && product.plans.length > 1 && (
         <>
           <h3 className="font-bold">مقایسهٔ پلن‌ها</h3>
@@ -108,15 +83,15 @@ export function BuyingGuide({
               </tbody>
             </table>
           </div>
-          {selected?.features?.length ? (
-            <ul className="list-disc ps-4">
-              {selected.features.map((f) => (
-                <li key={f}>{f}</li>
-              ))}
-            </ul>
-          ) : null}
         </>
       )}
+      {selected?.features?.length ? (
+        <ul className="list-disc ps-4">
+          {selected.features.map((f) => (
+            <li key={f}>{f}</li>
+          ))}
+        </ul>
+      ) : null}
     </section>
   )
 }

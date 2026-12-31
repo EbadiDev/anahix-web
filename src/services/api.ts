@@ -92,6 +92,13 @@ function structured(value: unknown) {
     return undefined
   }
 }
+function stringList(raw: unknown): string[] {
+  const values = structured(raw)
+  return Array.isArray(values)
+    ? values.filter((v): v is string => typeof v === 'string' && !!v.trim())
+    : []
+}
+
 function catalogList(value: unknown, source: unknown) {
   const rows = structured(value) ?? structured(source)
   return Array.isArray(rows)
@@ -126,6 +133,11 @@ function normalizeProduct(raw: any): Product {
     delivery_mode: mode,
     delivery_type: raw.delivery_type,
     duration_days: raw.duration_days,
+    is_shared: raw.is_shared === true,
+    show_sales_count: raw.show_sales_count === true,
+    show_progress: raw.show_progress !== false,
+    custom_stock_text: raw.custom_stock_text,
+    gallery_json: raw.gallery_json,
     supplier_delivery_kind: raw.supplier_delivery_kind,
     supplier_warranty: raw.supplier_warranty,
     supplier_tiers_json: raw.supplier_tiers_json,
@@ -139,18 +151,7 @@ function normalizeProduct(raw: any): Product {
     warranty_text: raw.warranty_text || '',
     delivery_method_text: raw.delivery_method_text || '',
     description_fa: raw.description_fa || raw.description || '',
-    features: Array.isArray(raw.features)
-      ? raw.features
-      : raw.features_json
-        ? (() => {
-            try {
-              const parsed = JSON.parse(raw.features_json)
-              return Array.isArray(parsed) ? parsed : []
-            } catch {
-              return []
-            }
-          })()
-        : [],
+    features: stringList(raw.features ?? raw.features_json),
     in_stock: raw.is_active !== false && raw.in_stock !== false,
     stock_count:
       raw.available_stock ?? raw.stock_count ?? Number(raw.manual_stock ?? 0),
@@ -177,14 +178,9 @@ function normalizeProduct(raw: any): Product {
     group_title_fa: raw.group_title_fa,
     required_customer_input: raw.required_customer_input,
     delivered_payload_type: raw.delivered_payload_type,
-    external_provider: raw.external_provider,
-    external_product_id: raw.external_product_id
-      ? Number(raw.external_product_id)
-      : undefined,
-    external_product_id_str: raw.external_product_id_str,
     pre_purchase_notice: raw.pre_purchase_notice,
     pre_purchase_notice_mode: raw.pre_purchase_notice_mode || 'none',
-    pre_purchase_snooze_days: raw.pre_purchase_snooze_days || 7,
+    pre_purchase_snooze_days: raw.pre_purchase_snooze_days ?? 7,
     parent_category_slug: raw.parent_category_slug,
     category_slug: raw.category_slug,
     image_url: raw.image_url || '',
@@ -217,13 +213,15 @@ function normalizeProduct(raw: any): Product {
     is_featured: Boolean(raw.is_featured),
     rating_average: Number(raw.rating_average ?? 0),
     sales_count: Number(raw.sales_count || 0),
-    plans: catalogList(raw.plans, raw.plans_json).filter(
-      (plan) =>
-        plan.id != null &&
-        typeof plan.title === 'string' &&
-        Number.isFinite(plan.price_toman) &&
-        plan.price_toman >= 0,
-    ),
+    plans: catalogList(raw.plans, raw.plans_json)
+      .filter(
+        (plan) =>
+          plan.id != null &&
+          typeof plan.title === 'string' &&
+          Number.isFinite(plan.price_toman) &&
+          plan.price_toman >= 0,
+      )
+      .map((plan) => ({ ...plan, features: stringList(plan.features) })),
     comparison_table: comparison,
     activation_guide: catalogList(raw.activation_guide, raw.guide_json).filter(
       (step) =>
@@ -404,20 +402,14 @@ export const apiService = {
     return json.data.map(normalizeProduct)
   },
   async getProductBySlug(slug: string): Promise<ProductDetail | null> {
-    try {
-      const res = await fetch(
-        `/api/v1/products/${encodeURIComponent(slug)}?cb=${API_CACHE_BYPASS}`,
-      )
-      if (res.ok) {
-        const json = await res.json()
-        if (json.code === 200 && json.data) {
-          return normalizeProductDetail(json.data)
-        }
-      }
-    } catch (err) {
-      console.error(`Failed to fetch product by slug [${slug}]:`, err)
-    }
-    return null
+    const res = await fetch(
+      `/api/v1/products/${encodeURIComponent(slug)}?cb=${API_CACHE_BYPASS}`,
+    )
+    const json = await res.json().catch(() => null)
+    if (res.status === 404 || json?.code === 20001) return null
+    if (!res.ok || json?.code !== 200 || !json.data)
+      throw new Error('بارگذاری محصول انجام نشد')
+    return normalizeProductDetail(json.data)
   },
 
   async getPayments(): Promise<PaymentGateway[]> {

@@ -66,8 +66,7 @@ export function isBestSeller(p: Product) {
 }
 
 export function stockLabel(
-  item: Inventory &
-    Pick<Product, 'stock_display_mode' | 'delivery_method_text'>,
+  item: Inventory & Pick<Product, 'stock_display_mode' | 'custom_stock_text'>,
 ) {
   if (unavailable(item)) return ''
   switch (item.stock_display_mode) {
@@ -79,7 +78,7 @@ export function stockLabel(
     case 'show_status_only':
       return 'موجود'
     case 'custom_text':
-      return item.delivery_method_text?.trim() || ''
+      return item.custom_stock_text?.trim() || ''
     default:
       return ''
   }

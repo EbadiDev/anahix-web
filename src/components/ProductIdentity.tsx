@@ -99,3 +99,60 @@ export function ProductArt({
     </div>
   )
 }
+
+export function ProductGallery({ product }: { product: Product }) {
+  const [selected, setSelected] = useState('')
+  const [failed, setFailed] = useState<string[]>([])
+  const cover = product.image_url || product.banner_url
+  let gallery: unknown
+  try {
+    gallery = JSON.parse(product.gallery_json || '[]')
+  } catch {
+    gallery = []
+  }
+  const sources = [
+    ...new Set(
+      [cover, ...(Array.isArray(gallery) ? gallery : [])].filter(
+        (s): s is string =>
+          typeof s === 'string' &&
+          /^(?:https?:\/\/|\/(?!\/))/i.test(s) &&
+          !failed.includes(s),
+      ),
+    ),
+  ]
+  const current = sources.includes(selected) ? selected : sources[0]
+  return (
+    <>
+      <div className="rounded-surface overflow-hidden border">
+        <ProductArt
+          product={current ? { ...product, image_url: current } : product}
+          priority
+        />
+      </div>
+      {sources.length > 1 && (
+        <fieldset aria-label="تصاویر محصول" className="flex flex-wrap gap-2">
+          {sources.map((src, i) => (
+            <button
+              key={src}
+              type="button"
+              aria-pressed={current === src}
+              aria-label={`تصویر ${(i + 1).toLocaleString('fa-IR')} از ${product.title_fa}`}
+              className="rounded-control border-2 border-transparent aria-pressed:border-primary overflow-hidden"
+              onClick={() => setSelected(src)}
+            >
+              <img
+                src={src}
+                alt=""
+                width="80"
+                height="52"
+                loading="lazy"
+                className="h-13 w-20 object-cover"
+                onError={() => setFailed((prev) => [...prev, src])}
+              />
+            </button>
+          ))}
+        </fieldset>
+      )}
+    </>
+  )
+}

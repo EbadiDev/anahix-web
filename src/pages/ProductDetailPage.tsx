@@ -28,7 +28,7 @@ import { Header } from '../components/Header'
 import { OrderSuccessModal } from '../components/OrderSuccessModal'
 import { PrePurchaseNoticeModal } from '../components/PrePurchaseNoticeModal'
 import { ProductBadges } from '../components/ProductBadges'
-import { DeliveryBadge, ProductArt } from '../components/ProductIdentity'
+import { DeliveryBadge, ProductGallery } from '../components/ProductIdentity'
 import { RelatedProducts } from '../components/RelatedProducts'
 import { ProductReviewsSection } from '../components/reviews/ProductReviewsSection'
 import { TelegramIcon } from '../components/SocialIcons'
@@ -72,6 +72,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
 
   const [customer, setCustomer] = useState<CustomerProfile | null>(null)
   const [themeSettings, setThemeSettings] = useState<any>(null)
+  const [attempt, retry] = useState(0)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
@@ -95,6 +96,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
       if (!slug) return
       setLoading(true)
       setError(null)
+      setProduct(null)
       try {
         const [prodData, custData, theme] = await Promise.all([
           apiService.getProductBySlug(slug),
@@ -106,7 +108,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
         if (!isMounted) return
 
         if (!prodData) {
-          setError('محصول مورد نظر یافت نشد یا ممکن است غیرفعال شده باشد.')
+          setError(null)
           setLoading(false)
           return
         }
@@ -161,9 +163,9 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                 : undefined,
           },
         })
-      } catch (err: any) {
+      } catch {
         if (isMounted) {
-          setError(err.message || 'خطا در بارگذاری مشخصات محصول')
+          setError('خطا در بارگذاری مشخصات محصول')
         }
       } finally {
         if (isMounted) setLoading(false)
@@ -175,7 +177,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
     return () => {
       isMounted = false
     }
-  }, [slug])
+  }, [slug, attempt])
 
   // Brand Icon helper
   const isOutOfStock = !product || unavailable(product)
@@ -330,11 +332,20 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
         />
         <main className="flex-1 max-w-xl mx-auto px-4 py-16 w-full text-center">
           <div className="rounded-surface border border-border/80 bg-card p-8 sm:p-10 shadow-surface space-y-4">
+            {error && (
+              <button
+                type="button"
+                className="rounded-control bg-primary text-primary-foreground px-4 py-2"
+                onClick={() => retry((n) => n + 1)}
+              >
+                تلاش دوباره
+              </button>
+            )}
             <div className="w-14 h-14 rounded-control bg-secondary text-brand border border-border/60 flex items-center justify-center mx-auto shadow-xs">
               <Package className="h-7 w-7 text-brand" />
             </div>
             <h2 className="text-lg sm:text-xl font-black text-foreground">
-              محصول مورد نظر یافت نشد
+              {error ? 'بارگذاری محصول انجام نشد' : 'محصول مورد نظر یافت نشد'}
             </h2>
             <p className="text-xs text-muted-foreground leading-relaxed max-w-sm mx-auto">
               {error ||
@@ -401,7 +412,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
           >
             <strong className="text-sm">
               {isOutOfStock
-                ? 'ناموجود'
+                ? product.out_of_stock_text || 'ناموجود'
                 : `${formatToman(effectivePrice)} تومان`}
             </strong>
             <a
@@ -446,9 +457,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
           <section className="grid grid-cols-1 lg:grid-cols-12 gap-5 xl:gap-8 items-start">
             {/* Right/Main Column: Product Overview & Info (7 cols) */}
             <div className="min-w-0 lg:col-span-7 space-y-6 text-right">
-              <div className="rounded-surface overflow-hidden border">
-                <ProductArt product={product} priority />
-              </div>
+              <ProductGallery key={product.id} product={product} />
               <div className="flex items-center gap-2.5 flex-wrap">
                 <div>
                   <span className="text-xs font-bold text-muted-foreground">
@@ -469,6 +478,12 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                 </div>
 
                 <DeliveryBadge product={product} />
+                {product.is_shared && <span className="text-xs">اشتراکی</span>}
+                {product.show_sales_count && (product.sales_count ?? 0) > 0 && (
+                  <span className="text-xs">
+                    {product.sales_count?.toLocaleString('fa-IR')} فروش
+                  </span>
+                )}
 
                 {/* Custom Badges from Admin */}
                 <ProductBadges raw={product.badges_json} />
@@ -565,36 +580,8 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                     onSelect={setSelectedPlan}
                   />
                 </div>
-                {/* Supplier quantity tiers */}
-                {(() => {
-                  if (!product.supplier_tiers_json) return null
-                  try {
-                    const tiers = JSON.parse(product.supplier_tiers_json)
-                    if (!Array.isArray(tiers) || tiers.length === 0) return null
-                    return (
-                      <div className="p-3 rounded-xl border border-border bg-card/60 space-y-1 col-span-full">
-                        <span className="text-muted-foreground">
-                          خرید عمده و تخفیف پله‌ای:
-                        </span>
-                        <div className="flex flex-wrap gap-2">
-                          {tiers.map((t: { min: number }) => (
-                            <span
-                              key={t.min}
-                              className="text-[11px] font-bold px-2 py-1 rounded-control bg-brand/10 text-brand border border-brand/20"
-                            >
-                              از {toPersianDigits(t.min)} عدد
-                            </span>
-                          ))}
-                        </div>
-                      </div>
-                    )
-                  } catch {
-                    return null
-                  }
-                })()}
-
                 {/* Stock Display Badge */}
-                {stock && product.stock_display_mode !== 'custom_text' && (
+                {stock && (
                   <div className="col-span-full flex items-center gap-2 font-semibold">
                     <Package className="size-4" />
                     {stock}
@@ -1010,6 +997,14 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
                         </span>
                       </div>
 
+                      {step.image_url && (
+                        <img
+                          src={step.image_url}
+                          alt={step.title}
+                          loading="lazy"
+                          className="rounded-control w-full h-auto"
+                        />
+                      )}
                       <h4 className="font-bold text-sm text-foreground">
                         {step.title}
                       </h4>

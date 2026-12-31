@@ -267,6 +267,11 @@ export const ProductCard: React.FC<ProductCardProps> = memo(
 
             {/* Custom Badges entered by Admin (in each line) */}
             <ProductBadges raw={product.badges_json} compact />
+            {product.show_sales_count && (product.sales_count ?? 0) > 0 && (
+              <span className="text-xs text-muted-foreground">
+                {product.sales_count?.toLocaleString('fa-IR')} فروش
+              </span>
+            )}
 
             {product.warranty_text && (
               <p className="text-xs text-muted-foreground leading-5">
@@ -275,7 +280,8 @@ export const ProductCard: React.FC<ProductCardProps> = memo(
             )}
             <div className="flex items-center empty:hidden">
               {!isOutOfStock &&
-              product.stock_display_mode !== 'hide' &&
+              product.stock_display_mode === 'show_exact' &&
+              product.show_progress !== false &&
               isFlashSaleActive &&
               product.flash_sale_stock ? (
                 <div className="w-full space-y-1">
@@ -284,14 +290,18 @@ export const ProductCard: React.FC<ProductCardProps> = memo(
                       <Boxes className="h-3 w-3" />
                       <span>موجودی جشنواره:</span>
                     </span>
-                    <span className="font-latin">
-                      {Number(product.flash_sale_sold || 0).toLocaleString(
-                        'fa-IR',
-                      )}{' '}
-                      از{' '}
-                      {Number(product.flash_sale_stock).toLocaleString('fa-IR')}{' '}
-                      فروخته شده
-                    </span>
+                    {product.show_sales_count && (
+                      <span className="font-latin">
+                        {Number(product.flash_sale_sold || 0).toLocaleString(
+                          'fa-IR',
+                        )}{' '}
+                        از{' '}
+                        {Number(product.flash_sale_stock).toLocaleString(
+                          'fa-IR',
+                        )}{' '}
+                        فروخته شده
+                      </span>
+                    )}
                   </div>
                   <div className="h-1.5 w-full rounded-full bg-muted overflow-hidden border border-border/40">
                     <div
@@ -309,7 +319,7 @@ export const ProductCard: React.FC<ProductCardProps> = memo(
                     />
                   </div>
                 </div>
-              ) : stock && product.stock_display_mode !== 'custom_text' ? (
+              ) : stock ? (
                 <span className="inline-flex items-center gap-1.5 rounded-control bg-secondary px-2 py-1 text-xs font-semibold text-foreground">
                   <Boxes className="size-3.5" />
                   {stock}
