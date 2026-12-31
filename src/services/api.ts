@@ -1006,18 +1006,12 @@ export const apiService = {
 
   // Public Virtual Numbers
   async getVirtualServices(): Promise<VirtualNumberService[]> {
-    try {
-      const res = await fetch('/api/v1/virtual-numbers/services')
-      if (res.ok) {
-        const json = await res.json()
-        if (json.data && Array.isArray(json.data)) {
-          return json.data
-        }
-      }
-    } catch {
-      // fallback
+    const res = await fetch('/api/v1/virtual-numbers/services')
+    if (res.ok) {
+      const json = await res.json()
+      if (json.code === 200 && Array.isArray(json.data)) return json.data
     }
-    return []
+    throw new Error('دریافت سرویس‌ها ناموفق بود')
   },
 
   async getVirtualCountries(service: string): Promise<VirtualNumberCountry[]> {

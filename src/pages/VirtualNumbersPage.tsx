@@ -153,6 +153,7 @@ export const VirtualNumbersPage: React.FC = () => {
 
   // Services & Countries from live API
   const [services, setServices] = useState<VirtualNumberService[]>([])
+  const [servicesFailed, setServicesFailed] = useState(false)
   const [servicesLoading, setServicesLoading] = useState(true)
 
   // Step state: null means Step 1 (Browse Services), otherwise Step 2 (Countries for selectedService)
@@ -280,6 +281,9 @@ export const VirtualNumbersPage: React.FC = () => {
     try {
       const list = await apiService.getVirtualServices()
       setServices(list)
+      setServicesFailed(false)
+    } catch {
+      setServicesFailed(true)
     } finally {
       setServicesLoading(false)
     }
@@ -989,7 +993,11 @@ export const VirtualNumbersPage: React.FC = () => {
             <LoadingState message="در حال بارگذاری لیست زنده سرویس‌ها..." />
           ) : !services.length ? (
             <div className="text-center py-8">
-              <p>فعلاً سرویسی برای نمایش وجود ندارد.</p>
+              <p>
+                {servicesFailed
+                  ? 'دریافت سرویس‌ها ناموفق بود. دوباره تلاش کنید.'
+                  : 'فعلاً سرویسی برای نمایش وجود ندارد.'}
+              </p>
               <button
                 type="button"
                 className="rounded-control mt-3 border px-4 py-2"

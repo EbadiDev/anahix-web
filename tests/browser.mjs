@@ -256,6 +256,14 @@ try {
     .getByRole('dialog', { name: 'ورود و ثبت‌نام' })
     .waitFor({ timeout: 4000 })
   await page.keyboard.press('Escape')
+  await page.route(
+    '**/virtual-numbers/services',
+    (route) => route.fulfill({ status: 500, body: 'Unavailable' }),
+  )
+  await page.goto(`${localOrigin}/virtual-numbers`)
+  await page
+    .getByText('دریافت سرویس‌ها ناموفق بود. دوباره تلاش کنید.')
+    .waitFor({ timeout: 5000 })
   const catalog = Array.from({ length: 15 }, (_, i) => ({
     slug: `test${i}`,
     name: `Demo${i}`,
@@ -286,7 +294,7 @@ try {
       },
     }),
   )
-  await page.goto(`${localOrigin}/virtual-numbers`)
+  await page.getByRole('button', { name: 'تلاش دوباره', exact: true }).click()
   const rows = page.locator('main article h2 button[aria-expanded]')
   await rows.first().waitFor({ timeout: 5000 })
   assert.equal(await rows.count(), 12)
