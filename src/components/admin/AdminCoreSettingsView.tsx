@@ -1,3 +1,4 @@
+import { GatewayManager } from './GatewayManager'
 import { NumberOrders } from './NumberOrders'
 import {
   Award,
@@ -2546,6 +2547,7 @@ export const AdminCoreSettingsView: React.FC<AdminCoreSettingsViewProps> = ({
               </button>
             </div>
 
+            <GatewayManager items={payments} reload={loadPayments} />
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
               {payments.map((p) => {
                 const live = gateways?.find(
