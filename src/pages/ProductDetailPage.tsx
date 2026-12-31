@@ -13,13 +13,12 @@ import {
   ShieldCheck,
   ShoppingCart,
   Sparkles,
-  Star,
   Table,
   Zap,
 } from 'lucide-react'
 import type React from 'react'
 import { useEffect, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useLocation, useParams } from 'react-router-dom'
 import { AuthModal } from '../components/AuthModal'
 import { BuyingGuide } from '../components/BuyingGuide'
 import { CartDrawer } from '../components/CartDrawer'
@@ -28,7 +27,7 @@ import { Header } from '../components/Header'
 import { OrderSuccessModal } from '../components/OrderSuccessModal'
 import { PrePurchaseNoticeModal } from '../components/PrePurchaseNoticeModal'
 import { ProductBadges } from '../components/ProductBadges'
-import { DeliveryBadge, ProductGallery } from '../components/ProductIdentity'
+import { ProductGallery } from '../components/ProductIdentity'
 import { RelatedProducts } from '../components/RelatedProducts'
 import { ProductReviewsSection } from '../components/reviews/ProductReviewsSection'
 import { TelegramIcon } from '../components/SocialIcons'
@@ -41,7 +40,7 @@ import { QuantitySelector } from '../components/vibefarsi/QuantitySelector'
 import { ScrollReveal } from '../components/vibefarsi/ScrollReveal'
 import { cartStore, useCart } from '../lib/cartStore'
 import { offer, stockLabel, unavailable } from '../lib/catalog'
-import { method, methods, timing } from '../lib/delivery'
+import { deliveryLabel, requirements, timing } from '../lib/delivery'
 import { isActiveOrder } from '../lib/orderState'
 import { absolute, writeMetadata } from '../lib/seo'
 import { apiService } from '../services/api'
@@ -66,6 +65,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
   setBalance,
 }) => {
   const { slug } = useParams<{ slug: string }>()
+  const requestedPlanId = useLocation().state?.planId
   const cart = useCart()
 
   const [product, setProduct] = useState<ProductDetail | null>(null)
@@ -118,10 +118,13 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
         if (custData) setCustomer(custData)
         if (theme) setThemeSettings(theme)
 
-        // Select default plan or first plan
+        // Only accept plans returned for this product.
         const plans = prodData.plans || []
         const def =
-          plans.find((p: ProductPlan) => p.is_default) || plans[0] || null
+          plans.find((p: ProductPlan) => p.id === requestedPlanId) ||
+          plans.find((p: ProductPlan) => p.is_default) ||
+          plans[0] ||
+          null
         setSelectedPlan(def)
 
         const title =
@@ -177,7 +180,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
     return () => {
       isMounted = false
     }
-  }, [slug, attempt])
+  }, [slug, attempt, requestedPlanId])
 
   // Brand Icon helper
   const isOutOfStock = !product || unavailable(product)
@@ -386,6 +389,40 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
     product.instructions?.trim() &&
     !['default', 'hide', 'none'].includes(product.instructions.trim())
   const stock = stockLabel(product)
+  const description =
+    product.description_fa?.trim() || product.description?.trim()
+  const delivery = deliveryLabel(product)
+  const eta = timing(product, selectedPlan)
+  const required = requirements(product)
+  const days = selectedPlan?.duration_days || product.duration_days
+  const duration =
+    selectedPlan?.duration_text?.trim() ||
+    (days && days > 0 ? `${toPersianDigits(days)} روز` : '')
+  const warranty =
+    product.warranty_text?.trim() || product.supplier_warranty?.trim()
+  const details = [
+    { label: 'روش دریافت', value: delivery, icon: Package },
+    {
+      label: 'زمان تحویل',
+      value: eta === 'اعلام نشده' ? '' : eta,
+      icon: Clock,
+    },
+    { label: 'مدت اعتبار', value: duration, icon: Calendar },
+    { label: 'ضمانت', value: warranty, icon: ShieldCheck },
+    {
+      label: 'ساعت ارائه خدمت',
+      value:
+        (selectedPlan?.delivery_type || product.delivery_type) !== 'instant'
+          ? product.operating_hours?.trim()
+          : '',
+      icon: Clock,
+    },
+    {
+      label: 'اطلاعات موردنیاز',
+      value: required === 'اطلاعات لازم اعلام نشده است' ? '' : required,
+      icon: Lock,
+    },
+  ].filter((row) => row.value)
   const links = [
     ['product-options', isOutOfStock ? 'وضعیت موجودی' : 'قیمت و خرید'],
     ['comparison', comparison ? 'مقایسه' : ''],
@@ -410,14 +447,14 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
             data-glass="floating"
             className="fixed inset-x-0 bottom-0 z-30 flex items-center justify-between bg-card border-t border-border px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] lg:hidden"
           >
-            <strong className="text-sm">
+            <strong className="text-sm min-w-0 [overflow-wrap:anywhere]">
               {isOutOfStock
                 ? product.out_of_stock_text || 'ناموجود'
                 : `${formatToman(effectivePrice)} تومان`}
             </strong>
             <a
               href="#product-options"
-              className="h-11 px-4 inline-flex items-center rounded-control bg-primary text-primary-foreground font-bold text-xs"
+              className="h-11 px-3 shrink-0 inline-flex items-center rounded-control bg-primary text-primary-foreground font-bold text-xs"
             >
               {isOutOfStock ? 'اطلاع از موجودی' : 'انتخاب و خرید'}
             </a>
@@ -452,404 +489,371 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({
             ) : null,
           )}
         </nav>
-        {/* TOP SECTION: PRODUCT HERO & PLAN SWITCHER */}
-        <ScrollReveal>
-          <section className="grid grid-cols-1 lg:grid-cols-12 gap-5 xl:gap-8 items-start">
-            {/* Right/Main Column: Product Overview & Info (7 cols) */}
-            <div className="min-w-0 lg:col-span-7 space-y-6 text-right">
+        <section
+          aria-labelledby="product-heading"
+          className="grid grid-cols-1 lg:grid-cols-12 items-start gap-5 xl:gap-7"
+        >
+          <div
+            data-glass="surface"
+            className="min-w-0 lg:col-span-7 rounded-surface border border-border/80 bg-card p-3 sm:p-5 shadow-surface space-y-4"
+          >
+            <div className="space-y-2">
               <ProductGallery key={product.id} product={product} />
-              <div className="flex items-center gap-2.5 flex-wrap">
-                <div>
-                  <span className="text-xs font-bold text-muted-foreground">
-                    {product.group_title_fa}
+            </div>
+            <div className="px-1 space-y-3">
+              <h1
+                id="product-heading"
+                className="text-xl sm:text-2xl xl:text-3xl font-black leading-relaxed"
+              >
+                <bdi>{product.title_fa}</bdi>
+              </h1>
+              {product.title_en?.trim() &&
+                product.title_en.trim() !== product.title_fa.trim() && (
+                  <p
+                    className="text-sm text-muted-foreground font-latin text-right"
+                    dir="ltr"
+                  >
+                    {product.title_en}
+                  </p>
+                )}
+              <div className="flex flex-wrap gap-2 items-center text-xs font-semibold empty:hidden">
+                {product.is_shared && (
+                  <span className="bg-secondary rounded-control px-2 py-1">
+                    اشتراکی
                   </span>
-                  <div className="text-xs text-muted-foreground flex items-center gap-1.5 mt-0.5">
-                    <ShieldCheck className="h-3.5 w-3.5 text-primary" />
-                    <span>
-                      {selectedPlan?.duration_text ||
-                        (selectedPlan?.duration_days
-                          ? `${toPersianDigits(selectedPlan.duration_days)} روز`
-                          : '') ||
-                        (product.duration_days
-                          ? `${toPersianDigits(product.duration_days)} روز`
-                          : 'مشخصات اشتراک')}
-                    </span>
-                  </div>
-                </div>
-
-                <DeliveryBadge product={product} />
-                {product.is_shared && <span className="text-xs">اشتراکی</span>}
+                )}
                 {product.show_sales_count && (product.sales_count ?? 0) > 0 && (
-                  <span className="text-xs">
+                  <span>
                     {product.sales_count?.toLocaleString('fa-IR')} فروش
                   </span>
                 )}
-
-                {/* Custom Badges from Admin */}
                 <ProductBadges raw={product.badges_json} />
-
-                <a
-                  href="#product-reviews"
-                  className="inline-flex items-center gap-1.5 text-xs text-foreground bg-muted/40 hover:bg-muted px-3 py-1.5 rounded-control border border-border/60 font-bold transition mr-auto shadow-xs"
-                >
-                  <Star className="h-3.5 w-3.5 fill-amber-500 text-amber-500" />
-                  <span>نظرات خریداران</span>
-                </a>
               </div>
-
-              {/* Titles */}
-              <div className="space-y-1.5">
-                <h1 className="text-xl sm:text-3xl font-black text-foreground leading-relaxed">
-                  {product.title_fa}
-                </h1>
-                {product.title_en &&
-                  product.title_en.trim() !== product.title_fa.trim() && (
-                    <p
-                      className="text-sm sm:text-base text-muted-foreground font-latin text-left"
-                      dir="ltr"
-                    >
-                      {product.title_en}
-                    </p>
-                  )}
-              </div>
-
-              {/* Description */}
-              {(product.description || product.description_fa) && (
+              {description && (
                 <p
                   dir="auto"
-                  className="text-start text-sm text-muted-foreground leading-relaxed"
+                  className="text-start text-sm sm:text-base leading-7 whitespace-pre-line [unicode-bidi:plaintext]"
                 >
-                  {product.description || product.description_fa}
+                  {description}
                 </p>
               )}
-
-              {/* Features Checklist */}
-              {product.features && product.features.length > 0 && (
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 bg-card border border-border/80 rounded-2xl p-4">
-                  {product.features.map((feat) => (
-                    <div key={feat} className="flex items-start gap-2.5">
-                      <div className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary mt-0.5">
-                        <Check className="h-3 w-3" />
-                      </div>
-                      <span className="text-xs text-foreground/90 font-medium leading-relaxed">
-                        {feat}
-                      </span>
-                    </div>
+              {!!product.features?.length && (
+                <ul className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-3 border-t text-sm leading-6">
+                  {[...new Set(product.features)].map((feat) => (
+                    <li key={feat} className="flex items-start gap-2">
+                      <Check
+                        aria-hidden
+                        className="size-4 text-brand mt-1 shrink-0"
+                      />
+                      <bdi>{feat}</bdi>
+                    </li>
                   ))}
-                </div>
+                </ul>
               )}
-
-              {/* Delivery & SLA Specifications */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-                <div className="p-3 rounded-xl border border-border bg-card/60 space-y-1">
-                  <span className="text-muted-foreground flex items-center gap-1">
-                    <Clock className="h-3.5 w-3.5 text-primary" />
-                    <span>زمان فعال‌سازی:</span>
-                  </span>
-                  <span className="font-bold text-foreground block">
-                    {timing(product, selectedPlan)}
-                  </span>
-                </div>
-
-                <div className="p-3 rounded-xl border border-border bg-card/60 space-y-1">
-                  <span className="text-muted-foreground flex items-center gap-1">
-                    <Lock className="h-3.5 w-3.5 text-primary" />
-                    <span>نحوه دریافت:</span>
-                  </span>
-                  <span className="font-bold text-foreground block">
-                    {product.delivery_method_text || methods[method(product)]}
-                  </span>
-                </div>
-
-                <div className="p-3 rounded-xl border border-border bg-card/60 space-y-1 col-span-1">
-                  <span className="text-muted-foreground flex items-center gap-1">
-                    <ShieldCheck className="h-3.5 w-3.5 text-primary" />
-                    <span>شرایط ضمانت</span>
-                  </span>
-                  <span className="font-bold text-foreground block">
-                    {product.warranty_text ||
-                      product.supplier_warranty ||
-                      'اعلام نشده'}
-                  </span>
-                </div>
-
-                <div className="col-span-full">
-                  <BuyingGuide
-                    product={product}
-                    selected={selectedPlan}
-                    onSelect={setSelectedPlan}
-                  />
-                </div>
-                {/* Stock Display Badge */}
-                {stock && (
-                  <div className="col-span-full flex items-center gap-2 font-semibold">
-                    <Package className="size-4" />
-                    {stock}
-                  </div>
-                )}
-              </div>
             </div>
+          </div>
+          <aside
+            id="product-options"
+            aria-label="قیمت و شرایط خرید"
+            data-glass="surface"
+            className="min-w-0 lg:col-span-5 rounded-surface border border-border/80 bg-card p-4 sm:p-5 xl:p-6 shadow-surface space-y-4 scroll-mt-24"
+          >
+            <h2 className="font-black text-lg">پیش از خرید</h2>
+            {selectedPlan &&
+              product.plans?.length === 1 &&
+              selectedPlan.title !== product.title_fa && (
+                <p className="font-bold text-sm">
+                  <bdi>{selectedPlan.title}</bdi>
+                </p>
+              )}
+            {/* Plan Options Selector Grid (Rendered ONLY if product has multiple plans configured in admin) */}
+            {product.plans && product.plans.length > 1 && (
+              <div>
+                <div className="flex items-center justify-between mb-2">
+                  <span className="text-xs font-black text-foreground flex items-center gap-1.5">
+                    <Calendar className="h-4 w-4 text-brand" />
+                    <span>انتخاب پلن</span>
+                  </span>
+                  <span className="text-[11px] text-muted-foreground font-sans">
+                    {toPersianDigits(product.plans.length)} گزینه
+                  </span>
+                </div>
 
-            {/* Left Column: Interactive Plan Switcher & Checkout Card (5 cols) */}
-            <div className="min-w-0 lg:col-span-5 lg:sticky lg:top-20">
-              <div
-                id="product-options"
-                className="rounded-surface border border-border/80 bg-card p-5 sm:p-6 shadow-surface space-y-6 scroll-mt-24"
-              >
-                {/* Plan Options Selector Grid (Rendered ONLY if product has multiple plans configured in admin) */}
-                {product.plans && product.plans.length > 1 && (
-                  <div>
-                    <div className="flex items-center justify-between mb-2">
-                      <span className="text-xs font-black text-foreground flex items-center gap-1.5">
-                        <Calendar className="h-4 w-4 text-brand" />
-                        <span>انتخاب پلن و دوره زمانی:</span>
-                      </span>
-                      <span className="text-[11px] text-muted-foreground font-sans">
-                        {toPersianDigits(product.plans.length)} دوره قابل انتخاب
-                      </span>
-                    </div>
-
-                    <div className="space-y-2.5 pt-1">
-                      {product.plans.map((plan) => {
-                        const isSelected = selectedPlan?.id === plan.id
-                        return (
-                          <button
-                            key={plan.id}
-                            type="button"
-                            aria-pressed={isSelected}
-                            onClick={() => setSelectedPlan(plan)}
-                            className={`w-full p-3.5 rounded-control border text-right duration-motion ease-motion transition-colors flex flex-wrap items-center justify-between gap-3 cursor-pointer ${
+                <div className="space-y-2.5 pt-1">
+                  {product.plans.map((plan) => {
+                    const isSelected = selectedPlan?.id === plan.id
+                    return (
+                      <button
+                        key={plan.id}
+                        type="button"
+                        aria-pressed={isSelected}
+                        onClick={() => setSelectedPlan(plan)}
+                        className={`w-full p-3.5 rounded-control border text-right duration-motion ease-motion transition-colors flex flex-wrap items-center justify-between gap-3 cursor-pointer ${
+                          isSelected
+                            ? 'border-brand bg-brand/5 shadow-control'
+                            : 'border-border/60 bg-card hover:bg-muted/40 hover:border-border/80'
+                        }`}
+                      >
+                        <div className="flex min-w-0 items-center gap-2">
+                          <div
+                            className={`size-4.5 shrink-0 rounded-full border flex items-center justify-center transition-colors ${
                               isSelected
-                                ? 'border-brand bg-brand/5 shadow-control'
-                                : 'border-border/60 bg-card hover:bg-muted/40 hover:border-border/80'
+                                ? 'border-brand bg-primary text-primary-foreground shadow-xs'
+                                : 'border-muted-foreground/40 bg-muted/20'
                             }`}
                           >
-                            <div className="flex items-center gap-3">
-                              <div
-                                className={`h-4.5 w-4.5 rounded-full border flex items-center justify-center transition-colors ${
-                                  isSelected
-                                    ? 'border-brand bg-primary text-primary-foreground shadow-xs'
-                                    : 'border-muted-foreground/40 bg-muted/20'
-                                }`}
-                              >
-                                {isSelected && (
-                                  <Check className="h-2.5 w-2.5" />
-                                )}
-                              </div>
-                              <div>
-                                <div className="flex items-center gap-2">
-                                  <span className="font-bold text-xs sm:text-sm text-foreground">
-                                    {plan.title}
-                                  </span>
-                                  {plan.badge && (
-                                    <span
-                                      className={`px-2 py-0.5 rounded-control text-[10px] font-black transition-colors ${
-                                        isSelected
-                                          ? 'bg-brand text-primary-foreground shadow-xs'
-                                          : 'bg-muted text-muted-foreground border border-border/40'
-                                      }`}
-                                    >
-                                      {plan.badge}
-                                    </span>
-                                  )}
-                                </div>
-                                <span className="text-[11px] text-muted-foreground block mt-0.5">
-                                  مدت اعتبار:{' '}
-                                  {plan.duration_text ||
-                                    (plan.duration_days
-                                      ? `${toPersianDigits(plan.duration_days)} روز`
-                                      : 'اعلام نشده')}
+                            {isSelected && <Check className="h-2.5 w-2.5" />}
+                          </div>
+                          <div>
+                            <div className="flex flex-wrap items-center gap-2">
+                              <span className="font-bold text-xs sm:text-sm text-foreground">
+                                {plan.title}
+                              </span>
+                              {plan.badge && (
+                                <span
+                                  className={`px-2 py-0.5 rounded-control text-[10px] font-black transition-colors ${
+                                    isSelected
+                                      ? 'bg-brand text-primary-foreground shadow-xs'
+                                      : 'bg-muted text-muted-foreground border border-border/40'
+                                  }`}
+                                >
+                                  {plan.badge}
                                 </span>
-                              </div>
+                              )}
                             </div>
+                            <span className="text-xs text-muted-foreground block mt-1">
+                              {[
+                                plan.duration_text?.trim() ||
+                                  (plan.duration_days > 0
+                                    ? `${toPersianDigits(plan.duration_days)} روز`
+                                    : ''),
+                                timing(product, plan),
+                              ]
+                                .filter(
+                                  (value) => value && value !== 'اعلام نشده',
+                                )
+                                .join(' · ')}
+                            </span>
+                          </div>
+                        </div>
 
-                            <div className="text-left shrink-0">
-                              {plan.original_price_toman &&
-                                plan.original_price_toman >
-                                  plan.price_toman && (
-                                  <div className="text-[11px] text-muted-foreground line-through font-sans font-medium">
-                                    {formatToman(plan.original_price_toman)}
-                                  </div>
-                                )}
-                              <div className="font-black text-sm text-foreground font-sans tracking-tight">
-                                {formatToman(plan.price_toman)}{' '}
-                                <span className="text-[10px] font-normal text-muted-foreground font-sans">
-                                  تومان
-                                </span>
+                        <div className="text-left max-w-full">
+                          {!!plan.original_price_toman &&
+                            plan.original_price_toman > plan.price_toman && (
+                              <div className="text-[11px] text-muted-foreground line-through font-sans font-medium">
+                                {formatToman(plan.original_price_toman)}
                               </div>
-                            </div>
-                          </button>
-                        )
-                      })}
+                            )}
+                          <div className="font-black text-sm text-foreground font-sans tracking-tight">
+                            {formatToman(plan.price_toman)}{' '}
+                            <span className="text-[10px] font-normal text-muted-foreground font-sans">
+                              تومان
+                            </span>
+                          </div>
+                        </div>
+                      </button>
+                    )
+                  })}
+                </div>
+              </div>
+            )}
+
+            <div className="space-y-3" aria-live="polite">
+              {details.length > 0 && (
+                <dl className="divide-y divide-border/60 text-sm leading-6">
+                  {details.map(({ label, value, icon: Icon }) => (
+                    <div
+                      key={label}
+                      className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-2"
+                    >
+                      <dt className="inline-flex items-center gap-2 text-muted-foreground">
+                        <Icon aria-hidden className="size-4 shrink-0" />
+                        {label}
+                      </dt>
+                      <dd className="font-semibold min-w-0 whitespace-pre-line">
+                        <bdi>{value}</bdi>
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              )}
+              {!!selectedPlan?.features?.length && (
+                <ul className="text-sm space-y-1 list-disc ps-5">
+                  {[...new Set(selectedPlan.features)].map((feature) => (
+                    <li key={feature}>
+                      <bdi>{feature}</bdi>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <div
+                data-product-price=""
+                className="space-y-2 rounded-control bg-muted/60 border border-border/70 p-3 sm:p-4"
+              >
+                <div className="flex items-center justify-between flex-wrap gap-2 text-sm font-semibold">
+                  <span>مبلغ قابل پرداخت</span>
+                  {stock && (
+                    <span className="inline-flex min-w-0 items-center gap-1.5 text-xs font-bold rounded-control border border-emerald-600/25 bg-emerald-500/10 text-emerald-800 dark:text-emerald-300 px-2 py-1">
+                      <CheckCircle2 aria-hidden className="size-4 shrink-0" />
+                      <bdi>{stock}</bdi>
+                    </span>
+                  )}
+                </div>
+                <div className="flex flex-wrap items-baseline gap-2">
+                  {savingsToman > 0 && (
+                    <>
+                      <del className="text-sm text-muted-foreground">
+                        {formatToman(originalPrice ?? 0)}
+                      </del>
+                      <span className="text-xs font-bold text-brand">
+                        {toPersianDigits(savingsPercent)}٪ تخفیف
+                      </span>
+                    </>
+                  )}
+                  <div className="ms-auto font-bold text-sm">
+                    <strong className="text-xl sm:text-2xl tabular-nums">
+                      {formatToman(effectivePrice)}
+                    </strong>{' '}
+                    تومان
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Actions: In-Place Quantity Counter or Buy Buttons (Graphite System) */}
+            <div className="space-y-2 pt-1">
+              {/* Inline Pre-Purchase Notice */}
+              {product.pre_purchase_notice &&
+                (product.pre_purchase_notice_mode === 'inline' ||
+                  product.pre_purchase_notice_mode === 'both') && (
+                  <div className="p-3.5 rounded-surface border border-amber-500/30 bg-amber-500/5 space-y-2 text-right mb-3">
+                    <div className="flex items-center gap-1.5 text-amber-500 font-bold text-xs">
+                      <AlertCircle className="w-4 h-4 shrink-0" />
+                      <span>نکات مهم قبل از خرید و شرایط فعال‌سازی:</span>
+                    </div>
+                    <div className="text-xs text-muted-foreground leading-relaxed">
+                      <MarkdownRenderer content={product.pre_purchase_notice} />
                     </div>
                   </div>
                 )}
 
-                {/* Selected Plan Details & Pricing Banner */}
-                <div className="p-4 rounded-surface bg-muted/50 border space-y-3 [&>div]:flex-wrap [&>div]:gap-2">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-foreground">
-                      {selectedPlan ? 'پلن انتخابی' : 'محصول'}
-                    </span>
-                    <span className="text-sm font-bold text-foreground text-end">
-                      {selectedPlan?.title || product.title_fa}
-                    </span>
-                  </div>
-
-                  <div className="border-t border-border/40 pt-3 flex items-baseline justify-between">
-                    <div>
-                      <span className="text-[11px] text-muted-foreground block font-bold">
-                        مبلغ قابل پرداخت:
-                      </span>
-                      {savingsToman > 0 && (
-                        <span className="text-[11px] text-emerald-500 font-bold font-sans">
-                          تخفیف ویژه ({toPersianDigits(savingsPercent)}٪):{' '}
-                          {formatToman(savingsToman)} تومان
+              {(() => {
+                if (isOutOfStock) {
+                  return (
+                    <div className="p-4 rounded-surface border border-rose-500/30 bg-rose-500/5 text-center space-y-2.5">
+                      <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-control bg-rose-500/10 text-rose-500 font-bold text-xs">
+                        <AlertCircle className="w-3.5 h-3.5" />
+                        <span>
+                          {product.out_of_stock_text?.trim() || 'ناموجود'}
                         </span>
-                      )}
+                      </div>
+                      <p className="text-xs text-muted-foreground leading-relaxed">
+                        متاسفانه موجودی این سرویس به اتمام رسیده است و در حال
+                        حاضر امکان ثبت سفارش وجود ندارد.
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => setIsStockAlertOpen(true)}
+                        className="w-full h-11 rounded-control bg-brand hover:bg-brand/90 text-brand-foreground font-black text-xs shadow-control flex items-center justify-center gap-2 cursor-pointer duration-motion active:scale-[0.98]"
+                      >
+                        <Bell className="w-4 h-4" />
+                        <span>موجود شد به من اطلاع بده</span>
+                      </button>
                     </div>
-                    <div className="text-left font-sans">
-                      <span className="text-2xl font-black text-foreground tracking-tight font-sans">
-                        {formatToman(effectivePrice)}
-                      </span>
-                      <span className="text-xs text-muted-foreground font-sans mr-1">
-                        تومان
-                      </span>
+                  )
+                }
+
+                const currentCartItem = cart.items.find(
+                  (item) =>
+                    String(item.product.id) === String(product.id) &&
+                    (selectedPlan
+                      ? item.plan?.id === selectedPlan.id
+                      : !item.plan),
+                )
+                const currentQuantity = currentCartItem
+                  ? currentCartItem.quantity
+                  : 0
+
+                if (currentQuantity > 0) {
+                  return (
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between p-2.5 rounded-control bg-muted/40 border border-border/40 text-xs">
+                        <span className="font-bold text-foreground">
+                          تعداد در سبد خرید:
+                        </span>
+                        <QuantitySelector
+                          value={currentQuantity}
+                          onChange={handleQuantityChange}
+                          size="md"
+                        />
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() => setIsCartOpen(true)}
+                        className="w-full h-11 rounded-control bg-primary hover:bg-primary-hover text-primary-foreground font-black text-xs sm:text-sm duration-motion ease-motion active:scale-[0.98] shadow-control flex items-center justify-center gap-2 cursor-pointer"
+                      >
+                        <span>
+                          تکمیل سفارش و تسویه‌حساب (
+                          {toPersianDigits(currentQuantity)} عدد)
+                        </span>
+                        <ArrowLeft className="h-4 w-4" />
+                      </button>
                     </div>
+                  )
+                }
+
+                return (
+                  <div className="space-y-2">
+                    <button
+                      type="button"
+                      onClick={handleInstantBuy}
+                      className="w-full h-11 rounded-control bg-primary hover:bg-primary-hover text-primary-foreground font-black text-xs sm:text-sm duration-motion ease-motion active:scale-[0.98] shadow-control flex items-center justify-center gap-2 cursor-pointer"
+                    >
+                      <Zap className="h-4 w-4" />
+                      <span>خرید و تسویه‌حساب</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={handleAddToCart}
+                      className="w-full h-10 rounded-control border border-border/60 bg-card hover:bg-muted text-foreground font-bold text-xs duration-motion ease-motion active:scale-[0.98] flex items-center justify-center gap-2 cursor-pointer shadow-xs transition-colors"
+                    >
+                      <ShoppingCart className="h-3.5 w-3.5 text-muted-foreground" />
+                      <span>افزودن به سبد خرید</span>
+                    </button>
                   </div>
+                )
+              })()}
+
+              {addedToast && (
+                <div className="p-2.5 rounded-control bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-center text-xs font-bold flex items-center justify-center gap-1.5 animate-in fade-in">
+                  <CheckCircle2 className="h-4 w-4" />
+                  <span>پلن مورد نظر به سبد خرید افزوده شد!</span>
                 </div>
-
-                {/* Actions: In-Place Quantity Counter or Buy Buttons (Graphite System) */}
-                <div className="space-y-2 pt-1">
-                  {/* Inline Pre-Purchase Notice */}
-                  {product.pre_purchase_notice &&
-                    (product.pre_purchase_notice_mode === 'inline' ||
-                      product.pre_purchase_notice_mode === 'both') && (
-                      <div className="p-3.5 rounded-surface border border-amber-500/30 bg-amber-500/5 space-y-2 text-right mb-3">
-                        <div className="flex items-center gap-1.5 text-amber-500 font-bold text-xs">
-                          <AlertCircle className="w-4 h-4 shrink-0" />
-                          <span>نکات مهم قبل از خرید و شرایط فعال‌سازی:</span>
-                        </div>
-                        <div className="text-xs text-muted-foreground leading-relaxed">
-                          <MarkdownRenderer
-                            content={product.pre_purchase_notice}
-                          />
-                        </div>
-                      </div>
-                    )}
-
-                  {(() => {
-                    if (isOutOfStock) {
-                      return (
-                        <div className="p-4 rounded-surface border border-rose-500/30 bg-rose-500/5 text-center space-y-2.5">
-                          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-control bg-rose-500/10 text-rose-500 font-bold text-xs">
-                            <AlertCircle className="w-3.5 h-3.5" />
-                            <span>
-                              {product.out_of_stock_text?.trim() || 'ناموجود'}
-                            </span>
-                          </div>
-                          <p className="text-xs text-muted-foreground leading-relaxed">
-                            متاسفانه موجودی این سرویس به اتمام رسیده است و در
-                            حال حاضر امکان ثبت سفارش وجود ندارد.
-                          </p>
-                          <button
-                            type="button"
-                            onClick={() => setIsStockAlertOpen(true)}
-                            className="w-full h-11 rounded-control bg-brand hover:bg-brand/90 text-brand-foreground font-black text-xs shadow-control flex items-center justify-center gap-2 cursor-pointer duration-motion active:scale-[0.98]"
-                          >
-                            <Bell className="w-4 h-4" />
-                            <span>موجود شد به من اطلاع بده</span>
-                          </button>
-                        </div>
-                      )
-                    }
-
-                    const currentCartItem = cart.items.find(
-                      (item) =>
-                        String(item.product.id) === String(product.id) &&
-                        (selectedPlan
-                          ? item.plan?.id === selectedPlan.id
-                          : !item.plan),
-                    )
-                    const currentQuantity = currentCartItem
-                      ? currentCartItem.quantity
-                      : 0
-
-                    if (currentQuantity > 0) {
-                      return (
-                        <div className="space-y-2">
-                          <div className="flex items-center justify-between p-2.5 rounded-control bg-muted/40 border border-border/40 text-xs">
-                            <span className="font-bold text-foreground">
-                              تعداد در سبد خرید:
-                            </span>
-                            <QuantitySelector
-                              value={currentQuantity}
-                              onChange={handleQuantityChange}
-                              size="md"
-                            />
-                          </div>
-
-                          <button
-                            type="button"
-                            onClick={() => setIsCartOpen(true)}
-                            className="w-full h-11 rounded-control bg-primary hover:bg-primary-hover text-primary-foreground font-black text-xs sm:text-sm duration-motion ease-motion active:scale-[0.98] shadow-control flex items-center justify-center gap-2 cursor-pointer"
-                          >
-                            <span>
-                              تکمیل سفارش و تسویه‌حساب (
-                              {toPersianDigits(currentQuantity)} عدد)
-                            </span>
-                            <ArrowLeft className="h-4 w-4" />
-                          </button>
-                        </div>
-                      )
-                    }
-
-                    return (
-                      <div className="space-y-2">
-                        <button
-                          type="button"
-                          onClick={handleInstantBuy}
-                          className="w-full h-11 rounded-control bg-primary hover:bg-primary-hover text-primary-foreground font-black text-xs sm:text-sm duration-motion ease-motion active:scale-[0.98] shadow-control flex items-center justify-center gap-2 cursor-pointer"
-                        >
-                          <Zap className="h-4 w-4" />
-                          <span>خرید آنی و تسویه‌حساب</span>
-                        </button>
-
-                        <button
-                          type="button"
-                          onClick={handleAddToCart}
-                          className="w-full h-10 rounded-control border border-border/60 bg-card hover:bg-muted text-foreground font-bold text-xs duration-motion ease-motion active:scale-[0.98] flex items-center justify-center gap-2 cursor-pointer shadow-xs transition-colors"
-                        >
-                          <ShoppingCart className="h-3.5 w-3.5 text-muted-foreground" />
-                          <span>افزودن به سبد خرید</span>
-                        </button>
-                      </div>
-                    )
-                  })()}
-
-                  {addedToast && (
-                    <div className="p-2.5 rounded-control bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-center text-xs font-bold flex items-center justify-center gap-1.5 animate-in fade-in">
-                      <CheckCircle2 className="h-4 w-4" />
-                      <span>پلن مورد نظر به سبد خرید افزوده شد!</span>
-                    </div>
-                  )}
-                </div>
-
-                <div className="border-t pt-4 text-xs flex items-center justify-center">
-                  <a
-                    href={supportUrl(themeSettings?.support_telegram)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex flex-col items-center gap-1 hover:text-brand transition-colors cursor-pointer group"
-                  >
-                    <TelegramIcon className="h-4 w-4 text-brand group-hover:scale-110 transition-transform" />
-                    <span className="font-medium">ارتباط با پشتیبانی</span>
-                  </a>
-                </div>
-              </div>
+              )}
             </div>
-          </section>
-        </ScrollReveal>
+
+            {themeSettings?.support_telegram?.trim() && (
+              <a
+                className="inline-flex w-full items-center justify-center gap-2 text-sm text-brand hover:underline min-h-10"
+                href={supportUrl(themeSettings.support_telegram)}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <TelegramIcon className="size-4" />
+                ارتباط با پشتیبانی
+              </a>
+            )}
+          </aside>
+        </section>
+        {product.plans && product.plans.length > 1 && (
+          <BuyingGuide
+            product={product}
+            selected={selectedPlan}
+            onSelect={setSelectedPlan}
+          />
+        )}
 
         {/* SECTION 2: COMPARISON MATRIX TABLE */}
         {comparison && (

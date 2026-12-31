@@ -112,14 +112,22 @@ try {
     instructions: '## شرایط آزمایشی',
     faqs: [{ question: 'روش استفاده؟', answer: 'راهنما را بخوانید.' }],
     delivery_method_text: 'لینک تبدیل حساب',
+    delivery_type: 'instant',
+    operating_hours: '10:30 - 20:00',
     image_url: '/favicon.svg',
     icon_url: '/favicon.svg',
     plans: [
       { id: '1', title: 'ماهانه', duration_days: 30, price_toman: 100000 },
-      { id: '2', title: 'سالانه', duration_days: 365, price_toman: 900000 },
+      {
+        id: '2',
+        title: 'سالانه',
+        duration_days: 365,
+        delivery_type: 'manual_timed',
+        price_toman: 900000,
+      },
     ],
   }
-  await page.route('**/api/v1/products/sample', (route) =>
+  await page.route('**/api/v1/products/sample*', (route) =>
     route.fulfill({ json: { code: 200, data: demo } }),
   )
   await page.goto(`${origin}/products/sample`)
@@ -132,10 +140,15 @@ try {
     'reviews',
     'product-options',
   ]) {
-    assert.equal((await page.locator(`a[href="#${id}"]`).count()) > 0, true)
+    assert.equal((await page.locator(`a[href="#${id}"]`).count()) > 0, true, id)
     assert.equal(await page.locator(`#${id}`).count(), 1)
   }
-  await page.getByText('۳۷ عدد موجود', { exact: true }).first().waitFor()
+  const checkout = page.locator('#product-options')
+  const amount = checkout.locator('[data-product-price]')
+  await amount.getByText('۳۷ عدد موجود', { exact: true }).waitFor()
+  await checkout.locator('dl').getByText('تحویل آنی', { exact: true }).waitFor()
+  assert.equal(await checkout.getByText('10:30 - 20:00').count(), 0)
+  assert.equal(await checkout.getByText('اعلام نشده').count(), 0)
   for (const width of [320, 768, 1280, 390]) {
     await page.setViewportSize({ width, height: 820 })
     assert.ok(
@@ -154,8 +167,15 @@ try {
       .locator('table')
       .evaluate((t) => t.scrollWidth <= t.clientWidth + 1),
   )
-  await guide.locator('summary').click()
-  await guide.getByText('دعوت به خانواده', { exact: true }).waitFor()
+  await checkout
+    .locator('dl')
+    .getByText('با هماهنگی اپراتور', { exact: true })
+    .waitFor()
+  await checkout.getByText('10:30 - 20:00', { exact: true }).waitFor()
+  await checkout.getByText('لینک تبدیل حساب', { exact: true }).waitFor()
+  await checkout.getByRole('button', { name: /ماهانه/ }).click()
+  await checkout.locator('dl').getByText('تحویل آنی', { exact: true }).waitFor()
+  assert.equal(await annual.getAttribute('aria-pressed'), 'false')
   assert.ok(
     await page.evaluate(
       () => document.documentElement.scrollWidth <= innerWidth + 1,
@@ -176,7 +196,7 @@ try {
       features: [{ name: 'تعداد نمونه', values: { test: 'یک' } }],
     }),
   }
-  await page.route('**/api/v1/products/editor', (r) =>
+  await page.route('**/api/v1/products/editor*', (r) =>
     r.fulfill({ json: { code: 200, data: editor } }),
   )
   await page.goto(new URL('/products/editor', origin).href)
@@ -184,7 +204,7 @@ try {
   await page.locator('#comparison').getByText('تعداد نمونه').waitFor()
   await page.locator('#faq').getByText('روش استفاده؟').waitFor()
   await annual.click()
-  await page.route('**/api/v1/products', (route) =>
+  await page.route('**/api/v1/products?*', (route) =>
     route.fulfill({
       json: {
         code: 200,
@@ -204,7 +224,7 @@ try {
     await page.getByRole('region', { name: 'محصولات مشابه' }).count(),
     0,
   )
-  await page.route('**/api/v1/products/selected', (r) =>
+  await page.route('**/api/v1/products/selected*', (r) =>
     r.fulfill({
       json: {
         code: 200,
@@ -240,6 +260,16 @@ try {
       ),
     )
   }
+  const card = page
+    .locator('#products-catalog .shop-product')
+    .filter({ has: page.locator('a[href="/products/sample"]') })
+  await card.getByRole('combobox').selectOption('2')
+  await card.locator('a[href="/products/sample"]').last().click()
+  await checkout
+    .locator('dl')
+    .getByText('با هماهنگی اپراتور', { exact: true })
+    .waitFor()
+  assert.equal(await annual.getAttribute('aria-pressed'), 'true')
   await page.goto(new URL('/category/all', origin).href)
   await page.getByLabel('شیوه تحویل').selectOption('activation')
   await page
@@ -270,7 +300,7 @@ try {
   await page.waitForTimeout(420)
   await page.screenshot({ path: 'node_modules/.cache/catalog.jpg' })
   let alert
-  await page.route('**/api/v1/products/unavailable', (r) =>
+  await page.route('**/api/v1/products/unavailable*', (r) =>
     r.fulfill({
       json: {
         code: 200,
@@ -288,7 +318,7 @@ try {
     return r.fulfill({ json: { code: 200, data: { success: true } } })
   })
   await page.goto(`${origin}/products/unavailable`)
-  await guide.getByText(/شناسهٔ تلگرام بدون رمز عبور/).waitFor()
+  await checkout.getByText(/شناسهٔ تلگرام بدون رمز عبور/).waitFor()
   await page.getByRole('button', { name: 'موجود شد به من اطلاع بده' }).click()
   const dialog = page.getByRole('dialog', { name: 'اطلاع از موجودی' })
   await dialog.getByLabel(/شماره موبایل/).fill('۰۹۰۰۰۰۰۰۰۰۰')

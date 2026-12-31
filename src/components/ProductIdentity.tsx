@@ -73,29 +73,25 @@ export function ProductArt({
           onError={() => setBroken(src)}
         />
       )}
-      <div
-        className={
-          cover
-            ? 'absolute bottom-3 start-3'
-            : 'absolute inset-0 flex flex-col gap-2 items-center justify-center'
-        }
-      >
-        <div className="grid place-items-center size-14 rounded-surface bg-card text-foreground shadow-surface border border-border text-2xl font-latin font-bold">
-          {logo && logo !== badLogo ? (
-            <img
-              alt=""
-              width="40"
-              height="40"
-              loading={priority ? 'eager' : 'lazy'}
-              className="size-10 object-contain"
-              src={logo}
-              onError={() => setBadLogo(logo)}
-            />
-          ) : (
-            Array.from(title.trim())[0]?.toUpperCase() || <Package />
-          )}
+      {!cover && (
+        <div className="absolute inset-0 grid place-items-center">
+          <div className="product-monogram grid place-items-center font-latin font-bold">
+            {logo && logo !== badLogo ? (
+              <img
+                alt=""
+                width="40"
+                height="40"
+                loading={priority ? 'eager' : 'lazy'}
+                className="size-2/3 object-contain"
+                src={logo}
+                onError={() => setBadLogo(logo)}
+              />
+            ) : (
+              Array.from(title.trim())[0]?.toUpperCase() || <Package />
+            )}
+          </div>
         </div>
-      </div>
+      )}
     </div>
   )
 }

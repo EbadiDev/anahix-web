@@ -43,25 +43,45 @@
 }
 
 .product-art[data-fallback] {
+  container-type: inline-size;
   background:
-    repeating-radial-gradient(
-      ellipse at 50% 50%,
-      transparent 0 18px,
-      color-mix(in srgb, var(--primary) 10%, transparent) 19px,
-      transparent 20px 28px
+    radial-gradient(
+      ellipse at 100% 100%,
+      color-mix(in srgb, var(--copper) 15%, transparent),
+      transparent 55%
     ),
     linear-gradient(
-      140deg,
-      color-mix(in srgb, var(--wash) 45%, var(--card)),
-      var(--muted) 54%,
-      color-mix(in srgb, var(--copper) 18%, var(--card))
+      135deg,
+      color-mix(in srgb, var(--wash) 52%, var(--card)),
+      var(--muted) 62%,
+      var(--card)
     );
 }
-.product-art[data-fallback] .size-14 {
+.product-art[data-fallback]::before {
+  content: "";
+  position: absolute;
+  inset: -40%;
+  transform: rotate(-28deg);
+  background: linear-gradient(
+    transparent 30%,
+    color-mix(in srgb, var(--card) 48%, transparent) 31%,
+    transparent 47%,
+    color-mix(in srgb, var(--card) 36%, transparent) 62%,
+    transparent 63%
+  );
+}
+.product-monogram {
+  width: min(68%, clamp(3.5rem, 27cqi, 7.25rem));
+  aspect-ratio: 1;
+  font-size: clamp(1.4rem, 10cqi, 3rem);
   color: var(--primary);
+  border-radius: 27%;
+  background: color-mix(in srgb, var(--card) 82%, transparent);
+  border: 1px solid color-mix(in srgb, var(--card) 90%, var(--primary));
   box-shadow:
-    0 0 0 6px color-mix(in srgb, var(--card) 36%, transparent),
-    var(--depth-surface);
+    inset 0 1px 3px #fff5,
+    0 10px 26px -12px #193a6155,
+    0 0 0 5px color-mix(in srgb, var(--card) 32%, transparent);
 }
 
 .shop-product .product-body {
@@ -88,27 +108,34 @@
   grid-column: 1 / -1;
 }
 .product-info h3 {
-  font-size: 0.93rem;
-  line-height: 1.55;
+  font-size: 1rem;
+  line-height: 1.65;
   -webkit-line-clamp: 3;
 }
-.product-facts,
-.product-time {
+.product-facts {
   display: flex;
   flex-wrap: wrap;
+  gap: 0.4rem 0.875rem;
   align-items: center;
-  gap: 0.375rem;
 }
-.product-time {
-  background: var(--muted);
-  color: var(--foreground);
-  border: 1px solid var(--border);
-  padding: 0.25rem 0.5rem;
-  border-radius: var(--radius-control, 0.6rem);
-  font-size: 0.72rem;
-}
-.product-facts > div:not(:has(span)) {
+.product-facts:empty {
   display: none;
+}
+.shop-product .product-facts > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-size: 0.8125rem;
+  line-height: 1.65;
+  color: var(--muted-foreground);
+  font-weight: 500;
+}
+.product-facts svg {
+  color: var(--primary);
 }
 .shop-product .product-countdown {
   position: static;

@@ -4,10 +4,8 @@ import {
   Bell,
   Boxes,
   Clock,
-  Flame,
   ShoppingCart,
   Star,
-  Tag,
 } from 'lucide-react'
 import type React from 'react'
 import { memo, useEffect, useState } from 'react'
@@ -42,6 +40,11 @@ export const ProductCard: React.FC<ProductCardProps> = memo(
       plans[0] ??
       null
     const stock = stockLabel(product)
+    const rating = Number(product.rating_average)
+    const detailsLabel =
+      plans.length > 1 ? 'مشاهده پلن‌ها و جزئیات' : 'مشاهده جزئیات'
+    const title =
+      product.title_fa?.trim() || product.title_en?.trim() || product.slug
     const [isNoticeOpen, setIsNoticeOpen] = useState(false)
     const [isStockAlertOpen, setIsStockAlertOpen] = useState(false)
 
@@ -160,7 +163,8 @@ export const ProductCard: React.FC<ProductCardProps> = memo(
           <div className="product-cover relative">
             <Link
               to={`/products/${product.slug || product.id}`}
-              aria-label={product.title_fa}
+              state={{ planId: selectedPlan?.id }}
+              aria-label={title}
               className="block"
             >
               <ProductArt product={product} />
@@ -185,86 +189,52 @@ export const ProductCard: React.FC<ProductCardProps> = memo(
 
           {/* Content Section (Clean, without internal border-t dividing lines) */}
           <div className="product-info min-w-0">
-            <div>
-              <div>
+            <div className="min-w-0 space-y-1">
+              <div className="flex items-start justify-between gap-2">
                 <Link
                   to={`/products/${product.slug || product.id}`}
-                  className="min-w-0 hover:underline underline-offset-4 transition-colors"
+                  state={{ planId: selectedPlan?.id }}
+                  className="min-w-0 hover:underline underline-offset-4"
                 >
-                  <h3 className="text-base font-black tracking-tight text-foreground leading-6 line-clamp-2">
-                    {product.title_fa}
+                  <h3
+                    className="font-black text-foreground line-clamp-2"
+                    title={title}
+                  >
+                    <bdi>{title}</bdi>
                   </h3>
                 </Link>
+                {rating > 0 && rating <= 5 && (
+                  <span className="mt-0.5 inline-flex shrink-0 items-center gap-1 text-xs font-bold">
+                    <span className="sr-only">امتیاز</span>
+                    <Star
+                      aria-hidden="true"
+                      className="size-3.5 fill-amber-500 text-amber-500"
+                    />
+                    {rating.toLocaleString('fa-IR', {
+                      maximumFractionDigits: 2,
+                    })}
+                  </span>
+                )}
               </div>
-
-              {product.title_en &&
-                product.title_en.trim() !== product.title_fa.trim() && (
+              {product.title_en?.trim() &&
+                product.title_en.trim() !== title && (
                   <p
-                    className="text-xs text-muted-foreground font-latin text-left line-clamp-1"
+                    className="text-xs text-muted-foreground font-latin text-right line-clamp-1"
                     dir="ltr"
                   >
                     {product.title_en}
                   </p>
                 )}
             </div>
-
             <div className="product-facts">
-              {' '}
-              {/* Star Rating Badge (Controlled from Admin, hides when <= 0 - Screenshot Request) */}
-              {product.rating_average !== undefined &&
-              Number(product.rating_average) > 0 ? (
-                <div className="flex items-center gap-1 text-[11px] font-bold text-amber-500 bg-amber-500/10 border border-amber-500/20 px-2 py-0.5 rounded-control shrink-0">
-                  <Star className="h-3 w-3 fill-amber-500 text-amber-500" />
-                  <span className="font-latin">
-                    {(() => {
-                      const r = Number(product.rating_average)
-                      return r % 1 === 0
-                        ? r.toLocaleString('fa-IR')
-                        : r.toLocaleString('fa-IR', {
-                            minimumFractionDigits: 1,
-                            maximumFractionDigits: 2,
-                          })
-                    })()}
-                  </span>
-                </div>
-              ) : null}
               <DeliveryBadge product={product} />
-              {plans.length > 1 && (
-                <span className="text-xs font-bold text-[var(--copper-ink)]">
-                  {toPersianDigits(plans.length)} پلن
-                </span>
-              )}
-              <div className="max-w-full">
-                {/* Two Distinct Badge Types */}
-                <div className="flex items-center gap-1.5">
-                  {hasTimedDiscount && discountPercent > 0 ? (
-                    <span className="inline-flex items-center gap-1 rounded-control bg-rose-600 text-white text-[10px] sm:text-[11px] font-black px-2.5 py-1 shadow-control border border-rose-400/40">
-                      <Flame className="h-3.5 w-3.5" />
-                      <span>
-                        {toPersianDigits(discountPercent)}٪ تخفیف زمان‌دار
-                      </span>
-                    </span>
-                  ) : discountPercent > 0 ? (
-                    <span className="inline-flex items-center gap-1 rounded-control bg-emerald-800 text-white text-[10px] sm:text-[11px] font-black px-2.5 py-1 shadow-control border border-emerald-400/30">
-                      <Tag className="h-3 w-3" />
-                      <span>{toPersianDigits(discountPercent)}٪ تخفیف</span>
-                    </span>
-                  ) : null}
-                </div>
-              </div>
               {deliveryTime !== 'اعلام نشده' && (
                 <span className="product-time">
-                  <Clock className="size-3.5" />
-                  {deliveryTime}
-                </span>
-              )}
-              {selectedPlan?.duration_text && (
-                <span className="product-time">
-                  {selectedPlan.duration_text}
+                  <Clock className="size-3.5 shrink-0" />
+                  <bdi>{deliveryTime}</bdi>
                 </span>
               )}
             </div>
-
             {/* Custom Badges entered by Admin (in each line) */}
             <ProductBadges raw={product.badges_json} compact />
             {product.show_sales_count && (product.sales_count ?? 0) > 0 && (
@@ -273,9 +243,9 @@ export const ProductCard: React.FC<ProductCardProps> = memo(
               </span>
             )}
 
-            {product.warranty_text && (
+            {product.warranty_text?.trim() && (
               <p className="text-xs text-muted-foreground leading-5">
-                ضمانت · {product.warranty_text}
+                ضمانت · <bdi>{product.warranty_text}</bdi>
               </p>
             )}
             <div className="flex items-center empty:hidden">
@@ -319,11 +289,6 @@ export const ProductCard: React.FC<ProductCardProps> = memo(
                     />
                   </div>
                 </div>
-              ) : stock ? (
-                <span className="inline-flex items-center gap-1.5 rounded-control bg-secondary px-2 py-1 text-xs font-semibold text-foreground">
-                  <Boxes className="size-3.5" />
-                  {stock}
-                </span>
               ) : null}
             </div>
           </div>
@@ -331,78 +296,97 @@ export const ProductCard: React.FC<ProductCardProps> = memo(
 
         {/* Card Footer: Pricing and Actions (Unified Graphite Standard) */}
         <div className="px-4 pb-4 space-y-3">
-          {/* Plans & Durations Fast Selector */}
           {plans.length > 1 && (
-            <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
-              {plans.map((pl) => {
-                const isSelected = selectedPlan?.id === pl.id
-                return (
-                  <button
-                    key={pl.id}
-                    type="button"
-                    aria-pressed={isSelected}
-                    onClick={(e) => {
-                      e.preventDefault()
-                      e.stopPropagation()
-                      setPlanId(pl.id)
-                    }}
-                    className={`shrink-0 min-h-10 max-w-full px-3 py-1 rounded-control text-xs font-bold transition-colors cursor-pointer duration-motion active:scale-[0.98] ${
-                      isSelected
-                        ? 'bg-primary text-primary-foreground font-black shadow-control'
-                        : 'bg-muted/30 hover:bg-muted text-muted-foreground hover:text-foreground border border-border/60'
-                    }`}
-                  >
-                    {pl.title}
-                  </button>
-                )
-              })}
-            </div>
+            <label className="block space-y-1 text-xs font-bold">
+              <span>انتخاب پلن ({toPersianDigits(plans.length)})</span>
+              <select
+                className="w-full min-w-0 rounded-control border border-border bg-card text-foreground px-2 min-h-11 text-sm"
+                value={selectedPlan?.id}
+                onChange={(e) =>
+                  setPlanId(
+                    plans.find((plan) => String(plan.id) === e.target.value)
+                      ?.id,
+                  )
+                }
+              >
+                {plans.map((pl) => (
+                  <option key={pl.id} value={pl.id}>
+                    {[
+                      pl.title,
+                      pl.duration_text && !pl.title.includes(pl.duration_text)
+                        ? pl.duration_text
+                        : null,
+                    ]
+                      .filter(Boolean)
+                      .join(' · ')}
+                  </option>
+                ))}
+              </select>
+            </label>
           )}
-
-          {/* Pricing Row (Unified Graphite Typography & Contrast - Image 2 Fix) */}
-          <div className="flex flex-wrap gap-1 items-baseline justify-between pt-2.5 border-t border-border/60">
-            <span className="text-xs text-muted-foreground font-bold">
-              {selectedPlan ? 'قیمت پلن' : 'قیمت'}
-            </span>
-            <div className="flex flex-wrap items-baseline gap-2">
-              {discountPercent > 0 && originalPrice && (
-                <span className="text-xs text-muted-foreground line-through font-sans font-medium">
-                  {formatToman(originalPrice)}
-                </span>
-              )}
-              <div className="flex items-baseline gap-1">
-                <span className="text-lg sm:text-xl font-black font-sans text-foreground tracking-tight">
-                  {formatToman(effectivePrice)}
-                </span>
-                <span className="text-xs text-muted-foreground font-sans">
-                  تومان
-                </span>
-              </div>
+          {plans.length === 1 && selectedPlan && (
+            <p className="text-xs font-bold">
+              <bdi>
+                {[selectedPlan.title, selectedPlan.duration_text]
+                  .filter(
+                    (x, i, arr) => x && arr.indexOf(x) === i && x !== title,
+                  )
+                  .join(' · ')}
+              </bdi>
+            </p>
+          )}
+          <div className="flex flex-wrap gap-x-2 gap-y-1 items-center justify-between pt-3 border-t border-border">
+            {isOutOfStock ? (
+              <span className="inline-flex gap-1 items-center font-bold text-xs text-destructive">
+                <AlertCircle className="size-3.5 shrink-0" />
+                <bdi>{product.out_of_stock_text?.trim() || 'ناموجود'}</bdi>
+              </span>
+            ) : stock ? (
+              <span className="inline-flex min-w-0 items-center gap-1.5 text-xs font-bold text-emerald-800 dark:text-emerald-300">
+                <span
+                  aria-hidden="true"
+                  className="size-1.5 shrink-0 rounded-full bg-emerald-600 dark:bg-emerald-400"
+                />
+                <bdi>{stock}</bdi>
+              </span>
+            ) : (
+              <span className="text-xs text-muted-foreground">
+                {selectedPlan ? 'قیمت پلن' : 'قیمت'}
+              </span>
+            )}
+            <div className="ms-auto min-w-0 text-end">
+              {discountPercent > 0 && originalPrice ? (
+                <div className="flex flex-wrap gap-2 items-center justify-end text-xs">
+                  <span className="text-rose-700 dark:text-rose-300 font-bold">
+                    {toPersianDigits(discountPercent)}٪ تخفیف
+                  </span>
+                  <del className="text-muted-foreground">
+                    {formatToman(originalPrice)}
+                  </del>
+                </div>
+              ) : null}
+              <span className="text-lg font-black tabular-nums text-foreground">
+                {formatToman(effectivePrice)}
+              </span>{' '}
+              <span className="text-xs text-muted-foreground">تومان</span>
             </div>
           </div>
-
           {/* Action Buttons Stacked Vertically */}
           <div className="space-y-2">
             {/* Primary Action Button: Add to Cart or Quantity Selector */}
             {isOutOfStock ? (
-              <div className="space-y-1.5">
-                <div className="w-full py-1.5 px-3 rounded-control bg-rose-500/10 text-rose-700 dark:text-rose-300 border border-rose-500/30 text-[11px] font-black text-center flex items-center justify-center gap-1.5">
-                  <AlertCircle className="w-3.5 h-3.5 shrink-0" />
-                  <span>{product.out_of_stock_text?.trim() || 'ناموجود'}</span>
-                </div>
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.preventDefault()
-                    e.stopPropagation()
-                    setIsStockAlertOpen(true)
-                  }}
-                  className="w-full h-9 rounded-control border border-brand/40 bg-brand/10 hover:bg-brand/20 text-brand text-xs font-bold transition-all shadow-xs flex items-center justify-center gap-1.5 cursor-pointer duration-motion active:scale-[0.98]"
-                >
-                  <Bell className="w-3.5 h-3.5" />
-                  <span>موجود شد به من اطلاع بده</span>
-                </button>
-              </div>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.preventDefault()
+                  e.stopPropagation()
+                  setIsStockAlertOpen(true)
+                }}
+                className="w-full h-9 rounded-control border border-brand/40 bg-brand/10 hover:bg-brand/20 text-brand text-xs font-bold transition-all shadow-xs flex items-center justify-center gap-1.5 cursor-pointer duration-motion active:scale-[0.98]"
+              >
+                <Bell className="w-3.5 h-3.5" />
+                <span>موجود شد به من اطلاع بده</span>
+              </button>
             ) : currentQuantity > 0 ? (
               <QuantitySelector
                 value={currentQuantity}
@@ -414,7 +398,7 @@ export const ProductCard: React.FC<ProductCardProps> = memo(
               <button
                 type="button"
                 onClick={handleAddToCart}
-                className="w-full h-10 rounded-control bg-primary hover:bg-primary-hover text-primary-foreground font-black text-xs duration-motion ease-motion active:scale-[0.98] shadow-control flex items-center justify-center gap-2 cursor-pointer"
+                className="w-full h-10 rounded-control bg-primary hover:bg-primary-hover text-primary-foreground font-black text-sm duration-motion ease-motion active:scale-[0.98] shadow-control flex items-center justify-center gap-2 cursor-pointer"
                 title="افزودن به سبد خرید"
               >
                 <ShoppingCart className="h-4 w-4" />
@@ -425,10 +409,11 @@ export const ProductCard: React.FC<ProductCardProps> = memo(
             {/* Secondary Action: Plans & Details Button */}
             <Link
               to={`/products/${product.slug || product.id}`}
-              className="w-full h-10 text-xs font-bold text-primary hover:underline flex items-center justify-center gap-1.5"
-              title="مشاهده پلن‌ها و جزئیات"
+              state={{ planId: selectedPlan?.id }}
+              className="w-full min-h-10 text-sm font-bold text-primary hover:underline flex items-center justify-center gap-1.5"
+              title={detailsLabel}
             >
-              <span>مشاهده پلن‌ها و جزئیات</span>
+              <span>{detailsLabel}</span>
               <ArrowLeft className="h-3.5 w-3.5" />
             </Link>
           </div>
