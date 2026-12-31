@@ -1,3 +1,4 @@
+import { NumberOrders } from './NumberOrders'
 import {
   Award,
   BellRing,
@@ -3463,7 +3464,12 @@ export const AdminCoreSettingsView: React.FC<AdminCoreSettingsViewProps> = ({
       />
 
       {/* TAB CONTENT 7: ADMIN AUDIT & ACTIVITY LOGS */}
-      {activeSubTab === 'audit-logs' && <AdminActionLogView />}
+      {activeSubTab === 'audit-logs' && (
+        <>
+          <NumberOrders />
+          <AdminActionLogView />
+        </>
+      )}
     </div>
   )
 }

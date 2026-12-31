@@ -1,3 +1,4 @@
+import { NumberOrders } from '../../components/admin/NumberOrders'
 import './workspace.css'
 import {
   Boxes,
@@ -242,7 +243,12 @@ export const AdminDashboardPage: React.FC = () => {
             {activeTab === 'users' && <AdminUsersView />}
 
             {/* TAB: ENHANCED ALL-ORDERS MANAGEMENT TABLE */}
-            {activeTab === 'all-orders' && <AdminOrdersTableView />}
+            {activeTab === 'all-orders' && (
+              <>
+                <NumberOrders />
+                <AdminOrdersTableView />
+              </>
+            )}
 
             {/* TAB: BLOG & KNOWLEDGE BASE SEO ENGINE */}
             {activeTab === 'content' && <AdminContentView />}
