@@ -785,7 +785,7 @@ export const AdminCategoriesView: React.FC = () => {
           <div className="admin-overlay fixed inset-0 z-[250] w-screen h-screen min-h-screen flex items-center justify-center p-3 sm:p-5 overflow-y-auto bg-background/85 backdrop-blur-md animate-in fade-in duration-200">
             <div
               dir="rtl"
-              className="relative w-full max-w-lg bg-card rounded-surface border border-border/80 shadow-surface overflow-hidden flex flex-col my-auto text-foreground animate-in zoom-in-95 duration-200"
+              className="relative w-full max-w-xl max-h-[90dvh] bg-card rounded-surface border border-border/80 shadow-surface overflow-y-auto flex flex-col my-auto text-foreground animate-in zoom-in-95 duration-200"
             >
               <div className="p-4 sm:p-5 border-b border-border/60 flex items-center justify-between bg-muted/20">
                 <div className="flex items-center gap-2.5">
@@ -816,10 +816,11 @@ export const AdminCategoriesView: React.FC = () => {
                     categories={categories}
                     parentId={parentID}
                     slug={slug}
-                    onSelect={(fa, en, key) => {
-                      setTitleFA(fa)
-                      setTitleEN(en)
-                      setSlug(key)
+                    onSelect={(preset) => {
+                      setTitleFA(preset.title)
+                      setTitleEN(preset.english)
+                      setSlug(preset.slug)
+                      setDescription(preset.description)
                     }}
                   />
                 )}
@@ -903,10 +904,14 @@ export const AdminCategoriesView: React.FC = () => {
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="font-bold text-foreground block">
-                    توضیحات کوتاه:
+                  <label
+                    htmlFor="category-description"
+                    className="font-bold text-foreground block"
+                  >
+                    توضیحات کوتاه
                   </label>
                   <textarea
+                    id="category-description"
                     rows={2}
                     value={description}
                     onChange={(e) => setDescription(e.target.value)}
@@ -959,7 +964,7 @@ export const AdminCategoriesView: React.FC = () => {
           <div className="admin-overlay fixed inset-0 z-[250] w-screen h-screen min-h-screen flex items-center justify-center p-3 sm:p-5 overflow-y-auto bg-background/85 backdrop-blur-md animate-in fade-in duration-200">
             <div
               dir="rtl"
-              className="relative w-full max-w-lg bg-card rounded-surface border border-border/80 shadow-surface overflow-hidden flex flex-col my-auto text-foreground animate-in zoom-in-95 duration-200"
+              className="relative w-full max-w-xl max-h-[90dvh] bg-card rounded-surface border border-border/80 shadow-surface overflow-y-auto flex flex-col my-auto text-foreground animate-in zoom-in-95 duration-200"
             >
               <div className="p-4 sm:p-5 border-b border-border/60 flex items-center justify-between bg-muted/20">
                 <div className="flex items-center gap-2.5">

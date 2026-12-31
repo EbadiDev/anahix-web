@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import {
   CategoryPresets,
   categoryConflict,
+  categoryPresets,
 } from '../src/components/admin/CategoryPresets'
 
 const categories = [
@@ -47,4 +48,26 @@ test('category slugs are unique globally and Persian titles within one parent', 
   expect(categoryConflict(categories, '', 'نرم افزار', 'app')).toBeTruthy()
   expect(categoryConflict(categories, 'root', 'گرافيك', 'graphic')).toBeTruthy()
   expect(categoryConflict(categories, '', 'گرافیک', 'graphic')).toBeUndefined()
+})
+
+test('all 12 presets have distinct short Persian descriptions shown in their tooltips', () => {
+  const html = renderToStaticMarkup(
+    <CategoryPresets
+      categories={[]}
+      slug=""
+      parentId=""
+      onSelect={() => {
+        throw Error('unexpected selection')
+      }}
+    />,
+  )
+  const descriptions = new Set(
+    categoryPresets.map((preset) => preset.description),
+  )
+  expect(descriptions.size).toBe(12)
+  for (const description of descriptions) {
+    expect(html).toContain(`title="${description}"`)
+    expect(description).toMatch(/[آ-ی]/)
+    expect(description.length).toBeLessThan(100)
+  }
 })

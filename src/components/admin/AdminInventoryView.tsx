@@ -341,6 +341,7 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({
   // Quick Category & Subcategory Creation State (accessible from Toolbar and Product Modal)
   const [isQuickCatModalOpen, setIsQuickCatModalOpen] = useState(false)
   const [quickCatTitleFA, setQuickCatTitleFA] = useState('')
+  const [quickCatDescription, setQuickCatDescription] = useState('')
   const [quickCatSlug, setQuickCatSlug] = useState('')
   const [quickCatParentId, setQuickCatParentId] = useState('')
   const [savingQuickCat, setSavingQuickCat] = useState(false)
@@ -514,6 +515,7 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({
     try {
       const payload = {
         title_fa: quickCatTitleFA.trim(),
+        description: quickCatDescription.trim(),
         slug: quickCatSlug.trim().toLowerCase().replace(/\s+/g, '-'),
         parent_id: quickCatParentId || undefined,
         is_active: true,
@@ -536,6 +538,7 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({
       setIsQuickCatModalOpen(false)
       setQuickCatTitleFA('')
       setQuickCatSlug('')
+      setQuickCatDescription('')
       setQuickCatParentId('')
     } catch (err: any) {
       notifyError('خطا در ثبت دسته', err.message || 'مشکل در ارتباط با سرور')
@@ -5151,7 +5154,7 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({
           <div className="admin-overlay fixed inset-0 z-[2147483647] flex items-center justify-center p-4 bg-background/80 backdrop-blur-sm animate-in fade-in duration-200">
             <div
               dir="rtl"
-              className="w-full max-w-md max-h-[90dvh] overflow-y-auto bg-card rounded-surface border border-border/80 shadow-overlay p-4 sm:p-6 space-y-4 text-right animate-in zoom-in-95 duration-200 text-foreground"
+              className="w-full max-w-xl max-h-[90dvh] overflow-y-auto bg-card rounded-surface border border-border/80 shadow-overlay p-4 sm:p-6 space-y-4 text-right animate-in zoom-in-95 duration-200 text-foreground"
             >
               <div className="flex items-center justify-between border-b border-border/60 pb-3">
                 <h4 className="text-sm font-black text-foreground flex items-center gap-2">
@@ -5163,6 +5166,7 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({
                     setIsQuickCatModalOpen(false)
                     setQuickCatTitleFA('')
                     setQuickCatSlug('')
+                    setQuickCatDescription('')
                     setQuickCatParentId('')
                   }}
                 />
@@ -5176,9 +5180,10 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({
                   categories={storeCategories}
                   parentId={quickCatParentId}
                   slug={quickCatSlug}
-                  onSelect={(fa, _en, key) => {
-                    setQuickCatTitleFA(fa)
-                    setQuickCatSlug(key)
+                  onSelect={(preset) => {
+                    setQuickCatTitleFA(preset.title)
+                    setQuickCatSlug(preset.slug)
+                    setQuickCatDescription(preset.description)
                   }}
                 />
                 <div className="space-y-1">
@@ -5228,6 +5233,16 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({
                   </select>
                 </div>
 
+                <label className="block space-y-1.5">
+                  <span className="block font-bold">توضیحات کوتاه</span>
+                  <textarea
+                    rows={2}
+                    value={quickCatDescription}
+                    onChange={(e) => setQuickCatDescription(e.target.value)}
+                    placeholder="کاربرد محصولات این دسته را در یک جمله بنویسید"
+                    className="w-full rounded-field border border-border/60 bg-muted/20 px-3 py-2 leading-5 outline-none focus:border-brand"
+                  />
+                </label>
                 <div className="pt-2 border-t border-border/60">
                   <button
                     type="submit"
