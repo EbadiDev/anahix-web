@@ -23,6 +23,7 @@ import { useNotification } from '../vibefarsi/NotificationContext'
 import { SearchInput } from '../vibefarsi/SearchInput'
 import { ToggleSwitch } from '../vibefarsi/ToggleSwitch'
 import { AdminHeaderBanner } from './AdminHeaderBanner'
+import { VirtualServicePicker } from './VirtualServicePicker'
 
 export const AdminVirtualNumbersView: React.FC = () => {
   const { success: notifySuccess, error: notifyError } = useNotification()
@@ -147,7 +148,7 @@ export const AdminVirtualNumbersView: React.FC = () => {
       <AdminHeaderBanner
         icon={Radio}
         title="مدیریت فروش شماره‌های دریافت پیامک (SMS OTP)"
-        subtitle="بیش از ۵۰۰٬۰۰۰ شماره آماده تحویل از ۱۸۰ کشور دنیا با نرخ ارز زنده و سود داینامیک"
+        subtitle="انتخاب سرویس‌های قابل نمایش، تنظیم قیمت و پیگیری سفارش‌های شماره مجازی"
         badgeText="سرویس شماره مجازی"
         actions={
           <div className="bg-card border border-border/80 rounded-surface p-3.5 shadow-surface shrink-0 min-w-[210px] flex items-center justify-between">
@@ -236,6 +237,8 @@ export const AdminVirtualNumbersView: React.FC = () => {
           </div>
         </div>
       </div>
+
+      <VirtualServicePicker />
 
       {/* Main Settings Form Container */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
