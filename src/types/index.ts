@@ -69,6 +69,9 @@ export interface ProductSEO {
 }
 
 export interface Product {
+  custom_stock_text?: string
+  show_sales_count?: boolean
+  show_progress?: boolean
   id: string | number
   title_fa: string
   title_en: string
@@ -157,6 +160,11 @@ export interface ProductDetail extends Product {
 }
 
 export interface AdminProduct {
+  custom_stock_text?: string
+  duration_days?: number
+  is_shared?: boolean
+  gallery_json?: string
+  banner_url?: string
   id: string
   title: string
   title_fa: string

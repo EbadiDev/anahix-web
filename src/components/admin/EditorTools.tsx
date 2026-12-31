@@ -162,7 +162,26 @@ export function productErrors(input: {
     const str = input.json[key]
     if (!str.trim() || (key === 'plans' && input.plans.length)) continue
     try {
-      JSON.parse(str)
+      if (
+        (key === 'comparison' || key === 'guide') &&
+        !/^[[{]/.test(str.trim())
+      )
+        continue
+      const parsed: unknown = JSON.parse(str)
+      if (
+        key === 'faq' &&
+        (!Array.isArray(parsed) ||
+          parsed.some(
+            (item) =>
+              typeof item?.question !== 'string' ||
+              typeof item?.answer !== 'string' ||
+              !item.question.trim() ||
+              !item.answer.trim(),
+          ))
+      )
+        errors.faq = 'برای هر پرسش، متن پرسش و پاسخ لازم است.'
+      if (key === 'plans' && !Array.isArray(parsed))
+        errors.plans = 'فهرست پلن‌ها معتبر نیست.'
     } catch {
       errors[key] = 'ساختار JSON معتبر نیست.'
     }

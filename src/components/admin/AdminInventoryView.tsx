@@ -292,7 +292,12 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({
   >('instant')
   const [pGroupTag, setPGroupTag] = useState('general')
   const [pGroupTitleFA, setPGroupTitleFA] = useState('')
-  const [pPriceToman, setPPriceToman] = useState<number>(500000)
+  const [pPriceToman, setPPriceToman] = useState<number>(0)
+  const [pDurationDays, setPDurationDays] = useState(0)
+  const [pIsShared, setPIsShared] = useState(false)
+  const [pBannerURL, setPBannerURL] = useState('')
+  const [pGallery, setPGallery] = useState('')
+  const [pCustomStockText, setPCustomStockText] = useState('')
   const [pBaseCostUSD, setPBaseCostUSD] = useState<number>(0)
   const [pSLAMin, setPSLAMin] = useState<number>(10)
   const [pSLAMax, setPSLAMax] = useState<number>(30)
@@ -558,7 +563,12 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({
     setPDeliveryType('instant')
     setPGroupTag('general')
     setPGroupTitleFA('')
-    setPPriceToman(500000)
+    setPPriceToman(0)
+    setPDurationDays(0)
+    setPIsShared(false)
+    setPBannerURL('')
+    setPGallery('')
+    setPCustomStockText('')
     setPBaseCostUSD(0)
     setPMarginPercent(25.0)
     setPOriginalPriceToman(0)
@@ -573,7 +583,7 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({
     setPOperatingHours('۹:۰۰ تا ۲۴:۰۰')
     setPDescription('')
     setPInstructions('')
-    setPIsActive(true)
+    setPIsActive(false)
     setPDeliveryStrategy('manual_operator')
     setPMetaTitle('')
     setPMetaDescription('')
@@ -607,7 +617,7 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({
     setPFlashSaleEndAt('')
     setPBadgesText('')
     setPRatingAverage(5.0)
-    setPShowRating(true)
+    setPShowRating(false)
     setPIsBestSeller(false)
     setPIsFeatured(false)
     setProductFormError('')
@@ -616,6 +626,20 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({
 
   const openEditProductModal = (p: AdminProduct) => {
     setEditingProduct(p)
+    setPDurationDays(p.duration_days ?? 0)
+    setPIsShared(p.is_shared ?? false)
+    setPBannerURL(p.banner_url ?? '')
+    setPCustomStockText(p.custom_stock_text ?? '')
+    try {
+      const gallery: unknown = JSON.parse(p.gallery_json || '[]')
+      setPGallery(
+        Array.isArray(gallery)
+          ? gallery.filter((item) => typeof item === 'string').join('\n')
+          : '',
+      )
+    } catch {
+      setPGallery(p.gallery_json || '')
+    }
     setProductModalTab('general')
     setPTitleFA(p.title_fa || '')
     setPTitleEN(p.title || '')
@@ -649,8 +673,8 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({
     } else {
       setPMarginPercent(25.0)
     }
-    setPSLAMin(p.sla_min_minutes || 10)
-    setPSLAMax(p.sla_max_minutes || 30)
+    setPSLAMin(p.sla_min_minutes ?? 0)
+    setPSLAMax(p.sla_max_minutes ?? 0)
     setPSLAText(p.sla_display_text || '')
     setPWarrantyText(p.warranty_text || '')
     setSimilar(p.storefront?.related_ids ?? [])
@@ -669,7 +693,7 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({
     setPDeliveredPayloadType(p.delivered_payload_type || 'license_code')
     setPPrePurchaseNotice(p.pre_purchase_notice || '')
     setPPrePurchaseNoticeMode(p.pre_purchase_notice_mode || 'none')
-    setPPrePurchaseSnoozeDays(p.pre_purchase_snooze_days || 7)
+    setPPrePurchaseSnoozeDays(p.pre_purchase_snooze_days ?? 7)
     setPStockDisplayMode(p.stock_display_mode || 'show_exact')
     setPStockMode((p.stock_mode as any) || 'auto')
     setPManualStock(p.manual_stock || 50)
@@ -743,49 +767,6 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({
 
     setProductFormError('')
     setIsProductModalOpen(true)
-
-    // Background fetch to guarantee full JSON fields
-    apiService
-      .adminGetProduct(p.id)
-      .then((full) => {
-        if (full) {
-          if (full.meta_title) setPMetaTitle(full.meta_title)
-          if (full.meta_description) setPMetaDescription(full.meta_description)
-          if (full.og_image_url) setPOgImageURL(full.og_image_url)
-          if (full.warranty_text !== undefined)
-            setPWarrantyText(full.warranty_text || '')
-          if (full.delivery_method_text !== undefined)
-            setPDeliveryMethodText(full.delivery_method_text || '')
-          if (full.sla_display_text !== undefined)
-            setPSLAText(full.sla_display_text || '')
-          if (full.badges_json !== undefined) {
-            try {
-              const arr = JSON.parse(full.badges_json)
-              if (Array.isArray(arr)) setPBadgesText(arr.join('\n'))
-              else setPBadgesText('')
-            } catch {
-              setPBadgesText('')
-            }
-          }
-          if (full.plans_json) {
-            setPPlansJSON(full.plans_json)
-            try {
-              const arr = JSON.parse(full.plans_json)
-              if (Array.isArray(arr)) setPPlans(arr)
-            } catch {}
-          }
-          if (full.comparison_json) setPComparisonJSON(full.comparison_json)
-          if (full.guide_json) setPGuideJSON(full.guide_json)
-          if (full.faq_json) setPFaqJSON(full.faq_json)
-          if (full.features_json) {
-            try {
-              const arr = JSON.parse(full.features_json)
-              if (Array.isArray(arr)) setPFeaturesText(arr.join('\n'))
-            } catch {}
-          }
-        }
-      })
-      .catch(() => {})
   }
 
   const handleUploadProductImage = async (
@@ -866,6 +847,11 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({
       pShowSalesCount,
       pMarginPercent,
       pImageURL,
+      pBannerURL,
+      pGallery,
+      pDurationDays,
+      pIsShared,
+      pCustomStockText,
       pIconURL,
       pIsFlashSale,
       pFlashSalePriceToman,
@@ -934,20 +920,38 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({
     const finalPlansJSON =
       pPlans.length > 0 ? JSON.stringify(pPlans, null, 2) : pPlansJSON.trim()
 
+    const parentCategory = storeCategories.find((c) =>
+      c.children?.some((child) => child.slug === pCategory),
+    )
+    const gallery = pGallery
+      .split('\n')
+      .map((x) => x.trim())
+      .filter(Boolean)
     const payload: Partial<AdminProduct> = {
+      duration_days: pDurationDays,
+      is_shared: pIsShared,
+      custom_stock_text: pCustomStockText.trim(),
+      banner_url: pBannerURL.trim(),
+      gallery_json: gallery.length ? JSON.stringify(gallery) : '',
+      category_slug: pCategory,
+      parent_category_slug:
+        parentCategory?.slug ??
+        (editingProduct?.category === pCategory
+          ? editingProduct.parent_category_slug
+          : ''),
       title_fa: pTitleFA.trim(),
       title: pTitleEN.trim(),
       slug: slugFinal,
       category: pCategory,
       delivery_type: pDeliveryType,
       group_tag: pGroupTag,
-      group_title_fa: pGroupTitleFA.trim() || undefined,
+      group_title_fa: pGroupTitleFA.trim(),
       price_toman: Number(pPriceToman),
-      original_price_toman: Number(pOriginalPriceToman) || undefined,
-      discount_percent: Number(pDiscountPercent) || undefined,
+      original_price_toman: Number(pOriginalPriceToman) || 0,
+      discount_percent: Number(pDiscountPercent) || 0,
       base_cost_usd: Number(pBaseCostUSD) || 0,
-      sla_min_minutes: Number(pSLAMin) || 10,
-      sla_max_minutes: Number(pSLAMax) || 30,
+      sla_min_minutes: Number(pSLAMin) || 0,
+      sla_max_minutes: Number(pSLAMax) || 0,
       sla_display_text: pSLAText.trim(),
       warranty_text: pWarrantyText.trim(),
       storefront: { related_ids: similar, suppliers: [] },
@@ -957,18 +961,20 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({
       instructions: pInstructions.trim(),
       is_active: pIsActive,
       delivery_strategy: pDeliveryStrategy,
-      meta_title: pMetaTitle.trim() || undefined,
-      meta_description: pMetaDescription.trim() || undefined,
-      og_image_url: pOgImageURL.trim() || undefined,
-      image_url: pImageURL.trim() || undefined,
-      icon_url: pIconURL.trim() || undefined,
+      meta_title: pMetaTitle.trim(),
+      meta_description: pMetaDescription.trim(),
+      og_image_url: pOgImageURL.trim(),
+      image_url: pImageURL.trim(),
+      icon_url: pIconURL.trim(),
       is_flash_sale: pIsFlashSale,
       flash_sale_price_toman: Number(pFlashSalePriceToman) || 0,
       flash_sale_stock: Number(pFlashSaleStock) || 0,
       flash_sale_sold: Number(pFlashSaleSold) || 0,
       flash_sale_end_at: pFlashSaleEndAt
         ? new Date(pFlashSaleEndAt).toISOString()
-        : undefined,
+        : editingProduct
+          ? ''
+          : undefined,
       badges_json: pBadgesText.trim()
         ? JSON.stringify(
             pBadgesText
@@ -990,7 +996,7 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({
       stock_display_mode: pStockDisplayMode,
       stock_mode: pStockMode,
       manual_stock: Number(pManualStock) || 0,
-      out_of_stock_text: pOutOfStockText.trim() || undefined,
+      out_of_stock_text: pOutOfStockText.trim(),
       show_sales_count: pShowSalesCount,
       show_progress: pShowProgress,
       plans_json: finalPlansJSON || '',
@@ -1019,411 +1025,12 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({
     }
   }
 
-  const handleGenerateDefaultPlans = () => {
-    const basePrice = pPriceToman > 0 ? pPriceToman : 1500000
-    const originalBase = Math.round((basePrice * 1.18) / 10000) * 10000
-    const threeMonth = Math.round((basePrice * 2.8) / 10000) * 10000
-    const threeMonthOrig = Math.round((basePrice * 3.4) / 10000) * 10000
-    const oneYear = Math.round((basePrice * 9.5) / 10000) * 10000
-    const oneYearOrig = Math.round((basePrice * 12.0) / 10000) * 10000
-
-    const defaultPlans: ProductPlan[] = [
-      {
-        id: 'plan-1m',
-        title: 'اشتراک ۱ ماهه اختصاصی',
-        duration_days: 30,
-        duration_text: '۱ ماهه',
-        price_toman: basePrice,
-        original_price_toman: originalBase,
-        base_cost_usd: pBaseCostUSD || 20,
-        badge: 'محبوب‌ترین',
-        is_default: true,
-        delivery_type: pDeliveryType,
-        features: [
-          'دسترسی کامل به تمامی امکانات نسخه پرو',
-          'گارانتی ۳۰ روزه تعویض و عدم قطعی',
-          'پشتیبانی ۲۴ ساعته تلگرام',
-        ],
-      },
-      {
-        id: 'plan-3m',
-        title: 'اشتراک ۳ ماهه اقتصادی',
-        duration_days: 90,
-        duration_text: '۳ ماهه',
-        price_toman: threeMonth,
-        original_price_toman: threeMonthOrig,
-        base_cost_usd: (pBaseCostUSD || 20) * 2.8,
-        badge: 'تخفیف ویژه',
-        is_default: false,
-        delivery_type: pDeliveryType,
-        features: [
-          'صرفه‌جویی قابل توجه در هزینه نسبت به ماهانه',
-          'گارانتی کامل ۹۰ روزه اختصاصی',
-          'اولویت بالا در صف پردازش سفارشات',
-        ],
-      },
-      {
-        id: 'plan-1y',
-        title: 'اشتراک ۱ ساله ویژه',
-        duration_days: 365,
-        duration_text: '۱ ساله',
-        price_toman: oneYear,
-        original_price_toman: oneYearOrig,
-        base_cost_usd: (pBaseCostUSD || 20) * 9.5,
-        badge: 'بیشترین تخفیف',
-        is_default: false,
-        delivery_type: pDeliveryType,
-        features: [
-          'بیشترین صرفه‌جویی و راحتی بدون نیاز به تمدید ماهانه',
-          'پشتیبانی VIP و گارانتی ۳۶۵ روزه',
-          'دسترسی زودهنگام به مدل‌ها و قابلیت‌های جدید',
-        ],
-      },
-    ]
-
-    setPPlans(defaultPlans)
-    setPPlansJSON(JSON.stringify(defaultPlans, null, 2))
-  }
-
   const handleGenerateDefaultSEO = () => {
-    const title = pTitleFA.trim() || 'سرویس دیجیتال'
-    const brandName = getSiteBrandName()
-    setPMetaTitle(`خرید ${title} | تحویل آنی و قانونی - ${brandName}`)
-    setPMetaDescription(
-      pDescription.trim() ||
-        `خرید اشتراک قانونی ${title} با تحویل فوری، گارانتی عدم قطعی، پرداخت شتابی و پشتیبانی ۲۴ ساعته در ${brandName}.`,
+    setPMetaTitle(
+      [pTitleFA.trim(), getSiteBrandName()].filter(Boolean).join(' | '),
     )
-    setPOgImageURL('/assets/hero.png')
-  }
-
-  const handleGenerateDefaultComparison = () => {
-    const brand = `${pGroupTag} ${pTitleEN}`.toLowerCase()
-    if (brand.includes('chatgpt')) {
-      setPComparisonJSON(
-        JSON.stringify(
-          {
-            columns: [
-              {
-                key: 'free',
-                title: 'نسخه رایگان (Free)',
-                subtitle: 'کاربری عمومی روزمره',
-                highlight: false,
-              },
-              {
-                key: 'plus',
-                title: 'نسخه پلاس (ChatGPT Plus)',
-                subtitle: 'ارائه شده توسط',
-                badge: 'پیشنهاد ما',
-                highlight: true,
-              },
-              {
-                key: 'team',
-                title: 'نسخه تیمی (Team Plan)',
-                subtitle: 'سازمان‌ها و گروه‌ها',
-                highlight: false,
-              },
-            ],
-            features: [
-              {
-                name: 'دسترسی به قدرتمندترین مدل‌ها (GPT-4o و o1)',
-                category: 'مدل‌های پردازشی',
-                values: {
-                  free: 'بسیار محدود',
-                  plus: 'نامحدود و کامل',
-                  team: 'نامحدود و با سقف دوبرابر',
-                },
-              },
-              {
-                name: 'سقف ارسال پیام در هر ۳ ساعت',
-                category: 'محدودیت استفاده',
-                values: {
-                  free: '۱۰ پیام در روز',
-                  plus: '۸۰ پیام در هر ۳ ساعت',
-                  team: '۱۰۰+ پیام در هر ۳ ساعت',
-                },
-              },
-              {
-                name: 'دستیار صوتی زنده (Advanced Voice Mode)',
-                category: 'امکانات نسل جدید',
-                values: {
-                  free: 'غیرفعال',
-                  plus: 'فعال با مکالمه آنی و طبیعی',
-                  team: 'فعال با پهنای باند اختصاصی',
-                },
-              },
-              {
-                name: 'ساخت و شخصی‌سازی GPT اختصاصی (Custom GPTs)',
-                category: 'ابزارهای سفارشی',
-                values: {
-                  free: 'فقط مشاهده',
-                  plus: 'ساخت نامحدود + انتشار عمومی',
-                  team: 'اشتراک‌گذاری درون‌سازمانی',
-                },
-              },
-              {
-                name: 'تحلیل پیشرفته داده‌ها، جداول و کد پایتون',
-                category: 'تحلیل و پردازش',
-                values: {
-                  free: 'محدود به فایل‌های سبک',
-                  plus: 'کاملاً نامحدود برای فایل‌های سنگین',
-                  team: 'نامحدود با امنیت محرمانه',
-                },
-              },
-              {
-                name: 'ضمانت عدم قطعی و پشتیبانی مستقیم ریالی',
-                category: 'گارانتی',
-                values: {
-                  free: 'ندارد',
-                  plus: 'ضمانت ۳۰ روزه بازگشت وجه',
-                  team: 'پشتیبانی قرارداد تجاری',
-                },
-              },
-            ],
-          },
-          null,
-          2,
-        ),
-      )
-    } else if (brand.includes('gemini')) {
-      setPComparisonJSON(
-        JSON.stringify(
-          {
-            columns: [
-              {
-                key: 'free',
-                title: 'گوگل جمینای استاندارد',
-                subtitle: 'حساب رایگان گوگل',
-                highlight: false,
-              },
-              {
-                key: 'advanced',
-                title: 'جمینای ادونس (Gemini Advanced)',
-                subtitle: 'لایسنس ۱۸ ماهه',
-                badge: 'ارزش خرید بالا',
-                highlight: true,
-              },
-            ],
-            features: [
-              {
-                name: 'مدل هوش مصنوعی',
-                category: 'مدل و هوش',
-                values: {
-                  free: 'Gemini 1.5 Flash',
-                  advanced: 'Gemini 1.5 Pro با عمیق‌ترین استدلال',
-                },
-              },
-              {
-                name: 'حجم کانتکست (پنجره متنی)',
-                category: 'حافظه متنی',
-                values: {
-                  free: '۳۲ هزار توکن',
-                  advanced: '۱ تا ۲ میلیون توکن (تحلیل کتاب و ویدیو)',
-                },
-              },
-              {
-                name: 'فضای ذخیره‌سازی ابری Google One',
-                category: 'سرویس‌های ابری',
-                values: {
-                  free: '۱۵ گیگابایت اشتراکی',
-                  advanced: '۲ ترابایت (۲,۰۰۰ گیگابایت) ابری گوگل',
-                },
-              },
-              {
-                name: 'یکپارچگی هوشمند با Google Docs و Gmail',
-                category: 'بهره‌وری Workspace',
-                values: {
-                  free: 'غیرفعال',
-                  advanced: 'دستیار نگارش و خلاصه‌سازی مستقیم در جیمیل',
-                },
-              },
-              {
-                name: 'شیوه تحویل و فعال‌سازی',
-                category: 'نحوه دریافت',
-                values: {
-                  free: 'رایگان',
-                  advanced: 'تحویل آنی لینک بدون نیاز به پسورد',
-                },
-              },
-            ],
-          },
-          null,
-          2,
-        ),
-      )
-    } else {
-      setPComparisonJSON(
-        JSON.stringify(
-          {
-            columns: [
-              {
-                key: 'standard',
-                title: 'پلن پایه / رایگان',
-                subtitle: 'امکانات محدود',
-                highlight: false,
-              },
-              {
-                key: 'premium',
-                title: pTitleFA || 'پلن پریمیوم',
-                subtitle: 'ارائه اختصاصی',
-                badge: 'بهترین انتخاب',
-                highlight: true,
-              },
-            ],
-            features: [
-              {
-                name: 'دسترسی نامحدود و بدون فیلتر',
-                category: 'دسترسی',
-                values: {
-                  standard: 'با محدودیت و وقفه',
-                  premium: 'دسترسی کامل بدون افت کیفیت',
-                },
-              },
-              {
-                name: 'سرعت پردازش و اولویت سرور',
-                category: 'سرعت',
-                values: {
-                  standard: 'عادی',
-                  premium: 'حداکثر سرعت و بدون صف انتظار',
-                },
-              },
-              {
-                name: 'امنیت پرداخت و حساب کاربری',
-                category: 'امنیت',
-                values: {
-                  standard: 'نامشخص',
-                  premium: '۱۰۰٪ قانونی با ضمانت عدم مسدودی',
-                },
-              },
-              {
-                name: 'پشتیبانی و گارانتی بازگشت وجه',
-                category: 'پشتیبانی',
-                values: {
-                  standard: 'ندارد',
-                  premium: 'گارانتی طلایی',
-                },
-              },
-            ],
-          },
-          null,
-          2,
-        ),
-      )
-    }
-  }
-
-  const handleGenerateDefaultGuide = () => {
-    if (pDeliveryType === 'instant') {
-      setPGuideJSON(
-        JSON.stringify(
-          [
-            {
-              step_number: 1,
-              title: 'انتخاب پلن و پرداخت ریالی',
-              description:
-                'مدت زمان مد نظر خود را انتخاب کرده و هزینه را از طریق درگاه‌های امن شتابی یا تتر پرداخت فرمایید.',
-              icon: 'credit-card',
-              tip: 'پس از پرداخت موفق، فوراً به صفحه پیگیری سفارش هدایت می‌شوید.',
-            },
-            {
-              step_number: 2,
-              title: 'دریافت آنی لینک یا اطلاعات حساب',
-              description:
-                'در کسری از ثانیه لینک فعال‌سازی اختصاصی یا مشخصات اکانت در پنل شما قرار می‌گیرد.',
-              icon: 'key',
-              tip: 'یک نسخه از اطلاعات سفارش نیز از طریق پیامک برای شما ارسال می‌گردد.',
-            },
-            {
-              step_number: 3,
-              title: 'تنظیم DNS یا رفع تحریم اولیه',
-              description:
-                'برای ورود بدون دردسر، اطمینان حاصل فرمایید از اینترنت پایدار و در صورت لزوم DNSهای رفع تحریم نظیر شکن یا الکترو استفاده می‌کنید.',
-              icon: 'globe',
-              tip: 'دی ان اس پیشنهادی شکن: 178.22.122.100 و 185.51.200.2',
-            },
-            {
-              step_number: 4,
-              title: 'ورود و استفاده نامحدود',
-              description:
-                'روی لینک کلیک کرده یا مشخصات را در وب‌سایت مرجع وارد کنید و بلافاصله از تمامی امکانات پریمیوم لذت ببرید.',
-              icon: 'sparkles',
-              tip: 'در صورت داشتن هرگونه سوال، تیم پشتیبانی فنی آماده راهنمایی شماست.',
-            },
-          ],
-          null,
-          2,
-        ),
-      )
-    } else {
-      setPGuideJSON(
-        JSON.stringify(
-          [
-            {
-              step_number: 1,
-              title: 'ثبت مشخصات اکانت و پرداخت',
-              description:
-                'پلن مورد نظر را انتخاب و ایمیل و پسورد اکانت خود را در کادرهای امن ثبت سفارش وارد کنید.',
-              icon: 'credit-card',
-              tip: 'اطلاعات حساب فقط برای انجام سفارش استفاده می‌شود.',
-            },
-            {
-              step_number: 2,
-              title: 'آغاز فعال‌سازی توسط اپراتور',
-              description:
-                'سفارش شما وارد میز کار اپراتور شده و فرآیند پرداخت ارزی قانونی با کارت معتبر بین‌المللی شروع می‌شود.',
-              icon: 'user-check',
-              tip: 'زمان معمول انجام این مرحله بین ۱۵ الی ۳۰ دقیقه در ساعات کاری است.',
-            },
-            {
-              step_number: 3,
-              title: 'تبادل زنده کد دو مرحله‌ای (2FA)',
-              description:
-                'در صورت فعال بودن کد تایید دو مرحله‌ای، نوتیفیکیشن لایو در صفحه پیگیری به شما نمایش داده می‌شود تا کد پیامک شده را درج کنید.',
-              icon: 'shield-check',
-              tip: 'این تبادل بدون نیاز به تماس تلفنی و کاملاً اتوماتیک در مرورگر شما انجام می‌گیرد.',
-            },
-            {
-              step_number: 4,
-              title: 'اتمام کار و تکمیل سفارش',
-              description: 'اشتراک شما ارتقا یافته و فرآیند سفارش تکمیل می‌شود.',
-              icon: 'sparkles',
-              tip: 'اکانت شخصی شما اکنون آماده استفاده با دسترسی‌های حرفه‌ای است.',
-            },
-          ],
-          null,
-          2,
-        ),
-      )
-    }
-  }
-
-  const handleGenerateDefaultFaqs = () => {
-    setPFaqJSON(
-      JSON.stringify(
-        [
-          {
-            question: 'ضمانت این محصول به چه صورت است؟',
-            answer: 'شرایط و مدت ضمانت این محصول را وارد کنید.',
-          },
-          {
-            question: 'تحویل سفارش چقدر زمان می‌برد؟',
-            answer:
-              'محصولات با برچسب تحویل آنی ظرف ۰ ثانیه تحویل می‌شوند. سفارشات نیازمند مداخله اپراتور معمولاً بین ۱۵ تا ۳۰ دقیقه در ساعات کاری فعال می‌گردند.',
-          },
-          {
-            question: 'برای ورود به این سرویس چه DNS یا تنظیماتی نیاز است؟',
-            answer:
-              'به منظور عبور از تحریم‌های منطقه‌ای علیه کاربران ایرانی، پیشنهاد می‌کنیم از دی‌ان‌اس شکن (178.22.122.100) یا نرم‌افزار الکترو استفاده فرمایید.',
-          },
-          {
-            question: 'آیا پس از اتمام دوره امکان تمدید مجدد وجود دارد؟',
-            answer:
-              'بله، شما می‌توانید پیش از اتمام مهلت اشتراک، سفارش تمدید خود را در سایت ثبت نمایید تا سرویس بدون قطعی ادامه یابد.',
-          },
-        ],
-        null,
-        2,
-      ),
-    )
+    setPMetaDescription(pDescription.trim())
+    setPOgImageURL(pBannerURL.trim() || pImageURL.trim())
   }
 
   const handleToggleProductActive = async (p: AdminProduct) => {
@@ -2735,9 +2342,7 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({
                             !
                           </span>
                         )}
-                        <span>
-                          ۳. پلن‌ها و دوره‌ها ({pPlans.length || 'پیش‌فرض'})
-                        </span>
+                        <span>۳. پلن‌ها و دوره‌ها ({pPlans.length})</span>
                       </button>
                       <button
                         type="button"
@@ -3997,6 +3602,87 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({
                         )}
                       </div>
 
+                      <fieldset className="rounded-surface border border-border/60 p-4 space-y-4">
+                        <legend className="px-2 font-bold text-sm">
+                          نمایش در فروشگاه
+                        </legend>
+                        <div className="grid gap-3 sm:grid-cols-2">
+                          <label className="grid gap-2 text-xs font-semibold">
+                            مدت اعتبار به روز (صفر برای حذف مدت)
+                            <input
+                              type="number"
+                              min={0}
+                              step={1}
+                              value={pDurationDays}
+                              onChange={(e) =>
+                                setPDurationDays(Number(e.target.value))
+                              }
+                              className="h-10 px-3 rounded-control border bg-card"
+                            />
+                          </label>
+                          <label className="grid gap-2 text-xs font-semibold">
+                            نشانی تصویر بنر
+                            <input
+                              type="text"
+                              dir="ltr"
+                              value={pBannerURL}
+                              onChange={(e) => setPBannerURL(e.target.value)}
+                              className="h-10 px-3 rounded-control border bg-card"
+                            />
+                          </label>
+                        </div>
+                        <label className="grid gap-2 text-xs font-semibold">
+                          گالری تصاویر (هر نشانی در یک خط)
+                          <textarea
+                            dir="ltr"
+                            rows={3}
+                            value={pGallery}
+                            onChange={(e) => setPGallery(e.target.value)}
+                            className="p-3 rounded-control border bg-card"
+                          />
+                        </label>
+                        <div className="grid gap-3 sm:grid-cols-3">
+                          <div className="flex items-center justify-between gap-2 text-xs">
+                            <span>اشتراکی</span>
+                            <ToggleSwitch
+                              ariaLabel="اشتراکی"
+                              checked={pIsShared}
+                              onChange={setPIsShared}
+                            />
+                          </div>
+                          <div className="flex items-center justify-between gap-2 text-xs">
+                            <span>نمایش تعداد فروش</span>
+                            <ToggleSwitch
+                              ariaLabel="نمایش تعداد فروش"
+                              checked={pShowSalesCount}
+                              onChange={setPShowSalesCount}
+                            />
+                          </div>
+                          <div className="flex items-center justify-between gap-2 text-xs">
+                            <span>نوار پیشرفت فروش</span>
+                            <ToggleSwitch
+                              ariaLabel="نوار پیشرفت فروش"
+                              checked={pShowProgress}
+                              onChange={setPShowProgress}
+                            />
+                          </div>
+                        </div>
+                        {pStockDisplayMode === 'custom_text' && (
+                          <label className="grid gap-2 text-xs font-semibold">
+                            متن وضعیت موجودی
+                            <input
+                              type="text"
+                              maxLength={255}
+                              value={pCustomStockText}
+                              onChange={(e) =>
+                                setPCustomStockText(e.target.value)
+                              }
+                              className="h-10 px-3 rounded-control border bg-card"
+                            />
+                          </label>
+                        )}
+                      </fieldset>
+
                       {/* Custom Badges & Tags Input Area */}
                       <div className="p-3.5 rounded-surface bg-muted/20 border border-border/60 space-y-2 text-right">
                         <label className="text-xs font-bold text-foreground block">
@@ -4656,7 +4342,7 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({
                           className="h-8 px-3 rounded-control bg-secondary text-brand hover:bg-muted text-xs font-bold flex items-center gap-1.5 border border-border/60 shadow-xs cursor-pointer duration-motion active:scale-[0.98]"
                         >
                           <Sparkles className="h-3.5 w-3.5" />
-                          <span>تولید خودکار سئو</span>
+                          <span>کپی مشخصات محصول</span>
                         </button>
                       </div>
 
@@ -4762,9 +4448,7 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({
                                 : 'عنوان صفحه محصول')}
                           </h4>
                           <p className="text-[11px] text-muted-foreground leading-relaxed line-clamp-2">
-                            {pMetaDescription ||
-                              pDescription ||
-                              `خرید اشتراک و لایسنس قانونی با تحویل فوری، پرداخت امن شتابی و ضمانت کامل در ${getSiteBrandName()}.`}
+                            {pMetaDescription || pDescription || ''}
                           </p>
                         </div>
                       </div>
@@ -4784,16 +4468,7 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({
                             کند (مثلاً ۱ ماهه / ۳ ماهه / ۱ ساله).
                           </p>
                         </div>
-                        <div className="flex items-center gap-2">
-                          <button
-                            type="button"
-                            onClick={handleGenerateDefaultPlans}
-                            className="h-8 px-3 rounded-control bg-secondary text-brand hover:bg-muted text-xs font-bold flex items-center gap-1.5 border border-border/60 shadow-xs cursor-pointer duration-motion active:scale-[0.98]"
-                          >
-                            <Sparkles className="h-3.5 w-3.5" />
-                            <span>تولید خودکار ۳ پلن زمانی</span>
-                          </button>
-                        </div>
+                        <div className="flex items-center gap-2"></div>
                       </div>
 
                       {/* Visual Plans List with Drag & Drop */}
@@ -5241,18 +4916,9 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({
                             هنوز پلن اختصاصی تعریف نشده است
                           </div>
                           <p className="text-[11px]">
-                            در صورت عدم ثبت پلن اختصاصی، سیستم به صورت خودکار
-                            پلن‌های ۱ ماهه، ۳ ماهه و ۱ ساله را بر مبنای قیمت پایه
-                            ارائه می‌کند.
+                            تا وقتی پلنی اضافه نکنید، قیمت و مشخصات اصلی محصول
+                            ملاک است.
                           </p>
-                          <button
-                            type="button"
-                            onClick={handleGenerateDefaultPlans}
-                            className="mt-2 inline-flex items-center gap-1.5 h-8 px-3 rounded-control bg-secondary text-brand hover:bg-muted text-xs font-bold border border-border/60 shadow-xs cursor-pointer duration-motion active:scale-[0.98]"
-                          >
-                            <Plus className="h-3.5 w-3.5" />
-                            <span>ایجاد ۳ پلن استاندارد اکنون</span>
-                          </button>
                         </div>
                       )}
 
@@ -5263,13 +4929,12 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({
                           onClick={() => {
                             const newPlan: ProductPlan = {
                               id: `plan-${Date.now()}`,
-                              title: 'پلن اختصاصی جدید',
-                              duration_days: 30,
-                              duration_text: '۱ ماهه',
+                              title: pTitleFA.trim(),
+                              duration_days: pDurationDays,
+                              duration_text: '',
                               price_toman: pPriceToman,
-                              original_price_toman: Math.round(
-                                pPriceToman * 1.18,
-                              ),
+                              original_price_toman:
+                                Number(pOriginalPriceToman) || undefined,
                               is_default: pPlans.length === 0,
                               delivery_type: pDeliveryType,
                             }
@@ -5297,21 +4962,11 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({
                             <span>جدول مقایسه ویژگی‌ها (Comparison Matrix)</span>
                           </h4>
                           <p className="text-[11px] text-muted-foreground mt-0.5">
-                            مقایسه قابلیت‌های نسخه رایگان با پلاس و تیمی روی صفحه
-                            محصول (پشتیبانی از فرمت‌های متنی، مارک‌داون و
-                            ساختاریافته)
+                            مقایسه گزینه‌های این محصول در صفحه محصول (پشتیبانی از
+                            فرمت‌های متنی، مارک‌داون و ساختاریافته)
                           </p>
                         </div>
-                        <div className="flex items-center gap-2">
-                          <button
-                            type="button"
-                            onClick={handleGenerateDefaultComparison}
-                            className="h-8 px-3 rounded-control bg-secondary text-brand hover:bg-muted text-xs font-bold flex items-center gap-1.5 border border-border/60 shadow-xs cursor-pointer duration-motion active:scale-[0.98]"
-                          >
-                            <Sparkles className="h-3.5 w-3.5" />
-                            <span>بارگذاری قالب پیشنهادی</span>
-                          </button>
-                        </div>
+                        <div className="flex items-center gap-2"></div>
                       </div>
 
                       <div className="space-y-1.5">
@@ -5344,20 +4999,10 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({
                             <span>راهنمای گام‌به‌گام فعال‌سازی و رفع تحریم</span>
                           </h4>
                           <p className="text-[11px] text-muted-foreground mt-0.5">
-                            مراحل مصور تحویل، لینک، لاگین و آموزش تنظیم DNS
-                            ضدتحریم (شکن / الکترو)
+                            مراحل دریافت و استفاده از محصول
                           </p>
                         </div>
-                        <div className="flex items-center gap-2">
-                          <button
-                            type="button"
-                            onClick={handleGenerateDefaultGuide}
-                            className="h-8 px-3 rounded-control bg-secondary text-brand hover:bg-muted text-xs font-bold flex items-center gap-1.5 border border-border/60 shadow-xs cursor-pointer duration-motion active:scale-[0.98]"
-                          >
-                            <Sparkles className="h-3.5 w-3.5" />
-                            <span>بارگذاری راهنمای پیشنهادی</span>
-                          </button>
-                        </div>
+                        <div className="flex items-center gap-2"></div>
                       </div>
 
                       <div className="space-y-1.5">
@@ -5367,7 +5012,7 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({
                         <RichContentEditor
                           value={pGuideJSON}
                           onChange={setPGuideJSON}
-                          placeholder="### مرحله اول: پرداخت و دریافت لایسنس&#10;پس از پرداخت، اطلاعات اشتراک صادر می‌شود...&#10;&#10;### تنظیمات DNS شکن:&#10;178.22.122.100"
+                          placeholder="راهنمای دریافت و استفاده از این محصول"
                           minHeight="320px"
                           label="راهنمای فعال‌سازی"
                         />
@@ -5382,23 +5027,13 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({
                       <div className="flex flex-wrap items-center justify-between p-3 rounded-xl bg-muted/40 border border-border gap-2">
                         <div>
                           <h4 className="font-bold text-foreground">
-                            سوالات متداول، رفع تحریم و نکات امنیتی (FAQ)
+                            پرسش‌های متداول محصول
                           </h4>
                           <p className="text-[11px] text-muted-foreground">
-                            پاسخ به ابهامات متداول مشتریان در خصوص گارانتی،
-                            قطعی، حفظ چت‌ها و پشتیبانی
+                            برای هر پرسش یک پاسخ ثبت کنید.
                           </p>
                         </div>
-                        <div className="flex items-center gap-2">
-                          <button
-                            type="button"
-                            onClick={handleGenerateDefaultFaqs}
-                            className="h-8 px-3 rounded-control bg-secondary text-brand hover:bg-muted text-xs font-bold flex items-center gap-1.5 border border-border/60 shadow-xs cursor-pointer duration-motion active:scale-[0.98]"
-                          >
-                            <Sparkles className="h-3.5 w-3.5" />
-                            <span>بارگذاری سوالات پیشنهادی</span>
-                          </button>
-                        </div>
+                        <div className="flex items-center gap-2"></div>
                       </div>
 
                       <div>
@@ -5411,7 +5046,7 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({
                         <textarea
                           id="p-faq-json"
                           rows={12}
-                          placeholder='[\n  {\n    "question": "آیا اکانت قطعی دارد؟",\n    "answer": "خیر، پرداخت ۱۰۰٪ قانونی است..."\n  }\n]'
+                          placeholder='[{"question":"پرسش","answer":"پاسخ"}]'
                           value={pFaqJSON}
                           onChange={(e) => setPFaqJSON(e.target.value)}
                           className="w-full p-3 rounded-field border border-border/60 bg-muted/20 text-foreground font-mono font-latin text-xs outline-none focus:border-brand resize-none leading-relaxed"
@@ -5424,96 +5059,23 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({
                   {productModalTab === 'trust' && (
                     <div className="space-y-4 text-right">
                       {renderPlanContextBar('ضمانت‌ها و اعتماد خریداران')}
-                      <div className="p-4 rounded-surface bg-brand/5 border border-brand/20 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
-                        <div>
-                          <h4 className="font-bold text-foreground text-sm flex items-center gap-2">
-                            <ShieldCheck className="w-4 h-4 text-brand" />
-                            مدیریت و سفارشی‌سازی ضمانت‌های رسمی خرید (Trust Grid)
-                          </h4>
-                          <p className="text-[11px] text-muted-foreground mt-0.5">
-                            تنظیم و تغییر ۴ کادر ضمانت انتهای صفحه محصول (تحویل
-                            آنی، عدم قطعی، پشتیبانی ۲۴ ساعته)
-                          </p>
-                        </div>
-
-                        <div className="flex items-center gap-2">
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setPInstructions(
-                                `### ضمانت‌های رسمی و تعهدات ما\n\n:::columns-2\n:::col\n#### ⚡ تحویل آنی و مطمئن\nصدور ۰ ثانیه‌ای لایسنس بلافاصله پس از پرداخت بدون کوچکترین معطلی.\n:::col\n#### 🛡️ ضمانت اصالت و سلامت کامل\nپرداخت با کارت‌های بین‌المللی اختصاصی و پوشش کامل در طول مدت اشتراک.\n:::\n\n:::columns-2\n:::col\n#### 🔒 حریم خصوصی و امنیت کامل\nعدم ذخیره‌سازی داده‌های حساس و رعایت استانداردهای امنیتی.\n:::col\n#### 🎧 پشتیبانی ۲۴ ساعته\nپاسخگویی سریع کارشناسان در ساعات اداری و پشتیبانی آنلاین.\n:::`,
-                              )
-                              notifySuccess(
-                                'قالب ضمانت‌ها بارگذاری شد',
-                                'متن ضمانت‌ها در ویرایشگر قرار گرفت؛ می‌توانید آن را مطابق نظر خود ویرایش فرمایید.',
-                              )
-                            }}
-                            className="h-8 px-3 rounded-control bg-secondary text-brand hover:bg-muted text-xs font-bold flex items-center gap-1.5 border border-border/60 shadow-xs cursor-pointer duration-motion active:scale-[0.98]"
-                          >
-                            <Sparkles className="h-3.5 w-3.5" />
-                            <span>بارگذاری قالب اختصاصی</span>
-                          </button>
-                        </div>
-                      </div>
-
-                      <div className="p-3.5 rounded-surface border border-border/60 bg-muted/20 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
-                        <div>
-                          <span className="font-bold text-foreground block">
-                            حالت نمایش ضمانت‌ها در صفحه این محصول:
-                          </span>
-                          <span className="text-[11px] text-muted-foreground">
-                            می‌توانید کادر ضمانت‌ها را روی حالت پیش‌فرض هوشمند
-                            بگذارید، متن دلخواه بنویسید یا کلاً مخفی کنید
-                          </span>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <button
-                            type="button"
-                            onClick={() => setPInstructions('default')}
-                            className={`px-3 py-1.5 rounded-control text-xs font-bold transition-all cursor-pointer ${
-                              pInstructions === 'default' || !pInstructions
-                                ? 'bg-primary text-primary-foreground font-black shadow-control'
-                                : 'bg-card text-muted-foreground hover:text-foreground border border-border/60'
-                            }`}
-                          >
-                            پیش‌فرض هوشمند
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setPInstructions('hide')}
-                            className={`px-3 py-1.5 rounded-control text-xs font-bold transition-all cursor-pointer ${
-                              pInstructions === 'hide'
-                                ? 'bg-rose-500 text-white font-black shadow-control'
-                                : 'bg-card text-muted-foreground hover:text-foreground border border-border/60'
-                            }`}
-                          >
-                            عدم نمایش (مخفی)
-                          </button>
-                        </div>
-                      </div>
-
-                      {pInstructions !== 'hide' && (
-                        <div className="space-y-1.5">
-                          <label className="font-bold text-foreground block text-xs">
-                            متن سفارشی ضمانت‌ها (در صورت خالی بودن یا انتخاب
-                            پیش‌فرض، ۴ کارت استاندارد نمایش می‌یابد):
-                          </label>
-                          <RichContentEditor
-                            value={
-                              pInstructions === 'default' ? '' : pInstructions
-                            }
-                            onChange={(val) =>
-                              setPInstructions(val || 'default')
-                            }
-                            placeholder="متن دلخواه یا کد مارک‌داون ضمانت‌ها..."
-                            minHeight="280px"
-                            label="ویرایشگر ضمانت‌ها"
-                          />
-                        </div>
-                      )}
+                      <p className="text-xs text-muted-foreground">
+                        فقط متن ثبت‌شده برای همین محصول نمایش داده می‌شود. برای
+                        حذف این بخش، متن را خالی بگذارید.
+                      </p>
+                      <RichContentEditor
+                        value={
+                          ['default', 'hide', 'none'].includes(pInstructions)
+                            ? ''
+                            : pInstructions
+                        }
+                        onChange={setPInstructions}
+                        placeholder="شرایط ضمانت این محصول"
+                        minHeight="280px"
+                        label="ویرایشگر ضمانت‌ها"
+                      />
                     </div>
                   )}
-
                   {/* Bottom padding inside form */}
                   <div className="h-2" />
                 </form>
