@@ -2,11 +2,14 @@ import type { VirtualNumberCountry, VirtualNumberService } from '../types'
 import { apiService } from './api'
 
 export type ServiceSelection = {
+  margins?: Record<string, number>
   show_all: boolean
   selected: string[]
   rules?: Record<string, Record<string, string[]>>
 }
 export type ServiceCatalog = ServiceSelection & {
+  usd_rate: number
+  default_margin: number
   services: VirtualNumberService[]
 }
 

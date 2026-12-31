@@ -12,8 +12,15 @@ import { SearchInput } from '../vibefarsi/SearchInput'
 import { ToggleSwitch } from '../vibefarsi/ToggleSwitch'
 import { CountryFlag, localizeCountry } from '../virtual/CountryFlag'
 
+import { PricePreview } from './PricePreview'
 type Rule = Record<string, string[]>
 type Props = {
+  pricing: {
+    rate: number
+    base: number
+    margin?: number
+    change: (value?: number) => void
+  }
   service: VirtualNumberService
   rule: Rule | undefined
   onChange: (rule: Rule | undefined) => void
@@ -36,6 +43,7 @@ function price(value?: number) {
 
 export function VirtualCountryPicker({
   service,
+  pricing,
   rule,
   onChange,
   disabled,
@@ -133,6 +141,7 @@ export function VirtualCountryPicker({
       <legend className="sr-only">
         کشورها و اپراتورهای {service.name_fa || service.slug}
       </legend>
+      <PricePreview countries={catalog ?? []} {...pricing} />
       <div className="flex items-center justify-between gap-3">
         <div>
           <p className="text-sm font-bold">نمایش همه کشورها</p>
@@ -380,7 +389,7 @@ export function VirtualCountryPicker({
                                     </bdi>
                                     <span className="text-muted-foreground">
                                       {op
-                                        ? `${number.format(op.count)} شماره · ${price(op.price_toman)}`
+                                        ? `${number.format(op.count)} شماره · خرید $${op.cost_usd} · موفقیت ${op.rate > 0 ? number.format(op.rate) + '٪' : 'نامشخص'} · ${price(op.price_toman)}`
                                         : 'در فهرست فعلی نیست'}
                                     </span>
                                   </div>

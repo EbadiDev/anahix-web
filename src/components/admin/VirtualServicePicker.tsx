@@ -1,6 +1,5 @@
 import {
   ArrowRight,
-  Check,
   ChevronLeft,
   Globe,
   Loader2,
@@ -86,6 +85,7 @@ function SelectionForm({
   const [saved, setSaved] = useState<ServiceSelection>(catalog)
   const [all, setAll] = useState(saved.show_all)
   const [selected, setSelected] = useState(() => new Set(saved.selected))
+  const [margins, setMargins] = useState(saved.margins ?? {})
   const [rules, setRules] = useState(saved.rules ?? {})
   const [editing, setEditing] = useState('')
   const [filter, setFilter] = useState('any')
@@ -97,6 +97,7 @@ function SelectionForm({
   const [saving, setSaving] = useState(false)
   const pages = useLocalPage(query, String(onlySelected), filter, order)
   const changed =
+    JSON.stringify(saved.margins ?? {}) !== JSON.stringify(margins) ||
     JSON.stringify(saved.rules ?? {}) !== JSON.stringify(rules) ||
     saved.show_all !== all ||
     saved.selected.length !== selected.size ||
@@ -169,9 +170,10 @@ function SelectionForm({
     window.addEventListener('beforeunload', warn)
     return () => window.removeEventListener('beforeunload', warn)
   }, [changed])
-  function update(slugs: string[], checked: boolean) {
-    const next = new Set(selected)
-    for (const slug of slugs) {
+  function update(keys: string[], checked: boolean) {
+    const next = new Set(all ? slugs : selected)
+    if (all) setAll(false)
+    for (const slug of keys) {
       if (checked) next.add(slug)
       else next.delete(slug)
     }
@@ -180,6 +182,7 @@ function SelectionForm({
   function reset(value: ServiceSelection) {
     setSelected(new Set(value.selected))
     setAll(value.show_all)
+    setMargins(value.margins ?? {})
     setRules(value.rules ?? {})
   }
   async function save() {
@@ -188,11 +191,12 @@ function SelectionForm({
       const result = await virtualServiceSelection({
         show_all: all,
         selected: [...selected],
+        margins,
         rules,
       })
       setSaved(result)
       reset(result)
-      success('شماره‌های مجازی', 'تنظیمات نمایش سرویس‌ها ذخیره شد.')
+      success('شماره‌های مجازی', 'قیمت و نمایش سرویس‌ها ذخیره شد.')
     } catch (err) {
       error(
         'ذخیره سرویس‌ها انجام نشد',
@@ -229,14 +233,14 @@ function SelectionForm({
                 </h4>
                 <bdi className="text-muted-foreground">{item.slug}</bdi>
               </div>
-              {!all && (
+              {
                 <ToggleSwitch
                   ariaLabel={`نمایش ${editing}`}
-                  checked={selected.has(editing)}
+                  checked={enabled(editing)}
                   disabled={saving}
                   onChange={(v) => update([editing], v)}
                 />
-              )}
+              }
             </div>
             {!enabled(editing) && (
               <p role="status" className="text-amber-800 dark:text-amber-300">
@@ -248,6 +252,17 @@ function SelectionForm({
               <VirtualCountryPicker
                 key={editing}
                 service={item}
+                pricing={{
+                  rate: catalog.usd_rate,
+                  base: catalog.default_margin,
+                  margin: margins[editing],
+                  change: (value) => {
+                    const next = { ...margins }
+                    if (value === undefined) delete next[editing]
+                    else next[editing] = value
+                    setMargins(next)
+                  },
+                }}
                 rule={ruleOf(editing)}
                 onChange={(rule) => setRule(editing, rule)}
               />
@@ -260,7 +275,7 @@ function SelectionForm({
                 <p className="font-bold text-sm">نمایش همه سرویس‌ها</p>
                 <p className="text-muted-foreground">
                   {all
-                    ? 'سرویس‌های جدید هم نمایش داده می‌شوند. برای انتخاب دستی، این گزینه را خاموش کنید.'
+                    ? 'سرویس‌های جدید هم نمایش داده می‌شوند. با خاموش کردن یک سرویس، انتخاب فهرست دستی می‌شود.'
                     : 'فقط سرویس‌های انتخاب‌شده نمایش داده می‌شوند. سفارش‌های قبلی تغییری نمی‌کنند.'}{' '}
                   محدودیت کشورها در هر دو حالت اعمال می‌شود.
                 </p>
@@ -372,19 +387,14 @@ function SelectionForm({
                           {slug}
                         </bdi>
                       </div>
-                      {!all ? (
+                      {
                         <ToggleSwitch
                           ariaLabel={`نمایش ${slug}`}
-                          checked={selected.has(slug)}
+                          checked={enabled(slug)}
                           disabled={saving}
                           onChange={(v) => update([slug], v)}
                         />
-                      ) : active ? (
-                        <Check
-                          aria-hidden="true"
-                          className="size-4 text-emerald-700 dark:text-emerald-300"
-                        />
-                      ) : null}
+                      }
                     </div>
                     <p className="text-muted-foreground">
                       {!service
@@ -414,7 +424,12 @@ function SelectionForm({
                         : count === 0
                           ? 'بدون کشور'
                           : `${toPersianDigits(count)} کشور منتخب`}
-                      <span className="ms-auto">تنظیم</span>
+                      <span className="ms-auto">
+                        قیمت و تنظیمات{' '}
+                        {margins[slug] !== undefined
+                          ? toPersianDigits(margins[slug]) + '٪'
+                          : ''}
+                      </span>
                       <ChevronLeft className="size-4" />
                     </button>
                   </li>
@@ -462,7 +477,7 @@ function SelectionForm({
           disabled={saving || !changed}
           onClick={() => (!visibleCount ? setConfirm(true) : save())}
         >
-          {saving ? 'در حال ذخیره…' : 'ذخیره نمایش سرویس‌ها'}
+          {saving ? 'در حال ذخیره…' : 'ذخیره قیمت و نمایش سرویس‌ها'}
         </button>
       </div>
       <ConfirmModal

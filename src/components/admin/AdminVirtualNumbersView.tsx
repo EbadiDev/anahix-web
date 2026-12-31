@@ -238,7 +238,13 @@ export const AdminVirtualNumbersView: React.FC = () => {
         </div>
       </div>
 
-      <VirtualServicePicker />
+      <VirtualServicePicker
+        key={
+          String(vnSettings?.effective_usd_rate) +
+          '-' +
+          String(vnSettings?.margin_percent)
+        }
+      />
 
       {/* Main Settings Form Container */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">

@@ -354,6 +354,8 @@ export interface VirtualNumberService {
 }
 
 export interface VirtualNumberOperator {
+  rate24?: number
+  rate72?: number
   operator: string
   cost_usd: number
   price_toman: number
