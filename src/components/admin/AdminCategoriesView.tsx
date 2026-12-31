@@ -25,6 +25,7 @@ import { ModalCloseButton } from '../vibefarsi/ModalCloseButton'
 import { useNotification } from '../vibefarsi/NotificationContext'
 import { SearchInput } from '../vibefarsi/SearchInput'
 import { ToggleSwitch } from '../vibefarsi/ToggleSwitch'
+import { CategoryPresets, categoryConflict } from './CategoryPresets'
 
 export const AdminCategoriesView: React.FC = () => {
   const { success: notifySuccess, error: notifyError } = useNotification()
@@ -140,6 +141,13 @@ export const AdminCategoriesView: React.FC = () => {
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault()
+    if (!editingCat) {
+      const conflict = categoryConflict(categories, parentID, titleFA, slug)
+      if (conflict) {
+        notifyError('دسته‌بندی تکراری', conflict)
+        return
+      }
+    }
     setSaving(true)
     try {
       const payload = {
@@ -803,6 +811,18 @@ export const AdminCategoriesView: React.FC = () => {
                 onSubmit={handleSave}
                 className="p-4 sm:p-6 space-y-4 text-right text-xs"
               >
+                {!editingCat && (
+                  <CategoryPresets
+                    categories={categories}
+                    parentId={parentID}
+                    slug={slug}
+                    onSelect={(fa, en, key) => {
+                      setTitleFA(fa)
+                      setTitleEN(en)
+                      setSlug(key)
+                    }}
+                  />
+                )}
                 {/* Parent Category Selector */}
                 <div className="space-y-1.5">
                   <label className="font-bold text-foreground block">

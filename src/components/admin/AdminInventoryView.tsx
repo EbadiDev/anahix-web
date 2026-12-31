@@ -64,6 +64,7 @@ import { ToggleSwitch } from '../vibefarsi/ToggleSwitch'
 import { AdminBotExplorerView } from './AdminBotExplorerView'
 import { AdminHeaderBanner } from './AdminHeaderBanner'
 import { canImport, usesCredits } from './CatalogPrice'
+import { CategoryPresets, categoryConflict } from './CategoryPresets'
 import {
   lowStock,
   ProductDraft,
@@ -497,6 +498,16 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({
     e.preventDefault()
     if (!quickCatTitleFA.trim() || !quickCatSlug.trim()) {
       notifyError('خطا', 'نام فارسی و شناسه یکتا (اسلاگ) الزامی است.')
+      return
+    }
+    const conflict = categoryConflict(
+      storeCategories,
+      quickCatParentId,
+      quickCatTitleFA,
+      quickCatSlug,
+    )
+    if (conflict) {
+      notifyError('دسته‌بندی تکراری', conflict)
       return
     }
     setSavingQuickCat(true)
@@ -5140,7 +5151,7 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({
           <div className="admin-overlay fixed inset-0 z-[2147483647] flex items-center justify-center p-4 bg-background/80 backdrop-blur-sm animate-in fade-in duration-200">
             <div
               dir="rtl"
-              className="w-full max-w-md bg-card rounded-surface border border-border/80 shadow-overlay p-6 space-y-4 text-right animate-in zoom-in-95 duration-200 text-foreground"
+              className="w-full max-w-md max-h-[90dvh] overflow-y-auto bg-card rounded-surface border border-border/80 shadow-overlay p-4 sm:p-6 space-y-4 text-right animate-in zoom-in-95 duration-200 text-foreground"
             >
               <div className="flex items-center justify-between border-b border-border/60 pb-3">
                 <h4 className="text-sm font-black text-foreground flex items-center gap-2">
@@ -5148,7 +5159,12 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({
                   <span>تعریف و ایجاد دسته‌بندی جدید</span>
                 </h4>
                 <ModalCloseButton
-                  onClick={() => setIsQuickCatModalOpen(false)}
+                  onClick={() => {
+                    setIsQuickCatModalOpen(false)
+                    setQuickCatTitleFA('')
+                    setQuickCatSlug('')
+                    setQuickCatParentId('')
+                  }}
                 />
               </div>
 
@@ -5156,6 +5172,15 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({
                 onSubmit={handleSaveQuickCategory}
                 className="space-y-4 text-xs"
               >
+                <CategoryPresets
+                  categories={storeCategories}
+                  parentId={quickCatParentId}
+                  slug={quickCatSlug}
+                  onSelect={(fa, _en, key) => {
+                    setQuickCatTitleFA(fa)
+                    setQuickCatSlug(key)
+                  }}
+                />
                 <div className="space-y-1">
                   <label className="font-bold text-foreground block">
                     عنوان فارسی دسته‌بندی *:
@@ -5164,17 +5189,7 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({
                     type="text"
                     required
                     value={quickCatTitleFA}
-                    onChange={(e) => {
-                      setQuickCatTitleFA(e.target.value)
-                      if (!quickCatSlug) {
-                        setQuickCatSlug(
-                          e.target.value
-                            .trim()
-                            .toLowerCase()
-                            .replace(/\s+/g, '-'),
-                        )
-                      }
-                    }}
+                    onChange={(e) => setQuickCatTitleFA(e.target.value)}
                     placeholder="مثلاً: ابزارهای طراحی و گرافیک AI"
                     className="w-full h-10 px-3 rounded-field border border-border/60 bg-muted/20 text-foreground text-xs outline-none focus:border-brand"
                   />
@@ -5213,25 +5228,18 @@ export const AdminInventoryView: React.FC<AdminInventoryViewProps> = ({
                   </select>
                 </div>
 
-                <div className="flex items-center justify-end gap-2 pt-2 border-t border-border/60">
-                  <button
-                    type="button"
-                    onClick={() => setIsQuickCatModalOpen(false)}
-                    className="h-9 px-4 rounded-control border border-border/60 bg-secondary hover:bg-muted text-xs font-bold transition shadow-xs cursor-pointer"
-                  >
-                    انصراف
-                  </button>
+                <div className="pt-2 border-t border-border/60">
                   <button
                     type="submit"
                     disabled={savingQuickCat}
-                    className="h-9 px-5 rounded-control bg-primary hover:bg-primary-hover text-primary-foreground font-black text-xs shadow-control flex items-center gap-1.5 cursor-pointer duration-motion active:scale-[0.98] disabled:opacity-50"
+                    className="w-full h-11 px-5 rounded-control bg-primary hover:bg-primary-hover text-primary-foreground font-black text-xs shadow-control flex items-center justify-center gap-1.5 cursor-pointer duration-motion active:scale-[0.98] disabled:opacity-50"
                   >
                     {savingQuickCat ? (
                       <RefreshCw className="w-3.5 h-3.5 animate-spin" />
                     ) : (
                       <Check className="w-3.5 h-3.5" />
                     )}
-                    <span>ثبت دسته‌بندی در دیتابیس</span>
+                    <span>ثبت دسته‌بندی</span>
                   </button>
                 </div>
               </form>
