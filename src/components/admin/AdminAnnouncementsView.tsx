@@ -22,6 +22,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { expired, localExpiry, published } from '../../lib/inbox'
 import { apiService } from '../../services/api'
+import { type InboxPolicy, kinds } from '../../services/inboxPolicy'
 import type { SystemAnnouncement } from '../../types'
 import { toPersianDigits } from '../../utils/formatters'
 import { MarkdownRenderer } from '../content/MarkdownRenderer'
@@ -34,6 +35,7 @@ import { useLocalPage } from '../vibefarsi/Pager'
 import { SearchInput } from '../vibefarsi/SearchInput'
 import { ToggleSwitch } from '../vibefarsi/ToggleSwitch'
 import { AdminHeaderBanner } from './AdminHeaderBanner'
+import { InboxPolicyPanel, inboxLabels } from './InboxPolicyPanel'
 
 export const AdminAnnouncementsView: React.FC = () => {
   const { success: notifySuccess, error: notifyError } = useNotification()
@@ -90,6 +92,13 @@ export const AdminAnnouncementsView: React.FC = () => {
   const [sendType, setSendType] = useState<
     'system' | 'security' | 'loyalty' | 'order'
   >('system')
+  const [policy, setPolicy] = useState<InboxPolicy | null>(null)
+  const allowedKinds = kinds.filter((k) => policy?.enabled && policy[k])
+  const openMessage = () => {
+    if (!allowedKinds.length) return
+    setSendType(allowedKinds[0])
+    setIsSendCustModalOpen(true)
+  }
   const [sendLink, setSendLink] = useState('')
   const [sendingMessage, setSendingMessage] = useState(false)
   const [deleteCustMessageId, setDeleteCustMessageId] = useState<string | null>(
@@ -118,7 +127,12 @@ export const AdminAnnouncementsView: React.FC = () => {
 
   const handleSendCustomerMessage = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!sendTitle.trim() || !sendMessage.trim()) return
+    if (
+      !sendTitle.trim() ||
+      !sendMessage.trim() ||
+      !allowedKinds.includes(sendType)
+    )
+      return
     setSendingMessage(true)
     try {
       await apiService.adminSendCustomerNotification({
@@ -417,8 +431,9 @@ export const AdminAnnouncementsView: React.FC = () => {
             ) : (
               <button
                 type="button"
-                onClick={() => setIsSendCustModalOpen(true)}
-                className="h-10 px-5 rounded-control bg-primary hover:bg-primary-hover text-primary-foreground font-black text-xs shadow-control flex items-center gap-2 cursor-pointer duration-motion active:scale-[0.98]"
+                disabled={!allowedKinds.length}
+                onClick={openMessage}
+                className="disabled:cursor-not-allowed disabled:opacity-50 h-10 px-5 rounded-control bg-primary hover:bg-primary-hover text-primary-foreground font-black text-xs shadow-control flex items-center gap-2 cursor-pointer duration-motion active:scale-[0.98]"
               >
                 <Send className="w-4 h-4" />
                 <span>ارسال پیام جدید به حساب کاربران</span>
@@ -475,7 +490,7 @@ export const AdminAnnouncementsView: React.FC = () => {
           }`}
         >
           <BellRing className="w-4 h-4" />
-          <span>پیام‌های اختصاصی حساب کاربران (In-App)</span>
+          <span>پیام‌های سیستمی و حساب کاربران</span>
           <span className="px-1.5 py-0.2 rounded-control bg-secondary text-foreground text-[10px] font-latin">
             {toPersianDigits(customerMessages.length)}
           </span>
@@ -871,6 +886,7 @@ export const AdminAnnouncementsView: React.FC = () => {
       {/* ===================================================================== */}
       {activeMainTab === 'customer_messages' && (
         <div className="space-y-6">
+          <InboxPolicyPanel policy={policy} onChange={setPolicy} />
           {/* Quick KPI Overview Cards for Customer Messages */}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
             <div className="rounded-surface border border-border/80 bg-card p-4 shadow-surface space-y-1.5">
@@ -962,8 +978,9 @@ export const AdminAnnouncementsView: React.FC = () => {
                 </p>
                 <button
                   type="button"
-                  onClick={() => setIsSendCustModalOpen(true)}
-                  className="mt-2 h-9 px-4 rounded-control bg-primary hover:bg-primary-hover text-primary-foreground text-xs font-black inline-flex items-center gap-1.5 shadow-control cursor-pointer"
+                  disabled={!allowedKinds.length}
+                  onClick={openMessage}
+                  className="disabled:cursor-not-allowed disabled:opacity-50 mt-2 h-9 px-4 rounded-control bg-primary hover:bg-primary-hover text-primary-foreground text-xs font-black inline-flex items-center gap-1.5 shadow-control cursor-pointer"
                 >
                   <Send className="w-4 h-4" />
                   <span>ارسال اولین پیام</span>
@@ -1472,10 +1489,11 @@ export const AdminAnnouncementsView: React.FC = () => {
                       onChange={(e: any) => setSendType(e.target.value)}
                       className="w-full h-9 px-3 rounded-control border border-border/60 bg-card text-foreground text-xs font-bold outline-none cursor-pointer"
                     >
-                      <option value="system">🔔 اطلاع‌رسانی سیستمی</option>
-                      <option value="security">🛡️ امنیت و سشن</option>
-                      <option value="loyalty">✨ باشگاه وفاداری</option>
-                      <option value="order">📦 سفارش و فاکتور</option>
+                      {allowedKinds.map((k) => (
+                        <option key={k} value={k}>
+                          {inboxLabels[k]}
+                        </option>
+                      ))}
                     </select>
                   </div>
 
@@ -1504,7 +1522,9 @@ export const AdminAnnouncementsView: React.FC = () => {
                   </button>
                   <button
                     type="submit"
-                    disabled={sendingMessage}
+                    disabled={
+                      sendingMessage || !allowedKinds.includes(sendType)
+                    }
                     className="h-9 px-5 rounded-control bg-primary hover:bg-primary-hover text-primary-foreground font-black text-xs shadow-control flex items-center gap-1.5 cursor-pointer duration-motion active:scale-[0.98] disabled:opacity-50"
                   >
                     <Send className="w-3.5 h-3.5" />
