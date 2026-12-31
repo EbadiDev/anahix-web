@@ -496,6 +496,7 @@ export interface BotProviderSetting {
   docs_url?: string
   help_text?: string
   key_prefix?: string
+  catalog_count?: number
   last_sync_at?: string
 }
 

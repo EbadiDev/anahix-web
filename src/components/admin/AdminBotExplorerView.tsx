@@ -33,8 +33,23 @@ export const AdminBotExplorerView: React.FC<AdminBotExplorerViewProps> = ({
 }) => {
   const [providers, setProviders] = useState<BotProviderSetting[]>([])
   const [selectedBotFilter, setSelectedBotFilter] = useState<string>('all')
-  const [catalogItems, setCatalogItems] = useState<BotCatalogProduct[]>([])
-  const [loading, setLoading] = useState(false)
+  const [catalogs, setCatalogs] = useState<
+    Record<
+      string,
+      {
+        items?: BotCatalogProduct[]
+        error?: string
+      }
+    >
+  >({})
+  const catalogItems = useMemo(
+    () =>
+      providers.flatMap((p) =>
+        p.has_api_key ? (catalogs[p.key]?.items ?? []) : [],
+      ),
+    [providers, catalogs],
+  )
+  const [loading, setLoading] = useState(true)
   const [search, setSearch] = useState('')
   const [inStockOnly, setInStockOnly] = useState(false)
   const [groupByShared, setGroupByShared] = useState(false)
@@ -58,7 +73,11 @@ export const AdminBotExplorerView: React.FC<AdminBotExplorerViewProps> = ({
   const [selectedProductForModal, setSelectedProductForModal] =
     useState<BotCatalogProduct | null>(null)
 
-  const [errors, setErrors] = useState<string[]>([])
+  const [settingsError, setSettingsError] = useState('')
+  const errors = [
+    settingsError,
+    ...providers.map((p) => catalogs[p.key]?.error),
+  ].filter(Boolean)
   const requestId = React.useRef(0)
   const loadData = async (forceRefresh = false) => {
     const request = ++requestId.current
@@ -76,33 +95,45 @@ export const AdminBotExplorerView: React.FC<AdminBotExplorerViewProps> = ({
       const provList = await apiService.getBotProviderSettings()
       if (request !== requestId.current) return
       setProviders(provList)
-      // Catalog access depends on the saved API key, not the last balance test.
-      const targets = provList.filter((p) =>
-        selectedBotFilter === 'all'
-          ? p.has_api_key
-          : p.key === selectedBotFilter,
+      setSettingsError('')
+      // Switching the filter is local. Only explicit refreshes can target a single source.
+      const targets = provList.filter(
+        (p) =>
+          p.has_api_key &&
+          (!forceRefresh ||
+            selectedBotFilter === 'all' ||
+            p.key === selectedBotFilter),
       )
-      const results = await Promise.allSettled(
-        targets.map((p) => apiService.getBotCatalog(p.key, forceRefresh)),
+      setCatalogs((previous) =>
+        Object.fromEntries(
+          provList
+            .filter((p) => p.has_api_key && previous[p.key])
+            .map((p) => [p.key, previous[p.key]]),
+        ),
       )
-      if (request !== requestId.current) return
-      const failures: string[] = []
-      setCatalogItems(
-        results.flatMap((result, i) => {
-          if (result.status === 'fulfilled') return result.value
-          failures.push(
-            (targets[i].name_fa || targets[i].key) +
-              ' — ' +
-              (result.reason?.message || 'دریافت کاتالوگ ناموفق بود'),
-          )
-          return []
+      await Promise.all(
+        targets.map(async (p) => {
+          try {
+            const items = await apiService.getBotCatalog(p.key, forceRefresh)
+            if (request === requestId.current)
+              setCatalogs((previous) => ({ ...previous, [p.key]: { items } }))
+          } catch (err) {
+            if (request !== requestId.current) return
+            const reason =
+              err instanceof Error ? err.message : 'دریافت کاتالوگ ناموفق بود'
+            // Never offer a stale product for import after a failed refresh.
+            setCatalogs((previous) => ({
+              ...previous,
+              [p.key]: { error: `${p.name_fa || p.key} — ${reason}` },
+            }))
+          }
         }),
       )
-      setErrors(failures)
-    } catch (err: any) {
+    } catch (err) {
       if (request !== requestId.current) return
-      setCatalogItems([])
-      setErrors([err.message || 'خطا در دریافت کاتالوگ ربات‌ها'])
+      setSettingsError(
+        err instanceof Error ? err.message : 'خطا در دریافت کاتالوگ ربات‌ها',
+      )
     } finally {
       if (request === requestId.current) setLoading(false)
     }
@@ -110,7 +141,10 @@ export const AdminBotExplorerView: React.FC<AdminBotExplorerViewProps> = ({
 
   useEffect(() => {
     loadData()
-  }, [selectedBotFilter])
+    return () => {
+      requestId.current++
+    }
+  }, [])
 
   // Reset page when filters change
   useEffect(() => {
@@ -148,24 +182,29 @@ export const AdminBotExplorerView: React.FC<AdminBotExplorerViewProps> = ({
     }
   }
 
-  // Summary statistics per bot
-  const botStats = useMemo(() => {
-    return providers.map((prov) => {
-      const count = catalogItems.filter(
-        (it) => it.provider_key === prov.key,
-      ).length
-      return {
-        key: prov.key,
-        name: getProviderOfficialName(prov.key),
-        count,
-        balance_usd: prov.balance_usd,
-        currency: prov.currency,
-        balance_toman: prov.balance_toman || 0,
-        is_connected: prov.is_connected,
-        has_api_key: prov.has_api_key,
-      }
-    })
-  }, [providers, catalogItems])
+  // A missing snapshot is unknown, while a successful empty result is a real zero.
+  const botStats = providers.map((prov) => {
+    const result = catalogs[prov.key]
+    const count = prov.has_api_key
+      ? (result?.items?.length ?? prov.catalog_count)
+      : undefined
+    return {
+      ...prov,
+      name: prov.name_fa || prov.key,
+      count,
+      stored: count !== undefined && !result?.items,
+    }
+  })
+  const knownCounts = botStats.flatMap((bot) =>
+    bot.count === undefined ? [] : [bot.count],
+  )
+  const totalLabel = knownCounts.length
+    ? formatNumber(knownCounts.reduce((a, b) => a + b, 0))
+    : '—'
+  const hasSnapshot = botStats.some((bot) => bot.stored)
+  const incomplete = botStats.some(
+    (bot) => bot.has_api_key && bot.count === undefined,
+  )
 
   // Filter items
   const filteredItems = useMemo(() => {
@@ -215,7 +254,7 @@ export const AdminBotExplorerView: React.FC<AdminBotExplorerViewProps> = ({
         .replace(/[\s\-_.:,;/|\\+()]+/g, '')
       const finalKey = canImport(item)
         ? cleanKey || item.name
-        : 'standalone:' + item.provider_key + ':' + item.id
+        : `standalone:${item.provider_key}:${item.id}`
       if (!map.has(finalKey)) {
         map.set(finalKey, [])
       }
@@ -262,10 +301,11 @@ export const AdminBotExplorerView: React.FC<AdminBotExplorerViewProps> = ({
   // Pagination calculation
   const totalItems = processedRows.length
   const totalPages = Math.max(1, Math.ceil(totalItems / pageSize))
+  const currentPage = Math.min(page, totalPages)
   const paginatedRows = useMemo(() => {
-    const start = (page - 1) * pageSize
+    const start = (currentPage - 1) * pageSize
     return processedRows.slice(start, start + pageSize)
-  }, [processedRows, page, pageSize])
+  }, [processedRows, currentPage, pageSize])
 
   const handleOpenDirectImport = (prod: BotCatalogProduct) => {
     if (!canImport(prod)) return
@@ -289,7 +329,10 @@ export const AdminBotExplorerView: React.FC<AdminBotExplorerViewProps> = ({
         </div>
       )}
       {/* 1. Header Overview & KPI Breakdown Cards */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+      <div
+        className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3"
+        aria-busy={loading}
+      >
         {/* Total Metric Card */}
         <div className="col-span-2 sm:col-span-1 p-4 rounded-surface border border-border/80 bg-card shadow-surface space-y-1">
           <div className="flex items-center justify-between text-xs text-muted-foreground font-bold">
@@ -297,23 +340,36 @@ export const AdminBotExplorerView: React.FC<AdminBotExplorerViewProps> = ({
             <Boxes className="w-4 h-4 text-brand" />
           </div>
           <div className="text-2xl font-black text-foreground font-sans pt-1">
-            {formatNumber(catalogItems.length)}
+            {totalLabel}
           </div>
-          <p className="text-[10px] text-muted-foreground">از منابع تأمین</p>
+          <p className="text-[10px] text-muted-foreground">
+            {incomplete
+              ? 'جمع منابع دارای آمار'
+              : hasSnapshot
+                ? 'شامل آخرین آمار ذخیره‌شده'
+                : 'از منابع تأمین'}
+          </p>
         </div>
 
         {/* Per-Bot Metric Badges */}
         {botStats.map((bot) => (
-          <div
+          <button
+            type="button"
+            aria-pressed={selectedBotFilter === bot.key}
+            disabled={!bot.has_api_key}
             key={bot.key}
-            onClick={() => setSelectedBotFilter(bot.key)}
-            className={`p-3.5 rounded-surface border transition-all cursor-pointer shadow-surface space-y-1 ${
+            onClick={() =>
+              setSelectedBotFilter(
+                selectedBotFilter === bot.key ? 'all' : bot.key,
+              )
+            }
+            className={`text-right disabled:cursor-default p-3.5 rounded-surface border transition-all cursor-pointer shadow-surface space-y-1 ${
               selectedBotFilter === bot.key
                 ? 'border-brand bg-brand/5 ring-1 ring-brand/30'
                 : 'border-border/60 bg-card hover:bg-muted/40'
             }`}
           >
-            <div className="flex items-center justify-between text-[11px]">
+            <span className="flex items-center justify-between text-[11px]">
               <span className="font-bold truncate text-foreground">
                 {bot.name}
               </span>
@@ -326,22 +382,30 @@ export const AdminBotExplorerView: React.FC<AdminBotExplorerViewProps> = ({
                       : 'bg-muted-foreground/40'
                 }`}
               />
-            </div>
-            <div className="text-lg font-black text-foreground font-sans">
-              {formatNumber(bot.count)}{' '}
+            </span>
+            <span className="block text-lg font-black text-foreground font-sans">
+              {bot.count === undefined ? '—' : formatNumber(bot.count)}{' '}
               <span className="text-[10px] font-normal text-muted-foreground font-sans">
-                محصول
+                {!bot.has_api_key
+                  ? 'بدون کلید'
+                  : bot.stored
+                    ? 'محصول ذخیره‌شده'
+                    : bot.count !== undefined
+                      ? 'محصول'
+                      : loading
+                        ? 'در حال دریافت'
+                        : 'آمار نامشخص'}
               </span>
-            </div>
-            <div className="text-[10px] text-muted-foreground font-sans flex items-center justify-between">
+            </span>
+            <span className="text-[10px] text-muted-foreground font-sans flex items-center justify-between">
               <span>آخرین مانده:</span>
               <span className="font-bold text-brand">
                 {usesCredits(bot.key, bot.currency) || !bot.is_connected
                   ? '—'
-                  : '$' + bot.balance_usd?.toFixed(2)}
+                  : `$${bot.balance_usd?.toFixed(2)}`}
               </span>
-            </div>
-          </div>
+            </span>
+          </button>
         ))}
       </div>
 
@@ -361,8 +425,14 @@ export const AdminBotExplorerView: React.FC<AdminBotExplorerViewProps> = ({
 
           <div className="flex items-center gap-2">
             <span className="text-xs font-bold text-muted-foreground font-sans">
-              نمایش {toPersianDigits(paginatedRows.length)} از{' '}
-              {formatNumber(totalItems)} محصول
+              {loading && !totalItems ? (
+                'در حال دریافت…'
+              ) : (
+                <>
+                  نمایش {toPersianDigits(paginatedRows.length)} از{' '}
+                  {formatNumber(totalItems)} محصول
+                </>
+              )}
             </span>
           </div>
         </div>
@@ -378,20 +448,13 @@ export const AdminBotExplorerView: React.FC<AdminBotExplorerViewProps> = ({
               onChange={(e) => setSelectedBotFilter(e.target.value)}
               className="h-9 px-3 text-xs font-bold rounded-control border border-border/60 bg-card text-foreground cursor-pointer outline-none focus:border-brand shadow-xs min-w-[220px]"
             >
-              <option value="all">
-                🌐 همه ربات‌ها ({formatNumber(catalogItems.length)} کالا)
-              </option>
-              {providers.map((p) => {
-                const count = catalogItems.filter(
-                  (it) => it.provider_key === p.key,
-                ).length
-                return (
-                  <option key={p.key} value={p.key}>
-                    🤖 {getProviderOfficialName(p.key)} (
-                    {toPersianDigits(count)} کالا)
-                  </option>
-                )
-              })}
+              <option value="all">🌐 همه ربات‌ها ({totalLabel} کالا)</option>
+              {botStats.map((p) => (
+                <option key={p.key} value={p.key} disabled={!p.has_api_key}>
+                  {p.name} (
+                  {p.count === undefined ? '—' : formatNumber(p.count)} کالا)
+                </option>
+              ))}
             </select>
           </div>
 
@@ -467,7 +530,7 @@ export const AdminBotExplorerView: React.FC<AdminBotExplorerViewProps> = ({
       </div>
 
       {/* 3. Catalog Table */}
-      {loading ? (
+      {loading && !paginatedRows.length ? (
         <div className="bg-card rounded-surface border border-border/80 shadow-surface overflow-hidden">
           <LoadingState
             message="در حال استعلام کاتالوگ و موجودی زنده از تأمین‌کنندگان…"
@@ -761,7 +824,7 @@ export const AdminBotExplorerView: React.FC<AdminBotExplorerViewProps> = ({
             <div className="p-4 border-t border-border/60 bg-muted/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-muted-foreground font-sans">
               <div className="flex items-center gap-3">
                 <span>
-                  نمایش صفحه {toPersianDigits(page)} از{' '}
+                  نمایش صفحه {toPersianDigits(currentPage)} از{' '}
                   {toPersianDigits(totalPages)} (مجموع{' '}
                   {formatNumber(totalItems)} محصول)
                 </span>
@@ -784,8 +847,8 @@ export const AdminBotExplorerView: React.FC<AdminBotExplorerViewProps> = ({
               <div className="flex items-center gap-1.5 self-center sm:self-auto">
                 <button
                   type="button"
-                  disabled={page <= 1}
-                  onClick={() => setPage((p) => Math.max(1, p - 1))}
+                  disabled={currentPage <= 1}
+                  onClick={() => setPage(currentPage - 1)}
                   className="p-1.5 rounded-control border border-border/60 bg-card hover:bg-muted text-foreground disabled:opacity-40 cursor-pointer transition-colors"
                   title="صفحه قبل"
                 >
@@ -801,7 +864,7 @@ export const AdminBotExplorerView: React.FC<AdminBotExplorerViewProps> = ({
                         type="button"
                         onClick={() => setPage(pageNum)}
                         className={`w-7 h-7 rounded-control text-xs font-bold transition-all cursor-pointer ${
-                          page === pageNum
+                          currentPage === pageNum
                             ? 'bg-primary text-primary-foreground shadow-control font-black'
                             : 'border border-border/60 bg-card hover:bg-muted text-muted-foreground hover:text-foreground'
                         }`}
@@ -814,8 +877,8 @@ export const AdminBotExplorerView: React.FC<AdminBotExplorerViewProps> = ({
 
                 <button
                   type="button"
-                  disabled={page >= totalPages}
-                  onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                  disabled={currentPage >= totalPages}
+                  onClick={() => setPage(currentPage + 1)}
                   className="p-1.5 rounded-control border border-border/60 bg-card hover:bg-muted text-foreground disabled:opacity-40 cursor-pointer transition-colors"
                   title="صفحه بعد"
                 >
