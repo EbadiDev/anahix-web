@@ -535,6 +535,41 @@ try {
   if (process.env.REVIEW_PATH === 'admin')
     await page.screenshot({ path: 'node_modules/.cache/review.jpg' })
   await checkVirtualServicePicker(page, localOrigin)
+  let inbox = {
+    enabled: true,
+    automatic: true,
+    system: true,
+    security: true,
+    loyalty: true,
+    order: true,
+  }
+  const policyUrl = '**/api/v1/admin/customer-notifications/policy'
+  await page.route(policyUrl, (route) => {
+    if (route.request().method() === 'PUT')
+      inbox = route.request().postDataJSON()
+    return route.fulfill({ json: { code: 200, data: inbox } })
+  })
+  await page.goto(`${localOrigin}/admin/dashboard?tab=announcements`)
+  await page
+    .getByText('پیام‌های سیستمی و حساب کاربران', { exact: true })
+    .click({ timeout: 7000 })
+  const flip = async (name) => {
+    const done = page.waitForResponse(
+      (r) =>
+        r.url().endsWith('/customer-notifications/policy') &&
+        r.request().method() === 'PUT',
+      { timeout: 6000 },
+    )
+    await page
+      .getByRole('switch', { name, exact: true })
+      .click({ timeout: 5000 })
+    await done
+  }
+  await flip('امنیت حساب')
+  assert.equal(inbox.security, false)
+  assert.equal(inbox.order, true)
+  await flip('ارسال پیام به صندوق کاربران')
+  assert.equal(inbox.enabled, false)
   assert.deepEqual(failures, [])
 } finally {
   await browser.close()
