@@ -1601,10 +1601,18 @@ export const apiService = {
       },
       body: JSON.stringify(payload),
     })
-    const json = await res.json()
-    if (!res.ok || json.code !== 200) {
-      throw new Error(json.msg || 'خطا در ثبت محصول از ربات')
+    const json = await res.json().catch(() => null)
+    if (!res.ok || json?.code !== 200) {
+      const fallback =
+        res.status === 409
+          ? 'این اسلاگ قبلاً ثبت شده است. اسلاگ دیگری انتخاب کنید.'
+          : `ثبت محصول تأیید نشد (خطای ${res.status}). پیش از تلاش دوباره کاتالوگ را بررسی کنید.`
+      throw new Error(json?.msg || fallback)
     }
+    if (!json.data?.id || json.data.is_active !== false)
+      throw new Error(
+        'ذخیره به‌عنوان پیش‌نویس تأیید نشد. وضعیت محصول را در کاتالوگ بررسی کنید.',
+      )
     return json.data
   },
 
