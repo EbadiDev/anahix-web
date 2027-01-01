@@ -4,6 +4,7 @@ import { AnnouncementPopupModal } from './components/AnnouncementPopupModal'
 import { AdminProtectedRoute } from './components/auth/AdminProtectedRoute'
 import { ProtectedRoute } from './components/auth/ProtectedRoute'
 import { NotificationProvider } from './components/vibefarsi/NotificationContext'
+import { UploadProgressIndicator } from './components/vibefarsi/UploadProgressIndicator'
 import { RouteMetadata, setHomeMetadata } from './lib/seo'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { StorefrontPage } from './pages/StorefrontPage'
@@ -202,6 +203,7 @@ export function App() {
     <NotificationProvider>
       <BrowserRouter>
         <RouteMetadata />
+        <UploadProgressIndicator />
         <Suspense fallback={PageLoadingFallback}>
           <Routes>
             {/* Public Storefront */}

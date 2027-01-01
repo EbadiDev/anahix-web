@@ -1,5 +1,6 @@
 import { ApiError } from '../lib/apiError'
 import { modeFor } from '../lib/delivery'
+import { finishUpload, startUpload, updateUpload } from '../lib/uploadProgress'
 import type {
   AdminActionLogRecord,
   AdminAdjustCustomerWalletRequest,
@@ -4290,17 +4291,64 @@ export const apiService = {
     const token = this.getAdminToken()
     const formData = new FormData()
     formData.append('file', file)
+    const uploadId = startUpload(file.name)
 
-    const res = await fetch('/api/v1/admin/upload/media', {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${token}` },
-      body: formData,
-    })
-    const json = await safeJsonParse(res)
-    if (!res.ok || json.code !== 200) {
-      throw new Error(json.msg || 'خطا در آپلود تصویر')
+    try {
+      const data = await new Promise<{ file_url: string; file_name: string }>(
+        (resolve, reject) => {
+          const xhr = new XMLHttpRequest()
+          xhr.open('POST', '/api/v1/admin/upload/media')
+          xhr.timeout = 5 * 60 * 1000
+          xhr.setRequestHeader('Authorization', `Bearer ${token}`)
+          xhr.upload.onprogress = (evt) => {
+            if (evt.lengthComputable && evt.total > 0) {
+              updateUpload(uploadId, (evt.loaded / evt.total) * 100)
+            }
+          }
+          xhr.ontimeout = () => {
+            reject(
+              new Error(
+                'زمان آپلود فایل به پایان رسید؛ اتصال شبکه یا درگاه را بررسی کنید',
+              ),
+            )
+          }
+          xhr.onerror = () => {
+            reject(
+              new Error(
+                'خطا در اتصال هنگام آپلود فایل؛ ممکن است درگاه واسط درخواست را قطع کرده باشد (502)',
+              ),
+            )
+          }
+          xhr.onabort = () => reject(new Error('آپلود فایل لغو شد'))
+          xhr.onload = () => {
+            let json: any = {}
+            try {
+              json = JSON.parse(xhr.responseText || '{}')
+            } catch {}
+            if (xhr.status < 200 || xhr.status >= 300 || json.code !== 200) {
+              reject(
+                new Error(
+                  json.msg ||
+                    (xhr.status === 502
+                      ? 'درگاه واسط CDN درخواست آپلود را ناموفق برگرداند (502)'
+                      : 'خطا در آپلود تصویر'),
+                ),
+              )
+              return
+            }
+            resolve(json.data)
+          }
+          xhr.send(formData)
+        },
+      )
+      finishUpload(uploadId)
+      return data
+    } catch (err: any) {
+      finishUpload(uploadId, {
+        error: err?.message || 'خطا در آپلود فایل',
+      })
+      throw err
     }
-    return json.data
   },
 }
 
